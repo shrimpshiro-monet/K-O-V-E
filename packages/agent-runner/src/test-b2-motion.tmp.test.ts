@@ -1,16 +1,14 @@
 /**
  * B2 MOTION — one measured entrance, played by the renderer.
  *
- * The analyzer measures the reference's horizontal band reveal at native frame
- * rate (evaluation-files/test-b/motion/dna/band-reveal.json). This test does
- * not author an entrance: it loads that measured curve and drives a card with
- * it.
+ * The analyzer measures the reference's horizontal band reveal
+ * (evaluation-files/test-b/motion/dna/band-reveal.json). This test does not
+ * author an entrance: it loads that measured curve and drives a card with it.
  *
- * The card's visible height is the channel. Uniform scale follows the fitted
- * bezier, quantized back onto the reference's 18fps frame grid with `hold`
- * easing, so the stop-motion cadence survives a 30fps render instead of being
- * smoothed away. A second export with no card is the clean plate the analyzer
- * uses to measure the card back out of the render.
+ * The source's near-identical frames are dropped as missing observations; the
+ * fit is played continuously, not quantized onto the source's 18fps resampler
+ * lattice. A second export with no card is the clean plate the analyzer uses to
+ * measure the card back out of the render.
  *
  * Run:
  *   KOVE_TEST_B2_MOTION=1 pnpm --filter @kove-advanced/agent-runner test:run \
@@ -21,7 +19,6 @@ import { mkdir, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
-import { cubicBezier } from "@kove-advanced/core/animation/easing-functions";
 import type { MediaItem, Project } from "@kove-advanced/core/types/project";
 import type { Clip, Track } from "@kove-advanced/core/types/timeline";
 import { createMirrorSnapshot, MirrorCompositor } from "./mirror-compositor";
@@ -194,7 +191,7 @@ describe.skipIf(!RUN)("B2 motion — measured card entrance", () => {
   it("plays the reference band curve as a card reveal and renders a clean plate", async () => {
     const dna = await loadMotionDna(DNA);
     expect(dna.channel).toBe("visibleHeight");
-    expect(dna.samples).toHaveLength(9);
+    expect(dna.samples).toHaveLength(8);
     expect(dna.profile).toBe("smooth");
     expect(dna.fit.family).toBe("bezier");
     expect(dna.fit.rmse).toBeLessThan(0.05);
@@ -202,8 +199,6 @@ describe.skipIf(!RUN)("B2 motion — measured card entrance", () => {
     expect(dna.from).toBeCloseTo(0.0255, 4);
     expect(dna.to).toBe(1);
 
-    const { x1 = 0, y1 = 0, x2 = 0, y2 = 0 } = dna.fit.params;
-    const ease = cubicBezier(x1, y1, x2, y2);
     const contain = Math.min(WIDTH / 480, HEIGHT / 640);
     const baseScale = CARD_WIDTH / 480 / contain;
 
@@ -212,29 +207,30 @@ describe.skipIf(!RUN)("B2 motion — measured card entrance", () => {
       baseScale,
       holdUntil: DURATION,
     });
-    expect(keyframes).toHaveLength(20);
+    expect(dna.droppedFrames).toEqual([276]);
+    expect(dna.uniqueSamples).toBe(8);
+    expect(dna.fit.looRmse).toBeGreaterThan(0.05);
+    expect(dna.fit.looBestFamily).toBe("spring");
+    // A bezier fit is two keyframes plus the tail, not a keyframe per source
+    // frame. The duplicate-lattice cadence is gone on purpose.
+    expect(keyframes).toHaveLength(6);
     const span = dna.durationFrames / dna.fps;
+    const { x1 = 0, y1 = 0, x2 = 0, y2 = 0 } = dna.fit.params;
     for (const axis of ["x", "y"] as const) {
       const axisFrames = keyframes.filter((kf) => kf.property === `scale.${axis}`);
-      expect(axisFrames).toHaveLength(10);
+      expect(axisFrames).toHaveLength(3);
       expect(axisFrames[0]!.time).toBe(0);
-      expect(axisFrames[0]!.easing).toBe("hold");
+      expect(axisFrames[0]!.easing).toBe("bezier");
+      expect(axisFrames[0]!.bezierHandles).toEqual({
+        in: { x: x1, y: y1 },
+        out: { x: x2, y: y2 },
+      });
       expect(axisFrames[0]!.value).toBeCloseTo(baseScale * dna.from, 6);
-      expect(axisFrames[8]!.time).toBeCloseTo(span, 6);
-      expect(axisFrames[8]!.value).toBeCloseTo(baseScale, 6);
-      expect(axisFrames[9]!.time).toBe(DURATION);
-      expect(axisFrames[9]!.value).toBeCloseTo(baseScale, 6);
-      for (let i = 1; i <= 8; i++) {
-        expect(axisFrames[i]!.time).toBeGreaterThan(axisFrames[i - 1]!.time);
-        expect(axisFrames[i]!.time).toBeCloseTo((i / 8) * span, 6);
-        expect(axisFrames[i]!.value).toBeCloseTo(
-          baseScale * (dna.from + (dna.to - dna.from) * ease(i / 8)),
-          6,
-        );
-        expect(axisFrames[i]!.value as number).toBeGreaterThanOrEqual(
-          axisFrames[i - 1]!.value as number,
-        );
-      }
+      expect(axisFrames[1]!.time).toBeCloseTo(span, 6);
+      expect(axisFrames[1]!.easing).toBe("linear");
+      expect(axisFrames[1]!.value).toBeCloseTo(baseScale, 6);
+      expect(axisFrames[2]!.time).toBe(DURATION);
+      expect(axisFrames[2]!.value).toBeCloseTo(baseScale, 6);
     }
 
     await rm(OUT, { recursive: true, force: true });

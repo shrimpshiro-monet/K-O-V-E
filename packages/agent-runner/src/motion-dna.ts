@@ -8,14 +8,15 @@
  * the measured sample.
  *
  * Playback adapters:
- * - `fittedCardKeyframes`: the fitted easing, quantized back onto the native
- *   frame grid with `hold` easing. This is the shipped playback: the shape is
- *   parametric, the cadence is the source's.
- * - `steppedCardKeyframes`: the raw measured samples, one keyframe each. Used
+ * - `fittedCardKeyframes`: the fitted curve, played continuously. A bezier fit
+ *   is two keyframes with the fit's control points; other families are baked at
+ *   the render frame rate. The source's duplicate lattice is not reproduced.
+ * - `steppedCardKeyframes`: the raw observed samples, one keyframe each. Used
  *   to verify the fit against the source, or when a DNA is marked `stepped`.
  *
- * Neither adapter invents timing. Every keyframe lands on a measured source
- * frame; the 30fps renderer repeats the held values between them.
+ * Neither adapter invents timing. The fitted adapter uses the measured span;
+ * the stepped adapter uses each sample's measured time, including gaps left by
+ * dropped near-duplicate frames.
  */
 import { readFile } from "node:fs/promises";
 import {
@@ -26,6 +27,8 @@ import {
 import type { EasingType, Keyframe } from "@kove-advanced/core/types/timeline";
 
 export interface MotionDnaSample {
+  /** 1-based source frame number, when the analyzer recorded it. */
+  readonly frame?: number;
   /** Normalized time in 0..1 across the measured entrance. */
   readonly t: number;
   /** Normalized value in 0..1. */
@@ -38,6 +41,10 @@ export interface MotionDnaFit {
   readonly rmse: number;
   readonly bic: number;
   readonly samples: number;
+  readonly looRmse?: number;
+  readonly looMaxAbsError?: number;
+  readonly selectedBy?: string;
+  readonly looBestFamily?: string;
 }
 
 export interface MotionDna {
@@ -52,6 +59,8 @@ export interface MotionDna {
   readonly profile: "stepped" | "smooth";
   readonly fit: MotionDnaFit;
   readonly samples: readonly MotionDnaSample[];
+  readonly droppedFrames: readonly number[];
+  readonly uniqueSamples: number;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -86,20 +95,15 @@ export function parseMotionDna(raw: unknown): MotionDna {
     const t = numberField(item, "t", `samples[${index}]`);
     const value = numberField(item, "value", `samples[${index}]`);
     if (t < 0 || t > 1) throw new Error(`motion dna: samples[${index}].t outside 0..1`);
-    return { t, value };
+    const frameRaw = item.frame;
+    if (frameRaw !== undefined && (typeof frameRaw !== "number" || !Number.isInteger(frameRaw))) {
+      throw new Error(`motion dna: samples[${index}].frame must be an integer`);
+    }
+    return frameRaw === undefined ? { t, value } : { frame: frameRaw, t, value };
   });
   for (let i = 1; i < samples.length; i++) {
-    if (samples[i]!.t < samples[i - 1]!.t) {
-      throw new Error("motion dna: samples must be in time order");
-    }
-  }
-  // The adapters rebuild times from the uniform native-frame grid (index over
-  // sample count) so rounded JSON times cannot push a step past a render frame.
-  // Reject a file that is not actually uniform instead of mis-timing it.
-  for (let i = 0; i < samples.length; i++) {
-    const expected = i / (samples.length - 1);
-    if (Math.abs(samples[i]!.t - expected) > 1e-3) {
-      throw new Error("motion dna: samples must be uniformly spaced on the native frame grid");
+    if (samples[i]!.t <= samples[i - 1]!.t) {
+      throw new Error("motion dna: samples must be strictly increasing in time");
     }
   }
 
@@ -124,6 +128,17 @@ export function parseMotionDna(raw: unknown): MotionDna {
   const fps = numberField(raw, "fps", "root");
   if (fps <= 0) throw new Error("motion dna: fps must be positive");
 
+  const droppedRaw = raw.droppedFrames;
+  if (droppedRaw !== undefined && !Array.isArray(droppedRaw)) {
+    throw new Error("motion dna: droppedFrames must be an array");
+  }
+  const droppedFrames = (droppedRaw ?? []).map((frame, index) => {
+    if (typeof frame !== "number" || !Number.isInteger(frame)) {
+      throw new Error(`motion dna: droppedFrames[${index}] must be an integer`);
+    }
+    return frame;
+  });
+
   return {
     role: stringField(raw, "role", "root"),
     channel: stringField(raw, "channel", "root"),
@@ -139,8 +154,14 @@ export function parseMotionDna(raw: unknown): MotionDna {
       rmse: numberField(fitRaw, "rmse", "fit"),
       bic: numberField(fitRaw, "bic", "fit"),
       samples: numberField(fitRaw, "samples", "fit"),
+      ...(typeof fitRaw.looRmse === "number" ? { looRmse: fitRaw.looRmse } : {}),
+      ...(typeof fitRaw.looMaxAbsError === "number" ? { looMaxAbsError: fitRaw.looMaxAbsError } : {}),
+      ...(typeof fitRaw.selectedBy === "string" ? { selectedBy: fitRaw.selectedBy } : {}),
+      ...(typeof fitRaw.looBestFamily === "string" ? { looBestFamily: fitRaw.looBestFamily } : {}),
     },
     samples,
+    droppedFrames,
+    uniqueSamples: typeof raw.uniqueSamples === "number" ? raw.uniqueSamples : samples.length,
   };
 }
 
@@ -158,6 +179,8 @@ export interface ScalePlaybackSpec {
   readonly durationSeconds?: number;
   /** Keep the card on screen after the entrance. */
   readonly holdUntil?: number;
+  /** Output frame rate for baked non-bezier families. Defaults to 30. */
+  readonly renderFps?: number;
 }
 
 function keyframe(
@@ -171,32 +194,26 @@ function keyframe(
 }
 
 /**
- * Step through the measured samples with `hold` easing. At 30fps this looks
- * like the reference's 18fps stop-motion: it holds, then jumps, rather than
- * smoothing the cadence away.
+ * Play the measured observations with `hold` easing.
  *
- * The reference reveals a full-size print through a moving slit. The timeline
- * clip model has no keyframable crop, so the measured visible-height curve
- * drives a uniform scale on both axes instead of squashing one axis. Timing is
- * preserved exactly; the shape reveal is the next renderer primitive to add.
+ * This is only honest when the source cadence is deliberate. The B2 reference
+ * is not: its near-identical frames sit on an 18-frame resampler lattice, so
+ * the analyzer drops them and marks the cadence `not-modelled`. Use this
+ * adapter to verify the fit against raw samples, not as the default playback.
  */
 export function steppedCardKeyframes(dna: MotionDna, spec: ScalePlaybackSpec): Keyframe[] {
   if (dna.channel !== "visibleHeight") {
     throw new Error(`motion dna: ${dna.channel} cannot drive a card reveal`);
   }
   const start = spec.startTime ?? 0;
-  // Frames over the native fps, not the rounded display duration: the exact
-  // frame grid is what keeps every step on a 30fps output boundary.
   const span = spec.durationSeconds ?? dna.durationFrames / dna.fps;
   const scale = spec.baseScale;
   const frames: Keyframe[] = [];
-  const last = dna.samples.length - 1;
   dna.samples.forEach((sample, index) => {
     const value = dna.from + (dna.to - dna.from) * sample.value;
-    // The analyzer samples every native frame; index/(n-1) is the exact frame
-    // grid. Using the rounded JSON `t` puts keyframes a few microseconds after
-    // the 30fps frame boundary, which delays every step by one render frame.
-    const time = start + (index / last) * span;
+    // The sample time is the measured time, not index/(n-1): dropped
+    // duplicates leave real gaps in the observation grid.
+    const time = start + sample.t * span;
     for (const axis of ["x", "y"] as const) {
       frames.push(
         keyframe(
@@ -264,9 +281,12 @@ export function fittedEasing(dna: MotionDna): (t: number) => number {
 }
 
 /**
- * Play the fitted curve, quantized to the reference's native frame grid.
- * This is the deliverable's "clean curve": the shape comes from the fit, the
- * cadence comes from the source frames (18fps holds), not from smoothing.
+ * Play the fitted curve as a continuous entrance.
+ *
+ * A bezier fit becomes two keyframes with the fit's control points, so the
+ * renderer evaluates the same cubic the analyzer fitted — no 18fps hold grid.
+ * Other families are baked at the render frame rate and interpolated linearly.
+ * The source's duplicate lattice is deliberately not reproduced.
  */
 export function fittedCardKeyframes(dna: MotionDna, spec: ScalePlaybackSpec): Keyframe[] {
   if (dna.channel !== "visibleHeight") {
@@ -274,25 +294,55 @@ export function fittedCardKeyframes(dna: MotionDna, spec: ScalePlaybackSpec): Ke
   }
   const start = spec.startTime ?? 0;
   const span = spec.durationSeconds ?? dna.durationFrames / dna.fps;
-  const ease = fittedEasing(dna);
-  const last = dna.samples.length - 1;
+  const from = spec.baseScale * dna.from;
+  const to = spec.baseScale * dna.to;
   const frames: Keyframe[] = [];
-  for (let index = 0; index <= last; index++) {
-    const eased = ease(index / last);
-    const value = dna.from + (dna.to - dna.from) * eased;
-    const time = start + (index / last) * span;
+
+  if (dna.fit.family === "bezier") {
+    const {
+      x1 = 0.25,
+      y1 = 0.1,
+      x2 = 0.25,
+      y2 = 1,
+    } = dna.fit.params;
     for (const axis of ["x", "y"] as const) {
+      frames.push({
+        id: `${spec.idPrefix}-scale-${axis}-start`,
+        time: start,
+        property: `scale.${axis}`,
+        value: from,
+        easing: "bezier",
+        bezierHandles: { in: { x: x1, y: y1 }, out: { x: x2, y: y2 } },
+      });
       frames.push(
         keyframe(
-          `${spec.idPrefix}-scale-${axis}-${index}`,
-          time,
+          `${spec.idPrefix}-scale-${axis}-end`,
+          start + span,
           `scale.${axis}`,
-          spec.baseScale * value,
-          "hold",
+          to,
+          "linear",
         ),
       );
     }
+  } else {
+    const fps = spec.renderFps ?? 30;
+    const steps = Math.max(1, Math.round(span * fps));
+    const ease = fittedEasing(dna);
+    for (const axis of ["x", "y"] as const) {
+      for (let i = 0; i <= steps; i++) {
+        frames.push(
+          keyframe(
+            `${spec.idPrefix}-scale-${axis}-${i}`,
+            start + (i / steps) * span,
+            `scale.${axis}`,
+            from + (to - from) * ease(i / steps),
+            "linear",
+          ),
+        );
+      }
+    }
   }
+
   if (spec.holdUntil !== undefined && spec.holdUntil > start + span) {
     for (const axis of ["x", "y"] as const) {
       frames.push(
@@ -300,7 +350,7 @@ export function fittedCardKeyframes(dna: MotionDna, spec: ScalePlaybackSpec): Ke
           `${spec.idPrefix}-scale-${axis}-tail`,
           spec.holdUntil,
           `scale.${axis}`,
-          spec.baseScale * dna.to,
+          to,
           "linear",
         ),
       );

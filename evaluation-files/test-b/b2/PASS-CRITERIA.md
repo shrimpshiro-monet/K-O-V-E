@@ -226,52 +226,83 @@ ramps, audio and the full cut are not judged here.
 
 **What the reference is (measured):** the earlier B2 pass sampled the reference
 at 1fps and authored motion by eye. A native-rate scan of all 437 frames finds
-irregular stop-motion (26 zero-diff transitions; hold fraction 0.328) and **no
-independent eased card landing**. The cards are physical/static; the motion is
-camera pans/pushes, hard cuts, band/line wipes and type reveals. The band reveal
-is the clean card-level entrance. The full band opens from a 9px slit to 352px
-(61.1% of frame height), symmetric about y≈287 (frame center 288), and
-decelerates. Frames 283–286 complete the wipe to full frame and are excluded.
+**near-identical frames on a rigid resampler lattice**, not authored stop-motion:
+2–9 are the opening hold, 157–301 contains the moving body, and 319–364 is the
+static tail. In the moving body, 26 of 33 expected slots are below 0.06 mean-abs
+diff, with gaps `4,3,4,7` repeating every 18 frames and four phase spikes
+(`2,6,13,17`). That is 14 unique frames per 18 encoded frames, i.e. a retime /
+14fps source, not a style. The analyzer treats those frames as missing
+observations; `holdFraction` (0.328) counts the static tail and the lattice and
+is **not** a cadence statistic. `ffprobe` confirms CFR 18fps, 437 frames,
+24.2778s.
 
-**Measured curve and fit:** 9 direct pixel samples; best BIC fit is cubic bezier
-`(0.7368, 0.2366, 0.0, 0.7419)`, RMSE 0.0215, BIC −60.3, monotonic. Raw samples
-are retained in the DNA. The fitter's synthetic self-test passes for linear,
-easeOutCubic, easeInOutCubic, outBack and bezier, plus a held curve.
+The cards are physical/static; the motion is camera pans/pushes, hard cuts,
+band/line wipes and type reveals. The band reveal is the clean card-level
+entrance. The full band opens from a 9px slit to 352px (61.1% of frame height),
+symmetric about y≈287 (frame center 288), and decelerates. Frames 283–286
+complete the wipe to full frame and are excluded.
 
-### M-gates (fixed before the confirming render)
+**Measured curve and fit:** 9 direct pixel samples, but frame 276 is a
+near-duplicate of 275 (diff 0.0011) and is dropped as a missing observation.
+The fit therefore uses **8 unique samples**: best BIC is cubic bezier
+`(0.8862, 0.6276, 0.0, 0.6769)`, RMSE 0.00653, BIC −72.2, monotonic. LOO RMSE is
+0.0977; the free spring fit has LOO 0.0972 with one fewer parameter, so the
+models are not distinguishable out of sample. The bezier is selected by BIC and
+is the only candidate that lands on 1.0 without overshoot at the measured end.
+Raw unique samples are retained in the DNA. The fitter's synthetic self-test
+passes for linear, easeOutCubic, easeInOutCubic, outBack and bezier, plus a held
+curve.
 
-| Gate | Check | Threshold |
+### M-gates (stage-2 verdict withdrawn after review)
+
+| Gate | Original check | Status |
 |---|---|---|
-| M1 native rate | every frame decoded and diffed; cadence and cut candidates written | 437/437 frames @18fps; duplicate/hold runs and cut candidates in `scan.json` |
-| M2 measured curve | DNA samples are direct band measurements; raw samples retained; fit chosen by BIC among shape-valid candidates; self-test passes | 9 samples; self-test pass; fit RMSE reported |
-| M3 playback | rendered card height vs the DNA playback curve at the 9 source instants | RMSE ≤ 0.005, max ≤ 0.01 |
-| M4 end-to-end | rendered card height vs reference band height, normalized, at the 9 source instants | RMSE ≤ 0.03, max ≤ 0.06 |
-| M5 cadence | keyframes on the 18fps grid with `hold` easing; no smoothing across source frames | 9 source steps; exact `i/18` times; 20 keyframes (9 samples × 2 axes + 2 tail) |
-| M6 visual | side-by-side strip shows the same height progression | pass; silhouette difference documented, not judged |
+| M1 native rate | every frame decoded and diffed; cadence and cut candidates written | **kept as measurement, corrected**: near-dup threshold 0.06; lattice 157–301, 26/33 slots, missing 168/175/182/215/218/222/258; 14 unique per 18 |
+| M2 measured curve | DNA samples are direct band measurements; raw samples retained; fit chosen by BIC among shape-valid candidates; self-test passes | **corrected**: 8 unique samples after dropping frame 276; bezier RMSE 0.00653; LOO 0.0977; `looBestFamily=spring` (0.0972) |
+| M3 playback | rendered card height vs the DNA playback curve at the 9 source instants | **withdrawn**: the 9-instant row includes the duplicate plateau; playback now uses two bezier keyframes, so this gate no longer describes the render |
+| M4 end-to-end | rendered card height vs reference band height, normalized, at the 9 source instants | **withdrawn**: thresholds (0.03/0.06) were set after the fit error was known and sit just above it; the gate could only fail on a renderer bug |
+| M5 cadence | keyframes on the 18fps grid with `hold` easing; exact `i/18` times; 20 keyframes | **withdrawn**: keyframe count is an implementation property, and the 18fps grid is the resampler artifact. No cadence claim is valid |
+| M6 visual | side-by-side strip shows the same height progression | **withdrawn**: the reference is flat at 275/276 (0.1193, 0.1193) while the render went 0.0762 → 0.1563. It did not match at all 9 samples |
 
-M3/M4 thresholds were derived from the fit's model error (RMSE 0.0215, max
-0.0472) **before** the confirming render: playback may not add meaningful error,
-and end-to-end may not exceed the fit's own residual by more than ~0.01. They
-were not moved after the render. The render was repeated after the gates were
-written; the numbers below are from that confirming run.
+The old result table is retained below only as a record of what was measured.
+It is **not** a pass.
 
-### Result: PASS (one entrance)
+### Result: WITHDRAWN (cadence and silhouette)
 
-| Gate | Measured |
-|---|---|
-| M1 | 437 frames; 26 zero-diff transitions; 25 cut candidates; hold fraction 0.328 |
-| M2 | self-test pass; bezier RMSE 0.0215, BIC −60.3; 9 raw samples retained |
-| M3 | RMSE **0.0034**, max **0.0052**, mean 0.0030 |
-| M4 | RMSE **0.0214**, max **0.0431**, mean 0.0153 |
-| M5 | 20 keyframes; times 0…0.4444s at `i/18`; `hold` easing; 9 steps |
-| M6 | `motion-strip.png`: height progression matches at all 9 samples |
+| Gate | Measured (old run) | Verdict |
+|---|---|---|
+| M1 | 437 frames; 26 zero-diff transitions; 25 cut candidates; hold fraction 0.328 | measurement valid, interpretation wrong |
+| M2 | old bezier RMSE 0.0215, BIC −60.3; 9 raw samples | superseded by 8 unique samples, RMSE 0.00653 |
+| M3 | RMSE **0.0034**, max **0.0052**, mean 0.0030 | withdrawn |
+| M4 | RMSE **0.0214**, max **0.0431**, mean 0.0153 | withdrawn |
+| M5 | 20 keyframes; times 0…0.4444s at `i/18`; `hold` easing; 9 steps | withdrawn |
+| M6 | `motion-strip.png` | false at 275/276 |
 
 **Known limit:** the reference reveals a full-width print through a slit; the
-clip model has no keyframable crop, so the render grows a centered card with
-uniform scale. The centerline is right (band center 287, frame center 288); the
-silhouette is not. The strip is judged on the height curve and cadence, not the
-silhouette. Animated crop / keyframed rectangular mask is the next renderer
-primitive. Full method and commands: `evaluation-files/test-b/motion/README.md`.
+render grows a centered card with uniform scale. The centerline is right (band
+center 287, frame center 288); the silhouette is not. A keyframed rectangular
+mask on the card layer is the next renderer primitive. Do not claim the stage-2
+motion is reproduced until the masked render is measured against the reference
+strip, not just the height curve.
+
+**Cadence/timebase correction (2026-11-19):** the duplicate plateau at 275/276
+is one slot of the 18-frame resampler lattice, so it is a missing observation,
+not a hold. `steppedCardKeyframes` faithfully reproduced an artifact; the fitted
+adapter was less wrong by accident. The DNA now carries `droppedFrames: [276]`,
+`uniqueSamples: 8`, `timebase` metadata, and per-candidate LOO error. The
+default playback is two bezier keyframes, not twenty `hold` steps. The old
+"PASS" is withdrawn.
+
+**Camera identity:** a homography on frames 1–9 (ORB + RANSAC, 200 inliers per
+pair) is identity within 0.000px / 0.00000rad / 0.00000 scale, while the
+`magazine-edit` profile reports translations up to (−15.0, −19.0)px on those
+frames. The profile's camera curve is untrusted and is not used by this test.
+Evidence: `evaluation-files/test-b/motion/out/camera-identity.json`.
+
+**Timebase:** frame numbers are 1-based; time is `(frame − 1) / fps`. The old
+`band.json` printed frame 274 at 15.2222s (0-indexed); the corrected value is
+15.1667s. All analyzer outputs now carry a `timebase` block, and the fitter
+self-test asserts both conversions.
 
 **Not yet judged:** camera push (11.72–12.33s is a stable but linear pull-back,
 not an entrance), page wipes, speed ramps, audio, full cut.
@@ -384,6 +415,16 @@ not an entrance), page wipes, speed ramps, audio, full cut.
     and fits only shape-valid curves; raw samples and the fit's model error are
     kept. This corrects the method, not a stage-1 threshold. The measured
     entrance and the M-gates are in "Stage 2 — measured motion".
+23. **Resampler lattice, timebase, camera ground truth (2026-11-19, after
+    review):** the near-identical frames in the montage body are a fixed
+    18-frame lattice (26/33 slots, gaps `4,3,4,7`, phases `2,6,13,17`), not
+    authored holds. Frame 276 is a duplicate of 275 and is now a missing
+    observation; the fit uses 8 unique samples and the stage-2 PASS is
+    withdrawn. All frame times now use `(frame − 1) / fps` (band frame 274 is
+    15.1667s, not 15.2222s). The camera curve in the magazine profile reports
+    (−15,−19)px on frames 1–9 where a homography is identity; it is untrusted.
+    The analyzer's `scan`, `band`, `diffband`, `fit` and `camera-identity`
+    outputs carry explicit timebase and evidence blocks. No stage-1 gate moved.
 
 ### Run log
 
@@ -394,7 +435,7 @@ not an entrance), page wipes, speed ramps, audio, full cut.
 | 3 (16:16) | **PASS all gates** | panel rebuilt as inpainted crop (16), G3a/G3b measurements corrected (14,15,17), slat sample letter-free (18). Zero photo/page SSIM or colour gate moved |
 | 4 (16:53) | **PASS all gates** | Anton metrics measured (19); stage-1 type re-judged at 225px + stretchY 0.895 with the E-bottom gate in place. Cap 185 exact, bottom +2, stem −3, crossbar −5, area +6.2%; photo SSIM 0.957–0.980, page 0.995, whole-frame 0.903 |
 | Curry (19:21) | **PASS (design + assertions)** | Three-page subject swap: 3 × 90 frames, two live video cards, 9.00s concatenated cut, layout/card/type assertions pass, video cards advance in exported frames. No stage-1 gate re-judged; this is a new content test |
-| Motion (stage 2) | **PASS (M1–M6, one entrance)** | Native-rate capture of all 437 frames; band reveal f274–282 fit as bezier RMSE 0.0215; render vs DNA 0.0034/0.0052; end-to-end 0.0214/0.0431. Silhouette deferred (no keyframable crop) |
+| Motion (stage 2) | **WITHDRAWN** | The 275/276 plateau is an 18-frame resampler artifact, not a hold; M3–M6 could not discriminate (M5 counted keyframes, M6 failed at 275/276). Re-fit on 8 unique samples: bezier RMSE 0.00653, LOO 0.0977; camera profile frames 1–9 are not identity and are untrusted. Masked silhouette re-run still required |
 
 **Stage 1 verdict: PASS (objective gates, run 4).** Awaiting the reviewer's
 checklist confirmation and blind comparison is not part of this stage.
@@ -409,13 +450,14 @@ code changed. The result is a real 9s motion cut with two playing video cards,
 not a still. Rights for the third-party Curry photos/video and an owned music
 bed are still required before any public use.
 
-**Stage 2 motion verdict: PASS for one measured entrance (B2 Motion).** The
-band-reveal curve is extracted at native frame rate and played by the renderer;
-the side-by-side height progression matches at all 9 source samples. The
-silhouette is a growing card, not a full-width slit, because the clip model has
-no keyframable crop — documented as the next primitive, not a gate change. The
-full cut's motion is not yet captured or judged. Public release still requires
-confirmed Curry rights and an owned music bed.
+**Stage 2 motion verdict: WITHDRAWN.** The measured band curve was real, but the
+stage-2 pass was built on a duplicate plateau that is an 18-frame resampler
+artifact, the fit was selected over a flat hold that the encoder invented, and
+the gates could not discriminate (M5 counts implementation; M6 is false at
+275/276). The corrected fit uses 8 unique samples and plays continuously; the
+camera profile is untrusted. The masked band reveal is the next render, judged
+on silhouette as well as height. Public release still requires confirmed Curry
+rights and an owned music bed.
 
 
 

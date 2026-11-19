@@ -26,6 +26,7 @@ import argparse
 import json
 import math
 import subprocess
+from collections import Counter
 from dataclasses import dataclass, asdict
 from pathlib import Path
 from typing import Callable, Iterable, Sequence
@@ -37,6 +38,10 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
 DEFAULT_VIDEO = ROOT / "reference_videos_to_select" / "magazine edit, motion graphics.MP4"
 OUT = HERE / "out"
+
+# A genuinely new observation has to change pixels. H.264 noise on a held
+# source frame lands well below this; real motion in the busy montage is > 2.
+NEAR_DUP_THRESHOLD = 0.06
 
 
 # --------------------------------------------------------------------- decode
@@ -88,6 +93,113 @@ def frame_diff(a: np.ndarray, b: np.ndarray) -> tuple[float, int]:
     return float(d.mean()), int(np.count_nonzero(d))
 
 
+def near_duplicate_frames(
+    diffs: Sequence[float], threshold: float = NEAR_DUP_THRESHOLD
+) -> list[int]:
+    """1-based frame numbers whose diff from the previous frame is noise.
+
+    These are missing observations, not authored holds. The reference is a
+    constant-18fps transcode whose source cadence left a 4-drops-per-18-frames
+    lattice; counting those repeats as a "stepped" style bakes a resampler
+    artifact into Motion DNA.
+    """
+    return [i + 2 for i, value in enumerate(diffs) if value < threshold]
+
+
+def lattice_report(
+    near: Sequence[int], threshold: float = NEAR_DUP_THRESHOLD
+) -> dict:
+    """Find the resampler lattice in a run of near-identical frames.
+
+    The observed drop pattern is 4,3,4,7 (period 18): 14 unique source frames
+    per 18 encoded frames. Consecutive near-identical frames are excluded first;
+    those are static holds (the opening and the end card), not the lattice. The
+    core window is the last eight full periods ending on a lattice hit, which
+    makes the expected slot count exact (8 * 4 = 32, plus the end hit).
+    """
+    empty = {
+        "detected": False,
+        "threshold": threshold,
+        "period": 0,
+        "window": None,
+        "observedWindow": None,
+        "hitFrames": [],
+        "hitCount": 0,
+        "expectedSlots": 0,
+        "missingFrames": [],
+        "phaseHistogram": [],
+        "gaps": [],
+        "dropsPerPeriod": 0,
+        "uniqueFramesPerPeriod": 0,
+    }
+    near_set = set(near)
+    if len(near_set) < 12:
+        return empty
+
+    # A lattice drop is isolated. Runs of consecutive near frames are static
+    # holds, not resampling: drop them before looking for the period.
+    isolated = sorted(f for f in near_set if f - 1 not in near_set and f + 1 not in near_set)
+    if len(isolated) < 12:
+        return empty
+
+    # Longest run that can still be one lattice (holes are at most one period).
+    period = 18
+    runs: list[tuple[int, int]] = []
+    start = prev = isolated[0]
+    for frame in isolated[1:]:
+        if frame - prev <= period:
+            prev = frame
+        else:
+            runs.append((start, prev))
+            start = prev = frame
+    runs.append((start, prev))
+    first, last = max(runs, key=lambda r: r[1] - r[0])
+    run = [f for f in isolated if first <= f <= last]
+    if len(run) < 12:
+        return empty
+
+    phases = Counter(f % period for f in run)
+    top = phases.most_common(4)
+    top_phases = sorted(phase for phase, _ in top)
+    coverage = sum(phases[p] for p in top_phases) / len(run)
+    detected = len(top) == 4 and coverage >= 0.9
+
+    # The core window is the eight-full-period block with the most hits. It is
+    # the saturated part of the lattice; transition holds at the edges are
+    # reported separately in observedWindow.
+    cores: list[tuple[int, int, int, list[int], list[int]]] = []
+    for core_end in (f for f in run if f % period in top_phases):
+        core_start = core_end - 8 * period
+        slots = [
+            f for f in range(core_start, core_end + 1)
+            if f % period in top_phases
+        ]
+        hits = [f for f in slots if f in near_set]
+        cores.append((len(hits), core_start, core_end, slots, hits))
+    _, core_start, core_end, core_slots, core_hits = max(cores, key=lambda c: (c[0], c[2]))
+    missing = [f for f in core_slots if f not in near_set]
+    gaps = [b - a for a, b in zip(core_hits, core_hits[1:])]
+    drops = len(top_phases)
+
+    return {
+        "detected": detected,
+        "threshold": threshold,
+        "period": period,
+        "window": [core_start, core_end],
+        "observedWindow": [first, last],
+        "hitFrames": core_hits,
+        "hitCount": len(core_hits),
+        "expectedSlots": len(core_slots),
+        "missingFrames": missing,
+        "phaseHistogram": [phases.get(i, 0) for i in top_phases],
+        "phaseNumbers": top_phases,
+        "gaps": gaps,
+        "dropsPerPeriod": drops,
+        "uniqueFramesPerPeriod": period - drops,
+        "coverage": round(coverage, 4),
+    }
+
+
 def scan(frames: Sequence[Path], meta: dict) -> dict:
     prev: np.ndarray | None = None
     diffs: list[float] = []
@@ -101,6 +213,8 @@ def scan(frames: Sequence[Path], meta: dict) -> dict:
         prev = cur
 
     duplicates = [i + 2 for i, px in enumerate(changed) if px == 0]  # 1-based frame id
+    near = near_duplicate_frames(diffs)
+    observed = [i for i in range(1, len(frames) + 1) if i not in set(near)]
     runs: list[dict] = []
     start = None
     for i, px in enumerate(changed):
@@ -125,17 +239,26 @@ def scan(frames: Sequence[Path], meta: dict) -> dict:
         if value > max(40.0, local * 2.2):
             candidates.append({
                 "frame": i + 2,
-                "seconds": round((i + 2) / meta["fps"], 3),
+                # frame numbers are 1-based; time is zero-based.
+                "seconds": round((i + 2 - 1) / meta["fps"], 3),
                 "diff": round(float(value), 2),
                 "localMedian": round(local, 2),
             })
 
     on_twos = float(np.mean(arr < 0.5))
+    lattice = lattice_report(near)
     return {
         "video": str(DEFAULT_VIDEO.name),
         "fps": meta["fps"],
         "frames": len(frames),
         "duration": meta["duration"],
+        "durationSeconds": round(len(frames) / meta["fps"], 4) if meta["fps"] else 0.0,
+        "timebase": {
+            "frameNumberBase": 1,
+            "secondsFormula": "(frame - 1) / fps",
+            "diffStartFrame": 2,
+            "note": "Entry i of perFrameDiff is the diff between 1-based frames i+1 and i+2.",
+        },
         "diff": {
             "min": round(float(arr.min()), 4),
             "median": round(float(np.median(arr)), 4),
@@ -148,7 +271,19 @@ def scan(frames: Sequence[Path], meta: dict) -> dict:
         "perFrameDiff": diffs,
         "duplicateFrames": duplicates,
         "duplicateRuns": runs,
+        "nearDuplicateThreshold": NEAR_DUP_THRESHOLD,
+        "nearDuplicateFrames": near,
+        "observedFrames": observed,
         "holdFraction": round(on_twos, 4),
+        "holdFractionMeaning": (
+            "Fraction of consecutive diffs below 0.5. Includes the static tail "
+            "and resampler duplicates; it is not a cadence statistic."
+        ),
+        "cadence": {
+            "modelled": False,
+            "reason": "near-identical frames follow a fixed 18-frame resampler lattice",
+            "lattice": lattice,
+        },
         "cuts": candidates,
     }
 
@@ -200,7 +335,7 @@ def measure_band(frames: Sequence[Path], start: int, end: int, fps: float) -> di
         top, bottom = largest_run(rows)
         samples.append({
             "frame": n,
-            "seconds": round(n / fps, 4),
+            "seconds": round((n - 1) / fps, 4),
             "top": top,
             "bottom": bottom,
             "height": bottom - top + 1 if bottom >= top else 0,
@@ -216,6 +351,10 @@ def measure_band(frames: Sequence[Path], start: int, end: int, fps: float) -> di
         "height": height,
         "startFrame": start,
         "endFrame": end,
+        "timebase": {
+            "frameNumberBase": 1,
+            "secondsFormula": "(frame - 1) / fps",
+        },
         "samples": samples,
     }
 
@@ -243,7 +382,7 @@ def measure_diff_band(frames: Sequence[Path], plate: Path, start: int, end: int,
         top, bottom = largest_run(rows)
         samples.append({
             "frame": n,
-            "seconds": round(n / fps, 4),
+            "seconds": round((n - 1) / fps, 4),
             "top": int(top),
             "bottom": int(bottom),
             "height": int(bottom - top + 1) if bottom >= top else 0,
@@ -260,6 +399,108 @@ def measure_diff_band(frames: Sequence[Path], plate: Path, start: int, end: int,
         "height": height,
         "startFrame": start,
         "endFrame": end,
+        "timebase": {
+            "frameNumberBase": 1,
+            "secondsFormula": "(frame - 1) / fps",
+            "renderRelativeSecondsFormula": "(frame - startFrame) / fps",
+        },
+        "samples": samples,
+    }
+
+
+def camera_identity(
+    frames: Sequence[Path],
+    start: int,
+    end: int,
+    fps: float,
+    tolerance_px: float = 0.5,
+) -> dict:
+    """Homography between consecutive frames, compared to identity.
+
+    The existing profile reports translation up to (-15,-19)px on frames that
+    the frame-diff scan says are pixel-identical. This test is the ground truth
+    before any camera curve is allowed into an edit.
+    """
+    orb = cv2.ORB_create(2000)
+    bf = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+    samples: list[dict] = []
+    prev = cv2.imread(str(frames[start - 1]), cv2.IMREAD_GRAYSCALE)
+    if prev is None:
+        raise SystemExit(f"missing frame {start}")
+    for n in range(start + 1, end + 1):
+        cur = cv2.imread(str(frames[n - 1]), cv2.IMREAD_GRAYSCALE)
+        if cur is None:
+            raise SystemExit(f"missing frame {n}")
+        k1, d1 = orb.detectAndCompute(prev, None)
+        k2, d2 = orb.detectAndCompute(cur, None)
+        H = None
+        inliers = 0
+        if d1 is not None and d2 is not None and len(k1) >= 4 and len(k2) >= 4:
+            matches = sorted(bf.match(d1, d2), key=lambda m: m.distance)[:200]
+            if len(matches) >= 4:
+                src = np.float32([k1[m.queryIdx].pt for m in matches]).reshape(-1, 1, 2)
+                dst = np.float32([k2[m.trainIdx].pt for m in matches]).reshape(-1, 1, 2)
+                H, mask = cv2.findHomography(src, dst, cv2.RANSAC, 3.0)
+                inliers = int(mask.sum()) if mask is not None else 0
+        mean_diff = float(cv2.absdiff(prev, cur).mean())
+        if H is None:
+            samples.append({
+                "fromFrame": n - 1,
+                "toFrame": n,
+                "meanDiff": round(mean_diff, 4),
+                "homography": None,
+                "translateX": None,
+                "translateY": None,
+                "rotationRad": None,
+                "scale": None,
+                "inliers": 0,
+                "identity": False,
+            })
+        else:
+            tx, ty = float(H[0, 2]), float(H[1, 2])
+            rotation = math.atan2(float(H[1, 0]), float(H[0, 0]))
+            scale = math.hypot(float(H[0, 0]), float(H[1, 0]))
+            identity = (
+                abs(tx) <= tolerance_px
+                and abs(ty) <= tolerance_px
+                and abs(rotation) <= 0.002
+                and abs(scale - 1.0) <= 0.002
+            )
+            samples.append({
+                "fromFrame": n - 1,
+                "toFrame": n,
+                "seconds": round((n - 1 - 1) / fps, 4),
+                "meanDiff": round(mean_diff, 4),
+                "homography": [[round(float(v), 6) for v in row] for row in H],
+                "translateX": round(tx, 4),
+                "translateY": round(ty, 4),
+                "rotationRad": round(rotation, 6),
+                "scale": round(scale, 6),
+                "inliers": inliers,
+                "identity": identity,
+            })
+        prev = cur
+
+    translations = [math.hypot(s["translateX"] or 0.0, s["translateY"] or 0.0) for s in samples]
+    rotations = [abs(s["rotationRad"] or 0.0) for s in samples]
+    scales = [abs((s["scale"] or 1.0) - 1.0) for s in samples]
+    failed = [s for s in samples if not s["identity"]]
+    return {
+        "startFrame": start,
+        "endFrame": end,
+        "fps": fps,
+        "tolerancePx": tolerance_px,
+        "toleranceRotationRad": 0.002,
+        "toleranceScale": 0.002,
+        "timebase": {
+            "frameNumberBase": 1,
+            "secondsFormula": "(frame - 1) / fps",
+        },
+        "passed": len(failed) == 0,
+        "maxAbsTranslation": round(max(translations), 4) if translations else 0.0,
+        "maxAbsRotation": round(max(rotations), 6) if rotations else 0.0,
+        "maxScaleDeviation": round(max(scales), 6) if scales else 0.0,
+        "failedPairs": len(failed),
         "samples": samples,
     }
 
@@ -346,7 +587,10 @@ def out_back(t: float, s: float = 1.70158) -> float:
 
 
 def spring(t: float, zeta: float = 0.55, omega: float = 9.0) -> float:
-    wd = omega * math.sqrt(1 - zeta * zeta)
+    # This family is the underdamped solution. Keep zeta below 1 so the
+    # frequency term stays real; an overdamped fit is a different model.
+    zeta = min(max(zeta, 1e-4), 0.9999)
+    wd = omega * math.sqrt(max(1 - zeta * zeta, 1e-12))
     return 1 - math.exp(-zeta * omega * t) * (
         math.cos(wd * t) + (zeta * omega / wd) * math.sin(wd * t)
     )
@@ -386,29 +630,61 @@ def rmse(pred: Iterable[float], obs: Iterable[float]) -> float:
     return float(np.sqrt(np.mean((p - o) ** 2)))
 
 
-def fit_curve(samples: Sequence[dict], value_key: str = "fraction") -> dict:
-    """Fit every sample in time order. Holds are included on purpose."""
-    t = np.array([s["t"] for s in samples])
-    v = np.array([s[value_key] for s in samples])
-    v0, v1 = float(v[0]), float(v[-1])
-    span = v1 - v0 if v1 != v0 else 1.0
-    norm = (v - v0) / span
-    results = []
-    for name, fn in EASE.items():
-        results.append({"family": name, "params": {}, "rmse": rmse([fn(x) for x in t], norm), "k": 0})
-    results.append({"family": "outBack", "params": {"s": 1.70158},
-                    "rmse": rmse([out_back(x) for x in t], norm), "k": 1})
-    results.append({"family": "spring", "params": {"zeta": 0.55, "omega": 9.0},
-                    "rmse": rmse([spring(x) for x in t], norm), "k": 2})
-    # Free cubic bezier fallback.
+def fit_candidate(name: str, t: np.ndarray, v: np.ndarray) -> tuple[dict, float]:
+    """Fit one easing family to normalized samples.
+
+    spring and outBack are fitted here (their earlier table entries were fixed
+    constants, so their RMSE was not a model comparison). Returns params and
+    training RMSE.
+    """
+    if name in EASE:
+        fn = EASE[name]
+        return {}, rmse([fn(x) for x in t], v)
+
     try:
         from scipy.optimize import minimize
+    except ImportError:
+        raise SystemExit("scipy is required to fit bezier/spring/outBack")
 
+    if name == "outBack":
+        def loss(p: np.ndarray) -> float:
+            s = float(p[0])
+            if not (0.0 <= s <= 3.0):
+                return 10.0
+            return rmse([out_back(x, s) for x in t], v)
+
+        best = None
+        for guess in (1.70158, 0.8, 2.4):
+            res = minimize(loss, np.array([guess]), method="Nelder-Mead",
+                           options={"maxiter": 2000, "xatol": 1e-6, "fatol": 1e-9})
+            if best is None or res.fun < best.fun:
+                best = res
+        s = float(np.clip(best.x[0], 0.0, 3.0))
+        return {"s": round(s, 4)}, float(best.fun)
+
+    if name == "spring":
+        def loss(p: np.ndarray) -> float:
+            zeta, omega = float(p[0]), float(p[1])
+            if not (0.05 <= zeta <= 0.9999 and 1.0 <= omega <= 60.0):
+                return 10.0
+            return rmse([spring(x, zeta, omega) for x in t], v)
+
+        best = None
+        for guess in ((0.55, 9.0), (0.3, 18.0), (0.9, 25.0)):
+            res = minimize(loss, np.array(guess), method="Nelder-Mead",
+                           options={"maxiter": 4000, "xatol": 1e-6, "fatol": 1e-9})
+            if best is None or res.fun < best.fun:
+                best = res
+        zeta = float(np.clip(best.x[0], 0.05, 0.9999))
+        omega = float(np.clip(best.x[1], 1.0, 60.0))
+        return {"zeta": round(zeta, 4), "omega": round(omega, 4)}, float(best.fun)
+
+    if name == "bezier":
         def loss(p: np.ndarray) -> float:
             x1, y1, x2, y2 = p
             if not (0 <= x1 <= 1 and 0 <= x2 <= 1):
                 return 10.0
-            return rmse([cubic_bezier(x, x1, y1, x2, y2) for x in t], norm)
+            return rmse([cubic_bezier(x, x1, y1, x2, y2) for x in t], v)
 
         best = None
         for guess in ((0.2, 0.9, 0.4, 1.0), (0.4, 0.0, 0.2, 1.0), (0.25, 0.1, 0.25, 1.0)):
@@ -416,17 +692,40 @@ def fit_curve(samples: Sequence[dict], value_key: str = "fraction") -> dict:
                            options={"maxiter": 4000, "xatol": 1e-4, "fatol": 1e-6})
             if best is None or res.fun < best.fun:
                 best = res
-        if best is not None:
-            x1, y1, x2, y2 = (float(x) for x in best.x)
-            results.append({
-                "family": "bezier",
-                "params": {"x1": round(x1, 4), "y1": round(y1, 4),
-                           "x2": round(x2, 4), "y2": round(y2, 4)},
-                "rmse": float(best.fun),
-                "k": 4,
-            })
-    except ImportError:
-        pass
+        x1, y1, x2, y2 = (float(x) for x in best.x)
+        return ({"x1": round(x1, 4), "y1": round(y1, 4),
+                 "x2": round(x2, 4), "y2": round(y2, 4)}, float(best.fun))
+
+    raise ValueError(f"unknown easing family {name}")
+
+
+def fit_curve(
+    samples: Sequence[dict],
+    value_key: str = "fraction",
+    drop_frames: Iterable[int] = (),
+) -> dict:
+    """Fit every *observed* sample in time order.
+
+    Near-identical frames are missing observations. They are dropped before the
+    fit and listed in the result; they are never used to justify a hold.
+    """
+    dropped = set(drop_frames)
+    kept = [s for s in samples if s.get("frame") not in dropped]
+    gone = [s for s in samples if s.get("frame") in dropped]
+    if len(kept) < 4:
+        raise SystemExit(f"fit needs at least 4 observed samples, got {len(kept)}")
+
+    t = np.array([s["t"] for s in kept])
+    v = np.array([s[value_key] for s in kept])
+    v0, v1 = float(v[0]), float(v[-1])
+    span = v1 - v0 if v1 != v0 else 1.0
+    norm = (v - v0) / span
+
+    results = []
+    for name in list(EASE) + ["outBack", "spring", "bezier"]:
+        params, error = fit_candidate(name, t, norm)
+        k = 0 if name in EASE else (1 if name == "outBack" else 2 if name == "spring" else 4)
+        results.append({"family": name, "params": params, "rmse": error, "k": k})
 
     n = len(t)
     for r in results:
@@ -437,18 +736,36 @@ def fit_curve(samples: Sequence[dict], value_key: str = "fraction") -> dict:
         # Overshoot is a real shape, not noise. A free bezier that wiggles
         # (up-down-up) is rejected; outBack/spring are kept.
         r["shapeOk"] = r["monotonic"] or r["family"] in ("outBack", "spring")
+
+        # Leave-one-out: refit on the other observations and predict the held
+        # one. This is the number that says whether the family generalizes.
+        loo_err: list[float] = []
+        for i in range(n):
+            mask = np.arange(n) != i
+            if not mask.any():
+                continue
+            p, _ = fit_candidate(r["family"], t[mask], norm[mask])
+            pred = easing_function(r["family"], p)(float(t[i]))
+            loo_err.append(float(pred - norm[i]))
+        r["looRmse"] = round(float(np.sqrt(np.mean(np.square(loo_err)))), 5)
+        r["looMaxAbsError"] = round(float(np.max(np.abs(loo_err))), 5)
+
     results.sort(key=lambda r: r["bic"])
     shaped = [r for r in results if r["shapeOk"]]
     best = dict(shaped[0] if shaped else results[0])
     best["from"] = round(v0, 4)
     best["to"] = round(v1, 4)
     best["samples"] = n
+    best["droppedFrames"] = [int(s["frame"]) for s in gone if s.get("frame") is not None]
+    best["usedFrames"] = [int(s["frame"]) for s in kept if s.get("frame") is not None]
     # The reference is stop-motion: holds are real, not noise. If no monotonic
     # easing explains the curve well, playback uses the measured samples and the
     # fitted curve is kept only as a transfer approximation.
     best["profile"] = "stepped" if best["rmse"] > 0.05 else "smooth"
+    best["cadence"] = "not-modelled"
     best["candidates"] = [
-        {k: r[k] for k in ("family", "params", "rmse", "bic", "monotonic")}
+        {k: r[k] for k in ("family", "params", "rmse", "bic", "monotonic",
+                           "looRmse", "looMaxAbsError")}
         for r in results
     ]
     return best
@@ -474,7 +791,8 @@ def selftest() -> None:
         # Bezier may land on a named family that is numerically equivalent.
         if not ok and fitted["rmse"] < 0.01:
             ok = True
-        print(f"  {label:16s} -> {fitted['family']:16s} rmse={fitted['rmse']:.4f} {'OK' if ok else 'MISS'}")
+        print(f"  {label:16s} -> {fitted['family']:16s} rmse={fitted['rmse']:.4f} "
+              f"loo={fitted['looRmse']:.4f} {'OK' if ok else 'MISS'}")
         failures += 0 if ok else 1
     # Holds: a curve with duplicate frames must keep the raw data, not invent motion.
     fn = EASE["easeOutCubic"]
@@ -488,6 +806,10 @@ def selftest() -> None:
           f"(raw samples kept: {fitted['samples']})")
     if failures:
         raise SystemExit(f"fitter self-test failed on {failures} case(s)")
+    # Timebase: frame 1 is t=0, frame 274 is (274-1)/18.
+    assert abs((1 - 1) / 18.0 - 0.0) < 1e-12
+    assert abs((274 - 1) / 18.0 - 15.1666667) < 1e-4
+    print("timebase: frame 1 -> 0.0000s, frame 274 -> 15.1667s")
     print("self-test passed")
 
 
@@ -703,6 +1025,12 @@ def main() -> None:
 
     p_self = sub.add_parser("selftest")
 
+    p_cam = sub.add_parser("camera-identity")
+    p_cam.add_argument("--start", type=int, default=1)
+    p_cam.add_argument("--end", type=int, default=9)
+    p_cam.add_argument("--tolerance", type=float, default=0.5)
+    p_cam.add_argument("--out", type=Path, default=OUT / "camera-identity.json")
+
     p_fit = sub.add_parser("fit")
     p_fit.add_argument("--input", type=Path, default=OUT / "band.json")
     p_fit.add_argument("--out", type=Path, default=HERE / "dna" / "band-reveal.json")
@@ -734,7 +1062,9 @@ def main() -> None:
         path = OUT / "scan.json"
         path.write_text(json.dumps(data, indent=2) + "\n")
         print(f"{data['frames']} frames @ {data['fps']:g}fps, "
-              f"holdFraction={data['holdFraction']}, cuts={len(data['cuts'])} -> {path}")
+              f"near-dups={len(data['nearDuplicateFrames'])}, "
+              f"lattice={data['cadence']['lattice']['detected']}, "
+              f"cuts={len(data['cuts'])} -> {path}")
         for cut in data["cuts"]:
             print(f"  f{cut['frame']:4d} {cut['seconds']:6.2f}s diff={cut['diff']:6.1f}")
         return
@@ -770,9 +1100,48 @@ def main() -> None:
         selftest()
         return
 
+    if args.cmd == "camera-identity":
+        meta = probe(args.video)
+        frames = decode(args.video, args.cache)
+        data = camera_identity(frames, args.start, args.end, meta["fps"], args.tolerance)
+        args.out.write_text(json.dumps(data, indent=2) + "\n")
+        print(f'camera identity f{args.start}..f{args.end}: '
+              f'{"PASS" if data["passed"] else "FAIL"} '
+              f'max|t|={data["maxAbsTranslation"]:.3f}px '
+              f'max|r|={data["maxAbsRotation"]:.5f}rad '
+              f'max|scale-1|={data["maxScaleDeviation"]:.5f} -> {args.out}')
+        for s in data["samples"]:
+            print(f'  f{s["fromFrame"]}->f{s["toFrame"]} '
+                  f'diff={s["meanDiff"]:.4f} t=({s["translateX"]}, {s["translateY"]}) '
+                  f'r={s["rotationRad"]} s={s["scale"]} inliers={s["inliers"]}')
+        if not data["passed"]:
+            raise SystemExit("camera identity failed; do not import this camera curve")
+        return
+
     if args.cmd == "fit":
         data = json.loads(args.input.read_text())
-        fitted = fit_curve(data["samples"])
+        # Near-identical frames are missing observations. Drop them using the
+        # scan's measured threshold; if scan.json is absent, drop only exact
+        # repeated band heights and say so.
+        drop: set[int] = set()
+        drop_source = "none"
+        scan_path = OUT / "scan.json"
+        if scan_path.exists():
+            scan_data = json.loads(scan_path.read_text())
+            drop = {
+                int(f) for f in scan_data.get("nearDuplicateFrames", [])
+                if data["startFrame"] <= int(f) <= data["endFrame"]
+            }
+            drop_source = f"{scan_path.name} nearDuplicateFrames < {scan_data.get('nearDuplicateThreshold', NEAR_DUP_THRESHOLD)}"
+        else:
+            prev = None
+            for s in data["samples"]:
+                if prev is not None and abs(s["fraction"] - prev) < 1e-4:
+                    drop.add(int(s["frame"]))
+                prev = s["fraction"]
+            drop_source = "exact repeated band heights (scan.json absent)"
+        fitted = fit_curve(data["samples"], drop_frames=drop)
+        kept = [s for s in data["samples"] if int(s["frame"]) not in drop]
         dna = {
             "role": "card",
             "channel": "visibleHeight",
@@ -781,6 +1150,11 @@ def main() -> None:
                 "startFrame": data["startFrame"],
                 "endFrame": data["endFrame"],
                 "fps": data["fps"],
+            },
+            "timebase": {
+                "frameNumberBase": 1,
+                "secondsFormula": "(frame - 1) / fps",
+                "sampleTimeFormula": "(frame - startFrame) / (endFrame - startFrame)",
             },
             # Playback range is normalized to the band's final height: the first
             # measured slit is 2.6% open, not 0. Keeping that offset stops the
@@ -796,28 +1170,42 @@ def main() -> None:
             "durationSeconds": round((data["endFrame"] - data["startFrame"]) / data["fps"], 4),
             "fps": data["fps"],
             "profile": fitted["profile"],
-            "fit": {k: fitted[k] for k in ("family", "params", "rmse", "bic", "samples")},
+            "fit": {
+                **{k: fitted[k] for k in ("family", "params", "rmse", "bic", "samples",
+                                            "looRmse", "looMaxAbsError")},
+                "selectedBy": "bic",
+                "looBestFamily": min(
+                    fitted["candidates"], key=lambda c: c["looRmse"]
+                )["family"],
+            },
             "candidates": fitted["candidates"],
+            "droppedFrames": fitted["droppedFrames"],
+            "droppedFramesSource": drop_source,
+            "uniqueSamples": len(kept),
             # Samples are normalized 0..1 across the measured entrance; `from`
             # and `to` keep the absolute visible-height endpoints for playback.
             "samples": [
                 {
+                    "frame": int(s["frame"]),
                     "t": s["t"],
                     "value": round(
                         (s["fraction"] - fitted["from"]) / (fitted["to"] - fitted["from"]),
                         4,
                     ),
                 }
-                for s in data["samples"]
+                for s in kept
             ],
         }
         args.out.write_text(json.dumps(dna, indent=2) + "\n")
         plot_curve(data, OUT / "band-fit.png", fitted)
         best = fitted["family"]
         print(f"fit: {best} {fitted['params']} rmse={fitted['rmse']:.4f} "
-              f"bic={fitted['bic']:.1f} -> {args.out}")
+              f"loo={fitted['looRmse']:.4f} bic={fitted['bic']:.1f} -> {args.out}")
+        print(f"used {len(kept)}/{len(data['samples'])} samples; "
+              f"dropped {fitted['droppedFrames']} ({drop_source})")
         for cand in fitted["candidates"]:
-            print(f"  {cand['family']:16s} rmse={cand['rmse']:.4f} bic={cand['bic']:8.1f}")
+            print(f"  {cand['family']:16s} rmse={cand['rmse']:.4f} "
+                  f"loo={cand['looRmse']:.4f} bic={cand['bic']:8.1f}")
         return
 
     if args.cmd == "strip":

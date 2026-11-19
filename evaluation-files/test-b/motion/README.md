@@ -15,21 +15,31 @@ cut are not captured yet.
 Measured from `reference_videos_to_select/magazine edit, motion graphics.MP4`
 (1024×576, 18fps, 437 frames, 24.28s, AAC audio).
 
-`scan` decodes all 437 frames and diffs each against the previous one:
+`scan` decodes all 437 frames and diffs each against the previous one. The
+near-identical frames are **not** authored stop-motion: they sit on a fixed
+18-frame resampler lattice.
 
 | Property | Measured |
 |---|---|
-| Frame rate | 18fps native |
+| Frame rate | 18fps CFR (`r_frame_rate = avg_frame_rate = 18/1`) |
+| Duration | 24.2778s, 437 frames |
+| Near-duplicate threshold | 0.06 mean-abs diff |
+| Lattice window | f157–f301 |
+| Lattice slots / hits | 33 / 26 |
+| Missing lattice slots | 168, 175, 182, 215, 218, 222, 258 |
+| Repeat gaps | `4,3,4,7` per 18 frames (14 unique per 18) |
+| Phase spikes | `2,6,13,17` with counts 6/6/9/7 |
+| Static opening / tail | f2–f9 / f319–f364 |
 | Zero-diff transitions | 26 |
-| Hold fraction (consecutive diff < 0.5) | 0.328 |
-| Duplicate runs (1-based, second frame of pair) | 301; 325–326; 329–330; 333–334; 337–338; 340–347; 356–364 |
 | Shot-boundary candidates | 25 |
 
-The cadence is **irregular stop-motion**, not a uniform "on twos" grid, and the
-reference does **not** contain an independent eased card landing. Its cards sit
-on a physical spread; the motion is camera pans/pushes, hard cuts, band/line
+The earlier `holdFraction = 0.328` is an average over the static tail, the
+opening hold and the lattice. It is not a cadence statistic and is not used.
+
+The reference does **not** contain an independent eased card landing. Its cards
+sit on a physical spread; the motion is camera pans/pushes, hard cuts, band/line
 wipes and type reveals. The clean card-level entrance is the horizontal band
-reveal at **f274–f282** (15.22–15.56s).
+reveal at **f274–f282** (15.17–15.61s).
 
 ### The measured entrance
 
@@ -38,19 +48,21 @@ to 352px — 61.1% of frame height — and decelerates into the hold:
 
 | Sample | Frame | Time | Height | Fraction | DNA value |
 |---|---|---|---|---|---|
-| 0 | 274 | 15.22s | 9px | 0.0156 | 0.0000 |
-| 1 | 275 | 15.28s | 42px | 0.0729 | 0.0962 |
-| 2 | 276 | 15.33s | 42px | 0.0729 | 0.0962 |
-| 3 | 277 | 15.39s | 128px | 0.2222 | 0.3469 |
-| 4 | 278 | 15.44s | 269px | 0.4670 | 0.7580 |
-| 5 | 279 | 15.50s | 299px | 0.5191 | 0.8455 |
-| 6 | 280 | 15.56s | 318px | 0.5521 | 0.9009 |
-| 7 | 281 | 15.61s | 334px | 0.5799 | 0.9476 |
-| 8 | 282 | 15.67s | 352px | 0.6111 | 1.0000 |
+| 0 | 274 | 15.1667s | 9px | 0.0156 | 0.0000 |
+| 1 | 275 | 15.2222s | 42px | 0.0729 | 0.0962 |
+| — | 276 | 15.2778s | 42px | 0.0729 | dropped (near-duplicate of 275, diff 0.0011) |
+| 2 | 277 | 15.3333s | 128px | 0.2222 | 0.3469 |
+| 3 | 278 | 15.3889s | 269px | 0.4670 | 0.7580 |
+| 4 | 279 | 15.4444s | 299px | 0.5191 | 0.8455 |
+| 5 | 280 | 15.5000s | 318px | 0.5521 | 0.9009 |
+| 6 | 281 | 15.5556s | 334px | 0.5799 | 0.9476 |
+| 7 | 282 | 15.6111s | 352px | 0.6111 | 1.0000 |
 
 The DNA value column is normalized to the measured range (0 at f274, 1 at
-f282); playback maps it onto a card that starts at `from = 0.0255` (the 9px slit
-relative to the 352px final band), not at zero.
+f282); playback maps it onto a band that starts at `from = 0.0255` (the 9px slit
+relative to the 352px final band), not at zero. Frame 276 is one of the
+resampler-lattice slots; treating its repeated height as a hold is what produced
+the withdrawn stage-2 verdict.
 
 Frames 283–286 complete the wipe from 352px to the full 576px frame. That is the
 wipe **finishing**, not the card landing, so it is excluded from the entrance
@@ -60,49 +72,60 @@ rejected by the shape guard.
 
 ### The fit
 
-The fitter searches named easing families, a fixed `outBack`, a spring and a
-free cubic bezier, then ranks by BIC and rejects candidates whose curve is not
-monotonic (except `outBack`/`spring`, where overshoot is the shape).
+The fitter drops near-duplicate frames, searches named easing families, a
+**free** `outBack`, a **free** spring and a free cubic bezier, and reports both
+BIC and leave-one-out (LOO) error. LOO is the honest generalization number: with
+only 8 observations, the 4-parameter bezier fits the training points almost
+exactly but does not predict a held-out point much better than the spring.
 
 | Fit | Value |
 |---|---|
-| Family | cubic bezier |
-| Control points | `x1=0.7368, y1=0.2366, x2=0.0, y2=0.7419` |
-| RMSE on 9 samples | **0.0215** |
-| BIC | −60.3 |
-| Shape | monotonic; x(s) monotonic |
+| Family (by BIC) | cubic bezier |
+| Control points | `x1=0.8862, y1=0.6276, x2=0.0, y2=0.6769` |
+| Samples | 8 unique (frame 276 dropped) |
+| RMSE | **0.00653** |
+| BIC | −72.2 |
+| LOO RMSE / max | 0.0977 / 0.2742 |
+| Free spring | ζ=0.7259, ω=3.6905; RMSE 0.0600; LOO 0.0972 |
+| BIC runner-up | spring −40.9 |
+| Shape | monotonic; x(s) monotonic; lands on 1.0 without overshoot |
 | Profile | `smooth` |
-| Runners-up | easeInOutCubic 0.1057, linear 0.1368 |
+
+The spring has the marginally better LOO (0.0972 vs 0.0977) but its fitted end
+is 1.0154, so it overshoots the measured full band. The bezier is selected by
+BIC and is the only candidate that both fits and lands exactly on 1.0. The
+`fit` block records `selectedBy: "bic"` and `looBestFamily: "spring"` rather
+than hiding the disagreement.
 
 `selftest` feeds synthetic ground-truth curves through the same fitter before
 real data is trusted; all five families round-trip, and a curve with injected
-holds keeps its raw samples.
-
-The synthetic self-test is a gate, not a demo: run it before `fit` and fail the
-build if any known curve is misidentified.
+holds keeps its raw samples. It also asserts the timebase: frame 1 → 0.0000s,
+frame 274 → 15.1667s.
 
 ---
 
 ## Renderer mapping
 
-The DNA channel is **visible height**. The clip model has a `transform.crop`
-field but no keyframable crop, so a true slit reveal is not available on the
-timeline. The measured height curve drives **uniform `scale.x` and `scale.y`**
-instead. The band's center (y≈287) matches the frame center (288), so a centered
-scale reproduces the band's centerline; the silhouette is a growing card, not a
-full-width band. That difference is a renderer primitive still to add, not an
-animation value to tune.
+The DNA channel is **visible height**. The current render maps it to uniform
+`scale.x` and `scale.y` on a centered card. That is a height proxy, not the
+reference's full-width slit: the band's center (y≈287) matches the frame center
+(288), so the centerline is right, but the silhouette is a growing card.
+
+The renderer already has the primitive needed for the real shape: `Mask` on
+`Project.masks`, `Mask.keyframes`, and `MaskEngine.applyMask` are applied per
+clip by `VideoEngine` (`drawClipFrameToContext`). A rectangular mask spanning
+the frame with its height driven by the measured curve is the next step; it is
+not wired into this test yet.
 
 Playback (`packages/agent-runner/src/motion-dna.ts`):
 
-- `fittedCardKeyframes` samples the fitted bezier at the 9 measured source
-  instants and writes `hold` keyframes at exactly `i / 18` seconds. At 30fps
-  each source step spans 1.667 render frames; the held value changes on the
-  first render frame at or after the source boundary. This keeps the reference's
-  stop-motion cadence instead of smoothing it away.
-- `steppedCardKeyframes` plays the raw measured samples, one keyframe each. It
-  is exact by construction and is kept for verification; the fitted adapter is
-  the retimeable curve used for the render.
+- `fittedCardKeyframes` plays the fitted curve **continuously**. A bezier fit
+  becomes two keyframes with the fit's control points (`easing: "bezier"`,
+  `bezierHandles`), not one keyframe per source frame. Other families are baked
+  at the render frame rate. It does not reproduce the 18fps resampler lattice.
+- `steppedCardKeyframes` plays the raw observed samples, one keyframe each;
+  sample times are the measured times (including the gap left by frame 276). It
+  is kept for verification, not as the default path.
 - The first source sample is a 2.6% slit, not a closed frame, so the DNA starts
   at `from = 0.0255` (the measured 9px relative to the 352px final band) and
   ends at `to = 1.0`. The renderer does not invent a fully closed frame.
@@ -142,27 +165,30 @@ height, and scores the render **against the reference** and **against the DNA
 playback curve**. The second number separates playback error from the fit's own
 model error.
 
-| Measure | RMSE | Max | Mean |
-|---|---|---|---|
-| Render vs DNA playback | 0.0034 | 0.0052 | 0.0030 |
-| Render vs reference (end-to-end) | 0.0214 | 0.0431 | 0.0153 |
-| Fit model vs measured samples | 0.0215 | 0.0472 | — |
+The old verification table is **withdrawn** and retained only as history:
 
-The end-to-end error is the fit's residual, not a playback defect: the render
-reproduces the curve it was given within ~0.5%, and the largest end-to-end miss
-is the source's first hold (f275–276), which the parametric bezier passes
-through instead of flattening. The raw-sample adapter would reproduce that hold
-exactly; it is not the shipped path because it cannot be retimed.
+| Measure (old run) | RMSE | Max | Mean | Status |
+|---|---|---|---|---|
+| Render vs DNA playback (20 `hold` keyframes) | 0.0034 | 0.0052 | 0.0030 | withdrawn: reproduced the old 9-sample DNA |
+| Render vs reference (end-to-end) | 0.0214 | 0.0431 | 0.0153 | withdrawn: thresholds set after the fit error was known |
+| Fit model vs measured samples | 0.0215 | 0.0472 | — | superseded: 8 unique samples, RMSE 0.00653 |
+
+The old end-to-end comparison also failed at the duplicate plateau: the
+reference is flat at 275/276 (0.1193, 0.1193) while the render went
+0.0762 → 0.1563. That is why M6 is not a pass. A new render is required after
+the mask is wired; it must be judged on both height **and** silhouette.
 
 Artifacts (gitignored, in `out/`):
 
-- `motion-strip.png` — reference (top) vs render (bottom) at the 9 source
-  samples, labelled with normalized heights.
-- `motion-curves.png` — the two curves overlaid, per-sample error in the header.
+- `scan.json` — 437-frame diff series, near-duplicate list, lattice report,
+  corrected cut times.
+- `band.json` — per-frame band top/bottom/height for f274–282, with timebase.
+- `camera-identity.json` — frames 1–9 homography vs identity.
 - `band-strip.png` — the measured band with its detected top/bottom drawn on
   each source frame.
 - `band-fit.png` — measured samples vs the fitted bezier.
-- `roundtrip.json` — full per-sample report, including the DNA model column.
+- `motion-strip.png` / `motion-curves.png` / `roundtrip.json` — old render
+  artifacts, pending the masked re-run.
 
 ---
 
@@ -172,13 +198,17 @@ Artifacts (gitignored, in `out/`):
 venv=packages/python-engine/.venv/bin/python
 tool=evaluation-files/test-b/motion/analyze_reference.py
 
-# decode every frame, find holds and cut candidates
+# decode every frame, find near-dups, lattice and cut candidates
 $venv $tool scan --force
+
+# prove the camera is static before trusting any camera curve
+$venv $tool camera-identity --start 1 --end 9
 
 # measure the band on the 8-frame entrance
 $venv $tool band --start 274 --end 282
 
 # fitter self-test, then fit -> dna/band-reveal.json
+# (fit drops scan.json near-duplicates inside the band automatically)
 $venv $tool selftest
 $venv $tool fit
 
@@ -194,6 +224,12 @@ $venv $tool compare
 
 ## What was rejected
 
+- **The 275/276 "hold":** frame 276 is a near-duplicate on the 18-frame
+  resampler lattice (diff 0.0011), not an authored step. Treating it as cadence
+  is what overstated the old stage-2 result.
+- **The magazine profile's camera curve:** frames 1–9 are pixel-identical and a
+  homography is identity, but the profile reports translations up to
+  (−15.0,−19.0)px. Not used until the profile generator is fixed and re-run.
 - **High-diff burst 115–145 (6.39–8.06s):** a flash/zoom montage, not a clean
   entrance. Not usable as a card landing.
 - **Frames 283–286:** the wipe completing to full frame. Including them makes
@@ -205,10 +241,15 @@ $venv $tool compare
 
 ## Next
 
-1. Keyframable crop or rectangular mask for the true slit/shape reveal.
-2. Camera-move DNA from the stable 11.72–12.33s pull-back (linear today).
-3. Page wipes, speed ramps, audio, then the full cut.
-4. Public release still requires confirmed Curry rights and an owned music bed.
+1. **Curry burst rhythm from the real cut list** — the 9s cut is three 3s pages
+   concatenated, with three generic fades and no cuts from the measured burst.
+   Build one timeline with the actual cut rhythm before adding more motion.
+2. **Masked band reveal** — add a keyframed rectangular mask to the B2 motion
+   project, render it, and gate on silhouette + height against the reference
+   strip.
+3. Camera-move DNA, but only after the camera estimator passes an identity
+   test on a known-static range.
+4. Page wipes, speed ramps, audio, then the full cut.
 
 ## Copyright
 
