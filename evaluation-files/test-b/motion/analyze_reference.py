@@ -142,6 +142,10 @@ def scan(frames: Sequence[Path], meta: dict) -> dict:
             "mean": round(float(arr.mean()), 4),
             "max": round(float(arr.max()), 4),
         },
+        # Every consecutive-frame mean abs diff, in order. Index 0 is the diff
+        # between frames 1 and 2, so entry i belongs to 1-based frame i + 2.
+        "diffStartFrame": 2,
+        "perFrameDiff": diffs,
         "duplicateFrames": duplicates,
         "duplicateRuns": runs,
         "holdFraction": round(on_twos, 4),
