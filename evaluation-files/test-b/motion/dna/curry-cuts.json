@@ -21,7 +21,13 @@
   "mapping": {
     "formula": "targetSeconds = (sourceSeconds - windowStartSeconds) * contentSeconds / (windowEndSeconds - windowStartSeconds)",
     "frameFormula": "frame = round(targetSeconds * fps) + 1",
-    "note": "Compressed 16.3s of source rhythm into 8.6s; events closer than one target frame collapse."
+    "note": "Compressed 16.3s of source rhythm into 8.6s; events closer than one target frame collapse.",
+    "origin": "authored"
+  },
+  "provenance": {
+    "measured": "event instants and flash colours: direct scan of the reference (origin: measured on each event)",
+    "authored": "source->target time compression (mapping), act boundaries",
+    "inferred": "none in the cut list; every event has a sourceEventId pointing to its scan event"
   },
   "thresholds": {
     "flashReturnRatio": 0.5,
@@ -64,6 +70,8 @@
     {
       "id": "e00",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e00",
       "sourceFrames": [
         10
       ],
@@ -77,6 +85,8 @@
     {
       "id": "e01",
       "kind": "flash",
+      "origin": "measured",
+      "sourceEventId": "e01",
       "sourceFrames": [
         116
       ],
@@ -92,6 +102,8 @@
     {
       "id": "e02",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e02",
       "sourceFrames": [
         117
       ],
@@ -105,6 +117,8 @@
     {
       "id": "e03",
       "kind": "strobe",
+      "origin": "measured",
+      "sourceEventId": "e03",
       "sourceFrames": [
         131,
         132,
@@ -124,6 +138,8 @@
     {
       "id": "e04",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e04",
       "sourceFrames": [
         134
       ],
@@ -137,6 +153,8 @@
     {
       "id": "e05",
       "kind": "strobe",
+      "origin": "measured",
+      "sourceEventId": "e05",
       "sourceFrames": [
         142,
         143,
@@ -157,6 +175,8 @@
     {
       "id": "e06",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e06",
       "sourceFrames": [
         146
       ],
@@ -170,6 +190,8 @@
     {
       "id": "e07",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e07",
       "sourceFrames": [
         167
       ],
@@ -183,6 +205,8 @@
     {
       "id": "e08",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e08",
       "sourceFrames": [
         180
       ],
@@ -196,6 +220,8 @@
     {
       "id": "e09",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e09",
       "sourceFrames": [
         196
       ],
@@ -209,6 +235,8 @@
     {
       "id": "e10",
       "kind": "blank",
+      "origin": "measured",
+      "sourceEventId": "e10",
       "sourceFrames": [
         223,
         224
@@ -225,6 +253,8 @@
     {
       "id": "e11",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e11",
       "sourceFrames": [
         225
       ],
@@ -238,6 +268,8 @@
     {
       "id": "e12",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e12",
       "sourceFrames": [
         241
       ],
@@ -251,6 +283,8 @@
     {
       "id": "e13",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e13",
       "sourceFrames": [
         257
       ],
@@ -264,6 +298,8 @@
     {
       "id": "e14",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e14",
       "sourceFrames": [
         259
       ],
@@ -277,6 +313,8 @@
     {
       "id": "e15",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e15",
       "sourceFrames": [
         285
       ],
@@ -290,6 +328,8 @@
     {
       "id": "e16",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e16",
       "sourceFrames": [
         299
       ],
@@ -303,6 +343,8 @@
     {
       "id": "e18",
       "kind": "strobe",
+      "origin": "measured",
+      "sourceEventId": "e18",
       "sourceFrames": [
         302,
         303
@@ -320,6 +362,8 @@
     {
       "id": "e19",
       "kind": "cut",
+      "origin": "measured",
+      "sourceEventId": "e19",
       "sourceFrames": [
         304
       ],

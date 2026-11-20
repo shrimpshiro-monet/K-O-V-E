@@ -325,9 +325,29 @@ those frames, no concat and no page fades.
 
 Report: `evaluation-files/test-b/curry/out/cut/cut-report.json` (gitignored).
 
-**Not yet judged:** the masked silhouette of the B2 band reveal, camera push
-(11.72–12.33s is a stable but linear pull-back, not an entrance), page wipes,
-speed ramps, audio, and the parts of the full cut outside these 20 events.
+#### Burst gates (pre-registered, before burst render)
+
+The burst is frames f131–f145 (7.222–8.000s): two strobes (black-white-black at
+131–133, black-white-black-blank at 142–145) separated by a content cut at f134.
+pHash shows burst frames are mutually similar (2–14/64) — strobe/flicker, not
+distinct photos. Beat grid at 139.7 BPM: f134 (7.389s, −7ms) and f142
+(7.833s, +20ms) land on beats; f131 (−173ms) and f145 (+186ms) are half-beat
+off.
+
+| Gate | Check | Pre-registered threshold |
+|---|---|---|
+| B1 cut instants | Each burst cut/flash lands within ±1 ref frame (55.6ms) of measured source frame | pass/fail per event |
+| B2 shot durations | Per-shot duration distribution matches measured source spacing | within ±1 ref frame |
+| B3 distinct images | Burst uses black/white flashes + content, not N distinct photos | ≤3 distinct images |
+| B4 beat snap | Strobe end (f134) and second strobe start (f142) within ±50ms of nearest beat | ≤50ms |
+| B5 paired blind | Burst edit vs generic fade-up edit: raters identify reference at ≤60% accuracy | ≤60% |
+
+**Provenance:** every cut and keyframe carries `origin: measured|inferred|authored`
+and a `sourceEventId` referencing the scan event (e00–e19).
+
+**Timebase:** burst rendered at 18fps or 36fps (not 30fps) so a 1-frame ref shot
+(55.6ms) is not distorted into 1–2 frames.
+
 
 ---
 

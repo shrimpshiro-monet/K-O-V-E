@@ -426,15 +426,21 @@ def build_cut_dna(
             color for i, color in enumerate(event["flashColors"])
             if i == 0 or color != event["flashColors"][i - 1]
         ] if event["kind"] != "cut" else []
-        rows.append({
+        row = {
             "id": event["id"],
             "kind": event["kind"],
+            # Provenance: cut instants and flash colours are measured from the
+            # reference scan; only the source->target time compression is a
+            # mapping decision (recorded in `mapping` at the schema root).
+            "origin": "measured",
+            "sourceEventId": event["id"],
             "sourceFrames": event["eventFrames"],
             "sourceSeconds": event["startSeconds"],
             "targetFrame": frame,
             "targetSeconds": round((frame - 1) / fps, 4),
             "flashColors": colors,
-        })
+        }
+        rows.append(row)
 
     for i, row in enumerate(rows):
         end = rows[i + 1]["targetFrame"] if i + 1 < len(rows) else total + 1
@@ -484,6 +490,12 @@ def build_cut_dna(
             "formula": "targetSeconds = (sourceSeconds - windowStartSeconds) * contentSeconds / (windowEndSeconds - windowStartSeconds)",
             "frameFormula": "frame = round(targetSeconds * fps) + 1",
             "note": "Compressed 16.3s of source rhythm into 8.6s; events closer than one target frame collapse.",
+            "origin": "authored",
+        },
+        "provenance": {
+            "measured": "event instants and flash colours: direct scan of the reference (origin: measured on each event)",
+            "authored": "source->target time compression (mapping), act boundaries",
+            "inferred": "none in the cut list; every event has a sourceEventId pointing to its scan event",
         },
         "thresholds": {
             "flashReturnRatio": FLASH_RETURN_RATIO,
