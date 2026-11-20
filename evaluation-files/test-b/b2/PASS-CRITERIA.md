@@ -304,8 +304,27 @@ Evidence: `evaluation-files/test-b/motion/out/camera-identity.json`.
 15.1667s. All analyzer outputs now carry a `timebase` block, and the fitter
 self-test asserts both conversions.
 
-**Not yet judged:** camera push (11.72–12.33s is a stable but linear pull-back,
-not an entrance), page wipes, speed ramps, audio, full cut.
+### Stage 2.5 — Curry cut rhythm (measured, 2026-11-20)
+
+The 25 diff peaks are reclassified into 20 events: 15 cuts, 3 strobes, 1 flash,
+1 white blank (`classify_cut_events`). The DNA is
+`evaluation-files/test-b/motion/dna/curry-cuts.json`; one 9s project is cut on
+those frames, no concat and no page fades.
+
+| Gate | Measured | Verdict |
+|---|---|---|
+| C1 measured list | 20 events; 19 realised at 30fps, 1 dropped (f300 collapses) | pass |
+| C2 acts | curry f1–94, thirty f95–189, four f190–270 | pass |
+| C3 hard edits | YDIF 52–101 at all 14 cut frames; next frame < 12 | pass |
+| C4 burst | 3.10–3.98s: 10 picture changes (11.36/s) at frames 94,95,107–110,117–120 | pass |
+| C5 flashes | 11 frames; YAVG matches measured black/white/dark per frame | pass |
+| C6 no hidden edits | no YDIF ≥ 25 outside an event frame | pass |
+
+Report: `evaluation-files/test-b/curry/out/cut/cut-report.json` (gitignored).
+
+**Not yet judged:** the masked silhouette of the B2 band reveal, camera push
+(11.72–12.33s is a stable but linear pull-back, not an entrance), page wipes,
+speed ramps, audio, and the parts of the full cut outside these 20 events.
 
 ---
 

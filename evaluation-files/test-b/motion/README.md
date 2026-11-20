@@ -32,6 +32,21 @@ near-identical frames are **not** authored stop-motion: they sit on a fixed
 | Static opening / tail | f2–f9 / f319–f364 |
 | Zero-diff transitions | 26 |
 | Shot-boundary candidates | 25 |
+| Classified events | 20 (15 cuts, 3 strobes, 1 flash, 1 blank) |
+| Event rate in the burst | 10 picture changes in 0.87s |
+
+Mean-abs diff alone cannot tell a hard cut from a one-frame flash. `scan` now
+classifies every candidate with two tests:
+
+- **Return ratio** — compare the incoming change `f-1 → f` with the return
+  change `f-1 → next`, where `next` skips resampler duplicates. A cut persists
+  (ratio ≈ 1); a flash returns (ratio < 0.5).
+- **Blank frame** — a frame with luma std < 15 is a solid interstitial.
+
+Runs of consecutive flash candidates become one strobe event, with the colour
+of each frame reported from its measured mean luma (≥160 white, ≤50 black, else
+dark). This reclassifies the old "25 cuts": f223/f224 are a white blank card,
+f144/f145 belong to the 142–145 strobe, and f300 collapses at 30fps.
 
 The earlier `holdFraction = 0.328` is an average over the static tail, the
 opening hold and the lattice. It is not a cadence statistic and is not used.
@@ -165,6 +180,30 @@ height, and scores the render **against the reference** and **against the DNA
 playback curve**. The second number separates playback error from the fit's own
 model error.
 
+### Curry cut
+
+`scan --dna` ports the classified events onto the Curry project's 30fps grid
+and writes `dna/curry-cuts.json`:
+
+```sh
+$venv $python scan --dna evaluation-files/test-b/motion/dna/curry-cuts.json
+KOVE_TEST_B2_CURRY=1 pnpm --filter @kove-advanced/agent-runner test:run \
+  src/test-b2-curry.tmp.test.ts
+```
+
+The test builds one 9s project from the DNA — three acts on shared tracks, hard
+cuts on the measured frames, solid flash clips on a track above the type — and
+measures its own render with ffmpeg `signalstats`. Current pass:
+
+| Gate | Measured |
+|---|---|
+| Acts | curry f1–94, thirty f95–189, four f190–270 |
+| Realised cuts | 14 of 15; f300 dropped (collapses under 30fps) |
+| Hard edits | YDIF 52–101 at every cut, <12 on the following frame |
+| Burst 3.10–3.98s | 10 picture changes (11.36/s) |
+| Flashes | 11 frames, measured white/black/dark |
+| Unplanned edits | none (no YDIF spike outside an event frame) |
+
 The old verification table is **withdrawn** and retained only as history:
 
 | Measure (old run) | RMSE | Max | Mean | Status |
@@ -181,7 +220,7 @@ the mask is wired; it must be judged on both height **and** silhouette.
 Artifacts (gitignored, in `out/`):
 
 - `scan.json` — 437-frame diff series, near-duplicate list, lattice report,
-  corrected cut times.
+  classified cut/flash events and cut rhythm.
 - `band.json` — per-frame band top/bottom/height for f274–282, with timebase.
 - `camera-identity.json` — frames 1–9 homography vs identity.
 - `band-strip.png` — the measured band with its detected top/bottom drawn on
@@ -198,7 +237,7 @@ Artifacts (gitignored, in `out/`):
 venv=packages/python-engine/.venv/bin/python
 tool=evaluation-files/test-b/motion/analyze_reference.py
 
-# decode every frame, find near-dups, lattice and cut candidates
+# decode every frame, find near-dups, lattice and classified cut events
 $venv $tool scan --force
 
 # prove the camera is static before trusting any camera curve
@@ -241,15 +280,12 @@ $venv $tool compare
 
 ## Next
 
-1. **Curry burst rhythm from the real cut list** — the 9s cut is three 3s pages
-   concatenated, with three generic fades and no cuts from the measured burst.
-   Build one timeline with the actual cut rhythm before adding more motion.
-2. **Masked band reveal** — add a keyframed rectangular mask to the B2 motion
-   project, render it, and gate on silhouette + height against the reference
-   strip.
-3. Camera-move DNA, but only after the camera estimator passes an identity
+1. **Masked band reveal** — add a keyframed rectangular mask on the card/page
+   layer to the B2 motion project, render it, and gate on silhouette + height
+   against the reference strip.
+2. Camera-move DNA, but only after the camera estimator passes an identity
    test on a known-static range.
-4. Page wipes, speed ramps, audio, then the full cut.
+3. Page wipes, speed ramps, audio, then the full cut.
 
 ## Copyright
 

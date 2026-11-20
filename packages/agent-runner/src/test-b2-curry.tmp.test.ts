@@ -1,43 +1,44 @@
 /**
- * B2 CURRY — the general magazine spread, run as a three-page scrapbook.
+ * B2 CURRY — one 9s timeline cut to the measured reference rhythm.
  *
- * Stage 1.5 proved `spreadLayout()` is a design function with stand-in footage.
- * This test swaps in the user's Curry batch and renders a 9s cut: three 3s
- * pages, three palettes, six photos and two real video highlights. Nothing in
- * `spread-layout.ts` changes. Only content, palette and grid parameters differ
- * between pages — there are no per-scene coordinates or branches.
+ * The reference's 25 diff peaks were reclassified (return-ratio + blank-frame
+ * tests) into 20 events: 15 hard cuts, 3 strobes, 1 flash, 1 blank. That list
+ * is serialised to `evaluation-files/test-b/motion/dna/curry-cuts.json` with
+ * each event quantised onto this project's 30fps grid. This test builds ONE
+ * project from that list — no ffmpeg concat, no page fades:
  *
- *   page 1  CURRY  cream / navy / gold   celebration · short clip · trophies
- *   page 2  30     navy / cream / navy   shooting · game clip · award
- *   page 3  FOUR   sand / deep navy      jersey · trophies · award
+ *   act curry  f  1.. 94   page one   (3.13s hold, enters on the first cut)
+ *   act thirty f 95..189   page two   (opens on the measured cut at 3.13s)
+ *   act four   f190..270   page three (opens on the measured cut at 6.30s)
  *
- * Both video cards are pre-cropped 3:4 assets played through the same
- * `imageClip()` path as the stills; the compositor's SSIM/motion gate still
- * applies. The pages are exported separately and concatenated, so every cut
- * is a real hard edit and every page keeps the full 3s animation.
+ * Inside an act the measured cuts switch the picture between the composed
+ * page and a full-bleed insert, and the measured strobes/flashes paint solid
+ * frames above everything. Every shot is a clip with a hard in/out; the only
+ * timing that is authored here is which page/insert each shot opens on.
+ *
+ * The render is then measured from its own pixels with ffmpeg `signalstats`:
+ * YDIF at every measured cut frame (hard-edit proof), YAVG on every flash
+ * frame (colour), and the number of visual changes inside the burst window.
  *
  * Run:
  *   KOVE_TEST_B2_CURRY=1 pnpm --filter @kove-advanced/agent-runner test:run \
  *     src/test-b2-curry.tmp.test.ts
  */
 import { execFile } from "node:child_process";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import type { Project, MediaItem } from "@kove-advanced/core/types/project";
-import type { Track } from "@kove-advanced/core/types/timeline";
+import type { Clip, Track } from "@kove-advanced/core/types/timeline";
 import { createMirrorSnapshot, MirrorCompositor } from "./mirror-compositor";
 import { createEmptyProject, saveProjectFile } from "./project-io";
 import {
-  DEFAULT_SPREAD_GRID,
   spreadLayout,
   spreadTrackList,
   type SpreadAsset,
-  type SpreadGrid,
-  type SpreadLayout,
+  type SpreadLayers,
   type SpreadMedia,
-  type SpreadMotion,
   type SpreadPalette,
 } from "./spread-layout";
 
@@ -46,13 +47,71 @@ const execFileAsync = promisify(execFile);
 const WIDTH = 1024;
 const HEIGHT = 576;
 const FPS = 30;
-const DURATION = 3;
-/** A proper name has to read in full; the reference's heavy edge crop does not. */
-const HEADLINE_BLEED = 0.86;
 const CURRY = resolve("../../evaluation-files/test-b/curry");
 const PHOTOS = resolve(CURRY, "photos");
-const OUT = resolve(CURRY, "out");
+const DNA_FILE = resolve("../../evaluation-files/test-b/motion/dna/curry-cuts.json");
+const OUT = resolve(CURRY, "out", "cut");
 const RUN = process.env.KOVE_TEST_B2_CURRY === "1";
+
+/** Front-most first: flash paints over inserts, inserts over the spread. */
+const TRACKS = {
+  flash: "curry-flash",
+  insert: "curry-insert",
+} as const;
+
+// ---------------------------------------------------------------- cut dna
+
+type FlashColor = "white" | "black" | "dark";
+
+interface CutEvent {
+  readonly id: string;
+  readonly kind: "cut" | "flash" | "strobe" | "blank";
+  readonly sourceFrames: readonly number[];
+  readonly sourceSeconds: number;
+  readonly targetFrame: number;
+  readonly targetSeconds: number;
+  readonly flashColors: readonly FlashColor[];
+  readonly framesUntilNext: number;
+  readonly durationMs: number;
+}
+
+interface CutDna {
+  readonly schema: string;
+  readonly source: {
+    readonly file: string;
+    readonly fps: number;
+    readonly windowStartFrame: number;
+    readonly windowEndFrame: number;
+  };
+  readonly target: {
+    readonly width: number;
+    readonly height: number;
+    readonly fps: number;
+    readonly frames: number;
+    readonly durationSeconds: number;
+  };
+  readonly counts: {
+    readonly sourceEvents: number;
+    readonly realizedEvents: number;
+    readonly cuts: number;
+    readonly flashes: number;
+    readonly dropped: number;
+  };
+  readonly acts: readonly {
+    readonly id: ActId;
+    readonly startFrame: number;
+    readonly endFrame: number;
+    readonly startSeconds: number;
+    readonly endSeconds: number;
+    readonly opensOnCut: string;
+  }[];
+  readonly events: readonly CutEvent[];
+  readonly droppedEvents: readonly { readonly id: string; readonly reason: string }[];
+}
+
+async function loadDna(): Promise<CutDna> {
+  return JSON.parse(await readFile(DNA_FILE, "utf8")) as CutDna;
+}
 
 // ---------------------------------------------------------------- assets
 
@@ -99,11 +158,19 @@ const CARD_LONG_VIDEO = asset("card-long", "card-5.mp4", 480, 640, "video");
 const CARD_AWARD = asset("card-award", "card-6.jpg", 480, 640);
 const CARD_JERSEY = asset("card-jersey", "card-7.jpg", 480, 640);
 
-// ---------------------------------------------------------------- scenes
+const FLASH_HEX: Record<FlashColor, string> = {
+  white: "0xffffff",
+  black: "0x000000",
+  // Mid-grey: the reference's "dark" flashes measure luma 50..160, not black.
+  dark: "0x4a4a4a",
+};
 
-interface SceneSpec {
-  readonly id: string;
-  readonly label: string;
+// ---------------------------------------------------------------- acts
+
+type ActId = "curry" | "thirty" | "four";
+
+interface ActSpec {
+  readonly id: ActId;
   readonly page: Asset;
   readonly column: Asset;
   readonly accent: Asset;
@@ -112,14 +179,11 @@ interface SceneSpec {
   readonly palette: SpreadPalette;
   readonly headline: string;
   readonly body: string;
-  readonly motion: SpreadMotion;
-  readonly grid?: Partial<SpreadGrid>;
 }
 
-const SCENES: readonly SceneSpec[] = [
+const ACTS: readonly ActSpec[] = [
   {
     id: "curry",
-    label: "CURRY — cream / navy / gold · celebration · short clip · trophies",
     page: PAGE_CREAM,
     column: COLUMN_NAVY,
     accent: ACCENT_JERSEY,
@@ -131,21 +195,9 @@ const SCENES: readonly SceneSpec[] = [
       "Stephen Curry never arrives at the moment; he builds toward it. The warm-up is a ritual, " +
       "the shot is a decision, the celebration is the release. Four championships, two MVPs, one " +
       "motion, repeated until it looks effortless.",
-    motion: {
-      duration: DURATION,
-      cardStagger: 0.16,
-      cardRise: 26,
-      cardFadeSeconds: 0.5,
-      bodyDelay: 0.45,
-      headlineDelay: 0.28,
-      textRise: 18,
-      drift: 7,
-    },
-    grid: { headlineBleed: HEADLINE_BLEED },
   },
   {
     id: "thirty",
-    label: "30 — navy / cream · shooting · game clip · award",
     page: PAGE_NAVY,
     column: COLUMN_CREAM,
     accent: ACCENT_CELEBRATION,
@@ -156,20 +208,9 @@ const SCENES: readonly SceneSpec[] = [
     body:
       "Thirty is the number on the back, not the limit of the range. He shoots from the logo, " +
       "runs the floor, and makes the impossible look like repetition. The work is the story.",
-    motion: {
-      duration: DURATION,
-      cardStagger: 0.2,
-      cardRise: 34,
-      cardFadeSeconds: 0.55,
-      bodyDelay: 0.18,
-      headlineDelay: 0.06,
-      textRise: 24,
-      drift: 9,
-    },
   },
   {
     id: "four",
-    label: "FOUR — sand / deep navy · jersey · trophies · award",
     page: PAGE_SAND,
     column: COLUMN_DEEP,
     accent: ACCENT_SHOOTING,
@@ -180,21 +221,44 @@ const SCENES: readonly SceneSpec[] = [
     body:
       "Four championships. Two MVPs. One motion. The celebration changes; the work does not. " +
       "The number stays on the back, and the standard stays in the room. The room is the same.",
-    motion: {
-      duration: DURATION,
-      cardStagger: 0.12,
-      cardRise: 20,
-      cardFadeSeconds: 0.45,
-      bodyDelay: 0.5,
-      headlineDelay: 0.35,
-      textRise: 14,
-      drift: 5,
-    },
-    grid: { headlineBleed: HEADLINE_BLEED },
   },
 ];
 
+/**
+ * Which picture each measured cut opens on. Pages are the three acts; inserts
+ * are full-bleed photos from the same batch. Every cut therefore lands on a
+ * different picture than the frame before it.
+ */
+const SHOT_PLAN: Record<string, { kind: "page"; act: ActId } | { kind: "insert"; mediaId: string }> = {
+  e00: { kind: "page", act: "curry" },
+  e02: { kind: "page", act: "thirty" },
+  e04: { kind: "insert", mediaId: CARD_CELEBRATION.mediaId },
+  e06: { kind: "page", act: "thirty" },
+  e07: { kind: "insert", mediaId: CARD_SHOOTING.mediaId },
+  e08: { kind: "page", act: "thirty" },
+  e09: { kind: "insert", mediaId: CARD_AWARD.mediaId },
+  e11: { kind: "page", act: "four" },
+  e12: { kind: "insert", mediaId: CARD_JERSEY.mediaId },
+  e13: { kind: "page", act: "four" },
+  e14: { kind: "insert", mediaId: CARD_TROPHIES.mediaId },
+  e15: { kind: "page", act: "four" },
+  e16: { kind: "insert", mediaId: CARD_LONG_VIDEO.mediaId },
+  e19: { kind: "page", act: "four" },
+};
+
 // ---------------------------------------------------------------- project
+
+function time(frame: number): number {
+  return (frame - 1) / FPS;
+}
+
+/** Inclusive frame range -> clip window. Boundaries are computed from absolute
+ *  frame times so that a clip's end is bit-identical to the next clip's start;
+ *  start + frameCount accumulates float error and bleeds one frame. */
+function span(startFrame: number, endFrame: number): { startTime: number; duration: number } {
+  const startTime = time(startFrame);
+  return { startTime, duration: time(endFrame + 1) - startTime };
+}
 
 function mediaItem(def: Asset): MediaItem {
   const isVideo = def.type === "video";
@@ -222,13 +286,11 @@ function mediaItem(def: Asset): MediaItem {
   };
 }
 
-interface BuiltScene {
-  readonly project: Project;
-  readonly mediaPaths: Record<string, string>;
-  readonly layout: SpreadLayout;
+function track(id: string, type: Track["type"], name: string): Track {
+  return { id, type, name, clips: [], transitions: [], locked: false, hidden: false, muted: false, solo: false };
 }
 
-function buildScene(spec: SceneSpec): BuiltScene {
+function buildAct(spec: ActSpec, duration: number): SpreadLayers {
   const media: SpreadMedia = {
     page: spec.page,
     column: spec.column,
@@ -236,211 +298,426 @@ function buildScene(spec: SceneSpec): BuiltScene {
     avatar: spec.avatar,
     cards: spec.cards,
   };
-  const layers = spreadLayout({
+  return spreadLayout({
     width: WIDTH,
     height: HEIGHT,
-    duration: DURATION,
+    duration,
     palette: spec.palette,
     fonts: { display: "Anton", body: "Courier Prime" },
     content: { headline: spec.headline, body: spec.body },
     media,
-    motion: spec.motion,
-    grid: spec.grid,
+    // No motion: the page is composed and held, so a shot change is a hard cut
+    // rather than a replayed entrance fade.
+    motion: undefined,
+    grid: { headlineBleed: 0.86 },
   });
+}
 
-  const tracks: Track[] = spreadTrackList();
-  const byId = new Map(tracks.map((item) => [item.id, item]));
-  for (const clip of layers.clips) {
-    const owner = byId.get(clip.trackId);
-    if (!owner) throw new Error(`spread clip ${clip.id} has unknown track ${clip.trackId}`);
-    owner.clips.push(clip);
+function retime(clip: Clip, prefix: string, startTime: number, duration: number): Clip {
+  return {
+    ...clip,
+    id: `${prefix}-${clip.id}`,
+    startTime,
+    duration,
+    outPoint: Math.min(duration, clip.outPoint || duration),
+    keyframes: clip.keyframes.map((kf) => ({ ...kf, id: `${prefix}-${kf.id}` })),
+  };
+}
+
+function fullBleed(def: Asset, id: string, trackId: string, startTime: number, duration: number): Clip {
+  return {
+    id,
+    mediaId: def.mediaId,
+    trackId,
+    startTime,
+    duration,
+    inPoint: 0,
+    outPoint: Math.min(duration, def.duration),
+    effects: [],
+    audioEffects: [],
+    transform: {
+      position: { x: 0, y: 0 },
+      scale: { x: 1, y: 1 },
+      rotation: 0,
+      anchor: { x: 0.5, y: 0.5 },
+      opacity: 1,
+      fitMode: "cover",
+    },
+    volume: 0,
+    keyframes: [],
+  };
+}
+
+interface BuiltCut {
+  readonly project: Project;
+  readonly mediaPaths: Record<string, string>;
+  readonly cuts: readonly CutEvent[];
+  readonly shots: readonly {
+    readonly event: string;
+    readonly startFrame: number;
+    readonly endFrame: number;
+    readonly content: string;
+  }[];
+  readonly flashes: readonly { readonly event: string; readonly frame: number; readonly color: FlashColor }[];
+}
+
+function buildCut(dna: CutDna): BuiltCut {
+  const totalFrames = dna.target.frames;
+  const duration = totalFrames / FPS;
+  const tracks: Track[] = [
+    track(TRACKS.flash, "video", "Flash"),
+    track(TRACKS.insert, "video", "Inserts"),
+    ...spreadTrackList(),
+  ];
+  const byTrack = new Map(tracks.map((item) => [item.id, item]));
+
+  const layers = new Map<ActId, SpreadLayers>(ACTS.map((spec) => [spec.id, buildAct(spec, duration)]));
+
+  const cuts = dna.events.filter((event) => event.kind === "cut");
+  const shots: BuiltCut["shots"][number][] = [];
+  const flashes: BuiltCut["flashes"][number][] = [];
+  const textClips: SpreadLayers["textClips"][number][] = [];
+
+  for (const [index, cut] of cuts.entries()) {
+    const plan = SHOT_PLAN[cut.id];
+    if (!plan) throw new Error(`no shot plan for measured cut ${cut.id}`);
+    const startFrame = cut.targetFrame;
+    const endFrame = index + 1 < cuts.length ? cuts[index + 1]!.targetFrame - 1 : totalFrames;
+    const { startTime, duration: shotDuration } = span(startFrame, endFrame);
+    const prefix = `${cut.id}-${startFrame}`;
+
+    if (plan.kind === "page") {
+      const act = layers.get(plan.act);
+      if (!act) throw new Error(`unknown act ${plan.act}`);
+      for (const clip of act.clips) {
+        byTrack.get(clip.trackId)!.clips.push(retime(clip, prefix, startTime, shotDuration));
+      }
+      // The page carries its own type; text clips are retimed with it.
+      textClips.push(
+        ...act.textClips.map((clip) => ({
+          ...clip,
+          id: `${prefix}-${clip.id}`,
+          startTime,
+          duration: shotDuration,
+          keyframes: clip.keyframes.map((kf) => ({ ...kf, id: `${prefix}-${kf.id}` })),
+        })),
+      );
+    } else {
+      const def = ALL_ASSETS.find((item) => item.mediaId === plan.mediaId);
+      if (!def) throw new Error(`unknown insert ${plan.mediaId}`);
+      byTrack.get(TRACKS.insert)!.clips.push(
+        fullBleed(def, `${prefix}-insert`, TRACKS.insert, startTime, shotDuration),
+      );
+    }
+    shots.push({ event: cut.id, startFrame, endFrame, content: plan.kind === "page" ? `page:${plan.act}` : `insert:${plan.mediaId}` });
   }
 
-  const assets: readonly Asset[] = [
-    spec.page,
-    spec.column,
-    spec.accent,
-    spec.avatar,
-    ...spec.cards,
-  ];
+  for (const event of dna.events) {
+    if (event.kind === "cut") continue;
+    const colors = event.flashColors.length > 0 ? event.flashColors : (["black"] as const);
+    for (let i = 0; i < event.framesUntilNext; i += 1) {
+      const frame = event.targetFrame + i;
+      const color = colors[Math.floor((i * colors.length) / event.framesUntilNext)]!;
+      const def = FLASH_ASSETS[color];
+      const window = span(frame, frame);
+      byTrack.get(TRACKS.flash)!.clips.push({
+        ...fullBleed(def, `flash-${event.id}-${frame}`, TRACKS.flash, window.startTime, window.duration),
+        transform: {
+          position: { x: 0, y: 0 },
+          scale: { x: 1, y: 1 },
+          rotation: 0,
+          anchor: { x: 0.5, y: 0.5 },
+          opacity: 1,
+          fitMode: "stretch",
+        },
+      });
+      flashes.push({ event: event.id, frame, color });
+    }
+  }
+
+  const usedMedia = new Set<string>([
+    ...tracks.flatMap((item) => item.clips.map((clip) => clip.mediaId)),
+    ...flashes.map((flash) => FLASH_ASSETS[flash.color].mediaId),
+  ]);
+  const assets = ALL_ASSETS.filter((item) => usedMedia.has(item.mediaId));
   const project: Project = {
-    ...createEmptyProject(`B2 Curry — ${spec.id}`, {
-      width: WIDTH,
-      height: HEIGHT,
-      frameRate: FPS,
-    }),
-    mediaLibrary: { items: assets.map(mediaItem) },
-    timeline: { tracks, subtitles: [], duration: DURATION, markers: [] },
-    textClips: [...layers.textClips],
+    ...createEmptyProject("B2 Curry — measured cut", { width: WIDTH, height: HEIGHT, frameRate: FPS }),
+    mediaLibrary: { items: [...assets, ...Object.values(FLASH_ASSETS)].map(mediaItem) },
+    timeline: { tracks, subtitles: [], duration, markers: [] },
+    textClips: [...textClips],
   };
   return {
     project,
-    mediaPaths: Object.fromEntries(assets.map((item) => [item.mediaId, item.file])),
-    layout: layers.layout,
+    mediaPaths: Object.fromEntries([...assets, ...Object.values(FLASH_ASSETS)].map((item) => [item.mediaId, item.file])),
+    cuts,
+    shots,
+    flashes,
   };
 }
 
-// ---------------------------------------------------------------- checks
+// ---------------------------------------------------------------- flash media
 
-function expectWithin(actual: number, expected: number, tolerance: number, label: string): void {
-  expect(Math.abs(actual - expected), `${label}: ${actual} vs ${expected}`).toBeLessThanOrEqual(tolerance);
+const FLASH_ASSETS: Record<FlashColor, Asset> = {
+  white: asset("flash-white", "flash-white.png", 64, 64),
+  black: asset("flash-black", "flash-black.png", 64, 64),
+  dark: asset("flash-dark", "flash-dark.png", 64, 64),
+};
+
+const ALL_ASSETS: readonly Asset[] = [
+  PAGE_CREAM,
+  COLUMN_NAVY,
+  PAGE_NAVY,
+  COLUMN_CREAM,
+  PAGE_SAND,
+  COLUMN_DEEP,
+  ACCENT_JERSEY,
+  ACCENT_CELEBRATION,
+  ACCENT_SHOOTING,
+  AVATAR,
+  CARD_CELEBRATION,
+  CARD_SHORT_VIDEO,
+  CARD_TROPHIES,
+  CARD_SHOOTING,
+  CARD_LONG_VIDEO,
+  CARD_AWARD,
+  CARD_JERSEY,
+];
+
+async function writeFlashCards(): Promise<void> {
+  for (const [color, hex] of Object.entries(FLASH_HEX) as [FlashColor, string][]) {
+    const path = FLASH_ASSETS[color].file;
+    await rm(path, { force: true });
+    await execFileAsync("ffmpeg", [
+      "-y", "-f", "lavfi", "-i", `color=c=${hex}:s=64x64`, "-frames:v", "1", path, "-loglevel", "error",
+    ]);
+  }
 }
 
-function checkScene(spec: SceneSpec, built: BuiltScene): void {
-  const L = built.layout;
-  const G = DEFAULT_SPREAD_GRID;
-  expect(L.cards, spec.id).toHaveLength(3);
-  expect(L.cards.map((card) => card.mediaId)).toEqual(spec.cards.map((card) => card.mediaId));
+// ---------------------------------------------------------------- measure
 
-  // Shared grid: equal widths, one baseline, equal gutters, 3:4 cards.
-  const card0 = L.cards[0]!;
-  for (const [i, card] of L.cards.entries()) {
-    expectWithin(card.w, card0.w, 0.01, `${spec.id} card ${i} width`);
-    expectWithin(card.y + card.h, card0.y + card0.h, 0.01, `${spec.id} card ${i} baseline`);
-    expectWithin(card.w / card.h, G.cardAspect, 0.001, `${spec.id} card ${i} aspect`);
-    if (i > 0) {
-      const prev = L.cards[i - 1]!;
-      expectWithin(card.x - (prev.x + prev.w), G.gutter * WIDTH, 0.01, `${spec.id} gutter ${i - 1}->${i}`);
+interface FrameStat {
+  /** 1-based timeline frame. */
+  readonly frame: number;
+  readonly yavg: number;
+  readonly ydif: number;
+}
+
+async function frameStats(mp4: string): Promise<FrameStat[]> {
+  const { stdout } = await execFileAsync(
+    "ffmpeg",
+    ["-hide_banner", "-i", mp4, "-vf", "signalstats,metadata=print:file=-", "-f", "null", "-"],
+    { maxBuffer: 32_000_000 },
+  );
+  const stats: FrameStat[] = [];
+  let frame = -1;
+  let yavg = 0;
+  let ydif = 0;
+  const flush = (): void => {
+    if (frame >= 0) stats.push({ frame: frame + 1, yavg, ydif });
+  };
+  for (const line of stdout.split("\n")) {
+    const frameMatch = /^frame:(\d+)/.exec(line);
+    if (frameMatch) {
+      flush();
+      frame = Number(frameMatch[1]);
+      yavg = 0;
+      ydif = 0;
+      continue;
     }
+    const yavgMatch = /signalstats\.YAVG=([\d.]+)/.exec(line);
+    if (yavgMatch) yavg = Number(yavgMatch[1]);
+    const ydifMatch = /signalstats\.YDIF=([\d.]+)/.exec(line);
+    if (ydifMatch) ydif = Number(ydifMatch[1]);
   }
-  expect(card0.x).toBeGreaterThanOrEqual(G.marginX * WIDTH - 0.5);
-  expect(L.cards[2]!.x + card0.w).toBeLessThanOrEqual(L.column.x - G.accentGap * WIDTH + 0.5);
-
-  // Row centred in the band left by the copy.
-  const bandTop = L.body.y + L.body.h + G.cardGapLeadings * L.bodyLeadingPx;
-  const bandBottom = HEIGHT - G.marginBottom * HEIGHT;
-  expectWithin(card0.y - bandTop, bandBottom - (card0.y + card0.h), 0.5, `${spec.id} card row slack`);
-
-  // Type + copy live on the grid.
-  expect(L.bodyLines.length).toBeGreaterThan(3);
-  expect(L.bodyLines.length).toBeLessThanOrEqual(G.maxBodyLines);
-  expect(L.avatar.x + L.avatar.w).toBeLessThan(L.body.x);
-  expect(L.body.y + L.body.h).toBeLessThanOrEqual(card0.y + 0.5);
-  expect(L.headline.capHeight).toBeGreaterThanOrEqual(L.bodySize * 6);
-
-  // A headline either fills the column's width (long word) or the band's
-  // height (short word like "30"). Both are grid outcomes, not branches.
-  const bleed = spec.grid?.headlineBleed ?? G.headlineBleed;
-  const bandH = HEIGHT - L.accentPhoto.h;
-  const widthFills = L.headline.rect.w >= L.column.w * Math.min(0.85, bleed) * 0.9;
-  const heightFills = L.headline.rect.h >= bandH * 0.85;
-  expect(widthFills || heightFills, `${spec.id} headline fills column or band`).toBe(true);
-  expect(L.headline.rect.x).toBeGreaterThanOrEqual(L.column.x - 0.5);
-  expect(L.headline.rect.w).toBeLessThanOrEqual(L.column.w * (bleed + 0.01));
-  expect(L.headline.rect.h).toBeLessThanOrEqual(bandH + 0.5);
-  expect(L.headline.rect.x + L.headline.rect.w).toBeLessThanOrEqual(WIDTH - 4);
-  expect(L.headline.rect.y).toBeGreaterThanOrEqual(L.accentPhoto.y + L.accentPhoto.h - 0.5);
-
-  // Any video card is a real clip: 3s, muted, in the card track.
-  const clips = built.project.timeline.tracks.flatMap((track) => track.clips);
-  for (const card of spec.cards.filter((item) => item.type === "video")) {
-    const video = clips.find((clip) => clip.mediaId === card.mediaId);
-    expect(video, `${spec.id} video clip ${card.mediaId}`).toBeDefined();
-    expect(video!.trackId).toBe("spread-cards");
-    expect(video!.inPoint).toBe(0);
-    expect(video!.outPoint).toBe(DURATION);
-    expect(video!.volume).toBe(0);
-  }
-  expect(clips).toHaveLength(7);
-  expect(built.project.textClips).toHaveLength(2);
-
-  // Everything on canvas.
-  for (const rect of [L.page, L.column, L.accentPhoto, L.avatar, L.body, ...L.cards]) {
-    expect(rect.x).toBeGreaterThanOrEqual(-0.5);
-    expect(rect.y).toBeGreaterThanOrEqual(-0.5);
-    expect(rect.x + rect.w).toBeLessThanOrEqual(WIDTH + 0.5);
-    expect(rect.y + rect.h).toBeLessThanOrEqual(HEIGHT + 0.5);
-  }
+  flush();
+  return stats;
 }
 
 // ---------------------------------------------------------------- test
 
-describe.skipIf(!RUN)("B2 Curry — three-page scrapbook with live cards", () => {
-  it("renders three 3s pages and concatenates them into one 9s cut", async () => {
+describe.skipIf(!RUN)("B2 Curry — one timeline, measured cut rhythm", () => {
+  it("cuts a 9s Curry edit on the reference's classified event frames", async () => {
+    const dna = await loadDna();
+    expect(dna.schema).toBe("kove.test-b.curry-cuts/1");
+    expect(dna.target.width).toBe(WIDTH);
+    expect(dna.target.height).toBe(HEIGHT);
+    expect(dna.target.fps).toBe(FPS);
+    expect(dna.counts.realizedEvents + dna.counts.dropped).toBe(dna.counts.sourceEvents);
+    expect(dna.droppedEvents).toHaveLength(1);
+    expect(dna.acts.map((act) => act.id)).toEqual(["curry", "thirty", "four"]);
+
+    const cutIds = dna.events.filter((event) => event.kind === "cut").map((event) => event.id);
+    expect(Object.keys(SHOT_PLAN).sort()).toEqual([...cutIds].sort());
+
     await rm(OUT, { recursive: true, force: true });
     await mkdir(OUT, { recursive: true });
+    await writeFlashCards();
+
+    const built = buildCut(dna);
+    const { project } = built;
+    const totalFrames = dna.target.frames;
+    expect(project.timeline.duration).toBeCloseTo(totalFrames / FPS, 6);
+    expect(built.shots).toHaveLength(cutIds.length);
+
+    // Shots tile the timeline with no gap and no overlap.
+    expect(built.shots[0]!.startFrame).toBe(1);
+    for (const [i, shot] of built.shots.entries()) {
+      if (i + 1 < built.shots.length) {
+        expect(shot.endFrame).toBe(built.shots[i + 1]!.startFrame - 1);
+      } else {
+        expect(shot.endFrame).toBe(totalFrames);
+      }
+    }
+
+    await saveProjectFile(resolve(OUT, "curry-cut-project.json"), project);
 
     const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
-    const rendered: string[] = [];
+    const mp4 = resolve(OUT, "curry-cut.mp4");
+    let framesRendered = 0;
     try {
-      for (const [i, spec] of SCENES.entries()) {
-        const built = buildScene(spec);
-        checkScene(spec, built);
-        await saveProjectFile(resolve(OUT, `scene-${i + 1}-project.json`), built.project);
-
-        const snapshot = await createMirrorSnapshot(built.project, built.mediaPaths);
-        const mp4 = resolve(OUT, `scene-${i + 1}.mp4`);
-        await rm(mp4, { force: true });
-        const result = await compositor.exportVideo(snapshot, mp4, {
-          format: "mp4",
-          codec: "h264",
-          width: WIDTH,
-          height: HEIGHT,
-          frameRate: FPS,
-          bitrate: 20_000,
-          bitrateMode: "vbr",
-          quality: 98,
-          keyframeInterval: 30,
-          audioSettings: { format: "aac", sampleRate: 48000, bitDepth: 16, bitrate: 128, channels: 2 },
-        });
-        expect(result.framesRendered, spec.id).toBe(DURATION * FPS);
-        rendered.push(mp4);
-
-        const still = resolve(OUT, `scene-${i + 1}.png`);
-        await rm(still, { force: true });
-        await execFileAsync("ffmpeg", [
-          "-y", "-ss", "2.9", "-i", mp4, "-frames:v", "1", still, "-loglevel", "error",
-        ]);
-
-        // Card close-ups from the exported clip prove the highlight plays.
-        const videoIndex = spec.cards.findIndex((card) => card.type === "video");
-        if (videoIndex >= 0) {
-          const videoCard = built.layout.cards[videoIndex]!;
-          const cropFilter =
-            `crop=${Math.round(videoCard.w)}:${Math.round(videoCard.h)}:` +
-            `${Math.round(videoCard.x)}:${Math.round(videoCard.y)},scale=240:-1`;
-          for (const [j, t] of [1.0, 1.5, 2.0, 2.5, 2.9].entries()) {
-            const frame = resolve(OUT, `scene-${i + 1}-video-${String(j + 1).padStart(2, "0")}.png`);
-            await execFileAsync("ffmpeg", [
-              "-y", "-ss", String(t), "-i", mp4, "-frames:v", "1",
-              "-vf", cropFilter, frame, "-loglevel", "error",
-            ]);
-          }
-        }
-
-        console.log(`${spec.label}: ${result.framesRendered} frames -> ${mp4}`);
-      }
+      const snapshot = await createMirrorSnapshot(project, built.mediaPaths);
+      const result = await compositor.exportVideo(snapshot, mp4, {
+        format: "mp4",
+        codec: "h264",
+        width: WIDTH,
+        height: HEIGHT,
+        frameRate: FPS,
+        bitrate: 20_000,
+        bitrateMode: "vbr",
+        quality: 98,
+        keyframeInterval: 30,
+        audioSettings: { format: "aac", sampleRate: 48000, bitDepth: 16, bitrate: 128, channels: 2 },
+      });
+      framesRendered = result.framesRendered;
     } finally {
       await compositor.close();
     }
+    expect(framesRendered).toBe(totalFrames);
 
-    const list = resolve(OUT, "concat.txt");
-    await writeFile(list, rendered.map((path) => `file '${path}'`).join("\n") + "\n");
-    const combined = resolve(OUT, "curry-scrapbook.mp4");
-    await execFileAsync("ffmpeg", [
-      "-y", "-f", "concat", "-safe", "0", "-i", list, "-c", "copy", combined, "-loglevel", "error",
-    ]);
     const probe = await execFileAsync("ffprobe", [
-      "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", combined,
+      "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", mp4,
     ]);
-    expect(Math.abs(Number(probe.stdout.trim()) - DURATION * SCENES.length), "concat duration").toBeLessThan(0.15);
+    expect(Math.abs(Number(probe.stdout.trim()) - totalFrames / FPS)).toBeLessThan(0.1);
 
-    // Overview frames across the whole cut.
-    for (const [i, t] of Array.from({ length: 12 }, (_, n) => 0.25 + n * 0.75).entries()) {
-      await execFileAsync("ffmpeg", [
-        "-y", "-ss", String(t), "-i", combined, "-frames:v", "1",
-        "-vf", "scale=512:-1", resolve(OUT, `seq-${String(i + 1).padStart(2, "0")}.png`), "-loglevel", "error",
-      ]);
+    const stats = await frameStats(mp4);
+    expect(stats).toHaveLength(totalFrames);
+    const at = (frame: number): FrameStat => {
+      const stat = stats[frame - 1];
+      if (!stat) throw new Error(`no rendered frame ${frame}`);
+      return stat;
+    };
+
+    // 1. Hard-edit proof: every realised cut spikes, and the frame after it
+    //    holds (a fade would spread the change over many frames).
+    const cutReport = built.cuts.map((cut) => {
+      const after = at(cut.targetFrame);
+      const nextFrame = cut.targetFrame + 1 <= totalFrames ? at(cut.targetFrame + 1) : null;
+      return {
+        id: cut.id,
+        frame: cut.targetFrame,
+        seconds: Number(cut.targetSeconds.toFixed(4)),
+        sourceFrames: cut.sourceFrames,
+        ydif: Number(after.ydif.toFixed(3)),
+        nextYdif: nextFrame ? Number(nextFrame.ydif.toFixed(3)) : null,
+        opens: built.shots.find((shot) => shot.event === cut.id)?.content ?? "",
+      };
+    });
+    for (const cut of cutReport.slice(1)) {
+      expect(cut.ydif, `cut ${cut.id} f${cut.frame} hard-edit YDIF`).toBeGreaterThanOrEqual(25);
+      if (cut.nextYdif !== null) {
+        expect(cut.nextYdif, `cut ${cut.id} f${cut.frame} holds after edit`).toBeLessThan(12);
+      }
     }
 
-    // Page 1 must actually move, not hold a still.
-    const a = resolve(OUT, "seq-01.png");
-    const b = resolve(OUT, "seq-02.png");
-    const ssim = await execFileAsync("ffmpeg", ["-i", a, "-i", b, "-lavfi", "ssim", "-f", "null", "-"]);
-    const match = /All:([0-9.]+)/.exec(ssim.stderr);
-    expect(match, "ffmpeg ssim output").toBeTruthy();
-    expect(Number(match![1])).toBeLessThan(0.98);
+    // 2. Flash colour + duration, measured from the render.
+    const flashReport = built.flashes.map((flash) => {
+      const stat = at(flash.frame);
+      return {
+        event: flash.event,
+        frame: flash.frame,
+        color: flash.color,
+        yavg: Number(stat.yavg.toFixed(1)),
+        ms: Number((1000 / FPS).toFixed(1)),
+      };
+    });
+    for (const flash of flashReport) {
+      if (flash.color === "white") expect(flash.yavg, `flash f${flash.frame} white`).toBeGreaterThan(200);
+      else if (flash.color === "black") expect(flash.yavg, `flash f${flash.frame} black`).toBeLessThan(35);
+      else expect(flash.yavg, `flash f${flash.frame} dark`).toBeGreaterThanOrEqual(35);
+    }
+    for (const event of dna.events.filter((item) => item.kind !== "cut")) {
+      const measured = flashReport.filter((flash) => flash.event === event.id).length;
+      expect(measured, `flash ${event.id} length`).toBe(event.framesUntilNext);
+    }
 
-    console.log(`curry scrapbook: ${DURATION * SCENES.length}s -> ${combined}`);
+    // 3. Burst density, measured from the render: every visual change in the
+    //    reference's burst window survives at 30fps.
+    const BURST_START = 3.1;
+    const BURST_END = 3.98;
+    const burstChanges = stats.filter((stat) => {
+      const t = (stat.frame - 1) / FPS;
+      return t >= BURST_START && t < BURST_END && stat.ydif >= 25;
+    });
+    const burstEvents = dna.events.filter(
+      (event) => event.targetSeconds >= BURST_START && event.targetSeconds < BURST_END,
+    );
+    expect(burstEvents.map((event) => event.id)).toEqual(["e01", "e02", "e03", "e04", "e05", "e06"]);
+    // 3 single-frame flashes + 2 three-frame strobes + 3 cuts = 10 changes.
+    expect(burstChanges).toHaveLength(10);
+
+    // Nothing else in the render should look like an edit.
+    const eventFrames = new Set<number>();
+    for (const event of dna.events) {
+      for (let i = 0; i < Math.max(1, event.framesUntilNext); i += 1) eventFrames.add(event.targetFrame + i);
+    }
+    const quietSpikes = stats.filter(
+      (stat) => stat.frame > 1 && !eventFrames.has(stat.frame) && stat.ydif >= 25,
+    );
+    expect(quietSpikes.map((stat) => stat.frame), "unplanned edits").toEqual([]);
+
+    const report = {
+      schema: "kove.test-b.curry-cut-report/1",
+      dna: {
+        file: "evaluation-files/test-b/motion/dna/curry-cuts.json",
+        source: dna.source,
+        counts: dna.counts,
+      },
+      acts: dna.acts,
+      shots: built.shots,
+      cuts: cutReport,
+      flashes: flashReport,
+      burst: {
+        windowSeconds: [BURST_START, BURST_END],
+        measuredChanges: burstChanges.map((stat) => stat.frame),
+        events: burstEvents.map((event) => event.id),
+        changesPerSecond: Number((burstChanges.length / (BURST_END - BURST_START)).toFixed(2)),
+      },
+      quietSpikes: quietSpikes.map((stat) => stat.frame),
+    };
+    await writeFile(resolve(OUT, "cut-report.json"), JSON.stringify(report, null, 2) + "\n");
+
+    // Contact sheet across the burst for eyeballing.
+    await execFileAsync("ffmpeg", [
+      "-y", "-i", mp4, "-vf", "select='between(n,88,127)',scale=256:-1,tile=8x5",
+      "-frames:v", "1", resolve(OUT, "burst-sheet.png"), "-loglevel", "error",
+    ]);
+    await execFileAsync("ffmpeg", [
+      "-y", "-i", mp4, "-vf", "select='not(mod(n,15))',scale=240:-1,tile=6x3",
+      "-frames:v", "1", resolve(OUT, "overview-sheet.png"), "-loglevel", "error",
+    ]);
+
+    console.log(`curry cut: ${totalFrames} frames -> ${mp4}`);
+    console.log(`  acts: ${dna.acts.map((act) => `${act.id}=f${act.startFrame}..${act.endFrame}`).join("  ")}`);
+    for (const cut of cutReport) {
+      console.log(
+        `  cut ${cut.id} f${String(cut.frame).padStart(3)} ${cut.seconds.toFixed(3)}s ` +
+          `ydif=${cut.ydif.toFixed(1).padStart(5)} -> ${cut.opens}`,
+      );
+    }
+    console.log(
+      `  burst ${BURST_START}-${BURST_END}s: ${burstChanges.length} changes ` +
+        `(${report.burst.changesPerSecond}/s) at frames ${report.burst.measuredChanges.join(",")}`,
+    );
+    console.log(`  flashes: ${flashReport.length} frames, ${flashReport.map((flash) => flash.color).join(",")}`);
   }, 900_000);
 });

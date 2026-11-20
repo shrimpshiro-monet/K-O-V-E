@@ -1,0 +1,345 @@
+{
+  "schema": "kove.test-b.curry-cuts/1",
+  "source": {
+    "file": "magazine edit, motion graphics.MP4",
+    "fps": 18.0,
+    "frames": 437,
+    "windowStartFrame": 10,
+    "windowEndFrame": 304,
+    "windowStartSeconds": 0.5,
+    "windowEndSeconds": 16.8333
+  },
+  "target": {
+    "width": 1024,
+    "height": 576,
+    "fps": 30.0,
+    "frames": 270,
+    "durationSeconds": 9.0,
+    "contentSeconds": 8.6,
+    "tailSeconds": 0.4
+  },
+  "mapping": {
+    "formula": "targetSeconds = (sourceSeconds - windowStartSeconds) * contentSeconds / (windowEndSeconds - windowStartSeconds)",
+    "frameFormula": "frame = round(targetSeconds * fps) + 1",
+    "note": "Compressed 16.3s of source rhythm into 8.6s; events closer than one target frame collapse."
+  },
+  "thresholds": {
+    "flashReturnRatio": 0.5,
+    "blankStd": 15.0
+  },
+  "counts": {
+    "sourceEvents": 20,
+    "realizedEvents": 19,
+    "cuts": 14,
+    "flashes": 5,
+    "dropped": 1
+  },
+  "acts": [
+    {
+      "id": "curry",
+      "startFrame": 1,
+      "endFrame": 94,
+      "startSeconds": 0.0,
+      "endSeconds": 3.1333,
+      "opensOnCut": "e00"
+    },
+    {
+      "id": "thirty",
+      "startFrame": 95,
+      "endFrame": 189,
+      "startSeconds": 3.1333,
+      "endSeconds": 6.3,
+      "opensOnCut": "e02"
+    },
+    {
+      "id": "four",
+      "startFrame": 190,
+      "endFrame": 270,
+      "startSeconds": 6.3,
+      "endSeconds": 9.0,
+      "opensOnCut": "e11"
+    }
+  ],
+  "events": [
+    {
+      "id": "e00",
+      "kind": "cut",
+      "sourceFrames": [
+        10
+      ],
+      "sourceSeconds": 0.5,
+      "targetFrame": 1,
+      "targetSeconds": 0.0,
+      "flashColors": [],
+      "framesUntilNext": 93,
+      "durationMs": 3100.0
+    },
+    {
+      "id": "e01",
+      "kind": "flash",
+      "sourceFrames": [
+        116
+      ],
+      "sourceSeconds": 6.3889,
+      "targetFrame": 94,
+      "targetSeconds": 3.1,
+      "flashColors": [
+        "black"
+      ],
+      "framesUntilNext": 1,
+      "durationMs": 33.3
+    },
+    {
+      "id": "e02",
+      "kind": "cut",
+      "sourceFrames": [
+        117
+      ],
+      "sourceSeconds": 6.4444,
+      "targetFrame": 95,
+      "targetSeconds": 3.1333,
+      "flashColors": [],
+      "framesUntilNext": 12,
+      "durationMs": 400.0
+    },
+    {
+      "id": "e03",
+      "kind": "strobe",
+      "sourceFrames": [
+        131,
+        132,
+        133
+      ],
+      "sourceSeconds": 7.2222,
+      "targetFrame": 107,
+      "targetSeconds": 3.5333,
+      "flashColors": [
+        "black",
+        "white",
+        "black"
+      ],
+      "framesUntilNext": 3,
+      "durationMs": 100.0
+    },
+    {
+      "id": "e04",
+      "kind": "cut",
+      "sourceFrames": [
+        134
+      ],
+      "sourceSeconds": 7.3889,
+      "targetFrame": 110,
+      "targetSeconds": 3.6333,
+      "flashColors": [],
+      "framesUntilNext": 7,
+      "durationMs": 233.3
+    },
+    {
+      "id": "e05",
+      "kind": "strobe",
+      "sourceFrames": [
+        142,
+        143,
+        144,
+        145
+      ],
+      "sourceSeconds": 7.8333,
+      "targetFrame": 117,
+      "targetSeconds": 3.8667,
+      "flashColors": [
+        "black",
+        "white",
+        "black"
+      ],
+      "framesUntilNext": 3,
+      "durationMs": 100.0
+    },
+    {
+      "id": "e06",
+      "kind": "cut",
+      "sourceFrames": [
+        146
+      ],
+      "sourceSeconds": 8.0556,
+      "targetFrame": 120,
+      "targetSeconds": 3.9667,
+      "flashColors": [],
+      "framesUntilNext": 19,
+      "durationMs": 633.3
+    },
+    {
+      "id": "e07",
+      "kind": "cut",
+      "sourceFrames": [
+        167
+      ],
+      "sourceSeconds": 9.2222,
+      "targetFrame": 139,
+      "targetSeconds": 4.6,
+      "flashColors": [],
+      "framesUntilNext": 11,
+      "durationMs": 366.7
+    },
+    {
+      "id": "e08",
+      "kind": "cut",
+      "sourceFrames": [
+        180
+      ],
+      "sourceSeconds": 9.9444,
+      "targetFrame": 150,
+      "targetSeconds": 4.9667,
+      "flashColors": [],
+      "framesUntilNext": 14,
+      "durationMs": 466.7
+    },
+    {
+      "id": "e09",
+      "kind": "cut",
+      "sourceFrames": [
+        196
+      ],
+      "sourceSeconds": 10.8333,
+      "targetFrame": 164,
+      "targetSeconds": 5.4333,
+      "flashColors": [],
+      "framesUntilNext": 24,
+      "durationMs": 800.0
+    },
+    {
+      "id": "e10",
+      "kind": "blank",
+      "sourceFrames": [
+        223,
+        224
+      ],
+      "sourceSeconds": 12.3333,
+      "targetFrame": 188,
+      "targetSeconds": 6.2333,
+      "flashColors": [
+        "white"
+      ],
+      "framesUntilNext": 2,
+      "durationMs": 66.7
+    },
+    {
+      "id": "e11",
+      "kind": "cut",
+      "sourceFrames": [
+        225
+      ],
+      "sourceSeconds": 12.4444,
+      "targetFrame": 190,
+      "targetSeconds": 6.3,
+      "flashColors": [],
+      "framesUntilNext": 14,
+      "durationMs": 466.7
+    },
+    {
+      "id": "e12",
+      "kind": "cut",
+      "sourceFrames": [
+        241
+      ],
+      "sourceSeconds": 13.3333,
+      "targetFrame": 204,
+      "targetSeconds": 6.7667,
+      "flashColors": [],
+      "framesUntilNext": 14,
+      "durationMs": 466.7
+    },
+    {
+      "id": "e13",
+      "kind": "cut",
+      "sourceFrames": [
+        257
+      ],
+      "sourceSeconds": 14.2222,
+      "targetFrame": 218,
+      "targetSeconds": 7.2333,
+      "flashColors": [],
+      "framesUntilNext": 2,
+      "durationMs": 66.7
+    },
+    {
+      "id": "e14",
+      "kind": "cut",
+      "sourceFrames": [
+        259
+      ],
+      "sourceSeconds": 14.3333,
+      "targetFrame": 220,
+      "targetSeconds": 7.3,
+      "flashColors": [],
+      "framesUntilNext": 22,
+      "durationMs": 733.3
+    },
+    {
+      "id": "e15",
+      "kind": "cut",
+      "sourceFrames": [
+        285
+      ],
+      "sourceSeconds": 15.7778,
+      "targetFrame": 242,
+      "targetSeconds": 8.0333,
+      "flashColors": [],
+      "framesUntilNext": 13,
+      "durationMs": 433.3
+    },
+    {
+      "id": "e16",
+      "kind": "cut",
+      "sourceFrames": [
+        299
+      ],
+      "sourceSeconds": 16.5556,
+      "targetFrame": 255,
+      "targetSeconds": 8.4667,
+      "flashColors": [],
+      "framesUntilNext": 2,
+      "durationMs": 66.7
+    },
+    {
+      "id": "e18",
+      "kind": "strobe",
+      "sourceFrames": [
+        302,
+        303
+      ],
+      "sourceSeconds": 16.7222,
+      "targetFrame": 257,
+      "targetSeconds": 8.5333,
+      "flashColors": [
+        "black",
+        "dark"
+      ],
+      "framesUntilNext": 2,
+      "durationMs": 66.7
+    },
+    {
+      "id": "e19",
+      "kind": "cut",
+      "sourceFrames": [
+        304
+      ],
+      "sourceSeconds": 16.8333,
+      "targetFrame": 259,
+      "targetSeconds": 8.6,
+      "flashColors": [],
+      "framesUntilNext": 12,
+      "durationMs": 400.0
+    }
+  ],
+  "droppedEvents": [
+    {
+      "id": "e17",
+      "kind": "cut",
+      "sourceFrames": [
+        300
+      ],
+      "sourceSeconds": 16.6111,
+      "reason": "quantizes to frame 255, already held by e16; source spacing 55.5ms compresses below one 30fps frame"
+    }
+  ]
+}

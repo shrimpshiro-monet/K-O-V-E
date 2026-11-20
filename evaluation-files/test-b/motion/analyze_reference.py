@@ -39,6 +39,16 @@ ROOT = HERE.parents[2]
 DEFAULT_VIDEO = ROOT / "reference_videos_to_select" / "magazine edit, motion graphics.MP4"
 OUT = HERE / "out"
 
+# B2 Curry target timeline: the measured reference rhythm compressed into 9s.
+CURRY_TARGET = {
+    "width": 1024,
+    "height": 576,
+    "fps": 30,
+    "duration": 9.0,
+    "tail": 0.4,
+    "actSeconds": (3.0, 6.0),
+}
+
 # A genuinely new observation has to change pixels. H.264 noise on a held
 # source frame lands well below this; real motion in the busy montage is > 2.
 NEAR_DUP_THRESHOLD = 0.06
@@ -63,6 +73,7 @@ def probe(path: Path) -> dict:
         "fps": num / den,
         "frames": int(stream.get("nb_frames") or 0),
         "duration": float(data["format"]["duration"]),
+        "file": path.name,
     }
 
 
@@ -200,12 +211,305 @@ def lattice_report(
     }
 
 
+# A transition that returns to the same scene is a flash frame, not a cut.
+# Measured on the B2 reference: f116 returns in one frame (ratio 0.21), while
+# the real cuts at f167/f196 return at 0.99/1.10. 0.5 is the midpoint.
+FLASH_RETURN_RATIO = 0.5
+# A nearly uniform frame is a blank interstitial or a solid flash card.
+BLANK_STD = 15.0
+
+
+def _mean_abs(a: np.ndarray, b: np.ndarray) -> float:
+    return float(cv2.absdiff(a, b).mean())
+
+
+def classify_cut_events(
+    gray_frames: Sequence[np.ndarray],
+    candidates: Sequence[dict],
+    fps: float,
+    near_duplicates: Sequence[int],
+) -> list[dict]:
+    """Classify abrupt changes as cuts or flash frames.
+
+    Mean-abs diff alone cannot tell a hard cut from a 1-frame flash. For every
+    candidate frame `f` this compares the incoming change `f-1 -> f` with the
+    return change `f-1 -> next`, where `next` skips resampler duplicates:
+
+      cut:   the change persists, so return/in is near 1
+      flash: the frame returns (or is a blank card), so return/in is small
+
+    A run of consecutive flash candidates is one event; its post frame is the
+    first stable frame of the new shot. Durations are reported in native frames
+    and milliseconds. This is the list Curry ports; the old 25-frame
+    `cuts` array is the raw candidate list, not 25 cuts.
+    """
+    n = len(gray_frames)
+    near = set(near_duplicates)
+    by_frame = {int(c["frame"]): c for c in candidates}
+    ordered = sorted(by_frame)
+
+    def next_observed(frame: int) -> int:
+        k = frame + 1
+        while k <= n and k in near:
+            k += 1
+        return min(k, n)
+
+    def is_blank(frame: int) -> bool:
+        return float(np.std(gray_frames[frame - 1])) < BLANK_STD
+
+    events: list[dict] = []
+    index = 0
+    while index < len(ordered):
+        frame = ordered[index]
+        incoming = _mean_abs(gray_frames[frame - 2], gray_frames[frame - 1])
+        following = next_observed(frame)
+        returning = _mean_abs(gray_frames[frame - 2], gray_frames[following - 1])
+        ratio = returning / incoming if incoming > 1e-6 else 1.0
+        blank = is_blank(frame)
+        flash_like = blank or ratio < FLASH_RETURN_RATIO
+
+        if not flash_like:
+            events.append({
+                "id": f"e{len(events):02d}",
+                "kind": "cut",
+                "startFrame": frame,
+                "endFrame": frame,
+                "eventFrames": [frame],
+                "postFrame": frame,
+                "startSeconds": round((frame - 1) / fps, 4),
+                "durationFrames": 0,
+                "durationMs": 0.0,
+                "boundaryDiff": round(incoming, 2),
+                "returnDiff": round(returning, 2),
+                "returnRatio": round(ratio, 3),
+                "blank": blank,
+                "flashColors": [],
+            })
+            index += 1
+            continue
+
+        start = frame
+        end = frame
+        index += 1
+        while index < len(ordered):
+            nxt = ordered[index]
+            if nxt - end > 2:
+                break
+            n_in = _mean_abs(gray_frames[nxt - 2], gray_frames[nxt - 1])
+            n_follow = next_observed(nxt)
+            n_ret = _mean_abs(gray_frames[nxt - 2], gray_frames[n_follow - 1])
+            n_ratio = n_ret / n_in if n_in > 1e-6 else 1.0
+            if not (is_blank(nxt) or n_ratio < FLASH_RETURN_RATIO):
+                break
+            end = nxt
+            index += 1
+
+        post = next_observed(end)
+        event_frames = [
+            f for f in range(start, post)
+            if f in by_frame or f in near
+        ]
+        colors = []
+        for f in event_frames:
+            luma = float(gray_frames[f - 1].mean())
+            colors.append("white" if luma >= 160 else "black" if luma <= 50 else "dark")
+        kind = "blank" if all(is_blank(f) for f in event_frames) else (
+            "flash" if len(event_frames) == 1 else "strobe"
+        )
+        events.append({
+            "id": f"e{len(events):02d}",
+            "kind": kind,
+            "startFrame": start,
+            "endFrame": event_frames[-1],
+            "eventFrames": event_frames,
+            "postFrame": post,
+            "startSeconds": round((start - 1) / fps, 4),
+            "durationFrames": len(event_frames),
+            "durationMs": round(len(event_frames) * 1000.0 / fps, 1),
+            "boundaryDiff": round(_mean_abs(gray_frames[start - 2], gray_frames[start - 1]), 2),
+            "returnDiff": round(_mean_abs(gray_frames[start - 2], gray_frames[post - 1]), 2),
+            "returnRatio": round(
+                _mean_abs(gray_frames[start - 2], gray_frames[post - 1])
+                / max(_mean_abs(gray_frames[start - 2], gray_frames[start - 1]), 1e-6),
+                3,
+            ),
+            "blank": kind == "blank",
+            "flashColors": colors,
+        })
+
+    return events
+
+
+def cut_rhythm(events: Sequence[dict], fps: float, duration_seconds: float) -> dict:
+    """Distribution, not a mean: the reference is burst-then-hold."""
+    starts = [float(e["startSeconds"]) for e in events]
+    if len(starts) < 2:
+        return {
+            "eventCount": len(events),
+            "cutCount": 0,
+            "flashCount": 0,
+            "activeWindow": None,
+            "shotDurationsMs": [],
+            "medianShotMs": 0.0,
+            "cutsPerSecond": 0.0,
+            "burstWindow": None,
+            "burstEventsPerSecond": 0.0,
+        }
+    gaps = [
+        round((b - a) * 1000.0, 1)
+        for a, b in zip(starts, starts[1:])
+    ]
+    active = starts[-1] - starts[0]
+    # Max event count in any 1s window, and where it starts.
+    best = (0, starts[0])
+    for a in starts:
+        count = sum(1 for b in starts if a <= b < a + 1.0)
+        if count > best[0]:
+            best = (count, a)
+    return {
+        "eventCount": len(events),
+        "cutCount": sum(1 for e in events if e["kind"] == "cut"),
+        "flashCount": sum(1 for e in events if e["kind"] != "cut"),
+        "activeWindow": [round(starts[0], 4), round(starts[-1], 4)],
+        "activeSeconds": round(active, 4),
+        "shotDurationsMs": gaps,
+        "minShotMs": min(gaps) if gaps else 0.0,
+        "medianShotMs": round(float(np.median(gaps)), 1) if gaps else 0.0,
+        "maxShotMs": max(gaps) if gaps else 0.0,
+        "cutsPerSecond": round(len(events) / active, 2) if active > 0 else 0.0,
+        "burstWindow": [round(best[1], 4), round(best[1] + 1.0, 4)],
+        "burstEventsPerSecond": best[0],
+        "tailSeconds": round(max(0.0, duration_seconds - starts[-1]), 4),
+    }
+
+
+def build_cut_dna(
+    events: Sequence[dict],
+    meta: dict,
+    target: dict,
+    act_ids: Sequence[str],
+) -> dict:
+    """Port the measured event list onto a fixed target timeline.
+
+    The source window is the first..last measured event, mapped linearly onto
+    `duration - tail` seconds. Every event keeps its measured order; events that
+    quantize onto a frame already used by the previous event are dropped and
+    reported, never nudged silently. Flash runs drop consecutive duplicate
+    colours (resampler duplicates report the same frame twice).
+    """
+    fps = float(target["fps"])
+    total = int(round(target["duration"] * fps))
+    content = target["duration"] - target["tail"]
+    w0 = float(events[0]["startSeconds"])
+    w1 = float(events[-1]["startSeconds"])
+    span = w1 - w0
+
+    rows: list[dict] = []
+    dropped: list[dict] = []
+    for event in events:
+        seconds = (float(event["startSeconds"]) - w0) / span * content
+        frame = int(round(seconds * fps)) + 1
+        if rows and frame <= rows[-1]["targetFrame"]:
+            spacing_ms = 1000.0 * (float(event["startSeconds"]) - rows[-1]["sourceSeconds"])
+            dropped.append({
+                "id": event["id"],
+                "kind": event["kind"],
+                "sourceFrames": event["eventFrames"],
+                "sourceSeconds": event["startSeconds"],
+                "reason": (
+                    f"quantizes to frame {frame}, already held by {rows[-1]['id']}; "
+                    f"source spacing {spacing_ms:.1f}ms compresses below one {fps:g}fps frame"
+                ),
+            })
+            continue
+        colors = [
+            color for i, color in enumerate(event["flashColors"])
+            if i == 0 or color != event["flashColors"][i - 1]
+        ] if event["kind"] != "cut" else []
+        rows.append({
+            "id": event["id"],
+            "kind": event["kind"],
+            "sourceFrames": event["eventFrames"],
+            "sourceSeconds": event["startSeconds"],
+            "targetFrame": frame,
+            "targetSeconds": round((frame - 1) / fps, 4),
+            "flashColors": colors,
+        })
+
+    for i, row in enumerate(rows):
+        end = rows[i + 1]["targetFrame"] if i + 1 < len(rows) else total + 1
+        row["framesUntilNext"] = end - row["targetFrame"]
+        row["durationMs"] = round(row["framesUntilNext"] * 1000.0 / fps, 1)
+
+    def first_cut_at_or_after(seconds: float) -> dict:
+        for row in rows:
+            if row["kind"] == "cut" and row["targetSeconds"] >= seconds:
+                return row
+        raise SystemExit(f"no measured cut at or after {seconds}s")
+
+    boundaries = [rows[0]] + [first_cut_at_or_after(t) for t in target["actSeconds"]]
+    acts = []
+    for i, row in enumerate(boundaries):
+        end = boundaries[i + 1]["targetFrame"] - 1 if i + 1 < len(boundaries) else total
+        acts.append({
+            "id": act_ids[i],
+            "startFrame": row["targetFrame"],
+            "endFrame": end,
+            "startSeconds": row["targetSeconds"],
+            "endSeconds": round(end / fps, 4),
+            "opensOnCut": row["id"],
+        })
+
+    return {
+        "schema": "kove.test-b.curry-cuts/1",
+        "source": {
+            "file": meta.get("file", str(DEFAULT_VIDEO.name)),
+            "fps": meta["fps"],
+            "frames": meta.get("frames", 0),
+            "windowStartFrame": rows[0]["sourceFrames"][0],
+            "windowEndFrame": events[-1]["eventFrames"][-1],
+            "windowStartSeconds": w0,
+            "windowEndSeconds": w1,
+        },
+        "target": {
+            "width": target["width"],
+            "height": target["height"],
+            "fps": fps,
+            "frames": total,
+            "durationSeconds": target["duration"],
+            "contentSeconds": round(content, 4),
+            "tailSeconds": target["tail"],
+        },
+        "mapping": {
+            "formula": "targetSeconds = (sourceSeconds - windowStartSeconds) * contentSeconds / (windowEndSeconds - windowStartSeconds)",
+            "frameFormula": "frame = round(targetSeconds * fps) + 1",
+            "note": "Compressed 16.3s of source rhythm into 8.6s; events closer than one target frame collapse.",
+        },
+        "thresholds": {
+            "flashReturnRatio": FLASH_RETURN_RATIO,
+            "blankStd": BLANK_STD,
+        },
+        "counts": {
+            "sourceEvents": len(events),
+            "realizedEvents": len(rows),
+            "cuts": sum(1 for r in rows if r["kind"] == "cut"),
+            "flashes": sum(1 for r in rows if r["kind"] != "cut"),
+            "dropped": len(dropped),
+        },
+        "acts": acts,
+        "events": rows,
+        "droppedEvents": dropped,
+    }
+
+
 def scan(frames: Sequence[Path], meta: dict) -> dict:
     prev: np.ndarray | None = None
     diffs: list[float] = []
     changed: list[int] = []
+    gray_frames: list[np.ndarray] = []
     for path in frames:
         cur = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
+        gray_frames.append(cur)
         if prev is not None:
             mean, pixels = frame_diff(prev, cur)
             diffs.append(round(mean, 4))
@@ -247,8 +551,10 @@ def scan(frames: Sequence[Path], meta: dict) -> dict:
 
     on_twos = float(np.mean(arr < 0.5))
     lattice = lattice_report(near)
+    events = classify_cut_events(gray_frames, candidates, meta["fps"], near)
+    rhythm = cut_rhythm(events, meta["fps"], len(frames) / meta["fps"])
     return {
-        "video": str(DEFAULT_VIDEO.name),
+        "video": meta.get("file", str(DEFAULT_VIDEO.name)),
         "fps": meta["fps"],
         "frames": len(frames),
         "duration": meta["duration"],
@@ -284,7 +590,14 @@ def scan(frames: Sequence[Path], meta: dict) -> dict:
             "reason": "near-identical frames follow a fixed 18-frame resampler lattice",
             "lattice": lattice,
         },
+        # Raw local-median peaks. Not 25 cuts — see cutEvents.
         "cuts": candidates,
+        "cutEventThreshold": {
+            "flashReturnRatio": FLASH_RETURN_RATIO,
+            "blankStd": BLANK_STD,
+        },
+        "cutEvents": events,
+        "cutRhythm": rhythm,
     }
 
 
@@ -1009,6 +1322,8 @@ def main() -> None:
 
     p_scan = sub.add_parser("scan")
     p_scan.add_argument("--force", action="store_true")
+    p_scan.add_argument("--out", type=Path, default=OUT / "scan.json")
+    p_scan.add_argument("--dna", type=Path, default=None)
 
     p_band = sub.add_parser("band")
     p_band.add_argument("--start", type=int, required=True)
@@ -1059,14 +1374,39 @@ def main() -> None:
         meta = probe(args.video)
         frames = decode(args.video, args.cache, force=args.force)
         data = scan(frames, meta)
-        path = OUT / "scan.json"
-        path.write_text(json.dumps(data, indent=2) + "\n")
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(json.dumps(data, indent=2) + "\n")
+        rhythm = data["cutRhythm"]
         print(f"{data['frames']} frames @ {data['fps']:g}fps, "
               f"near-dups={len(data['nearDuplicateFrames'])}, "
               f"lattice={data['cadence']['lattice']['detected']}, "
-              f"cuts={len(data['cuts'])} -> {path}")
-        for cut in data["cuts"]:
-            print(f"  f{cut['frame']:4d} {cut['seconds']:6.2f}s diff={cut['diff']:6.1f}")
+              f"candidates={len(data['cuts'])}, "
+              f"events={rhythm['eventCount']} "
+              f"(cuts={rhythm['cutCount']} flashes={rhythm['flashCount']}) -> {args.out}")
+        for event in data["cutEvents"]:
+            frames_str = ",".join(str(f) for f in event["eventFrames"])
+            colors = ",".join(event["flashColors"]) or "-"
+            print(f"  {event['id']} {event['kind']:6s} f{event['startFrame']:4d}"
+                  + (f"-{frames_str}" if len(event["eventFrames"]) > 1 else "")
+                  + f" {event['startSeconds']:6.3f}s {event['durationMs']:6.1f}ms "
+                  f"ratio={event['returnRatio']:5.2f} colors={colors}")
+        if args.dna:
+            dna = build_cut_dna(data["cutEvents"], meta, CURRY_TARGET, ("curry", "thirty", "four"))
+            args.dna.parent.mkdir(parents=True, exist_ok=True)
+            args.dna.write_text(json.dumps(dna, indent=2) + "\n")
+            counts = dna["counts"]
+            print(f"cut dna -> {args.dna}: {counts['realizedEvents']} events "
+                  f"({counts['cuts']} cuts, {counts['flashes']} flashes, {counts['dropped']} dropped)")
+            for act in dna["acts"]:
+                print(f"  act {act['id']:6s} f{act['startFrame']:3d}..{act['endFrame']:3d} "
+                      f"{act['startSeconds']:6.3f}..{act['endSeconds']:6.3f}s")
+            for row in dna["events"]:
+                print(f"  {row['id']} {row['kind']:6s} f{row['targetFrame']:3d} "
+                      f"{row['targetSeconds']:6.3f}s {row['framesUntilNext']:2d}f "
+                      f"{row['durationMs']:6.1f}ms src={','.join(map(str, row['sourceFrames']))} "
+                      f"colors={','.join(row['flashColors']) or '-'}")
+            for row in dna["droppedEvents"]:
+                print(f"  dropped {row['id']} src={','.join(map(str, row['sourceFrames']))}: {row['reason']}")
         return
 
     if args.cmd == "band":
