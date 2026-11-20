@@ -27,7 +27,7 @@ near-identical frames are **not** authored stop-motion: they sit on a fixed
 | Lattice window | f157–f301 |
 | Lattice slots / hits | 33 / 26 |
 | Missing lattice slots | 168, 175, 182, 215, 218, 222, 258 |
-| Repeat gaps | `4,3,4,7` per 18 frames (14 unique per 18) |
+| Repeat gaps | `4,7,4,3` per 18 frames (14 unique per 18; anomalies 15/18/11 from missing slots) |
 | Phase spikes | `2,6,13,17` with counts 6/6/9/7 |
 | Static opening / tail | f2–f9 / f319–f364 |
 | Zero-diff transitions | 26 |

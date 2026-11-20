@@ -229,13 +229,15 @@ at 1fps and authored motion by eye. A native-rate scan of all 437 frames finds
 **near-identical frames on a rigid resampler lattice**, not authored stop-motion:
 2–9 are the opening hold, 157–301 contains the moving body, and 319–364 is the
 static tail. In the moving body, 26 of 33 expected slots are below 0.06 mean-abs
-diff, with **four phase spikes at 2, 6, 13, 17** (counts 6, 6, 9, 7). That is
-14 unique frames per 18 encoded frames, i.e. a retime / 14fps source, not a
-style. The gap sequence between hits is not perfectly regular (raw gaps include
-15, 18, and 11), so only the four phase spikes should be treated as cadence
-evidence, not a clean 4,3,4,7 repetition. The analyzer treats those frames as
-missing observations; `holdFraction` (0.328) counts the static tail and the
-lattice and is **not** a cadence statistic. `ffprobe` confirms CFR 18fps, 437
+diff, with **four phase spikes at 2, 6, 13, 17** (counts 6, 6, 9, 7). Those
+phases give gaps of 4, 7, 4, 3 within each period. The raw gap sequence shows
+anomalies (15, 18, 11) only where consecutive lattice slots are missing
+(168/175/182 and 215/218/222). The 7 missing frames read 2.0–4.2 mean-abs diff
+— low but not zero, so they are slow-moving/blended frames, not true
+duplicates. That is 14 unique frames per 18 encoded frames, i.e. a retime /
+14fps source, not a style. The analyzer treats those frames as missing
+observations; `holdFraction` (0.328) counts the static tail and the lattice and
+is **not** a cadence statistic. `ffprobe` confirms CFR 18fps, 437
 frames, 24.2778s.
 
 The cards are physical/static; the motion is camera pans/pushes, hard cuts,
@@ -270,7 +272,7 @@ curve.
 The old result table is retained below only as a record of what was measured.
 It is **not** a pass.
 
-### Result: PASS (structure only — content not validated)
+### Result: NOT PASSED (structure works, M4 failed, content unvalidated)
 
 | Gate | Measured (masked render) | Verdict |
 |---|---|---|
@@ -280,20 +282,24 @@ It is **not** a pass.
 | M4 | RMSE 14.51px all 9 frames / 7.07px excl. f276; maxAbs 38.7px at f276 | **fail** — structural, fit rises through f276's flat duplicate plateau |
 | M7 | 32 opened bands, widthFraction 1.000 / fillFraction ~1.000 / edges 0/WIDTH | pass (outline only) |
 
-**The masked render reproduces the reference's structure, not its content:** a
-full-width horizontal slit opens around a fixed centre (measured centre fraction
-0.4974, y≈286.5) and the band's height tracks the measured curve. The silhouette
-is right (full width at every height; a centred growing card would score ~0.38).
-But the render reveals `page-curry.png` — a plain cream stand-in — through the
-slit, **not** the newspaper print seen in the reference ("WORLD NEWS TODAY /
-LAMINE YAMAL 19"). M7 tests outline only; it cannot detect a wrong image inside
-the band. See `out/ref-vs-render-strip.png` for the side-by-side at all 9
-timestamps.
+**Stage 2 verdict: NOT PASSED.** The mask primitive works and the silhouette is correct
+(full-width slit), but M4 vs the reference fails (RMSE 14.51px, maxAbs 38.7px at
+f276), and the render reveals a plain cream stand-in through the slit, not the
+newspaper print. Content inside the band is unvalidated. M4 failure stays in this
+log permanently; gates are not loosened after a render. The path to pass is M4b
+(see below), plus the actual print asset.
 
-**Content gap:** to close M4 and validate content, the render needs the actual
-newspaper print asset in place of `page-curry.png`, and M4 needs to pass against
-the reference (currently blocked by the f276 lattice plateau and f278's 18.7px
-error).
+**M4b (new gate, pre-registered before next render):**
+- Render at exactly the reference instants (90fps test project, or evaluate the
+  mask curve analytically at each source frame time).
+- Treat lattice duplicates (f276) as missing — do not score them against a
+  continuous curve.
+- Allow ±0.5 reference frame of time shift (≈27.8ms at 18fps), which absorbs
+  the ~140px/frame band motion near f277–278 and the 30fps render-grid offset
+  (up to 16.7ms).
+- Score RMSE ≤ ~10.6px (0.03 × 352px) and maxAbs ≤ ~21px (0.06 × 352px), the
+  original normalized thresholds, against non-duplicate reference samples only.
+- Do not edit M4; M4b is the corrected end-to-end gate.
 
 **Cadence/timebase correction (2026-11-19):** the duplicate plateau at 275/276 is one slot of the 18-frame resampler lattice, so it is a missing observation, not a hold. `steppedCardKeyframes` faithfully reproduced an artifact; the fitted adapter was less wrong by accident. The DNA now carries `droppedFrames: [276]`, `uniqueSamples: 8`, `timebase` metadata, and per-candidate LOO error. The default playback is two bezier keyframes, not twenty `hold` steps.
 
@@ -466,14 +472,13 @@ code changed. The result is a real 9s motion cut with two playing video cards,
 not a still. Rights for the third-party Curry photos/video and an owned music
 bed are still required before any public use.
 
-**Stage 2 motion verdict: PASS (structure only — content not validated).** The
-measured band curve plays through a keyframed rectangular mask on the print
-layer: height RMSE ~1px / max 2.2px vs the DNA fit at every render frame, and
-every opened band spans the frame edge to edge (widthFraction 1.000). But M4
-vs the reference fails (RMSE 14.51px all 9 frames, maxAbs 38.7px at f276), and
-the render reveals a plain cream stand-in through the slit, not the newspaper
-print. Content inside the band is unvalidated. Public release still requires
-confirmed Curry rights and an owned music bed.
+**Stage 2 motion verdict: NOT PASSED.** The mask primitive works — height RMSE ~1px
+/ max 2.2px vs the DNA fit, every opened band full-width edge to edge — but M4 vs
+the reference fails (RMSE 14.51px all 9 frames, maxAbs 38.7px at f276), and the
+render reveals a plain cream stand-in through the slit, not the newspaper print.
+M4b is the corrected gate (render at ref instants, lattice dups missing, ±0.5 ref
+frame tolerance). Public release still requires confirmed Curry rights and an
+owned music bed.
 
 
 
