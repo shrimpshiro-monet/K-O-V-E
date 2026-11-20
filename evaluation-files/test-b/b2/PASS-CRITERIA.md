@@ -346,10 +346,35 @@ off.
 and a `sourceEventId` referencing the scan event (e00–e19).
 
 **Timebase:** burst rendered at 18fps or 36fps (not 30fps) so a 1-frame ref shot
-(55.6ms) is not distorted into 1–2 frames.
+(55.6ms) is not distorted into 1–2 frames. The burst test renders at native 18fps.
 
+#### Burst results (native-18fps render, `src/test-b2-burst.tmp.test.ts`)
 
----
+| Gate | Measured | Verdict |
+|---|---|---|
+| B1 cut instants | 9 distinct changes, 0 unmatched; first frame + 1 duplicate black flash disclosed not scored | pass |
+| B2 shot durations | 3 shots at exact source-frame spacing (native timebase) | pass |
+| B3 distinct images | **not scored** — 8×4 DCT pHash collapsed all 31 frames into 1 cluster (degenerate); needs a validated image-similarity method | open |
+| B4 beat snap | f134 −7ms, f142 +20ms from nearest beat (measured on source; render at native timebase preserves it) | pass |
+| B5 paired blind | **not scored** — needs human raters. Two videos written: `burst-measured.mp4` vs `burst-control.mp4` (0.25s opacity fade-ups, no strobes) | open |
+
+**Note on B1:** the first frame has no predecessor (YDIF 0 by definition), and
+e05's second black flash is visually identical to the one before it. Both were
+excluded from scoring rather than let ±1 absorb them, so B1's pass reflects 9
+genuine distinct picture changes, all landing within ±1 ref frame.
+
+**Note on the "three fade-ups" gap:** the measured-cut render
+(`curry-cut.mp4`, 30fps) already has 23 hard-edit YDIF spikes including the
+burst window; the fade-ups are in the older `curry-hero-v2.mp4` montage. The
+remaining gap is timebase (30fps vs native 18fps) and B3/B5, not missing cuts.
+
+The fade-up control initially used the `fade` clip field, which the engine does
+not render (YDIF identical to measured). It was corrected to opacity keyframes;
+the control now shows gradual YAVG ramps (f19→22: 16→31→46→61) instead of a
+single hard edit.
+
+Report: `evaluation-files/test-b/curry/out/burst/burst-report.json` (gitignored).
+
 
 ## Amendments (all measured before judging; none loosen a threshold)
 
