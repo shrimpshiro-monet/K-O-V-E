@@ -229,12 +229,14 @@ at 1fps and authored motion by eye. A native-rate scan of all 437 frames finds
 **near-identical frames on a rigid resampler lattice**, not authored stop-motion:
 2–9 are the opening hold, 157–301 contains the moving body, and 319–364 is the
 static tail. In the moving body, 26 of 33 expected slots are below 0.06 mean-abs
-diff, with gaps `4,3,4,7` repeating every 18 frames and four phase spikes
-(`2,6,13,17`). That is 14 unique frames per 18 encoded frames, i.e. a retime /
-14fps source, not a style. The analyzer treats those frames as missing
-observations; `holdFraction` (0.328) counts the static tail and the lattice and
-is **not** a cadence statistic. `ffprobe` confirms CFR 18fps, 437 frames,
-24.2778s.
+diff, with **four phase spikes at 2, 6, 13, 17** (counts 6, 6, 9, 7). That is
+14 unique frames per 18 encoded frames, i.e. a retime / 14fps source, not a
+style. The gap sequence between hits is not perfectly regular (raw gaps include
+15, 18, and 11), so only the four phase spikes should be treated as cadence
+evidence, not a clean 4,3,4,7 repetition. The analyzer treats those frames as
+missing observations; `holdFraction` (0.328) counts the static tail and the
+lattice and is **not** a cadence statistic. `ffprobe` confirms CFR 18fps, 437
+frames, 24.2778s.
 
 The cards are physical/static; the motion is camera pans/pushes, hard cuts,
 band/line wipes and type reveals. The band reveal is the clean card-level
@@ -259,26 +261,39 @@ curve.
 |---|---|---|
 | M1 native rate | every frame decoded and diffed; cadence and cut candidates written | **kept as measurement, corrected**: near-dup threshold 0.06; lattice 157–301, 26/33 slots, missing 168/175/182/215/218/222/258; 14 unique per 18 |
 | M2 measured curve | DNA samples are direct band measurements; raw samples retained; fit chosen by BIC among shape-valid candidates; self-test passes | **corrected**: 8 unique samples after dropping frame 276; bezier RMSE 0.00653; LOO 0.0977; `looBestFamily=spring` (0.0972) |
-| M3 playback | rendered mask height vs the DNA fit at each render frame (30fps), not interpolated between frames | **pass**: RMSE ~1px, max 2.2px over 42 frames; gate RMSE ≤3px / max ≤6px |
-| M4 end-to-end | rendered band height vs the measured reference band at each render frame | **pass**: tracks the 9px→352px curve within ~2px at every frame |
+| M3 playback | rendered mask height vs the DNA fit at each render frame (30fps), not interpolated between frames | **pass (vs fit)**: RMSE ~1px, max 2.2px over 42 frames; gate RMSE ≤3px / max ≤6px. This is renderer-vs-fit, not renderer-vs-reference. |
+| M4 end-to-end | rendered band height vs the measured reference band at each of the 9 source timestamps | **fail**: RMSE 14.51px all 9 frames, maxAbs 38.7px at f276; RMSE 7.07px, maxAbs 18.7px excluding f276 (lattice duplicate). The continuous fit rises through f276's flat duplicate plateau (ref 42px, render 80.7px), so the divergence is structural. |
 | M5 cadence | keyframes on the 18fps grid with `hold` easing; exact `i/18` times; 20 keyframes | **withdrawn**: keyframe count is an implementation property, and the 18fps grid is the resampler artifact. No cadence claim is valid |
 | M6 visual | side-by-side strip shows the same height progression | **superseded by M7 silhouette** (height alone could not place the band) |
-| M7 silhouette | every opened band spans the frame edge to edge (widthFraction ≥0.98, fillFraction ≥0.9, xLeft ≤2, xRight ≥ WIDTH−3) | **pass**: widthFraction 1.000, fillFraction ~1.000 at all 32 opened frames; a centred growing card would score ~0.38 |
+| M7 silhouette | every opened band spans the frame edge to edge (widthFraction ≥0.98, fillFraction ≥0.9, xLeft ≤2, xRight ≥ WIDTH−3) | **pass (outline only)**: widthFraction 1.000, fillFraction ~1.000 at all 32 opened frames; a centred growing card would score ~0.38. Tests outline, not content inside the band. |
 
 The old result table is retained below only as a record of what was measured.
 It is **not** a pass.
 
-### Result: PASS (silhouette + height)
+### Result: PASS (structure only — content not validated)
 
 | Gate | Measured (masked render) | Verdict |
 |---|---|---|
 | M1 | 437 frames; 26 zero-diff transitions; 25 cut candidates; hold fraction 0.328 | measurement valid |
 | M2 | 8 unique samples; bezier RMSE 0.00653; BIC −72.2; `droppedFrames:[276]` | pass |
-| M3 | height RMSE ~1px, max 2.2px at render frames (gate ≤3 / ≤6) | pass |
-| M4 | band follows 9px→352px reference curve within ~2px/frame | pass |
-| M7 | 32 opened bands, all widthFraction 1.000 / fillFraction ~1.000 / edges 0/WIDTH | pass |
+| M3 | height RMSE ~1px, max 2.2px vs DNA fit at render frames (gate ≤3 / ≤6) | pass (vs fit only) |
+| M4 | RMSE 14.51px all 9 frames / 7.07px excl. f276; maxAbs 38.7px at f276 | **fail** — structural, fit rises through f276's flat duplicate plateau |
+| M7 | 32 opened bands, widthFraction 1.000 / fillFraction ~1.000 / edges 0/WIDTH | pass (outline only) |
 
-**The masked render reproduces the reference:** a full-width horizontal slit opens around a fixed centre (measured centre fraction 0.4974, y≈286.5) revealing a full-size print — not a scaling card. The centreline is right (band centre 287, frame centre 288) and the silhouette now matches (full width at every height).
+**The masked render reproduces the reference's structure, not its content:** a
+full-width horizontal slit opens around a fixed centre (measured centre fraction
+0.4974, y≈286.5) and the band's height tracks the measured curve. The silhouette
+is right (full width at every height; a centred growing card would score ~0.38).
+But the render reveals `page-curry.png` — a plain cream stand-in — through the
+slit, **not** the newspaper print seen in the reference ("WORLD NEWS TODAY /
+LAMINE YAMAL 19"). M7 tests outline only; it cannot detect a wrong image inside
+the band. See `out/ref-vs-render-strip.png` for the side-by-side at all 9
+timestamps.
+
+**Content gap:** to close M4 and validate content, the render needs the actual
+newspaper print asset in place of `page-curry.png`, and M4 needs to pass against
+the reference (currently blocked by the f276 lattice plateau and f278's 18.7px
+error).
 
 **Cadence/timebase correction (2026-11-19):** the duplicate plateau at 275/276 is one slot of the 18-frame resampler lattice, so it is a missing observation, not a hold. `steppedCardKeyframes` faithfully reproduced an artifact; the fitted adapter was less wrong by accident. The DNA now carries `droppedFrames: [276]`, `uniqueSamples: 8`, `timebase` metadata, and per-candidate LOO error. The default playback is two bezier keyframes, not twenty `hold` steps.
 
@@ -451,7 +466,14 @@ code changed. The result is a real 9s motion cut with two playing video cards,
 not a still. Rights for the third-party Curry photos/video and an owned music
 bed are still required before any public use.
 
-**Stage 2 motion verdict: PASS (silhouette + height).** The measured band curve plays through a keyframed rectangular mask on the print layer: height RMSE ~1px / max 2.2px against the DNA fit at every render frame, and every opened band spans the frame edge to edge (widthFraction 1.000). The reference reveals a full-width print through a slit, not a scaling card. Public release still requires confirmed Curry rights and an owned music bed.
+**Stage 2 motion verdict: PASS (structure only — content not validated).** The
+measured band curve plays through a keyframed rectangular mask on the print
+layer: height RMSE ~1px / max 2.2px vs the DNA fit at every render frame, and
+every opened band spans the frame edge to edge (widthFraction 1.000). But M4
+vs the reference fails (RMSE 14.51px all 9 frames, maxAbs 38.7px at f276), and
+the render reveals a plain cream stand-in through the slit, not the newspaper
+print. Content inside the band is unvalidated. Public release still requires
+confirmed Curry rights and an owned music bed.
 
 
 

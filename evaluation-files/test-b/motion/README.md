@@ -157,12 +157,17 @@ The masked render (gated test below) measures **silhouette and height**:
 
 | Gate | Measured | Verdict |
 |---|---|---|
-| Height | RMSE ~1px, max 2.2px vs the DNA fit at each render frame (gate ≤3 / ≤6) | pass |
-| Silhouette | 32 opened bands, widthFraction 1.000, fillFraction ~1.000, edges 0/WIDTH | pass |
+| Height (vs DNA fit) | RMSE ~1px, max 2.2px at each render frame (gate ≤3 / ≤6) | pass (vs fit only) |
+| Height (vs reference) | RMSE 14.51px all 9 frames / 7.07px excl. f276; maxAbs 38.7px at f276 | **fail** — structural; fit rises through f276's flat duplicate plateau |
+| Silhouette | 32 opened bands, widthFraction 1.000, fillFraction ~1.000, edges 0/WIDTH | pass (outline only) |
 | Band | 9px → 352px over 0.4444s | matches measured |
 
 A centred growing card would score widthFraction ~0.38, so M7 (silhouette) is
-the discriminator that height alone could not provide.
+the discriminator that height alone could not provide. But silhouette tests the
+band's outline only — it cannot detect a wrong image inside the band. The render
+reveals `page-curry.png`, a plain cream stand-in, not the newspaper print seen
+in the reference ("WORLD NEWS TODAY / LAMINE YAMAL 19"). See
+`out/ref-vs-render-strip.png` for the side-by-side at all 9 timestamps.
 
 ---
 
@@ -308,12 +313,15 @@ $venv $tool compare
 
 ## Next
 
-1. ✅ **Masked band reveal — done.** Keyframed rectangular mask on the print
-   layer, rendered at 30fps, gated on silhouette + height: height RMSE ~1px /
-   max 2.2px (gate ≤3 / ≤6); every opened band widthFraction 1.000 /
-   fillFraction ~1.000. PASS recorded in PASS-CRITERIA.md stage 2.
+1. ✅ **Masked band reveal — structure done, content open.** Keyframed rectangular
+   mask on the print layer, rendered at 30fps. Silhouette passes (widthFraction
+   1.000 at all 32 opened bands) and height vs the DNA fit passes (RMSE ~1px).
+   But M4 vs the reference **fails** (RMSE 14.51px all 9 frames, maxAbs 38.7px
+   at f276 lattice plateau), and the render reveals a plain cream stand-in
+   (`page-curry.png`), not the newspaper print. Close this by swapping in the
+   actual print asset and re-running M4.
 2. Camera-move DNA, but only after the camera estimator passes an identity
-   test on a known-static range.
+   test on a known-static range (frames 1–9 already pass: max|t|=0.000px).
 3. Page wipes, speed ramps, audio, then the full cut.
 
 ## Copyright
