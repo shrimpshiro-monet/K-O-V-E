@@ -1,11 +1,13 @@
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cubicBezier } from "@kove-advanced/core/animation/easing-functions";
+import { resolveMaskEdgeAtTime } from "@kove-advanced/core/video/mask-engine";
 import {
   fittedCardKeyframes,
   fittedEasing,
   loadMotionDna,
   parseMotionDna,
+  revealMask,
   steppedCardKeyframes,
 } from "./motion-dna";
 
@@ -133,5 +135,71 @@ describe("motion dna", () => {
       );
       expect(axisFrames[i]!.easing).toBe("hold");
     });
+  });
+
+  it("opens a full-width slit around the measured centre", async () => {
+    const dna = await loadMotionDna(DNA);
+    expect(dna.measured).toEqual({
+      fromFraction: 0.0156,
+      toFraction: 0.6111,
+      frameHeightPx: 576,
+      centerFraction: 0.4974,
+    });
+
+    const reveal = revealMask(dna, {
+      id: "slit",
+      clipId: "print",
+      width: 1024,
+      height: 576,
+    });
+    // 14 render frames of curve (0..13) plus the measured end between frames.
+    expect(reveal.keyframes).toBe(15);
+    // The DNA's from/to are normalized to the final band height (9/352), so the
+    // start pixel is the measured 9px, not 0.0156 x 576 exactly.
+    expect(reveal.bandPx.from).toBeCloseTo(9, 0);
+    expect(reveal.bandPx.to).toBeCloseTo(0.6111 * 576, 6);
+
+    const first = reveal.mask.keyframes[0]!;
+    const last = reveal.mask.keyframes[reveal.mask.keyframes.length - 1]!;
+    expect(first.time).toBe(0);
+    expect(last.time).toBeCloseTo(dna.durationFrames / dna.fps, 10);
+    expect(reveal.mask.keyframes.map((kf) => kf.easing)).toEqual(
+      Array.from({ length: reveal.keyframes }, () => "linear"),
+    );
+    for (const keyframe of [first, last]) {
+      expect(keyframe.path.closed).toBe(true);
+      expect(keyframe.path.points.map((point) => point.x)).toEqual([0, 1, 1, 0]);
+    }
+    // Paths are normalised 0..1; convert back to pixels via canvas height.
+    expect(first.path.points[2]!.y - first.path.points[0]!.y).toBeCloseTo(
+      reveal.bandPx.from / 576,
+      4,
+    );
+    expect(last.path.points[2]!.y - last.path.points[0]!.y).toBeCloseTo(
+      reveal.bandPx.to / 576,
+      4,
+    );
+    const centre = (last.path.points[0]!.y + last.path.points[2]!.y) / 2;
+    expect(centre).toBeCloseTo(0.4974, 4);
+
+    // Heights rise monotonically and hold after the last measured frame.
+    let previous = 0;
+    for (const keyframe of reveal.mask.keyframes) {
+      const height = keyframe.path.points[2]!.y - keyframe.path.points[0]!.y;
+      expect(height).toBeGreaterThanOrEqual(previous - 1e-9);
+      previous = height;
+    }
+    expect(resolveMaskEdgeAtTime(reveal.mask, 1.2).path).toEqual(last.path);
+  });
+
+  it("refuses a reveal mask when the DNA has no measured placement", async () => {
+    expect(() =>
+      revealMask(parseMotionDna(minimal), {
+        id: "slit",
+        clipId: "print",
+        width: 1024,
+        height: 576,
+      }),
+    ).toThrow(/measured/);
   });
 });

@@ -17,7 +17,8 @@
   "measured": {
     "fromFraction": 0.0156,
     "toFraction": 0.6111,
-    "frameHeightPx": 576
+    "frameHeightPx": 576,
+    "centerFraction": 0.4974
   },
   "durationFrames": 8,
   "durationSeconds": 0.4444,

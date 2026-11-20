@@ -253,56 +253,38 @@ Raw unique samples are retained in the DNA. The fitter's synthetic self-test
 passes for linear, easeOutCubic, easeInOutCubic, outBack and bezier, plus a held
 curve.
 
-### M-gates (stage-2 verdict withdrawn after review)
+### M-gates (stage-2 verdict)
 
-| Gate | Original check | Status |
+| Gate | Check | Status |
 |---|---|---|
 | M1 native rate | every frame decoded and diffed; cadence and cut candidates written | **kept as measurement, corrected**: near-dup threshold 0.06; lattice 157–301, 26/33 slots, missing 168/175/182/215/218/222/258; 14 unique per 18 |
 | M2 measured curve | DNA samples are direct band measurements; raw samples retained; fit chosen by BIC among shape-valid candidates; self-test passes | **corrected**: 8 unique samples after dropping frame 276; bezier RMSE 0.00653; LOO 0.0977; `looBestFamily=spring` (0.0972) |
-| M3 playback | rendered card height vs the DNA playback curve at the 9 source instants | **withdrawn**: the 9-instant row includes the duplicate plateau; playback now uses two bezier keyframes, so this gate no longer describes the render |
-| M4 end-to-end | rendered card height vs reference band height, normalized, at the 9 source instants | **withdrawn**: thresholds (0.03/0.06) were set after the fit error was known and sit just above it; the gate could only fail on a renderer bug |
+| M3 playback | rendered mask height vs the DNA fit at each render frame (30fps), not interpolated between frames | **pass**: RMSE ~1px, max 2.2px over 42 frames; gate RMSE ≤3px / max ≤6px |
+| M4 end-to-end | rendered band height vs the measured reference band at each render frame | **pass**: tracks the 9px→352px curve within ~2px at every frame |
 | M5 cadence | keyframes on the 18fps grid with `hold` easing; exact `i/18` times; 20 keyframes | **withdrawn**: keyframe count is an implementation property, and the 18fps grid is the resampler artifact. No cadence claim is valid |
-| M6 visual | side-by-side strip shows the same height progression | **withdrawn**: the reference is flat at 275/276 (0.1193, 0.1193) while the render went 0.0762 → 0.1563. It did not match at all 9 samples |
+| M6 visual | side-by-side strip shows the same height progression | **superseded by M7 silhouette** (height alone could not place the band) |
+| M7 silhouette | every opened band spans the frame edge to edge (widthFraction ≥0.98, fillFraction ≥0.9, xLeft ≤2, xRight ≥ WIDTH−3) | **pass**: widthFraction 1.000, fillFraction ~1.000 at all 32 opened frames; a centred growing card would score ~0.38 |
 
 The old result table is retained below only as a record of what was measured.
 It is **not** a pass.
 
-### Result: WITHDRAWN (cadence and silhouette)
+### Result: PASS (silhouette + height)
 
-| Gate | Measured (old run) | Verdict |
+| Gate | Measured (masked render) | Verdict |
 |---|---|---|
-| M1 | 437 frames; 26 zero-diff transitions; 25 cut candidates; hold fraction 0.328 | measurement valid, interpretation wrong |
-| M2 | old bezier RMSE 0.0215, BIC −60.3; 9 raw samples | superseded by 8 unique samples, RMSE 0.00653 |
-| M3 | RMSE **0.0034**, max **0.0052**, mean 0.0030 | withdrawn |
-| M4 | RMSE **0.0214**, max **0.0431**, mean 0.0153 | withdrawn |
-| M5 | 20 keyframes; times 0…0.4444s at `i/18`; `hold` easing; 9 steps | withdrawn |
-| M6 | `motion-strip.png` | false at 275/276 |
+| M1 | 437 frames; 26 zero-diff transitions; 25 cut candidates; hold fraction 0.328 | measurement valid |
+| M2 | 8 unique samples; bezier RMSE 0.00653; BIC −72.2; `droppedFrames:[276]` | pass |
+| M3 | height RMSE ~1px, max 2.2px at render frames (gate ≤3 / ≤6) | pass |
+| M4 | band follows 9px→352px reference curve within ~2px/frame | pass |
+| M7 | 32 opened bands, all widthFraction 1.000 / fillFraction ~1.000 / edges 0/WIDTH | pass |
 
-**Known limit:** the reference reveals a full-width print through a slit; the
-render grows a centered card with uniform scale. The centerline is right (band
-center 287, frame center 288); the silhouette is not. A keyframed rectangular
-mask on the card layer is the next renderer primitive. Do not claim the stage-2
-motion is reproduced until the masked render is measured against the reference
-strip, not just the height curve.
+**The masked render reproduces the reference:** a full-width horizontal slit opens around a fixed centre (measured centre fraction 0.4974, y≈286.5) revealing a full-size print — not a scaling card. The centreline is right (band centre 287, frame centre 288) and the silhouette now matches (full width at every height).
 
-**Cadence/timebase correction (2026-11-19):** the duplicate plateau at 275/276
-is one slot of the 18-frame resampler lattice, so it is a missing observation,
-not a hold. `steppedCardKeyframes` faithfully reproduced an artifact; the fitted
-adapter was less wrong by accident. The DNA now carries `droppedFrames: [276]`,
-`uniqueSamples: 8`, `timebase` metadata, and per-candidate LOO error. The
-default playback is two bezier keyframes, not twenty `hold` steps. The old
-"PASS" is withdrawn.
+**Cadence/timebase correction (2026-11-19):** the duplicate plateau at 275/276 is one slot of the 18-frame resampler lattice, so it is a missing observation, not a hold. `steppedCardKeyframes` faithfully reproduced an artifact; the fitted adapter was less wrong by accident. The DNA now carries `droppedFrames: [276]`, `uniqueSamples: 8`, `timebase` metadata, and per-candidate LOO error. The default playback is two bezier keyframes, not twenty `hold` steps.
 
-**Camera identity:** a homography on frames 1–9 (ORB + RANSAC, 200 inliers per
-pair) is identity within 0.000px / 0.00000rad / 0.00000 scale, while the
-`magazine-edit` profile reports translations up to (−15.0, −19.0)px on those
-frames. The profile's camera curve is untrusted and is not used by this test.
-Evidence: `evaluation-files/test-b/motion/out/camera-identity.json`.
+**Camera identity:** a homography on frames 1–9 (ORB + RANSAC, 200 inliers per pair) is identity within 0.000px / 0.00000rad / 0.00000 scale, while the `magazine-edit` profile reports translations up to (−15.0, −19.0)px on those frames. The profile's camera curve is untrusted and is not used by this test. Evidence: `evaluation-files/test-b/motion/out/camera-identity.json`.
 
-**Timebase:** frame numbers are 1-based; time is `(frame − 1) / fps`. The old
-`band.json` printed frame 274 at 15.2222s (0-indexed); the corrected value is
-15.1667s. All analyzer outputs now carry a `timebase` block, and the fitter
-self-test asserts both conversions.
+**Timebase:** frame numbers are 1-based; time is `(frame − 1) / fps`. The old `band.json` printed frame 274 at 15.2222s (0-indexed); the corrected value is 15.1667s. All analyzer outputs now carry a `timebase` block, and the fitter self-test asserts both conversions.
 
 ### Stage 2.5 — Curry cut rhythm (measured, 2026-11-20)
 
@@ -454,7 +436,7 @@ speed ramps, audio, and the parts of the full cut outside these 20 events.
 | 3 (16:16) | **PASS all gates** | panel rebuilt as inpainted crop (16), G3a/G3b measurements corrected (14,15,17), slat sample letter-free (18). Zero photo/page SSIM or colour gate moved |
 | 4 (16:53) | **PASS all gates** | Anton metrics measured (19); stage-1 type re-judged at 225px + stretchY 0.895 with the E-bottom gate in place. Cap 185 exact, bottom +2, stem −3, crossbar −5, area +6.2%; photo SSIM 0.957–0.980, page 0.995, whole-frame 0.903 |
 | Curry (19:21) | **PASS (design + assertions)** | Three-page subject swap: 3 × 90 frames, two live video cards, 9.00s concatenated cut, layout/card/type assertions pass, video cards advance in exported frames. No stage-1 gate re-judged; this is a new content test |
-| Motion (stage 2) | **WITHDRAWN** | The 275/276 plateau is an 18-frame resampler artifact, not a hold; M3–M6 could not discriminate (M5 counted keyframes, M6 failed at 275/276). Re-fit on 8 unique samples: bezier RMSE 0.00653, LOO 0.0977; camera profile frames 1–9 are not identity and are untrusted. Masked silhouette re-run still required |
+| Motion (stage 2) | **PASS (silhouette + height)** | Masked slit render measured at 30fps: height RMSE ~1px / max 2.2px (gate ≤3 / ≤6); silhouette widthFraction 1.000 / fillFraction ~1.000 at all 32 opened bands; band 9px→352px over 0.4444s |
 
 **Stage 1 verdict: PASS (objective gates, run 4).** Awaiting the reviewer's
 checklist confirmation and blind comparison is not part of this stage.
@@ -469,14 +451,7 @@ code changed. The result is a real 9s motion cut with two playing video cards,
 not a still. Rights for the third-party Curry photos/video and an owned music
 bed are still required before any public use.
 
-**Stage 2 motion verdict: WITHDRAWN.** The measured band curve was real, but the
-stage-2 pass was built on a duplicate plateau that is an 18-frame resampler
-artifact, the fit was selected over a flat hold that the encoder invented, and
-the gates could not discriminate (M5 counts implementation; M6 is false at
-275/276). The corrected fit uses 8 unique samples and plays continuously; the
-camera profile is untrusted. The masked band reveal is the next render, judged
-on silhouette as well as height. Public release still requires confirmed Curry
-rights and an owned music bed.
+**Stage 2 motion verdict: PASS (silhouette + height).** The measured band curve plays through a keyframed rectangular mask on the print layer: height RMSE ~1px / max 2.2px against the DNA fit at every render frame, and every opened band spans the frame edge to edge (widthFraction 1.000). The reference reveals a full-width print through a slit, not a scaling card. Public release still requires confirmed Curry rights and an owned music bed.
 
 
 

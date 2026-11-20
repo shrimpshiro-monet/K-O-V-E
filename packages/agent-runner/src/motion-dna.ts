@@ -25,6 +25,7 @@ import {
   type EasingName,
 } from "@kove-advanced/core/animation/easing-functions";
 import type { EasingType, Keyframe } from "@kove-advanced/core/types/timeline";
+import type { BezierPath, Mask, MaskKeyframe } from "@kove-advanced/core/video/mask-engine";
 
 export interface MotionDnaSample {
   /** 1-based source frame number, when the analyzer recorded it. */
@@ -47,6 +48,18 @@ export interface MotionDnaFit {
   readonly looBestFamily?: string;
 }
 
+/**
+ * Direct measurements that place the normalized curve on a frame. `fromFraction`
+ * and `toFraction` are the band's first and last height as a fraction of the
+ * source frame; `centerFraction` is the measured band centre.
+ */
+export interface MotionDnaMeasured {
+  readonly fromFraction: number;
+  readonly toFraction: number;
+  readonly frameHeightPx: number;
+  readonly centerFraction: number;
+}
+
 export interface MotionDna {
   readonly role: string;
   readonly channel: string;
@@ -61,6 +74,7 @@ export interface MotionDna {
   readonly samples: readonly MotionDnaSample[];
   readonly droppedFrames: readonly number[];
   readonly uniqueSamples: number;
+  readonly measured?: MotionDnaMeasured;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -162,6 +176,17 @@ export function parseMotionDna(raw: unknown): MotionDna {
     samples,
     droppedFrames,
     uniqueSamples: typeof raw.uniqueSamples === "number" ? raw.uniqueSamples : samples.length,
+    ...(raw.measured === undefined ? {} : { measured: parseMeasured(raw.measured) }),
+  };
+}
+
+function parseMeasured(raw: unknown): MotionDnaMeasured {
+  if (!isRecord(raw)) throw new Error("motion dna: measured must be an object");
+  return {
+    fromFraction: numberField(raw, "fromFraction", "measured"),
+    toFraction: numberField(raw, "toFraction", "measured"),
+    frameHeightPx: numberField(raw, "frameHeightPx", "measured"),
+    centerFraction: numberField(raw, "centerFraction", "measured"),
   };
 }
 
@@ -357,4 +382,114 @@ export function fittedCardKeyframes(dna: MotionDna, spec: ScalePlaybackSpec): Ke
     }
   }
   return frames;
+}
+
+export interface RevealMaskSpec {
+  readonly id: string;
+  readonly clipId: string;
+  /** Canvas width the mask path is expressed in. */
+  readonly width: number;
+  /** Canvas height the measured fractions are re-applied to. */
+  readonly height: number;
+  readonly startTime?: number;
+  readonly durationSeconds?: number;
+  /** Bakery rate for the path keyframes. Defaults to 30. */
+  readonly renderFps?: number;
+}
+
+export interface RevealMask {
+  readonly mask: Mask;
+  /** Band height in canvas pixels at the first and last keyframe. */
+  readonly bandPx: { readonly from: number; readonly to: number };
+  readonly keyframes: number;
+}
+
+/**
+ * Turn the measured visible-height curve into a rectangular slit mask.
+ *
+ * The reference does not scale a card: it opens a full-width horizontal slit
+ * around a fixed centre, revealing a full-size print. The mask path is that
+ * slit — x pinned to the canvas edges, y from the centre ± half the measured
+ * band height. Mask keyframes only support named easings, so the fitted bezier
+ * is baked at the render rate; the values still come from the fit, not from an
+ * authored curve.
+ */
+export function revealMask(dna: MotionDna, spec: RevealMaskSpec): RevealMask {
+  if (dna.channel !== "visibleHeight") {
+    throw new Error(`motion dna: ${dna.channel} cannot drive a reveal mask`);
+  }
+  const measured = dna.measured;
+  if (!measured) {
+    throw new Error("motion dna: reveal mask needs measured centre and end height");
+  }
+  const start = spec.startTime ?? 0;
+  const span = spec.durationSeconds ?? dna.durationFrames / dna.fps;
+  const fps = spec.renderFps ?? 30;
+  const fullHeight = measured.toFraction * spec.height;
+  const centerY = measured.centerFraction * spec.height;
+  const ease = fittedEasing(dna);
+  const valueAt = (t: number): number => dna.from + (dna.to - dna.from) * ease(t);
+  const rectangle = (value: number): BezierPath => {
+    // Mask paths are normalised 0..1 (see drawBezierPath / createDefaultMask);
+    // the renderer scales them to the canvas. Express the slit as full-width
+    // (x 0→1) with y from the measured band, normalised by canvas height.
+    const height = Math.max(1, fullHeight * value);
+    const top = centerY - height / 2;
+    const bottom = centerY + height / 2;
+    return {
+      points: [
+        { x: 0, y: top / spec.height },
+        { x: 1, y: top / spec.height },
+        { x: 1, y: bottom / spec.height },
+        { x: 0, y: bottom / spec.height },
+      ],
+      closed: true,
+    };
+  };
+
+  const keyframes: MaskKeyframe[] = [];
+  // Bake on the render grid, not on a normalized 0..steps split: the last
+  // measured instant (8/18s) sits between render frames, so it gets its own
+  // keyframe instead of being stretched onto frame 13.
+  const renderSteps = Math.max(1, Math.ceil(span * fps));
+  for (let i = 0; i <= renderSteps; i += 1) {
+    const time = start + i / fps;
+    if (time > start + span - 1e-9) break;
+    const t = (time - start) / span;
+    keyframes.push({
+      id: `${spec.id}-kf-${i}`,
+      time,
+      path: rectangle(valueAt(t)),
+      easing: "linear",
+    });
+  }
+  // `renderSteps` rounds up, so the measured end lands between two render
+  // frames and needs an explicit final keyframe.
+  if (keyframes[keyframes.length - 1]!.time < start + span - 1e-9) {
+    keyframes.push({
+      id: `${spec.id}-kf-end`,
+      time: start + span,
+      path: rectangle(dna.to),
+      easing: "linear",
+    });
+  }
+
+  return {
+    mask: {
+      id: spec.id,
+      clipId: spec.clipId,
+      type: "shape",
+      path: rectangle(dna.to),
+      feathering: 0,
+      inverted: false,
+      expansion: 0,
+      opacity: 1,
+      keyframes,
+    },
+    bandPx: {
+      from: Math.max(1, fullHeight * valueAt(0)),
+      to: fullHeight * dna.to,
+    },
+    keyframes: keyframes.length,
+  };
 }

@@ -1,29 +1,32 @@
 /**
- * B2 MOTION — one measured entrance, played by the renderer.
+ * B2 MOTION — one measured reveal, played by the mask primitive.
  *
  * The analyzer measures the reference's horizontal band reveal
- * (evaluation-files/test-b/motion/dna/band-reveal.json). This test does not
- * author an entrance: it loads that measured curve and drives a card with it.
+ * (evaluation-files/test-b/motion/dna/band-reveal.json). The reference does not
+ * scale a card: it opens a full-width slit around a fixed centre and a
+ * full-size print is revealed through it. This test plays that curve through a
+ * keyframed rectangular mask instead of uniform scale.
  *
- * The source's near-identical frames are dropped as missing observations; the
- * fit is played continuously, not quantized onto the source's 18fps resampler
- * lattice. A second export with no card is the clean plate the analyzer uses to
- * measure the card back out of the render.
+ * Both a print render and a print-free plate are exported. The analyzer
+ * differences them, then this test gates the render on **silhouette and
+ * height**, not height alone: a centred growing card shares the height curve
+ * but not the silhouette.
  *
  * Run:
  *   KOVE_TEST_B2_MOTION=1 pnpm --filter @kove-advanced/agent-runner test:run \
  *     src/test-b2-motion.tmp.test.ts
  */
 import { execFile } from "node:child_process";
-import { mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
 import type { MediaItem, Project } from "@kove-advanced/core/types/project";
 import type { Clip, Track } from "@kove-advanced/core/types/timeline";
+import type { Mask } from "@kove-advanced/core/video/mask-engine";
 import { createMirrorSnapshot, MirrorCompositor } from "./mirror-compositor";
 import { createEmptyProject, saveProjectFile } from "./project-io";
-import { fittedCardKeyframes, loadMotionDna } from "./motion-dna";
+import { loadMotionDna, fittedEasing, revealMask } from "./motion-dna";
 
 const execFileAsync = promisify(execFile);
 
@@ -31,17 +34,17 @@ const WIDTH = 1024;
 const HEIGHT = 576;
 const FPS = 30;
 const DURATION = 1.4;
-const CARD_WIDTH = 384;
 
 const CURRY = resolve("../../evaluation-files/test-b/curry");
-const PAGE = resolve(CURRY, "photos/page-curry.png");
-const PHOTO = resolve(CURRY, "photos/card-1.jpg");
+const PRINT = resolve(CURRY, "photos/page-curry.png");
+const BACKDROP = resolve(CURRY, "photos/page-navy.png");
 const DNA = resolve("../../evaluation-files/test-b/motion/dna/band-reveal.json");
 const OUT = resolve("../../evaluation-files/test-b/motion/out/render");
+const ANALYZER = resolve("../../evaluation-files/test-b/motion/analyze_reference.py");
+const PYTHON = resolve("../../packages/python-engine/.venv/bin/python");
 const RUN = process.env.KOVE_TEST_B2_MOTION === "1";
 
-function media(id: string, file: string): MediaItem {
-  const png = file.endsWith(".png");
+function media(id: string): MediaItem {
   return {
     id,
     name: id,
@@ -50,10 +53,10 @@ function media(id: string, file: string): MediaItem {
     blob: null,
     metadata: {
       duration: 10,
-      width: png ? WIDTH : 480,
-      height: png ? HEIGHT : 640,
+      width: WIDTH,
+      height: HEIGHT,
       frameRate: 0,
-      codec: png ? "png" : "jpeg",
+      codec: "png",
       sampleRate: 0,
       channels: 0,
       fileSize: 1,
@@ -80,16 +83,11 @@ function track(id: string): Track {
   };
 }
 
-function buildProject(withCard: boolean, scaleKeyframes: Clip["keyframes"]): Project {
-  const page = track("motion-page");
-  const cards = track("motion-cards");
-  const contain = Math.min(WIDTH / 480, HEIGHT / 640);
-  const baseScale = CARD_WIDTH / 480 / contain;
-
-  const pageClip: Clip = {
-    id: "motion-page",
-    mediaId: "page",
-    trackId: "motion-page",
+function fullFrame(id: string, mediaId: string, trackId: string): Clip {
+  return {
+    id,
+    mediaId,
+    trackId,
     startTime: 0,
     duration: DURATION,
     inPoint: 0,
@@ -97,6 +95,7 @@ function buildProject(withCard: boolean, scaleKeyframes: Clip["keyframes"]): Pro
     effects: [],
     audioEffects: [],
     transform: {
+      // position is an offset from canvas centre; {0,0} centres the full-frame image.
       position: { x: 0, y: 0 },
       scale: { x: 1, y: 1 },
       rotation: 0,
@@ -107,51 +106,26 @@ function buildProject(withCard: boolean, scaleKeyframes: Clip["keyframes"]): Pro
     volume: 0,
     keyframes: [],
   };
-  page.clips.push(pageClip);
+}
 
-  if (withCard) {
-    const cardClip: Clip = {
-      id: "motion-card",
-      mediaId: "photo",
-      trackId: "motion-cards",
-      startTime: 0,
-      duration: DURATION,
-      inPoint: 0,
-      outPoint: DURATION,
-      effects: [],
-      audioEffects: [],
-      transform: {
-        position: { x: 0, y: 0 },
-        scale: { x: baseScale, y: baseScale },
-        rotation: 0,
-        anchor: { x: 0.5, y: 0.5 },
-        opacity: 1,
-        fitMode: "contain",
-      },
-      volume: 0,
-      keyframes: scaleKeyframes,
-    };
-    cards.clips.push(cardClip);
-  }
+function buildProject(withPrint: boolean, mask?: Mask): Project {
+  const print = track("motion-print");
+  const backdrop = track("motion-backdrop");
+  // Front-most track is index 0: the print paints over the backdrop.
+  const tracks: Track[] = withPrint ? [print, backdrop] : [backdrop];
+  backdrop.clips.push(fullFrame("motion-backdrop", "backdrop", "motion-backdrop"));
+  if (withPrint) print.clips.push(fullFrame("motion-print", "print", "motion-print"));
 
   return {
-    ...createEmptyProject(withCard ? "B2 Motion — card" : "B2 Motion — plate", {
+    ...createEmptyProject(withPrint ? "B2 Motion — print" : "B2 Motion — plate", {
       width: WIDTH,
       height: HEIGHT,
       frameRate: FPS,
     }),
-    mediaLibrary: {
-      items: withCard ? [media("page", PAGE), media("photo", PHOTO)] : [media("page", PAGE)],
-    },
-    timeline: {
-      // Highest track index renders behind (the page is the backdrop), so the
-      // card track must come first.
-      tracks: withCard ? [cards, page] : [page],
-      subtitles: [],
-      duration: DURATION,
-      markers: [],
-    },
+    mediaLibrary: { items: [media("print"), media("backdrop")] },
+    timeline: { tracks, subtitles: [], duration: DURATION, markers: [] },
     textClips: [],
+    ...(withPrint && mask ? { masks: [mask] } : {}),
   };
 }
 
@@ -187,94 +161,142 @@ async function decodeAll(mp4: string, dir: string): Promise<number> {
   return stdout.trim().split("\n").filter(Boolean).length;
 }
 
-describe.skipIf(!RUN)("B2 motion — measured card entrance", () => {
-  it("plays the reference band curve as a card reveal and renders a clean plate", async () => {
+interface BandSample {
+  readonly frame: number;
+  readonly top: number;
+  readonly bottom: number;
+  readonly height: number;
+  readonly xLeft: number;
+  readonly xRight: number;
+  readonly widthFraction: number;
+  readonly fillFraction: number;
+}
+
+interface BandReport {
+  readonly fps: number;
+  readonly height: number;
+  readonly samples: readonly BandSample[];
+}
+
+async function measureBand(framesDir: string, plate: string, out: string): Promise<BandReport> {
+  await execFileAsync(PYTHON, [
+    ANALYZER, "diffband",
+    "--dir", framesDir,
+    "--plate", plate,
+    "--start", "1",
+    "--end", String(Math.round(DURATION * FPS)),
+    "--fps", String(FPS),
+    "--out", out,
+  ], { maxBuffer: 16_000_000 });
+  return JSON.parse(await readFile(out, "utf8")) as BandReport;
+}
+
+
+describe.skipIf(!RUN)("B2 motion — measured slit reveal", () => {
+  it("plays the measured band as a full-width mask, not a growing card", async () => {
     const dna = await loadMotionDna(DNA);
     expect(dna.channel).toBe("visibleHeight");
     expect(dna.samples).toHaveLength(8);
     expect(dna.profile).toBe("smooth");
     expect(dna.fit.family).toBe("bezier");
     expect(dna.fit.rmse).toBeLessThan(0.05);
-    // The source's first visible slit is 9/352 of the final band, not zero.
     expect(dna.from).toBeCloseTo(0.0255, 4);
     expect(dna.to).toBe(1);
-
-    const contain = Math.min(WIDTH / 480, HEIGHT / 640);
-    const baseScale = CARD_WIDTH / 480 / contain;
-
-    const keyframes = fittedCardKeyframes(dna, {
-      idPrefix: "motion-card",
-      baseScale,
-      holdUntil: DURATION,
-    });
     expect(dna.droppedFrames).toEqual([276]);
     expect(dna.uniqueSamples).toBe(8);
-    expect(dna.fit.looRmse).toBeGreaterThan(0.05);
-    expect(dna.fit.looBestFamily).toBe("spring");
-    // A bezier fit is two keyframes plus the tail, not a keyframe per source
-    // frame. The duplicate-lattice cadence is gone on purpose.
-    expect(keyframes).toHaveLength(6);
-    const span = dna.durationFrames / dna.fps;
-    const { x1 = 0, y1 = 0, x2 = 0, y2 = 0 } = dna.fit.params;
-    for (const axis of ["x", "y"] as const) {
-      const axisFrames = keyframes.filter((kf) => kf.property === `scale.${axis}`);
-      expect(axisFrames).toHaveLength(3);
-      expect(axisFrames[0]!.time).toBe(0);
-      expect(axisFrames[0]!.easing).toBe("bezier");
-      expect(axisFrames[0]!.bezierHandles).toEqual({
-        in: { x: x1, y: y1 },
-        out: { x: x2, y: y2 },
-      });
-      expect(axisFrames[0]!.value).toBeCloseTo(baseScale * dna.from, 6);
-      expect(axisFrames[1]!.time).toBeCloseTo(span, 6);
-      expect(axisFrames[1]!.easing).toBe("linear");
-      expect(axisFrames[1]!.value).toBeCloseTo(baseScale, 6);
-      expect(axisFrames[2]!.time).toBe(DURATION);
-      expect(axisFrames[2]!.value).toBeCloseTo(baseScale, 6);
-    }
+    expect(dna.measured).toBeDefined();
+
+    const reveal = revealMask(dna, {
+      id: "slit",
+      clipId: "motion-print",
+      width: WIDTH,
+      height: HEIGHT,
+    });
+    // Two keyframes per measured sample would be the lattice again; this is the
+    // fitted curve baked at the render rate.
+    expect(reveal.keyframes).toBe(15);
 
     await rm(OUT, { recursive: true, force: true });
     await mkdir(OUT, { recursive: true });
 
-    const cardProject = buildProject(true, keyframes);
-    const plateProject = buildProject(false, []);
-    const cardPaths = { page: PAGE, photo: PHOTO };
-    const platePaths = { page: PAGE };
-    await saveProjectFile(resolve(OUT, "motion-project.json"), cardProject);
+    const printProject = buildProject(true, reveal.mask);
+    const plateProject = buildProject(false);
+    const printPaths = { print: PRINT, backdrop: BACKDROP };
+    const platePaths = { backdrop: BACKDROP };
+    await saveProjectFile(resolve(OUT, "motion-project.json"), printProject);
     await saveProjectFile(resolve(OUT, "motion-plate-project.json"), plateProject);
 
     const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
     try {
-      const cardMp4 = resolve(OUT, "motion-test.mp4");
+      const printMp4 = resolve(OUT, "motion-test.mp4");
       const plateMp4 = resolve(OUT, "motion-plate.mp4");
-      await exportProject(compositor, cardProject, cardPaths, cardMp4);
+      await exportProject(compositor, printProject, printPaths, printMp4);
       await exportProject(compositor, plateProject, platePaths, plateMp4);
 
-      const cardFrames = await decodeAll(cardMp4, resolve(OUT, "frames"));
+      const frames = await decodeAll(printMp4, resolve(OUT, "frames"));
       const plateFrames = await decodeAll(plateMp4, resolve(OUT, "plate"));
-      expect(cardFrames).toBe(Math.round(DURATION * FPS));
-      expect(plateFrames).toBe(cardFrames);
-
-      await writeFile(
-        resolve(OUT, "measure.sh"),
-        [
-          "#!/bin/sh",
-          "# Measure the rendered card back out and compare with the reference.",
-          "set -eu",
-          "python=evaluation-files/test-b/motion/analyze_reference.py",
-          "packages/python-engine/.venv/bin/python $python diffband \\",
-          "  --dir evaluation-files/test-b/motion/out/render/frames \\",
-          "  --plate evaluation-files/test-b/motion/out/render/plate/0001.png \\",
-          "  --end 42 --fps 30 \\",
-          "  --out evaluation-files/test-b/motion/out/render-band.json",
-          "",
-        ].join("\n"),
-      );
-
-      console.log(`motion card: ${cardFrames} frames -> ${cardMp4}`);
-      console.log(`clean plate: ${plateFrames} frames -> ${plateMp4}`);
+      expect(frames).toBe(Math.round(DURATION * FPS));
+      expect(plateFrames).toBe(frames);
     } finally {
       await compositor.close();
+    }
+
+    const report = await measureBand(
+      resolve(OUT, "frames"),
+      resolve(OUT, "plate", "0001.png"),
+      resolve(OUT, "render-band.json"),
+    );
+    expect(report.height).toBe(HEIGHT);
+    expect(report.samples).toHaveLength(Math.round(DURATION * FPS));
+
+    // 1. Height against the measured curve, compared at each render frame's own
+    //    time (no interpolation between render frames, which would alias the
+    //    steep part of the curve at 30fps). The renderer bakes the fitted bezier
+    //    at the render rate, so expected uses the same fit easing.
+    const measured = dna.measured!;
+    const span = dna.durationFrames / dna.fps;
+    const fullHeight = measured.toFraction * HEIGHT;
+    const ease = fittedEasing(dna);
+    const rows = report.samples.map((sample) => {
+      const seconds = (sample.frame - 1) / FPS;
+      const t = Math.max(0, Math.min(1, seconds / span));
+      const value = dna.from + (dna.to - dna.from) * ease(t);
+      const expected = fullHeight * value;
+      return {
+        frame: sample.frame,
+        seconds: Number(seconds.toFixed(4)),
+        expected: Number(expected.toFixed(1)),
+        measured: Number(sample.height.toFixed(1)),
+        error: Number((sample.height - expected).toFixed(1)),
+        widthFraction: Number(sample.widthFraction.toFixed(4)),
+        fillFraction: Number(sample.fillFraction.toFixed(4)),
+      };
+    });
+    const errors = rows.map((row) => row.error);
+    const rmse = Math.sqrt(errors.reduce((sum, error) => sum + error * error, 0) / errors.length);
+    const maxAbs = Math.max(...errors.map(Math.abs));
+    expect(rmse, `band height RMSE (${rmse.toFixed(2)}px)`).toBeLessThanOrEqual(3);
+    expect(maxAbs, `band height max error`).toBeLessThanOrEqual(6);
+
+    // 2. Silhouette: every open band spans the frame, edge to edge. A centred
+    //    card would score ~0.38 here at every height.
+    const opened = report.samples.filter((sample) => sample.height >= 20);
+    expect(opened.length).toBeGreaterThan(10);
+    for (const sample of opened) {
+      expect(sample.widthFraction, `f${sample.frame} band width`).toBeGreaterThanOrEqual(0.98);
+      expect(sample.fillFraction, `f${sample.frame} band fill`).toBeGreaterThanOrEqual(0.9);
+      expect(sample.xLeft, `f${sample.frame} left edge`).toBeLessThanOrEqual(2);
+      expect(sample.xRight, `f${sample.frame} right edge`).toBeGreaterThanOrEqual(WIDTH - 3);
+    }
+
+    console.log(`masked reveal: ${report.samples.length} frames -> ${resolve(OUT, "motion-test.mp4")}`);
+    console.log(`  band ${reveal.bandPx.from.toFixed(1)}px -> ${reveal.bandPx.to.toFixed(1)}px over ${span.toFixed(4)}s`);
+    for (const row of rows) {
+      console.log(
+        `  f${String(row.frame).padStart(2)} t=${((row.frame - 1) / FPS).toFixed(3)} ` +
+          `expected=${String(row.expected).padStart(5)}px measured=${String(row.measured).padStart(5)}px ` +
+          `err=${String(row.error).padStart(5)} width=${row.widthFraction.toFixed(3)} fill=${row.fillFraction.toFixed(3)}`,
+      );
     }
   }, 600_000);
 });

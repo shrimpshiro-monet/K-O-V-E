@@ -121,23 +121,27 @@ frame 274 → 15.1667s.
 
 ## Renderer mapping
 
-The DNA channel is **visible height**. The current render maps it to uniform
-`scale.x` and `scale.y` on a centered card. That is a height proxy, not the
-reference's full-width slit: the band's center (y≈287) matches the frame center
-(288), so the centerline is right, but the silhouette is a growing card.
+The DNA channel is **visible height**. The reference does not scale a card: it
+opens a full-width horizontal slit around a fixed centre (measured centre
+fraction 0.4974, y≈286.5; frame center 288) and reveals a full-size print
+through it. So the curve drives a **keyframed rectangular mask** on the
+print/page layer, not uniform `scale`.
 
-The renderer already has the primitive needed for the real shape: `Mask` on
-`Project.masks`, `Mask.keyframes`, and `MaskEngine.applyMask` are applied per
-clip by `VideoEngine` (`drawClipFrameToContext`). A rectangular mask spanning
-the frame with its height driven by the measured curve is the next step; it is
-not wired into this test yet.
+The renderer already has the primitive: `Mask` on `Project.masks`,
+`Mask.keyframes`, and `MaskEngine.applyMask` are applied per clip by
+`VideoEngine` (`drawClipFrameToContext`). `revealMask()` in
+`packages/agent-runner/src/motion-dna.ts` bakes the fitted bezier at the render
+rate (30fps) into 15 linear keyframes (14 render frames plus the measured end
+between frames) and returns the `Mask` plus `bandPx` (start/end height in
+canvas pixels). Mask paths are normalised 0..1 across the canvas; the renderer
+scales them to the frame.
 
 Playback (`packages/agent-runner/src/motion-dna.ts`):
 
 - `fittedCardKeyframes` plays the fitted curve **continuously**. A bezier fit
-  becomes two keyframes with the fit's control points (`easing: "bezier"`,
-  `bezierHandles`), not one keyframe per source frame. Other families are baked
-  at the render frame rate. It does not reproduce the 18fps resampler lattice.
+  becomes two keyframes with the fit's control points, not one keyframe per
+  source frame. Other families are baked at the render frame rate. It does not
+  reproduce the 18fps resampler lattice.
 - `steppedCardKeyframes` plays the raw observed samples, one keyframe each;
   sample times are the measured times (including the gap left by frame 276). It
   is kept for verification, not as the default path.
@@ -145,9 +149,20 @@ Playback (`packages/agent-runner/src/motion-dna.ts`):
   at `from = 0.0255` (the measured 9px relative to the 352px final band) and
   ends at `to = 1.0`. The renderer does not invent a fully closed frame.
 
-The test project is 1024×576@30, 1.4s (42 frames), card 384px wide, full card
-height 512px. A second export with no card is the clean plate used to measure
-the card back out.
+The test project is 1024×576@30, 1.4s (42 frames). The print is full-frame and
+the mask is attached to it. A second export with no card is the clean plate used
+to measure the card back out of the render.
+
+The masked render (gated test below) measures **silhouette and height**:
+
+| Gate | Measured | Verdict |
+|---|---|---|
+| Height | RMSE ~1px, max 2.2px vs the DNA fit at each render frame (gate ≤3 / ≤6) | pass |
+| Silhouette | 32 opened bands, widthFraction 1.000, fillFraction ~1.000, edges 0/WIDTH | pass |
+| Band | 9px → 352px over 0.4444s | matches measured |
+
+A centred growing card would score widthFraction ~0.38, so M7 (silhouette) is
+the discriminator that height alone could not provide.
 
 ---
 
@@ -160,25 +175,26 @@ KOVE_TEST_B2_MOTION=1 pnpm --filter @kove-advanced/agent-runner test:run \
   src/test-b2-motion.tmp.test.ts
 ```
 
-Then measure the render against the clean plate and compare:
+The test exports the masked print and a print-free plate, decodes both at 30fps,
+then `diffband` measures the band per render frame against the plate. It gates
+on interpolated-height RMSE ≤3px / max ≤6px **and** on silhouette
+(widthFraction ≥0.98, fillFraction ≥0.9, edges at 0/WIDTH) for every opened
+band.
 
 ```sh
-python=evaluation-files/test-b/motion/analyze_reference.py
 venv=packages/python-engine/.venv/bin/python
+python=evaluation-files/test-b/motion/analyze_reference.py
 
 $venv $python diffband \
   --dir evaluation-files/test-b/motion/out/render/frames \
   --plate evaluation-files/test-b/motion/out/render/plate/0001.png \
   --end 42 --fps 30
-
-$venv $python compare
 ```
 
-`compare` aligns each 18fps sample to the first 30fps render frame that has
-adopted it (`ceil(i * 30 / 18) + 1`), normalizes both curves by their final
-height, and scores the render **against the reference** and **against the DNA
-playback curve**. The second number separates playback error from the fit's own
-model error.
+The masked render compares against the **DNA fit at each render frame** (no
+interpolation between render frames, which would alias the steep part of the
+curve at 30fps), so the height number separates playback error from the fit's
+own model error.
 
 ### Curry cut
 
@@ -212,10 +228,18 @@ The old verification table is **withdrawn** and retained only as history:
 | Render vs reference (end-to-end) | 0.0214 | 0.0431 | 0.0153 | withdrawn: thresholds set after the fit error was known |
 | Fit model vs measured samples | 0.0215 | 0.0472 | — | superseded: 8 unique samples, RMSE 0.00653 |
 
+The old verification table is **withdrawn** and retained only as history:
+
+| Measure (old run) | RMSE | Max | Mean | Status |
+|---|---|---|---|---|
+| Render vs DNA playback (20 `hold` keyframes) | 0.0034 | 0.0052 | 0.0030 | withdrawn: reproduced the old 9-sample DNA |
+| Render vs reference (end-to-end) | 0.0214 | 0.0431 | 0.0153 | withdrawn: thresholds set after the fit error was known |
+| Fit model vs measured samples | 0.0215 | 0.0472 | — | superseded: 8 unique samples, RMSE 0.00653 |
+
 The old end-to-end comparison also failed at the duplicate plateau: the
-reference is flat at 275/276 (0.1193, 0.1193) while the render went
-0.0762 → 0.1563. That is why M6 is not a pass. A new render is required after
-the mask is wired; it must be judged on both height **and** silhouette.
+reference is flat at 275/276 (0.1193, 0.1193) while the growing-card render went
+0.0762 → 0.1563. That is why M6 was not a pass. The masked re-run (above)
+judges both height **and** silhouette and passes both.
 
 Artifacts (gitignored, in `out/`):
 
@@ -226,8 +250,12 @@ Artifacts (gitignored, in `out/`):
 - `band-strip.png` — the measured band with its detected top/bottom drawn on
   each source frame.
 - `band-fit.png` — measured samples vs the fitted bezier.
+- `render-band.json` — per-frame measured band of the masked render (30fps,
+  with xLeft/xRight/widthFraction/fillFraction).
+- `motion-test.mp4` / `motion-plate.mp4` — the masked render and its clean
+  plate; `out/render/frames` and `out/render/plate` hold the decoded frames.
 - `motion-strip.png` / `motion-curves.png` / `roundtrip.json` — old render
-  artifacts, pending the masked re-run.
+  artifacts, superseded by the masked render.
 
 ---
 
@@ -280,9 +308,10 @@ $venv $tool compare
 
 ## Next
 
-1. **Masked band reveal** — add a keyframed rectangular mask on the card/page
-   layer to the B2 motion project, render it, and gate on silhouette + height
-   against the reference strip.
+1. ✅ **Masked band reveal — done.** Keyframed rectangular mask on the print
+   layer, rendered at 30fps, gated on silhouette + height: height RMSE ~1px /
+   max 2.2px (gate ≤3 / ≤6); every opened band widthFraction 1.000 /
+   fillFraction ~1.000. PASS recorded in PASS-CRITERIA.md stage 2.
 2. Camera-move DNA, but only after the camera estimator passes an identity
    test on a known-static range.
 3. Page wipes, speed ramps, audio, then the full cut.

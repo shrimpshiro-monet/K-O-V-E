@@ -693,12 +693,27 @@ def measure_diff_band(frames: Sequence[Path], plate: Path, start: int, end: int,
         # narrow and would fall under a row-fraction gate while it is small.
         rows = np.where((delta > 16).sum(axis=1) > 2)[0]
         top, bottom = largest_run(rows)
+        x_left = x_right = -1
+        width_fraction = fill_fraction = 0.0
+        if bottom >= top:
+            changed = delta[top:bottom + 1] > 16
+            cols = np.where(changed.any(axis=0))[0]
+            if cols.size:
+                x_left, x_right = int(cols[0]), int(cols[-1])
+                width_fraction = round((x_right - x_left + 1) / frame.shape[1], 4)
+                # Share of the band's bounding box that actually changed. A
+                # full-width slit is ~1; a centred card is its own width.
+                fill_fraction = round(float(changed.mean()), 4)
         samples.append({
             "frame": n,
             "seconds": round((n - 1) / fps, 4),
             "top": int(top),
             "bottom": int(bottom),
             "height": int(bottom - top + 1) if bottom >= top else 0,
+            "xLeft": x_left,
+            "xRight": x_right,
+            "widthFraction": width_fraction,
+            "fillFraction": fill_fraction,
         })
     first = samples[0]
     last = samples[-1]
@@ -1505,6 +1520,13 @@ def main() -> None:
                 "fromFraction": fitted["from"],
                 "toFraction": fitted["to"],
                 "frameHeightPx": data["height"],
+                # The slit opens around a fixed centre; the height curve alone
+                # cannot place it. Median of the measured band centres.
+                "centerFraction": round(
+                    float(np.median([
+                        (s["top"] + s["bottom"]) / 2 / data["height"] for s in kept
+                    ])), 4,
+                ),
             },
             "durationFrames": data["endFrame"] - data["startFrame"],
             "durationSeconds": round((data["endFrame"] - data["startFrame"]) / data["fps"], 4),
