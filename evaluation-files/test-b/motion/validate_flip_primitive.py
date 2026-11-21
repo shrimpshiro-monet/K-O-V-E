@@ -137,6 +137,8 @@ def make_strip(frames: dict[int, np.ndarray], renders: dict[int, np.ndarray], ro
     canvas = np.full((header_h + 3 * panel_h, label_w + cols * panel_w, 3), 24, np.uint8)
 
     def small(img: np.ndarray) -> np.ndarray:
+        if img.ndim == 2:
+            img = cv2.cvtColor(img.astype(np.uint8), cv2.COLOR_GRAY2BGR)
         return cv2.resize(img, (panel_w, panel_h), interpolation=cv2.INTER_AREA)
 
     def put(img: np.ndarray, text: str, xy: tuple[int, int], scale: float = 0.52) -> None:
