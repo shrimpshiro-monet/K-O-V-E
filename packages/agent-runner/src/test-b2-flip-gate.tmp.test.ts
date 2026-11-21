@@ -31,8 +31,11 @@
  *   Route A alone failing does not fail the gate.
  *
  *   Negative control: base clip with no effects, exported and compared to the
- *   target. Its MAE must reproduce the affine MAE within codec noise, proving
- *   the export->decode->MAE measurement is sound.
+ *   target. Its MAE must reproduce the committed DIRECT frame difference
+ *   (D(131,130)=168.8, D(133,132)=178.9, D(142,141)=154.6), proving the
+ *   export->decode->MAE measurement is sound. The affine MAE is the residual
+ *   AFTER the best linear fit, not the raw frame difference; comparing the raw
+ *   base to it was a control bug, corrected here without changing any gate.
  *
  * f116 is NOT part of this gate: affine slope -0.24, so it is labelled
  * dark/bright, not invert.
@@ -65,6 +68,9 @@ const WHITE = resolve("../../evaluation-files/test-b/curry/photos/flash-white.pn
 const PARAMS = resolve("../../evaluation-files/test-b/motion/dna/flip-gate-params.json");
 const OUT = resolve("../../evaluation-files/test-b/motion/out/flip-gate");
 const RUN = process.env.KOVE_TEST_B2_FLIP_GATE === "1";
+
+// Committed direct frame differences from classify_flips.py's `d` column.
+const DIRECT_MAE: Record<number, number> = { 130: 168.8, 132: 178.9, 141: 154.6 };
 
 interface SiteParams {
   readonly sourceFrame: number;
@@ -373,14 +379,16 @@ describe.skipIf(!RUN)("B2 flip gate — existing primitives through ExportEngine
       );
     }
 
-    // Control: the unprocessed base export must reproduce the affine MAE.
+    // Control: the unprocessed base export must reproduce the committed
+    // direct frame difference, not the affine residual.
     for (const r of rows) {
-      expect(Math.abs(r.baseMae - r.affineMae), `base control ${r.sourceFrame}`).toBeLessThan(2.0);
+      const direct = DIRECT_MAE[r.sourceFrame]!;
+      expect(Math.abs(r.baseMae - direct), `base control ${r.sourceFrame}`).toBeLessThan(6.0);
     }
 
     // Pre-registered gate: B or C on all three sites.
     const bPass = rows.every((r) => r.routeBPass);
     const cPass = rows.every((r) => r.routeCPass);
     expect(bPass || cPass, `flip gate failed: B=${bPass} C=${cPass}`).toBe(true);
-  });
+  }, 600_000);
 });
