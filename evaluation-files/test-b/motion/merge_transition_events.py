@@ -81,8 +81,15 @@ def main():
     for e in merged:
         by_kind[e["kind"]] = by_kind.get(e["kind"], 0) + 1
 
+    def kind_count(event):
+        # A transition/exit has one phase per measured kind; every other event
+        # is one kind regardless of how many frames its run covers.
+        return len(event["phases"]) if "phases" in event else 1
+
     burst = [e for e in merged if 116 <= e["sourceFrames"][0] <= 146]
-    burst_kinds = sum(len(e.get("phases", e["sourceFrames"])) for e in burst)
+    burst_kinds = sum(kind_count(e) for e in burst)
+    all_kinds = sum(kind_count(e) for e in merged)
+    source_frames = sum(len(e["sourceFrames"]) for e in merged)
 
     out = {
         "schema": "kove.test-b.burst-events/3",
@@ -95,11 +102,13 @@ def main():
         "thresholds": data.get("thresholds", {}),
         "counts": {
             "events": len(merged),
-            "framesAsKinds": sum(len(e.get("phases", e["sourceFrames"])) for e in merged),
+            "kinds": all_kinds,
+            "sourceFrames": source_frames,
             "byKind": by_kind,
             "burstWindow116to146": {
                 "eventsAsTransitions": len(burst),
-                "framesAsKinds": burst_kinds,
+                "kinds": burst_kinds,
+                "sourceFrames": sum(len(e["sourceFrames"]) for e in burst),
             },
         },
         "events": merged,
@@ -111,9 +120,11 @@ def main():
 
     print(f"wrote {SRC}")
     print(f"events-as-transitions: {len(merged)}")
-    print(f"frames-as-kinds: {out['counts']['framesAsKinds']}")
-    print(f"by kind: {by_kind}")
-    print(f"burst f116-f146: {len(burst)} events / {burst_kinds} kinds")
+    print(f"kinds: {all_kinds}")
+    print(f"source frames represented: {source_frames}")
+    print(f"by event kind: {by_kind}")
+    print(f"burst f116-f146: {len(burst)} events / {burst_kinds} kinds / "
+          f"{out['counts']['burstWindow116to146']['sourceFrames']} source frames")
     for e in merged:
         print(f"  {e['id']} {e['kind']:10s} frames={e['sourceFrames']}")
 

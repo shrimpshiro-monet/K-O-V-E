@@ -1,18 +1,31 @@
 {
-  "schema": "kove.test-b.burst-events/2",
+  "schema": "kove.test-b.burst-events/3",
+  "supersedes": "kove.test-b.burst-events/2",
+  "corrections": [
+    "144 blank + 146 cut merged into one transition through black",
+    "223 blank + 225 cut merged into one transition through a light blank",
+    "303/304 merged into one exit event, outside the edit"
+  ],
   "thresholds": {
     "returnRatio": 0.3,
     "blankStd": 15.0,
     "blindAgreement": "10/15 held-out"
   },
   "counts": {
-    "events": 18,
-    "fromCandidates": 25,
+    "events": 15,
+    "kinds": 18,
+    "sourceFrames": 23,
     "byKind": {
+      "cut": 8,
       "flip": 3,
-      "blank": 3,
-      "flash": 2,
-      "cut": 10
+      "transition": 2,
+      "blank": 1,
+      "exit": 1
+    },
+    "burstWindow116to146": {
+      "eventsAsTransitions": 4,
+      "kinds": 5,
+      "sourceFrames": 10
     }
   },
   "events": [
@@ -67,25 +80,28 @@
     },
     {
       "id": "bf04",
-      "kind": "blank",
+      "kind": "transition",
+      "via": "black",
+      "phases": [
+        {
+          "kind": "blank",
+          "frame": 144,
+          "origin": "measured"
+        },
+        {
+          "kind": "cut",
+          "frame": 146,
+          "origin": "measured"
+        }
+      ],
       "sourceFrames": [
-        144
+        144,
+        146
       ],
       "sourceSeconds": 7.9444,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "flat field (f223 light 224/213/224 BGR; f144/f302 black)"
-    },
-    {
-      "id": "bf05",
-      "kind": "cut",
-      "sourceFrames": [
-        146
-      ],
-      "sourceSeconds": 8.0556,
-      "origin": "measured",
-      "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "blank then permanent image change: one transition, two measured instants"
     },
     {
       "id": "bf06",
@@ -122,25 +138,28 @@
     },
     {
       "id": "bf09",
-      "kind": "blank",
+      "kind": "transition",
+      "via": "light-blank",
+      "phases": [
+        {
+          "kind": "blank",
+          "frame": 223,
+          "origin": "measured"
+        },
+        {
+          "kind": "cut",
+          "frame": 225,
+          "origin": "measured"
+        }
+      ],
       "sourceFrames": [
-        223
+        223,
+        225
       ],
       "sourceSeconds": 12.3333,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "flat field (f223 light 224/213/224 BGR; f144/f302 black)"
-    },
-    {
-      "id": "bf10",
-      "kind": "cut",
-      "sourceFrames": [
-        225
-      ],
-      "sourceSeconds": 12.4444,
-      "origin": "measured",
-      "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "blank then permanent image change: one transition, two measured instants"
     },
     {
       "id": "bf11",
@@ -199,25 +218,27 @@
     },
     {
       "id": "bf16",
-      "kind": "flash",
+      "kind": "exit",
+      "phases": [
+        {
+          "kind": "flash",
+          "frame": 303,
+          "origin": "measured"
+        },
+        {
+          "kind": "dark",
+          "frame": 304,
+          "origin": "measured"
+        }
+      ],
       "sourceFrames": [
-        303
+        303,
+        304
       ],
       "sourceSeconds": 16.7778,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "bright square on black"
-    },
-    {
-      "id": "bf17",
-      "kind": "flash",
-      "sourceFrames": [
-        304
-      ],
-      "sourceSeconds": 16.8333,
-      "origin": "measured",
-      "targetOrigin": "authored",
-      "note": "bright square on black"
+      "note": "platform-tail exit: bright frame then collapse to dark; not part of the edit"
     }
   ],
   "dropped": [
