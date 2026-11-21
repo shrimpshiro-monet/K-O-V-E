@@ -40,7 +40,8 @@
       "sourceSeconds": 0.5,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 10
     },
     {
       "id": "bf01",
@@ -62,7 +63,8 @@
       "burstOffsetFrames": [
         0,
         1
-      ]
+      ],
+      "targetFrame": 116
     },
     {
       "id": "bf02",
@@ -90,7 +92,8 @@
         16,
         17,
         18
-      ]
+      ],
+      "targetFrame": 131
     },
     {
       "id": "bf03",
@@ -112,7 +115,8 @@
       "burstOffsetFrames": [
         26,
         27
-      ]
+      ],
+      "targetFrame": 142
     },
     {
       "id": "bf04",
@@ -122,12 +126,14 @@
         {
           "kind": "blank",
           "frame": 144,
-          "origin": "measured"
+          "origin": "measured",
+          "targetFrame": 144
         },
         {
           "kind": "cut",
           "frame": 146,
-          "origin": "measured"
+          "origin": "measured",
+          "targetFrame": 146
         }
       ],
       "sourceFrames": [
@@ -145,7 +151,8 @@
       "burstOffsetFrames": [
         28,
         30
-      ]
+      ],
+      "targetFrame": 144
     },
     {
       "id": "bf06",
@@ -156,7 +163,8 @@
       "sourceSeconds": 9.2222,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 167
     },
     {
       "id": "bf07",
@@ -167,7 +175,8 @@
       "sourceSeconds": 9.9444,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 180
     },
     {
       "id": "bf08",
@@ -178,7 +187,8 @@
       "sourceSeconds": 10.8333,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 196
     },
     {
       "id": "bf09",
@@ -188,12 +198,14 @@
         {
           "kind": "blank",
           "frame": 223,
-          "origin": "measured"
+          "origin": "measured",
+          "targetFrame": 223
         },
         {
           "kind": "cut",
           "frame": 225,
-          "origin": "measured"
+          "origin": "measured",
+          "targetFrame": 225
         }
       ],
       "sourceFrames": [
@@ -207,7 +219,8 @@
       "holdFrames": [
         224
       ],
-      "holdOrigin": "inferred"
+      "holdOrigin": "inferred",
+      "targetFrame": 223
     },
     {
       "id": "bf11",
@@ -218,7 +231,8 @@
       "sourceSeconds": 13.3333,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 241
     },
     {
       "id": "bf12",
@@ -229,7 +243,8 @@
       "sourceSeconds": 14.2222,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 257
     },
     {
       "id": "bf13",
@@ -240,7 +255,8 @@
       "sourceSeconds": 14.3333,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 259
     },
     {
       "id": "bf14",
@@ -251,7 +267,8 @@
       "sourceSeconds": 16.5556,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "permanent image change"
+      "note": "permanent image change",
+      "targetFrame": 299
     },
     {
       "id": "bf15",
@@ -262,7 +279,8 @@
       "sourceSeconds": 16.7222,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "flat field (f223 light 224/213/224 BGR; f144/f302 black)"
+      "note": "flat field (f223 light 224/213/224 BGR; f144/f302 black)",
+      "targetFrame": 302
     },
     {
       "id": "bf16",
@@ -271,17 +289,20 @@
         {
           "kind": "flash",
           "frame": 303,
-          "origin": "measured"
+          "origin": "measured",
+          "targetFrame": 303
         },
         {
           "kind": "dark",
           "frame": 304,
-          "origin": "measured"
+          "origin": "measured",
+          "targetFrame": 304
         },
         {
           "kind": "dark",
           "frame": 305,
-          "origin": "measured"
+          "origin": "measured",
+          "targetFrame": 305
         }
       ],
       "sourceFrames": [
@@ -292,7 +313,8 @@
       "sourceSeconds": 16.7778,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "edit ending: flash then collapse to dark, frames 303-305. Only the platform black hold / TikTok card from about 325 is outside the edit"
+      "note": "edit ending: flash then collapse to dark, frames 303-305. Only the platform black hold / TikTok card from about 325 is outside the edit",
+      "targetFrame": 303
     }
   ],
   "dropped": [
@@ -309,7 +331,9 @@
     "burstStartFrame": 116,
     "holdCompression": "none",
     "holdCompressionOrigin": "authored",
-    "note": "target is the source edit window 1..305, so no hold compression is applied; if a shorter master is requested, only holds may be compressed and the compression table is authored"
+    "note": "target is the source edit window 1..305, so no hold compression is applied; if a shorter master is requested, only holds may be compressed and the compression table is authored",
+    "scheduleField": "targetFrame",
+    "scheduleMapping": "targetFrame defaults to the measured sourceFrame; changing it is authored"
   },
   "plateFrames": [
     {
