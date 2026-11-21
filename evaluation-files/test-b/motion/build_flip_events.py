@@ -53,6 +53,16 @@ def main() -> None:
     events: list[dict] = []
     run: list[int] = []
     for n in cands + [9999]:  # sentinel flushes final run
+        # Split a transient run when candidates are >4 frames apart: separate
+        # physical bursts, not one continuous flip. Code fix, not a threshold.
+        if run and n < 9999 and n - run[-1] > 4:
+            events.append({
+                "kind": "flip_run",
+                "frames": list(run),
+                "polarity": "dark/bright alternation",
+                "origin": "measured",
+            })
+            run = []
         if n < 9999 and labels[n] == "transient":
             run.append(n)
         elif run:
