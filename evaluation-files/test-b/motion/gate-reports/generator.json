@@ -1,0 +1,603 @@
+{
+  "schema": "kove.test-b.generator-report/1",
+  "gitHead": "d3a7c7b804c775d5387915bf940d03770cd2d082",
+  "gateFile": "packages/agent-runner/src/test-b2-generator.tmp.test.ts",
+  "gateFileSha256": "386a37fc12d5e569fed30703cb8924463cd3571d000edc1c0c47245da4a76b73",
+  "gateFileDirty": false,
+  "generatorFile": "packages/agent-runner/src/burst-generator.ts",
+  "generatorSha256Before": "794a2bb211f60ded08621a0d6dc3165e36f922aa61dc1b2908505e1898f85612",
+  "generatorSha256After": "794a2bb211f60ded08621a0d6dc3165e36f922aa61dc1b2908505e1898f85612",
+  "generatorSha256Head": "794a2bb211f60ded08621a0d6dc3165e36f922aa61dc1b2908505e1898f85612",
+  "generatorDiff": false,
+  "dnaFile": "evaluation-files/test-b/motion/dna/burst-events-final.json",
+  "dnaSha256": "65fc5463ad2fa86b06bf664328a9999a33c3fd3470fbcf33fd679c7e4d069afe",
+  "timebase": {
+    "fps": 18,
+    "lastFrame": 305,
+    "durationSeconds": 16.944444444444443
+  },
+  "sets": [
+    {
+      "id": "A",
+      "label": "warm grey / oxblood",
+      "page": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/test-b/general/photos/page-C.png",
+      "hero": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/test-b/general/photos/card-3.jpg",
+      "palette": {
+        "ink": "#1a1614",
+        "letter": "#e8e0d2",
+        "accent": "#7a1f1f"
+      },
+      "pageMeanLuma": 196.95865037706164
+    },
+    {
+      "id": "B",
+      "label": "cream / navy",
+      "page": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/test-b/curry/photos/page-curry.png",
+      "hero": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/test-b/curry/photos/card-1.jpg",
+      "palette": {
+        "ink": "#12161f",
+        "letter": "#f4ecd8",
+        "accent": "#1d2a44"
+      },
+      "pageMeanLuma": 223.9622277153863
+    }
+  ],
+  "pageMeanA": 196.95865037706164,
+  "pageMeanB": 223.9622277153863,
+  "g1": {
+    "pass": true,
+    "rows": [
+      {
+        "kind": "plate",
+        "frame": 116,
+        "eventId": "bf01:plate",
+        "pass": true,
+        "detail": "mean 18.5, neighbours 185.8/185.8"
+      },
+      {
+        "kind": "plate",
+        "frame": 131,
+        "eventId": "bf02:plate",
+        "pass": true,
+        "detail": "mean 30.0, neighbours 185.8/185.8"
+      },
+      {
+        "kind": "plate",
+        "frame": 133,
+        "eventId": "bf02:plate",
+        "pass": true,
+        "detail": "mean 30.0, neighbours 185.8/185.8"
+      },
+      {
+        "kind": "plate",
+        "frame": 142,
+        "eventId": "bf03:plate",
+        "pass": true,
+        "detail": "mean 30.0, neighbours 185.8/185.8"
+      },
+      {
+        "kind": "return",
+        "frame": 117,
+        "eventId": "bf01:return",
+        "pass": true,
+        "detail": "mean 185.8 after plate 18.5"
+      },
+      {
+        "kind": "return",
+        "frame": 132,
+        "eventId": "bf02:return",
+        "pass": true,
+        "detail": "mean 185.8 after plate 30.0"
+      },
+      {
+        "kind": "return",
+        "frame": 134,
+        "eventId": "bf02:return",
+        "pass": true,
+        "detail": "mean 185.8 after plate 30.0"
+      },
+      {
+        "kind": "return",
+        "frame": 143,
+        "eventId": "bf03:return",
+        "pass": true,
+        "detail": "mean 185.8 after plate 30.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 10,
+        "eventId": "bf00",
+        "pass": true,
+        "detail": "YDIF 53.1, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 146,
+        "eventId": "bf04:cut",
+        "pass": true,
+        "detail": "YDIF 169.9, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 167,
+        "eventId": "bf06",
+        "pass": true,
+        "detail": "YDIF 43.9, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 180,
+        "eventId": "bf07",
+        "pass": true,
+        "detail": "YDIF 52.5, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 196,
+        "eventId": "bf08",
+        "pass": true,
+        "detail": "YDIF 29.0, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 225,
+        "eventId": "bf09:cut",
+        "pass": true,
+        "detail": "YDIF 67.2, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 241,
+        "eventId": "bf11",
+        "pass": true,
+        "detail": "YDIF 43.9, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 257,
+        "eventId": "bf12",
+        "pass": true,
+        "detail": "YDIF 57.8, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 259,
+        "eventId": "bf13",
+        "pass": true,
+        "detail": "YDIF 29.0, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 299,
+        "eventId": "bf14",
+        "pass": true,
+        "detail": "YDIF 45.4, next 0.0"
+      },
+      {
+        "kind": "blank",
+        "frame": 144,
+        "eventId": "bf04:blank",
+        "pass": true,
+        "detail": "mean 0.0 (black)"
+      },
+      {
+        "kind": "blank",
+        "frame": 223,
+        "eventId": "bf09:blank",
+        "pass": true,
+        "detail": "mean 222.0 (light)"
+      },
+      {
+        "kind": "blank",
+        "frame": 145,
+        "eventId": "bf04:blank",
+        "pass": true,
+        "detail": "mean 0.0 (black)"
+      },
+      {
+        "kind": "blank",
+        "frame": 224,
+        "eventId": "bf09:blank",
+        "pass": true,
+        "detail": "mean 222.0 (light)"
+      },
+      {
+        "kind": "blank",
+        "frame": 302,
+        "eventId": "bf15:blank",
+        "pass": true,
+        "detail": "mean 0.0 (black)"
+      },
+      {
+        "kind": "exit",
+        "frame": 303,
+        "eventId": "bf16",
+        "pass": true,
+        "detail": "303 255.0, 304 22.0, 305 22.0"
+      }
+    ],
+    "unplanned": []
+  },
+  "g1SetB": {
+    "pass": true,
+    "rows": [
+      {
+        "kind": "plate",
+        "frame": 116,
+        "eventId": "bf01:plate",
+        "pass": true,
+        "detail": "mean 18.3, neighbours 200.3/200.3"
+      },
+      {
+        "kind": "plate",
+        "frame": 131,
+        "eventId": "bf02:plate",
+        "pass": true,
+        "detail": "mean 29.0, neighbours 200.3/200.3"
+      },
+      {
+        "kind": "plate",
+        "frame": 133,
+        "eventId": "bf02:plate",
+        "pass": true,
+        "detail": "mean 29.0, neighbours 200.3/200.3"
+      },
+      {
+        "kind": "plate",
+        "frame": 142,
+        "eventId": "bf03:plate",
+        "pass": true,
+        "detail": "mean 29.0, neighbours 200.3/200.3"
+      },
+      {
+        "kind": "return",
+        "frame": 117,
+        "eventId": "bf01:return",
+        "pass": true,
+        "detail": "mean 200.3 after plate 18.3"
+      },
+      {
+        "kind": "return",
+        "frame": 132,
+        "eventId": "bf02:return",
+        "pass": true,
+        "detail": "mean 200.3 after plate 29.0"
+      },
+      {
+        "kind": "return",
+        "frame": 134,
+        "eventId": "bf02:return",
+        "pass": true,
+        "detail": "mean 200.3 after plate 29.0"
+      },
+      {
+        "kind": "return",
+        "frame": 143,
+        "eventId": "bf03:return",
+        "pass": true,
+        "detail": "mean 200.3 after plate 29.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 10,
+        "eventId": "bf00",
+        "pass": true,
+        "detail": "YDIF 103.8, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 146,
+        "eventId": "bf04:cut",
+        "pass": true,
+        "detail": "YDIF 168.2, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 167,
+        "eventId": "bf06",
+        "pass": true,
+        "detail": "YDIF 107.6, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 180,
+        "eventId": "bf07",
+        "pass": true,
+        "detail": "YDIF 97.1, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 196,
+        "eventId": "bf08",
+        "pass": true,
+        "detail": "YDIF 57.9, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 225,
+        "eventId": "bf09:cut",
+        "pass": true,
+        "detail": "YDIF 112.1, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 241,
+        "eventId": "bf11",
+        "pass": true,
+        "detail": "YDIF 107.6, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 257,
+        "eventId": "bf12",
+        "pass": true,
+        "detail": "YDIF 115.8, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 259,
+        "eventId": "bf13",
+        "pass": true,
+        "detail": "YDIF 57.9, next 0.0"
+      },
+      {
+        "kind": "cut",
+        "frame": 299,
+        "eventId": "bf14",
+        "pass": true,
+        "detail": "YDIF 114.2, next 0.0"
+      },
+      {
+        "kind": "blank",
+        "frame": 144,
+        "eventId": "bf04:blank",
+        "pass": true,
+        "detail": "mean 0.0 (black)"
+      },
+      {
+        "kind": "blank",
+        "frame": 223,
+        "eventId": "bf09:blank",
+        "pass": true,
+        "detail": "mean 222.0 (light)"
+      },
+      {
+        "kind": "blank",
+        "frame": 145,
+        "eventId": "bf04:blank",
+        "pass": true,
+        "detail": "mean 0.0 (black)"
+      },
+      {
+        "kind": "blank",
+        "frame": 224,
+        "eventId": "bf09:blank",
+        "pass": true,
+        "detail": "mean 222.0 (light)"
+      },
+      {
+        "kind": "blank",
+        "frame": 302,
+        "eventId": "bf15:blank",
+        "pass": true,
+        "detail": "mean 0.0 (black)"
+      },
+      {
+        "kind": "exit",
+        "frame": 303,
+        "eventId": "bf16",
+        "pass": true,
+        "detail": "303 255.0, 304 22.0, 305 22.0"
+      }
+    ],
+    "unplanned": []
+  },
+  "g2": {
+    "pass": true,
+    "plateMeanRange": [
+      15,
+      37
+    ],
+    "plateStdRange": [
+      38,
+      59
+    ],
+    "invertTarget": {
+      "mean": 30,
+      "std": 52
+    },
+    "darkTarget": {
+      "mean": 18,
+      "std": 42
+    },
+    "platesA": [
+      {
+        "frame": 116,
+        "polarity": "dark",
+        "mean": 18.54,
+        "std": 41.35,
+        "pass": true,
+        "brightnessPercent": -28,
+        "contrast": 1.42,
+        "modeledMean": 17.85,
+        "modeledStd": 41.86
+      },
+      {
+        "frame": 131,
+        "polarity": "inverted",
+        "mean": 30.01,
+        "std": 51.4,
+        "pass": true,
+        "brightnessPercent": -13,
+        "contrast": 1.45,
+        "modeledMean": 30.29,
+        "modeledStd": 51.74
+      },
+      {
+        "frame": 133,
+        "polarity": "inverted",
+        "mean": 30.01,
+        "std": 51.4,
+        "pass": true,
+        "brightnessPercent": -13,
+        "contrast": 1.45,
+        "modeledMean": 30.29,
+        "modeledStd": 51.74
+      },
+      {
+        "frame": 142,
+        "polarity": "inverted",
+        "mean": 30.01,
+        "std": 51.4,
+        "pass": true,
+        "brightnessPercent": -13,
+        "contrast": 1.45,
+        "modeledMean": 30.29,
+        "modeledStd": 51.74
+      }
+    ],
+    "platesB": [
+      {
+        "frame": 116,
+        "polarity": "dark",
+        "mean": 18.27,
+        "std": 40.92,
+        "pass": true,
+        "brightnessPercent": -43,
+        "contrast": 1.16,
+        "modeledMean": 18.01,
+        "modeledStd": 41.59
+      },
+      {
+        "frame": 131,
+        "polarity": "inverted",
+        "mean": 29.05,
+        "std": 52.18,
+        "pass": true,
+        "brightnessPercent": -27,
+        "contrast": 1.12,
+        "modeledMean": 29.83,
+        "modeledStd": 52.51
+      },
+      {
+        "frame": 133,
+        "polarity": "inverted",
+        "mean": 29.05,
+        "std": 52.18,
+        "pass": true,
+        "brightnessPercent": -27,
+        "contrast": 1.12,
+        "modeledMean": 29.83,
+        "modeledStd": 52.51
+      },
+      {
+        "frame": 142,
+        "polarity": "inverted",
+        "mean": 29.05,
+        "std": 52.18,
+        "pass": true,
+        "brightnessPercent": -27,
+        "contrast": 1.12,
+        "modeledMean": 29.83,
+        "modeledStd": 52.51
+      }
+    ]
+  },
+  "g3": {
+    "pass": true,
+    "method": "pre-encode luma, 256x144, exact equality",
+    "retime": {
+      "event": "bf06",
+      "from": 167,
+      "to": 170
+    },
+    "changedFrames": [
+      167,
+      168,
+      169
+    ],
+    "outsideChangedCount": 0,
+    "decodedHashDiagnostic": {
+      "changedFrames": [
+        167,
+        168,
+        169
+      ],
+      "outsideChangedCount": 0,
+      "note": "H.264 export is not bit-deterministic; used as a diagnostic only (G3.1)"
+    }
+  },
+  "g4": {
+    "pass": true,
+    "setA": {
+      "clips": 29,
+      "keyframes": 29,
+      "eventIds": [
+        "bf00",
+        "bf01",
+        "bf02",
+        "bf03",
+        "bf04",
+        "bf06",
+        "bf07",
+        "bf08",
+        "bf09",
+        "bf11",
+        "bf12",
+        "bf13",
+        "bf14",
+        "bf15",
+        "bf16",
+        "opening"
+      ],
+      "missing": [],
+      "missingTargetOrigin": [],
+      "plateEvents": [
+        "bf01",
+        "bf02",
+        "bf03"
+      ],
+      "overlayEvents": [
+        "bf04",
+        "bf09",
+        "bf15",
+        "bf16"
+      ]
+    },
+    "setB": {
+      "clips": 29,
+      "keyframes": 29,
+      "eventIds": [
+        "bf00",
+        "bf01",
+        "bf02",
+        "bf03",
+        "bf04",
+        "bf06",
+        "bf07",
+        "bf08",
+        "bf09",
+        "bf11",
+        "bf12",
+        "bf13",
+        "bf14",
+        "bf15",
+        "bf16",
+        "opening"
+      ],
+      "missing": [],
+      "missingTargetOrigin": [],
+      "plateEvents": [
+        "bf01",
+        "bf02",
+        "bf03"
+      ],
+      "overlayEvents": [
+        "bf04",
+        "bf09",
+        "bf15",
+        "bf16"
+      ]
+    }
+  }
+}
