@@ -28,19 +28,19 @@ export function gateProvenance(gateFile: string): GateProvenance {
   if (rel.startsWith("../")) throw new Error(`gate file is outside the repo: ${absolute}`);
 
   try {
-    git("ls-files", "--error-unmatch", "--", rel);
+    git("-C", root, "ls-files", "--error-unmatch", "--", rel);
   } catch {
     throw new Error(`refusing to run: gate file is untracked: ${rel}`);
   }
 
   try {
-    execFileSync("git", ["diff", "--quiet", "HEAD", "--", rel], { stdio: "ignore" });
+    execFileSync("git", ["-C", root, "diff", "--quiet", "HEAD", "--", rel], { stdio: "ignore" });
   } catch {
     throw new Error(`refusing to run: gate file differs from HEAD: ${rel}`);
   }
 
   return {
-    gitHead: git("rev-parse", "HEAD"),
+    gitHead: git("-C", root, "rev-parse", "HEAD"),
     gateFile: rel,
     gateFileSha256: createHash("sha256").update(readFileSync(absolute)).digest("hex"),
     gateFileDirty: false,
