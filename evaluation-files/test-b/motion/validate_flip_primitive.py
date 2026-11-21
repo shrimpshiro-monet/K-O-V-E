@@ -58,6 +58,30 @@ SITES = [(130, 131, 14.79), (132, 133, 10.42), (141, 142, 26.50)]
 BAR_FACTOR = 1.25
 STRIDE = 4
 W, H = 1024, 576
+REFERENCE = ROOT / "reference_videos_to_select/magazine edit, motion graphics.MP4"
+
+
+def load_source_frames() -> dict[int, np.ndarray]:
+    """Decode the reference exactly as fit_flip_stack.py did.
+
+    The fitted parameters (and therefore the bars) were produced from this
+    decode. The native PNGs come from a separate ffmpeg extraction and are used
+    only for the render strip.
+    """
+    cap = cv2.VideoCapture(str(REFERENCE))
+    if not cap.isOpened():
+        raise SystemExit(f"cannot open {REFERENCE}")
+    gray: list[np.ndarray] = []
+    for _ in range(437):
+        ok, frame = cap.read()
+        if not ok:
+            break
+        gray.append(cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY).astype(np.float64))
+    cap.release()
+    if len(gray) != 437:
+        raise SystemExit(f"decoded {len(gray)} frames, expected 437")
+    needed = {frame for pair in SITES for frame in pair[:2]}
+    return {frame: gray[frame - 1] for frame in needed}
 
 
 def load_gray(path: Path) -> np.ndarray:
@@ -146,11 +170,13 @@ def main() -> None:
     if params.get("schema") != "kove.test-b.flip-gate-params/1":
         raise SystemExit(f"unexpected params schema: {params.get('schema')}")
 
-    frames = {f: load_gray(NATIVE / f"{f:04d}.png") for pair in SITES for f in pair[:2]}
+    frames = load_source_frames()
     report = {
         "schema": "kove.test-b.flip-validation/1",
         **provenance,
         "paramsFile": "evaluation-files/test-b/motion/dna/flip-gate-params.json",
+        "modelFrameSource": "reference video, cv2 BGR2GRAY (same decode as fit_flip_stack.py)",
+        "stripFrameSource": "native PNGs in out/native (same files as the export gate)",
         "sites": [],
         "null": {"gate": "nullMae > bar at every site", "pass": None},
         "loso": {"gate": "heldOutMae <= bar at every site", "pass": None},
@@ -245,6 +271,7 @@ def main() -> None:
     }
 
     # 4. Reference-vs-render strip using the committed route-B exports.
+    native = {frame: load_gray(NATIVE / f"{frame:04d}.png") for frame in [130, 131, 132, 133, 141, 142]}
     strip_rows = [130, 131, 132, 133, 141, 142]
     renders: dict[int, np.ndarray] = {}
     metrics = []
@@ -256,7 +283,7 @@ def main() -> None:
         else:
             pair = {131: "130-131", 133: "132-133", 142: "141-142"}[frame]
             renders[frame] = load_render(pair, "routeB")
-        ref = frames[frame]
+        ref = native[frame]
         render = renders[frame]
         metrics.append({
             "frame": frame,
@@ -268,7 +295,7 @@ def main() -> None:
             "renderMean": round(float(render.mean()), 2),
             "renderStd": round(float(render.std()), 2),
         })
-    make_strip(frames, renders, strip_rows)
+    make_strip(native, renders, strip_rows)
     report["strip"] = {
         "file": STRIP.relative_to(ROOT).as_posix(),
         "source": "out/flip-gate route-B/base exports from commit f31bc879",
