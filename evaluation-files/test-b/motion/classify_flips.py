@@ -67,7 +67,7 @@ def main() -> None:
     print("cand  set          d=D(n,n-1)  back  fwd   ratio  kind")
     scan = json.load(open(SCAN))
     cands = sorted({int(c.get("frame", c.get("startFrame"))) for c in scan["cuts"]})
-    counts = {"transient": 0, "permanent": 0, "calibration": 0, "test": 0}
+    counts = {"transient": 0, "permanent": 0, "calib": 0, "test": 0}
     kinds: list[tuple[int, str, str]] = []
     for n in cands:
         d = D(gray, n, n - 1)
