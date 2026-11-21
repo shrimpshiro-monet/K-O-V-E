@@ -37,6 +37,12 @@
  *   AFTER the best linear fit, not the raw frame difference; comparing the raw
  *   base to it was a control bug, corrected here without changing any gate.
  *
+ * Housekeeping (not a gate change): the route-A white card is generated into
+ * the gitignored out/ directory with ffmpeg, so the test no longer depends on
+ * `flash-white.png`. The report is written to
+ * `evaluation-files/test-b/motion/gate-reports/flip-gate.json` with the git HEAD
+ * and this gate file's SHA-256; the run refuses if this file is dirty.
+ *
  * f116 is NOT part of this gate: affine slope -0.24, so it is labelled
  * dark/bright, not invert.
  *
@@ -47,8 +53,10 @@
 import { execFile } from "node:child_process";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 import { describe, expect, it } from "vitest";
+import { fileSha256, gateProvenance } from "./gate-provenance";
 import { createEmptyProject } from "./project-io";
 import { createMirrorSnapshot, MirrorCompositor } from "./mirror-compositor";
 import type { AdjustmentLayer } from "@kove-advanced/core/video/adjustment-layer-engine";
@@ -64,9 +72,10 @@ const FPS = 18;
 const DURATION = 0.05; // < 1/18s -> exactly one exported frame at t=0
 
 const FRAMES = resolve("../../evaluation-files/test-b/motion/out/native");
-const WHITE = resolve("../../evaluation-files/test-b/curry/photos/flash-white.png");
 const PARAMS = resolve("../../evaluation-files/test-b/motion/dna/flip-gate-params.json");
 const OUT = resolve("../../evaluation-files/test-b/motion/out/flip-gate");
+const GATE_REPORT = resolve("../../evaluation-files/test-b/motion/gate-reports/flip-gate.json");
+const WHITE = resolve(OUT, "white.png");
 const RUN = process.env.KOVE_TEST_B2_FLIP_GATE === "1";
 
 // Committed direct frame differences from classify_flips.py's `d` column.
@@ -269,12 +278,18 @@ function buildRouteC(site: SiteParams): Built {
   };
 }
 
+async function writeWhiteCard(): Promise<void> {
+  await rm(WHITE, { force: true });
+  await execFileAsync("ffmpeg", [
+    "-y", "-f", "lavfi", "-i", "color=c=white:s=64x64", "-frames:v", "1", WHITE, "-loglevel", "error",
+  ]);
+}
+
 async function exportFrame(
   compositor: MirrorCompositor,
   built: Built,
   mp4: string,
-): Promise<number> {
-  const snapshot = await createMirrorSnapshot(built.project, built.mediaPaths);
+): Promise<number> {  const snapshot = await createMirrorSnapshot(built.project, built.mediaPaths);
   await rm(mp4, { force: true });
   const result = await compositor.exportVideo(snapshot, mp4, {
     format: "mp4",
@@ -317,12 +332,15 @@ function mean(a: Buffer): number {
 
 describe.skipIf(!RUN)("B2 flip gate — existing primitives through ExportEngine", () => {
   it("renders the three flip sites and reports the pre-registered MAE gate", async () => {
+    const provenance = gateProvenance(fileURLToPath(import.meta.url));
     const params = JSON.parse(await readFile(PARAMS, "utf8")) as GateParams;
     expect(params.schema).toBe("kove.test-b.flip-gate-params/1");
     expect(params.sites).toHaveLength(3);
 
     await rm(OUT, { recursive: true, force: true });
     await mkdir(OUT, { recursive: true });
+    await mkdir(resolve("../../evaluation-files/test-b/motion/gate-reports"), { recursive: true });
+    await writeWhiteCard();
 
     const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
     const rows: GateRow[] = [];
@@ -367,6 +385,14 @@ describe.skipIf(!RUN)("B2 flip gate — existing primitives through ExportEngine
     }
 
     await writeFile(resolve(OUT, "report.json"), JSON.stringify({ rows }, null, 2) + "\n");
+    const report = {
+      schema: "kove.test-b.flip-gate-report/1",
+      ...provenance,
+      paramsFile: "evaluation-files/test-b/motion/dna/flip-gate-params.json",
+      paramsSha256: fileSha256(PARAMS),
+      rows,
+    };
+    await writeFile(GATE_REPORT, JSON.stringify(report, null, 2) + "\n");
 
     console.log("\n=== FLIP GATE (export path: ExportEngine -> renderFrame) ===");
     console.log("site       affine  bar    base   routeA  meanA  routeB  routeC  B  C");
