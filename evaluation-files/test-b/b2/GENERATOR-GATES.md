@@ -102,11 +102,30 @@ edit.
 
 Change one DNA field: `bf06.targetFrame` 167 → 170 (+3). Nothing else changes.
 
-- Both renders use 18 fps and `keyframeInterval: 1`, so every decoded frame is
-  independently encoded and identical input frames produce identical hashes.
-- Compare `ffmpeg -f framehash` per decoded frame.
-- Only frames 167–169 may differ. Every other frame must be hash-identical.
+- Both renders use 18 fps.
+- Compare **pre-encode luma** with `MirrorCompositor.sample` at 256×144 for all
+  305 frames: exact array equality. A real picture change at the cut is
+  MAE ≈ 43; equality is exact, so no tolerance is involved.
+- Only frames 167–169 may differ. Every other frame must be identical.
 - At least one of 167–169 must differ.
+
+### G3.1 — measurement correction (before the rerun, criterion unchanged)
+
+The original G3 used `ffmpeg -f framehash` on the exported H.264 and required
+hash equality. That premise is false for this export path: the encoder is not
+bit-deterministic. Evidence from the first generator run:
+
+- the same project exported twice differed at **f298** (1/305 frames);
+- base vs retimed differed at **2, 167, 168, 169, 239, 241, 242**;
+- outside 167–169 those differences are encoder noise: MAE 0.115–0.155, max 12
+  gray levels; inside they are the real edit: MAE 43.9.
+
+The renderer itself is deterministic: two builds of the same project (different
+snapshot hashes, identical pixels) sample **bit-identically on every probed
+frame**, and the retimed build differs only at 167–169. G3 therefore measures
+upstream of the lossy encoder. The pass criterion is unchanged — only
+167–169 may differ — and the decoded-hash result stays in the report as a
+diagnostic, including the frames it flagged outside the change.
 
 This is a boundary move, not a ripple: the outgoing shot holds three extra
 frames, the incoming shot starts three frames later, and frame 170 onward is the

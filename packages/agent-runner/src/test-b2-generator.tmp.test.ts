@@ -42,6 +42,8 @@ const HEIGHT = 576;
 const FPS = 18;
 const FRAME_BYTES = WIDTH * HEIGHT;
 const LAST_FRAME = 305;
+const SAMPLE_WIDTH = 256;
+const SAMPLE_HEIGHT = 144;
 
 const DNA_PATH = resolve("../../evaluation-files/test-b/motion/dna/burst-events-final.json");
 const OUT = resolve("../../evaluation-files/test-b/motion/out/generator");
@@ -366,7 +368,8 @@ async function frameHashes(mp4: string): Promise<FrameHash[]> {
     .filter((line) => line.trim() !== "" && !line.startsWith("#"))
     .map((line) => {
       const fields = line.split(",").map((field) => field.trim());
-      return { frame: Number(fields[0]) + 1, hash: fields[fields.length - 1]! };
+      // stream_index, frame, pts, duration, size, hash
+      return { frame: Number(fields[1]) + 1, hash: fields[fields.length - 1]! };
     });
 }
 
@@ -464,17 +467,38 @@ describe.skipIf(!RUN && !PLAN)("B2 generator gates — one 18 fps timeline", () 
     const generatorHead = headFileSha256(GENERATOR);
     expect(generatorBefore, "generator source must match HEAD before the run").toBe(generatorHead);
 
+    const retimedDna = retimeEvent(dna, "bf06", 3);
+    const retimed = buildBurstTimeline(retimedDna, SETS[0]!, solids.get("A")!);
+
     const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
     let baseFrames = 0;
     let retimedFrames = 0;
     let bFrames = 0;
+    const sampleChanged: number[] = [];
     try {
       baseFrames = await render(compositor, builtA, resolve(OUT, "generator-A.mp4"), 1);
       bFrames = await render(compositor, builtB, resolve(OUT, "generator-B.mp4"), 1);
-
-      const retimedDna = retimeEvent(dna, "bf06", 3);
-      const retimed = buildBurstTimeline(retimedDna, SETS[0]!, solids.get("A")!);
       retimedFrames = await render(compositor, retimed, resolve(OUT, "generator-A-retimed.mp4"), 1);
+
+      // G3.1: measure upstream of the lossy encoder. The decoded H.264 stream is
+      // not bit-deterministic even for one project (see GENERATOR-GATES.md).
+      const baseSnapshot = await createMirrorSnapshot(builtA.project, builtA.mediaPaths);
+      const retimedSnapshot = await createMirrorSnapshot(retimed.project, retimed.mediaPaths);
+      for (let frame = 1; frame <= LAST_FRAME; frame += 1) {
+        const at = (frame - 1) / FPS;
+        const left = await compositor.sample(baseSnapshot, at, SAMPLE_WIDTH, SAMPLE_HEIGHT);
+        const right = await compositor.sample(retimedSnapshot, at, SAMPLE_WIDTH, SAMPLE_HEIGHT);
+        let same = left.data.length === right.data.length;
+        if (same) {
+          for (let index = 0; index < left.data.length; index += 1) {
+            if (left.data[index] !== right.data[index]) {
+              same = false;
+              break;
+            }
+          }
+        }
+        if (!same) sampleChanged.push(frame);
+      }
     } finally {
       await compositor.close();
     }
@@ -499,10 +523,10 @@ describe.skipIf(!RUN && !PLAN)("B2 generator gates — one 18 fps timeline", () 
     const retimedHashes = await frameHashes(resolve(OUT, "generator-A-retimed.mp4"));
     expect(baseHashes).toHaveLength(LAST_FRAME);
     expect(retimedHashes).toHaveLength(LAST_FRAME);
-    const changed: number[] = [];
+    const decodedChanged: number[] = [];
     for (const row of baseHashes) {
       const other = retimedHashes[row.frame - 1]!;
-      if (row.hash !== other.hash) changed.push(row.frame);
+      if (row.hash !== other.hash) decodedChanged.push(row.frame);
     }
 
     const provenanceA = provenanceSummary(builtA);
@@ -524,8 +548,8 @@ describe.skipIf(!RUN && !PLAN)("B2 generator gates — one 18 fps timeline", () 
       generatorBefore === generatorHead &&
       generatorAfter === generatorHead;
     const g3Pass =
-      changed.length > 0 &&
-      changed.every((frame) => frame >= 167 && frame <= 169);
+      sampleChanged.length > 0 &&
+      sampleChanged.every((frame) => frame >= 167 && frame <= 169);
     const g4Pass =
       provenanceA.missing.length === 0 &&
       provenanceA.missingTargetOrigin.length === 0 &&
@@ -568,9 +592,15 @@ describe.skipIf(!RUN && !PLAN)("B2 generator gates — one 18 fps timeline", () 
       },
       g3: {
         pass: g3Pass,
+        method: "pre-encode luma, 256x144, exact equality",
         retime: { event: "bf06", from: 167, to: 170 },
-        changedFrames: changed,
-        outsideChangedCount: changed.filter((frame) => frame < 167 || frame > 169).length,
+        changedFrames: sampleChanged,
+        outsideChangedCount: sampleChanged.filter((frame) => frame < 167 || frame > 169).length,
+        decodedHashDiagnostic: {
+          changedFrames: decodedChanged,
+          outsideChangedCount: decodedChanged.filter((frame) => frame < 167 || frame > 169).length,
+          note: "H.264 export is not bit-deterministic; used as a diagnostic only (G3.1)",
+        },
       },
       g4: {
         pass: g4Pass,
@@ -604,7 +634,8 @@ describe.skipIf(!RUN && !PLAN)("B2 generator gates — one 18 fps timeline", () 
     console.log(`G2 ${g2Pass ? "PASS" : "FAIL"}`);
 
     console.log("\n=== G3 ===");
-    console.log(`  changed frames: ${changed.join(",")}`);
+    console.log(`  pre-encode changed: ${sampleChanged.join(",")}`);
+    console.log(`  decoded hash (diagnostic): ${decodedChanged.join(",")}`);
     console.log(`G3 ${g3Pass ? "PASS" : "FAIL"}`);
 
     console.log("\n=== G4 ===");
