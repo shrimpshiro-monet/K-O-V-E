@@ -50,3 +50,15 @@ export function gateProvenance(gateFile: string): GateProvenance {
 export function fileSha256(path: string): string {
   return createHash("sha256").update(readFileSync(resolve(path))).digest("hex");
 }
+
+/** SHA-256 of a file as committed at HEAD, for "the run used the committed source" checks. */
+export function headFileSha256(path: string): string {
+  const root = resolve(git("rev-parse", "--show-toplevel"));
+  const absolute = resolve(path);
+  const rel = relative(root, absolute).replaceAll("\\", "/");
+  if (rel.startsWith("../")) throw new Error(`file is outside the repo: ${absolute}`);
+  const contents = execFileSync("git", ["-C", root, "show", `HEAD:${rel}`], {
+    maxBuffer: 32 * 1024 * 1024,
+  });
+  return createHash("sha256").update(contents).digest("hex");
+}

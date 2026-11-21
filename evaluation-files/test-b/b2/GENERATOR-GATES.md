@@ -55,7 +55,10 @@ in the rendered file. Measurement is on the 18 fps export, 1-based:
 - exit: 303 luma above 220, 304–305 below 45.
 
 No unplanned `YDIF ≥ 20` frame is allowed. A single-frame plate that smears
-across a neighbour fails, as does an event one frame early or late.
+across a neighbour fails, as does an event one frame early or late. The planned
+set is the union of the table above: cuts, plates, their returns, every overlay
+frame (144–145, 223–224, 302, 303, 304–305). A return such as 117 is a planned
+event, not an unplanned difference.
 
 ---
 
@@ -80,10 +83,18 @@ The sets must have different page mean colour and different palette values.
   - n = 4 plates, one reference. The range is descriptive of that reference,
     not a fitted tolerance.
 
-The plate level stack is computed from the page's own luma, not from a
-reference frame and not from a per-asset constant: invert, then brightness +
-contrast chosen to put the inverted page at mean 27 / std 48. This is an
-authored treatment, applied by the generator, not a hand edit.
+The plate level stack is computed from the burst shot's own rendered composite,
+not from a reference frame and not from a per-asset constant. The burst shot is
+the page-inset spread (full-bleed page plus a 287×382 hero card); a flat page
+alone has no structure left after inversion. The plate duplicates that shot's
+two layers with `invert(1)` + brightness + contrast, so the level pair applies
+to the same composite the viewer sees. The solver targets authored points inside
+the box: **30/52** for the three inverted plates and **18/42** for f116, whose
+DNA polarity stays `dark`. The reference frame at 116 is a channel inversion
+with a darker stack; the label records its luma bucket, not a darkening
+operation. Both targets, and the solver's modeled result, are recorded on every
+plate plan. This is an authored treatment, applied by the generator, not a hand
+edit.
 
 ---
 
