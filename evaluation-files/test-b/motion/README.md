@@ -313,16 +313,32 @@ $venv $tool compare
 
 ## Next
 
-1. ✅ **Masked band reveal — structure done, content open.** Keyframed rectangular
+**2026-11-21 status:** flip gate **PASS** through the export path. Route B (hard
+flip plate: clip `invert(1)` + brightness + contrast at opacity 1) renders
+12.34 / 8.41 / 22.87 px against bars 18.49 / 13.03 / 33.13. Route C
+(invert-blend + levels) is equivalent at 12.28 / 8.40 / 22.85. Route A proved
+clip-level `difference` is ignored by `renderFrame` (it matches source-over,
+not the difference prediction). **No engine change.** Event unit corrected to
+15 events / 18 kinds / 23 source frames; burst f116–146 is 4 events / 5 kinds /
+10 source frames. The extractor is **not validated** (13/15 family, 11/15
+strict; hand-labelled). M4 still fails; stage 2 remains NOT PASSED.
+
+1. **Generator-driven burst at 18fps.** Build from
+   `dna/burst-events-final.json` (schema /3) + user assets, zero hand-placed
+   values; swap assets and re-run with no edits to prove it. Then the ablation:
+   8 raters, "which is closer to the reference", ≥7/8 (p≈0.035). The triage
+   (burst vs camera vs page variety vs type vs music) needs 5–8 people and
+   decides how much effort the burst deserves.
+2. ✅ **Masked band reveal — structure done, content open.** Keyframed rectangular
    mask on the print layer, rendered at 30fps. Silhouette passes (widthFraction
    1.000 at all 32 opened bands) and height vs the DNA fit passes (RMSE ~1px).
    But M4 vs the reference **fails** (RMSE 14.51px all 9 frames, maxAbs 38.7px
    at f276 lattice plateau), and the render reveals a plain cream stand-in
    (`page-curry.png`), not the newspaper print. Close this by swapping in the
    actual print asset and re-running M4.
-2. Camera-move DNA, but only after the camera estimator passes an identity
+3. Camera-move DNA, but only after the camera estimator passes an identity
    test on a known-static range (frames 1–9 already pass: max|t|=0.000px).
-3. Page wipes, speed ramps, audio, then the full cut.
+4. Page wipes, speed ramps, audio, then the full cut.
 
 ## Copyright
 

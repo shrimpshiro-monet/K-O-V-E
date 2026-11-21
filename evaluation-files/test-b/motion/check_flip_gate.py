@@ -37,8 +37,7 @@ def load_gray(path):
 
 def main():
     params = json.load(open(PARAMS))
-    print("site      render-vs-prediction (MAE)                 prediction-vs-target (MAE)")
-    print("          source-over  difference  hard-plate        source-over  difference  hard-plate")
+    print("site      render vs its own predicted operation (MAE); target vs predictions (MAE)")
     for site in params["sites"]:
         s, t = site["sourceFrame"], site["targetFrame"]
         tag = f"{s}-{t}"
@@ -62,8 +61,10 @@ def main():
 
         print(
             f"{s}->{t}  "
-            f"A:{mae(a_render, pred_so):5.2f}  B:{mae(b_render, pred_plate):5.2f}  C:{mae(c_render, pred_diff):5.2f}   "
-            f"A:{mae(pred_so, target):6.2f}/{mae(pred_diff, target):6.2f}/{mae(pred_plate, target):6.2f}   "
+            f"A~sourceover:{mae(a_render, pred_so):5.2f}  A~difference:{mae(a_render, pred_diff):6.2f}  "
+            f"B~plate:{mae(b_render, pred_plate):5.2f}  C~blend:{mae(c_render, pred_diff):5.2f}   "
+            f"target~sourceover/difference/plate: "
+            f"{mae(pred_so, target):6.2f}/{mae(pred_diff, target):6.2f}/{mae(pred_plate, target):6.2f}   "
             f"(routeA mean {a_render.mean():.1f})"
         )
 

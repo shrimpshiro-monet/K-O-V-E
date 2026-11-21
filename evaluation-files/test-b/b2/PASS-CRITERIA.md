@@ -375,6 +375,72 @@ single hard edit.
 
 Report: `evaluation-files/test-b/curry/out/burst/burst-report.json` (gitignored).
 
+#### Burst reading corrected (2026-11-21) — supersedes the strobe framing above
+
+The f131–f145 "two strobes / pHash not distinct photos" reading is withdrawn.
+The contact sheet shows distinct graphics. Current measured reading:
+
+- f116/117, f131–134, f142/143: three dark/bright flip runs on one crest page.
+- f144 + f146: one transition through black to the Yamal card.
+- f223 + f225: one transition through a light blank to the next page.
+- f303/304: one platform-tail exit (bright frame, then collapse), outside the edit.
+- f285 and f300 are not cuts (wipe completing / e17 hold); dropped.
+- f116 slope −0.24 → labelled dark/bright, not invert.
+
+Event counts after the transition merge (`dna/burst-events-final.json`, schema
+`/3`, commit `73b02ddf`): **15 events, 18 kinds, 23 source frames**. Burst
+f116–146: **4 events, 5 kinds, 10 source frames** (3 flip runs + 1 transition
+with blank+cut phases). The earlier "5 events" counted the blank and cut
+separately; as one transition it is 4.
+
+Extractor validation: the blank+return-test extractor agrees with the hand
+labels on **13/15** held-out candidates under the kind-family mapping
+(**11/15** if a flash must be labelled flip), with f285/f300 the only family
+disagreements. The labels were made by the same agent that wrote the rule, so
+the extractor is **not validated** for a new reference; the event list is
+hand-labelled.
+
+#### Flip gate (pre-registered `5232e9e6`; params `aad3dbb2`; run `f31bc879`)
+
+Sites 130→131, 132→133, 141→142; bar = 1.25× each pair's affine MAE
+(18.49 / 13.03 / 33.13). One frame at 1024×576, 18fps, through
+`ExportEngine` → `VideoEngine.renderFrame`.
+
+| Site | affine | bar | base (direct) | A difference | B hard plate | C invert blend |
+|---|---|---|---|---|---|---|
+| 130→131 | 14.79 | 18.49 | 167.32 (D 168.8) | 217.47 | **12.34** | **12.28** |
+| 132→133 | 10.42 | 13.03 | 176.52 (D 178.9) | 107.74 | **8.41** | **8.40** |
+| 141→142 | 26.50 | 33.13 | 152.70 (D 154.6) | 139.20 | **22.87** | **22.85** |
+
+**Verdict: PASS via B and C on all three sites.** Existing primitives reproduce
+the measured flip within the pre-registered bar. No engine change is needed.
+
+Route A diagnostic: `renderFrame` never reads `clip.blendMode` (only adjustment
+layers and the separate `composite()` helper map it). The route-A render matches
+the source-over prediction (MAE 4.79 / 1.35 / 2.71) and not the difference
+prediction (MAE 217.58 / 104.22 / 139.59), so clip-level `difference` is
+ignored in export. Adjustment-layer
+`difference` exists but operates on the processed composite snapshot, not a
+white solid. The mathematically equivalent route is invert+normal at opacity α,
+which is route C.
+
+Implementation: a hard flip plate. Same page image with clip effects
+`invert(1)`, brightness, contrast at opacity 1; cut it in for the flip frames
+and out on the return. `invert` is a registered clip effect and renders through
+the CPU CSS path. It is **not** in the keyframeable effect map, but the measured
+flips are one-frame hard changes, so no keyframing is needed. Brightness and
+contrast are keyframeable if a soft flip is ever wanted.
+
+Control correction: the first gate run asserted base MAE ≈ affine MAE. That is
+mathematically wrong — raw frame difference is not the affine residual. The
+control now checks the committed direct differences; the gate thresholds and
+fitted models did not change.
+
+Still open: generator-driven burst at 18fps from the DNA with no hand-placed
+values; ablation with 8 raters and ≥7/8 (p≈0.035); B5; M4b. The extractor is
+unvalidated and Curry still has no page-level variety beyond the current
+spreads. Stage 2 remains **NOT PASSED** while M4 fails.
+
 
 ## Amendments (all measured before judging; none loosen a threshold)
 
