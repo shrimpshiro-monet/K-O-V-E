@@ -39,6 +39,7 @@ Outputs (gitignored):
 from __future__ import annotations
 
 import json
+import subprocess
 from pathlib import Path
 
 import cv2
@@ -84,11 +85,15 @@ def load_source_frames() -> dict[int, np.ndarray]:
     return {frame: gray[frame - 1] for frame in needed}
 
 
-def load_gray(path: Path) -> np.ndarray:
-    img = cv2.imread(str(path), cv2.IMREAD_GRAYSCALE)
-    if img is None or img.shape != (H, W):
-        raise SystemExit(f"{path}: expected {W}x{H} grayscale, got {None if img is None else img.shape}")
-    return img.astype(np.float64)
+def load_gray_ffmpeg(path: Path) -> np.ndarray:
+    """Decode to gray exactly as the gate and strip render path do."""
+    raw = subprocess.check_output([
+        "ffmpeg", "-v", "error", "-i", str(path),
+        "-f", "rawvideo", "-pix_fmt", "gray", "-",
+    ])
+    if len(raw) != W * H:
+        raise SystemExit(f"{path}: {len(raw)} gray bytes, expected {W * H}")
+    return np.frombuffer(raw, dtype=np.uint8).reshape(H, W).astype(np.float64)
 
 
 def affine_mae(b: np.ndarray, c: np.ndarray) -> tuple[float, float]:
@@ -273,7 +278,7 @@ def main() -> None:
     }
 
     # 4. Reference-vs-render strip using the committed route-B exports.
-    native = {frame: load_gray(NATIVE / f"{frame:04d}.png") for frame in [130, 131, 132, 133, 141, 142]}
+    native = {frame: load_gray_ffmpeg(NATIVE / f"{frame:04d}.png") for frame in [130, 131, 132, 133, 141, 142]}
     strip_rows = [130, 131, 132, 133, 141, 142]
     renders: dict[int, np.ndarray] = {}
     metrics = []
