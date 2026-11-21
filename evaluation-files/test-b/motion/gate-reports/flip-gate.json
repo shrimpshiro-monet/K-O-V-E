@@ -1,0 +1,50 @@
+{
+  "schema": "kove.test-b.flip-gate-report/1",
+  "gitHead": "ef697b498b6eab4d6e61a2dacc5986ec9409c807",
+  "gateFile": "packages/agent-runner/src/test-b2-flip-gate.tmp.test.ts",
+  "gateFileSha256": "354f48505ab69a4ca2561be8392196271ef22308981773c89617e0d861316dd9",
+  "gateFileDirty": false,
+  "paramsFile": "evaluation-files/test-b/motion/dna/flip-gate-params.json",
+  "paramsSha256": "f904d1345985172b520b4e566be5b73221c9966e15d4f19c459318d213e6fc38",
+  "rows": [
+    {
+      "sourceFrame": 130,
+      "targetFrame": 131,
+      "affineMae": 14.79,
+      "bar": 18.4875,
+      "baseMae": 167.3240763346354,
+      "routeAMae": 217.47261216905383,
+      "routeAMean": 240.6082305908203,
+      "routeBMae": 12.339984469943577,
+      "routeCMae": 12.2777099609375,
+      "routeBPass": true,
+      "routeCPass": true
+    },
+    {
+      "sourceFrame": 132,
+      "targetFrame": 133,
+      "affineMae": 10.42,
+      "bar": 13.025,
+      "baseMae": 176.51575554741754,
+      "routeAMae": 107.74092610677083,
+      "routeAMean": 117.92093065049913,
+      "routeBMae": 8.41400146484375,
+      "routeCMae": 8.399831136067709,
+      "routeBPass": true,
+      "routeCPass": true
+    },
+    {
+      "sourceFrame": 141,
+      "targetFrame": 142,
+      "affineMae": 26.5,
+      "bar": 33.125,
+      "baseMae": 152.70045132107205,
+      "routeAMae": 139.19910346137152,
+      "routeAMean": 167.27071804470486,
+      "routeBMae": 22.872606065538193,
+      "routeCMae": 22.85323248969184,
+      "routeBPass": true,
+      "routeCPass": true
+    }
+  ]
+}

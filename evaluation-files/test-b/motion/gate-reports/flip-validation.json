@@ -1,0 +1,194 @@
+{
+  "schema": "kove.test-b.flip-validation/1",
+  "gitHead": "b6e76223cc8b4bb9755fe7c7a194571192e1188b",
+  "gateFile": "evaluation-files/test-b/motion/validate_flip_primitive.py",
+  "gateFileSha256": "0882471fe7a65ca2b4e787d30cdfb86289f67f07b4a6a966802a75caa6e3e428",
+  "gateFileDirty": false,
+  "paramsFile": "evaluation-files/test-b/motion/dna/flip-gate-params.json",
+  "modelFrameSource": "reference video, cv2 BGR2GRAY (same decode as fit_flip_stack.py)",
+  "stripFrameSource": "native PNGs in out/native (same files as the export gate)",
+  "sites": [],
+  "null": {
+    "gate": "nullMae > bar at every site",
+    "pass": true,
+    "rows": [
+      {
+        "sourceFrame": 130,
+        "targetFrame": 131,
+        "affineMae": 14.7915,
+        "affineSlope": -0.611,
+        "bar": 18.4875,
+        "nullMae": 25.3831,
+        "nullSlope": 1.1228,
+        "nullPassesBar": false
+      },
+      {
+        "sourceFrame": 132,
+        "targetFrame": 133,
+        "affineMae": 10.4189,
+        "affineSlope": -0.5155,
+        "bar": 13.025,
+        "nullMae": 15.6204,
+        "nullSlope": 1.1538,
+        "nullPassesBar": false
+      },
+      {
+        "sourceFrame": 141,
+        "targetFrame": 142,
+        "affineMae": 26.5011,
+        "affineSlope": -0.5968,
+        "bar": 33.125,
+        "nullMae": 37.2193,
+        "nullSlope": 1.1644,
+        "nullPassesBar": false
+      }
+    ]
+  },
+  "loso": {
+    "gate": "heldOutMae <= bar at every site",
+    "pass": true,
+    "rows": [
+      {
+        "sourceFrame": 130,
+        "targetFrame": 131,
+        "trainSites": [
+          "132->133",
+          "141->142"
+        ],
+        "brightnessPercent": -54.4242,
+        "contrast": 1.2317,
+        "heldOutMae": 12.6487,
+        "bar": 18.4875,
+        "pass": true
+      },
+      {
+        "sourceFrame": 132,
+        "targetFrame": 133,
+        "trainSites": [
+          "130->131",
+          "141->142"
+        ],
+        "brightnessPercent": -48.1239,
+        "contrast": 1.2584,
+        "heldOutMae": 9.6218,
+        "bar": 13.025,
+        "pass": true
+      },
+      {
+        "sourceFrame": 141,
+        "targetFrame": 142,
+        "trainSites": [
+          "130->131",
+          "132->133"
+        ],
+        "brightnessPercent": -51.6114,
+        "contrast": 1.2695,
+        "heldOutMae": 23.2283,
+        "bar": 33.125,
+        "pass": true
+      }
+    ]
+  },
+  "globalFit": {
+    "brightnessPercent": -51.6181,
+    "contrast": 1.2549,
+    "sites": [
+      {
+        "sourceFrame": 130,
+        "targetFrame": 131,
+        "mae": 12.3987,
+        "bar": 18.4875,
+        "pass": true
+      },
+      {
+        "sourceFrame": 132,
+        "targetFrame": 133,
+        "mae": 8.689,
+        "bar": 13.025,
+        "pass": true
+      },
+      {
+        "sourceFrame": 141,
+        "targetFrame": 142,
+        "mae": 23.1179,
+        "bar": 33.125,
+        "pass": true
+      }
+    ],
+    "pass": true
+  },
+  "strip": {
+    "file": "evaluation-files/test-b/motion/out/flip-validation/ref-vs-render-130-133-141-142.png",
+    "source": "out/flip-gate route-B/base exports from commit f31bc879",
+    "frames": [
+      130,
+      131,
+      132,
+      133,
+      141,
+      142
+    ],
+    "metrics": [
+      {
+        "frame": 130,
+        "role": "return/base",
+        "mae": 3.8598,
+        "ssim": 0.98076,
+        "refMean": 178.59,
+        "refStd": 61.61,
+        "renderMean": 174.82,
+        "renderStd": 64.27
+      },
+      {
+        "frame": 131,
+        "role": "plate/flip",
+        "mae": 12.34,
+        "ssim": 0.82092,
+        "refMean": 25.42,
+        "refStd": 47.04,
+        "renderMean": 26.37,
+        "renderStd": 40.44
+      },
+      {
+        "frame": 132,
+        "role": "return/base",
+        "mae": 3.4118,
+        "ssim": 0.98594,
+        "refMean": 183.15,
+        "refStd": 54.97,
+        "renderMean": 179.79,
+        "renderStd": 57.33
+      },
+      {
+        "frame": 133,
+        "role": "plate/flip",
+        "mae": 8.414,
+        "ssim": 0.84316,
+        "refMean": 15.67,
+        "refStd": 38.42,
+        "renderMean": 14.83,
+        "renderStd": 26.7
+      },
+      {
+        "frame": 141,
+        "role": "return/base",
+        "mae": 4.2311,
+        "ssim": 0.9773,
+        "refMean": 165.29,
+        "refStd": 62.7,
+        "renderMean": 161.11,
+        "renderStd": 64.89
+      },
+      {
+        "frame": 142,
+        "role": "plate/flip",
+        "mae": 22.8726,
+        "ssim": 0.66386,
+        "refMean": 37.28,
+        "refStd": 58.78,
+        "renderMean": 29.57,
+        "renderStd": 36.98
+      }
+    ]
+  }
+}
