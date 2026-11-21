@@ -1,0 +1,63 @@
+{
+  "schema": "kove.test-b.flip-gate-params/1",
+  "barFactor": 1.25,
+  "sites": [
+    {
+      "sourceFrame": 130,
+      "targetFrame": 131,
+      "affineMae": 14.79,
+      "bar": 18.4875,
+      "modelB": {
+        "brightnessPercent": -44.4701,
+        "contrast": 1.3269,
+        "modelMae": 12.1657,
+        "pass": true
+      },
+      "modelC": {
+        "alpha": 0.66,
+        "brightnessPercent": -20.4033,
+        "contrast": 2.8921,
+        "modelMae": 12.1657,
+        "pass": true
+      }
+    },
+    {
+      "sourceFrame": 132,
+      "targetFrame": 133,
+      "affineMae": 10.42,
+      "bar": 13.025,
+      "modelB": {
+        "brightnessPercent": -57.392,
+        "contrast": 1.2265,
+        "modelMae": 8.2801,
+        "pass": true
+      },
+      "modelC": {
+        "alpha": 0.882,
+        "brightnessPercent": -50.7172,
+        "contrast": 1.3879,
+        "modelMae": 8.2801,
+        "pass": true
+      }
+    },
+    {
+      "sourceFrame": 141,
+      "targetFrame": 142,
+      "affineMae": 26.5,
+      "bar": 33.125,
+      "modelB": {
+        "brightnessPercent": -51.1539,
+        "contrast": 1.2044,
+        "modelMae": 22.8848,
+        "pass": true
+      },
+      "modelC": {
+        "alpha": 0.7576,
+        "brightnessPercent": -35.0518,
+        "contrast": 1.7578,
+        "modelMae": 22.8848,
+        "pass": true
+      }
+    }
+  ]
+}
