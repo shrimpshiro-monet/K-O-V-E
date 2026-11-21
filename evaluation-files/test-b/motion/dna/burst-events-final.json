@@ -1,20 +1,22 @@
 {
-  "schema": "kove.test-b.burst-events/3",
-  "supersedes": "kove.test-b.burst-events/2",
+  "schema": "kove.test-b.burst-events/4",
+  "supersedes": "kove.test-b.burst-events/3",
   "corrections": [
-    "144 blank + 146 cut merged into one transition through black",
-    "223 blank + 225 cut merged into one transition through a light blank",
-    "303/304 merged into one exit event, outside the edit"
+    "bf02 is two plates (131, 133) with returns (132, 134), not a four-frame flip run",
+    "303-305 are one exit event at the edit's ending; the platform tail from ~325 is outside",
+    "plate frames stored explicitly: 116 dark, 131/133/142 inverted",
+    "burst instants stored relative to burst start f116",
+    "text echo tagged authored because offset/opacity/frames are unmeasured"
   ],
   "thresholds": {
     "returnRatio": 0.3,
     "blankStd": 15.0,
-    "blindAgreement": "10/15 held-out"
+    "blindAgreement": "13/15 family (11/15 strict); extractor unvalidated"
   },
   "counts": {
     "events": 15,
     "kinds": 18,
-    "sourceFrames": 23,
+    "sourceFrames": 24,
     "byKind": {
       "cut": 8,
       "flip": 3,
@@ -50,7 +52,17 @@
       "sourceSeconds": 6.3889,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "dark/bright alternation on one page (not white/black)"
+      "note": "frame 116 is a dark plate (affine slope -0.24), not an inverted pair; 117 is the normal-page return",
+      "plates": [
+        116
+      ],
+      "returns": [
+        117
+      ],
+      "burstOffsetFrames": [
+        0,
+        1
+      ]
     },
     {
       "id": "bf02",
@@ -64,7 +76,21 @@
       "sourceSeconds": 7.2222,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "dark/bright alternation on one page (not white/black)"
+      "note": "two one-frame plates at 131 and 133; 132 and 134 are normal-page returns, not a four-frame flip run",
+      "plates": [
+        131,
+        133
+      ],
+      "returns": [
+        132,
+        134
+      ],
+      "burstOffsetFrames": [
+        15,
+        16,
+        17,
+        18
+      ]
     },
     {
       "id": "bf03",
@@ -76,7 +102,17 @@
       "sourceSeconds": 7.8333,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "dark/bright alternation on one page (not white/black)"
+      "note": "dark/bright alternation on one page (not white/black)",
+      "plates": [
+        142
+      ],
+      "returns": [
+        143
+      ],
+      "burstOffsetFrames": [
+        26,
+        27
+      ]
     },
     {
       "id": "bf04",
@@ -101,7 +137,15 @@
       "sourceSeconds": 7.9444,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "blank then permanent image change: one transition, two measured instants"
+      "note": "blank then permanent image change: one transition, two measured instants",
+      "holdFrames": [
+        145
+      ],
+      "holdOrigin": "inferred",
+      "burstOffsetFrames": [
+        28,
+        30
+      ]
     },
     {
       "id": "bf06",
@@ -159,7 +203,11 @@
       "sourceSeconds": 12.3333,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "blank then permanent image change: one transition, two measured instants"
+      "note": "blank then permanent image change: one transition, two measured instants",
+      "holdFrames": [
+        224
+      ],
+      "holdOrigin": "inferred"
     },
     {
       "id": "bf11",
@@ -229,20 +277,101 @@
           "kind": "dark",
           "frame": 304,
           "origin": "measured"
+        },
+        {
+          "kind": "dark",
+          "frame": 305,
+          "origin": "measured"
         }
       ],
       "sourceFrames": [
         303,
-        304
+        304,
+        305
       ],
       "sourceSeconds": 16.7778,
       "origin": "measured",
       "targetOrigin": "authored",
-      "note": "platform-tail exit: bright frame then collapse to dark; not part of the edit"
+      "note": "edit ending: flash then collapse to dark, frames 303-305. Only the platform black hold / TikTok card from about 325 is outside the edit"
     }
   ],
   "dropped": [
     285,
     300
+  ],
+  "generator": {
+    "timebaseFps": 18,
+    "editWindowFrames": [
+      1,
+      305
+    ],
+    "durationSeconds": 16.8889,
+    "burstStartFrame": 116,
+    "holdCompression": "none",
+    "holdCompressionOrigin": "authored",
+    "note": "target is the source edit window 1..305, so no hold compression is applied; if a shorter master is requested, only holds may be compressed and the compression table is authored"
+  },
+  "plateFrames": [
+    {
+      "frame": 116,
+      "polarity": "dark",
+      "returnFrame": 117,
+      "note": "slope -0.24; dark/bright, not inverted",
+      "origin": "measured",
+      "luma": {
+        "mean": 30.28,
+        "std": 58.33
+      }
+    },
+    {
+      "frame": 131,
+      "polarity": "inverted",
+      "returnFrame": 132,
+      "origin": "measured",
+      "luma": {
+        "mean": 25.42,
+        "std": 47.04
+      }
+    },
+    {
+      "frame": 133,
+      "polarity": "inverted",
+      "returnFrame": 134,
+      "origin": "measured",
+      "luma": {
+        "mean": 15.67,
+        "std": 38.42
+      }
+    },
+    {
+      "frame": 142,
+      "polarity": "inverted",
+      "returnFrame": 143,
+      "origin": "measured",
+      "luma": {
+        "mean": 37.28,
+        "std": 58.78
+      }
+    }
+  ],
+  "plateLumaRange": {
+    "mean": [
+      15,
+      37
+    ],
+    "std": [
+      38,
+      59
+    ],
+    "n": 4,
+    "source": "one reference; range is descriptive, not a fitted tolerance"
+  },
+  "unmeasuredElements": [
+    {
+      "id": "text-echo",
+      "text": "WHATS WHATS UP!! UP!!",
+      "origin": "authored",
+      "note": "offset, opacity and frame count are unmeasured; do not carry origin: measured for this element"
+    }
   ]
 }
