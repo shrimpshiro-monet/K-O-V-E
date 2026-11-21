@@ -1,0 +1,227 @@
+{
+  "schema": "kove.test-b.burst-events/2",
+  "thresholds": {
+    "returnRatio": 0.3,
+    "blankStd": 15.0,
+    "blindAgreement": "10/15 held-out"
+  },
+  "counts": {
+    "events": 18,
+    "fromCandidates": 25,
+    "byKind": {
+      "flip": 3,
+      "blank": 3,
+      "flash": 2,
+      "cut": 10
+    }
+  },
+  "events": [
+    {
+      "id": "bf00",
+      "kind": "cut",
+      "sourceFrames": [
+        10
+      ],
+      "sourceSeconds": 0.5,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf01",
+      "kind": "flip",
+      "sourceFrames": [
+        116,
+        117
+      ],
+      "sourceSeconds": 6.3889,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "dark/bright alternation on one page (not white/black)"
+    },
+    {
+      "id": "bf02",
+      "kind": "flip",
+      "sourceFrames": [
+        131,
+        132,
+        133,
+        134
+      ],
+      "sourceSeconds": 7.2222,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "dark/bright alternation on one page (not white/black)"
+    },
+    {
+      "id": "bf03",
+      "kind": "flip",
+      "sourceFrames": [
+        142,
+        143
+      ],
+      "sourceSeconds": 7.8333,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "dark/bright alternation on one page (not white/black)"
+    },
+    {
+      "id": "bf04",
+      "kind": "blank",
+      "sourceFrames": [
+        144
+      ],
+      "sourceSeconds": 7.9444,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "flat field (f223 light 224/213/224 BGR; f144/f302 black)"
+    },
+    {
+      "id": "bf05",
+      "kind": "cut",
+      "sourceFrames": [
+        146
+      ],
+      "sourceSeconds": 8.0556,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf06",
+      "kind": "cut",
+      "sourceFrames": [
+        167
+      ],
+      "sourceSeconds": 9.2222,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf07",
+      "kind": "cut",
+      "sourceFrames": [
+        180
+      ],
+      "sourceSeconds": 9.9444,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf08",
+      "kind": "cut",
+      "sourceFrames": [
+        196
+      ],
+      "sourceSeconds": 10.8333,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf09",
+      "kind": "blank",
+      "sourceFrames": [
+        223
+      ],
+      "sourceSeconds": 12.3333,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "flat field (f223 light 224/213/224 BGR; f144/f302 black)"
+    },
+    {
+      "id": "bf10",
+      "kind": "cut",
+      "sourceFrames": [
+        225
+      ],
+      "sourceSeconds": 12.4444,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf11",
+      "kind": "cut",
+      "sourceFrames": [
+        241
+      ],
+      "sourceSeconds": 13.3333,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf12",
+      "kind": "cut",
+      "sourceFrames": [
+        257
+      ],
+      "sourceSeconds": 14.2222,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf13",
+      "kind": "cut",
+      "sourceFrames": [
+        259
+      ],
+      "sourceSeconds": 14.3333,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf14",
+      "kind": "cut",
+      "sourceFrames": [
+        299
+      ],
+      "sourceSeconds": 16.5556,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "permanent image change"
+    },
+    {
+      "id": "bf15",
+      "kind": "blank",
+      "sourceFrames": [
+        302
+      ],
+      "sourceSeconds": 16.7222,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "flat field (f223 light 224/213/224 BGR; f144/f302 black)"
+    },
+    {
+      "id": "bf16",
+      "kind": "flash",
+      "sourceFrames": [
+        303
+      ],
+      "sourceSeconds": 16.7778,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "bright square on black"
+    },
+    {
+      "id": "bf17",
+      "kind": "flash",
+      "sourceFrames": [
+        304
+      ],
+      "sourceSeconds": 16.8333,
+      "origin": "measured",
+      "targetOrigin": "authored",
+      "note": "bright square on black"
+    }
+  ],
+  "dropped": [
+    285,
+    300
+  ]
+}
