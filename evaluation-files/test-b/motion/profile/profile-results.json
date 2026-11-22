@@ -1,0 +1,213 @@
+{
+  "environment": {
+    "browserVersion": "157.0.8103.79",
+    "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/157.0.0.0 Safari/537.36",
+    "gl": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "vendor": "Google Inc. (Google)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    },
+    "flags": [
+      "--use-gl=angle",
+      "--use-angle=swiftshader",
+      "--enable-unsafe-swiftshader",
+      "--disable-gpu-sandbox",
+      "--disable-dev-shm-usage"
+    ],
+    "source": "testsrc2 1024x576 18fps",
+    "width": 1024,
+    "height": 576,
+    "fps": 18
+  },
+  "method": {
+    "preview": "VideoEngine.renderFrame at 1024x576 over sampled times; prototype wrappers time decode, effects, draw, render",
+    "export": "ExportEngine.exportVideo 31 frames with WebCodecsBackend",
+    "asserts": "clipCount>0 on both timelines; non-flat probe frame (colours>=8, std>=3) before timing",
+    "caveat": "export renderFrame wrapper did not observe the export engine instance; render taken from ExportEngine's own log, encode = remainder",
+    "spike": "5-tap SPATIAL blur: five samples of one composited page texture at screen-space offsets. NOT sub-frame temporal accumulation."
+  },
+  "burst": {
+    "frames": 31,
+    "clipCount": 17,
+    "probeStats": {
+      "colors": 1409,
+      "std": 42.29130147915034
+    },
+    "meanMs": 126.17,
+    "decodeMs": 0.03,
+    "effectsMs": 0.01,
+    "drawMs": 0.02,
+    "renderMs": 126.17,
+    "p50Ms": 128,
+    "p95Ms": 155.8,
+    "rawPerFrame": [
+      2,
+      113.4,
+      112,
+      124.6,
+      115.6,
+      121,
+      116,
+      119,
+      128,
+      122,
+      133.6,
+      114.6,
+      130.2,
+      133.1,
+      120.6,
+      122.9,
+      127.8,
+      130.8,
+      131,
+      134.6,
+      152.9,
+      129.8,
+      122.8,
+      145.9,
+      133.5,
+      134.7,
+      132.5,
+      155.8,
+      178.8,
+      144,
+      127.8
+    ]
+  },
+  "long17s": {
+    "frames": 34,
+    "clipCount": 17,
+    "probeStats": {
+      "colors": 1636,
+      "std": 42.477652143268635
+    },
+    "meanMs": 113.85,
+    "decodeMs": 0.02,
+    "effectsMs": 0.01,
+    "drawMs": 0.01,
+    "p50Ms": 119.6,
+    "p95Ms": 162.8,
+    "rawPerFrame": [
+      0.4,
+      61.4,
+      38.2,
+      104,
+      98.2,
+      119,
+      97,
+      128,
+      130.2,
+      119.6,
+      90.3,
+      114.7,
+      119,
+      125.4,
+      109,
+      117.8,
+      108.6,
+      122,
+      197.7,
+      95.1,
+      120.2,
+      137.6,
+      116.7,
+      129.1,
+      88.5,
+      138.5,
+      125.5,
+      162.8,
+      83.8,
+      133.4,
+      122.1,
+      131.4,
+      143.1,
+      142.6
+    ]
+  },
+  "export": {
+    "frames": 31,
+    "clipCount": 17,
+    "totalMs": 3590.6,
+    "perFrameMs": 115.83,
+    "engineReportedRenderMsPerFrame": null,
+    "encodeMsRemainder": null,
+    "bytes": 0
+  },
+  "webglSpike": {
+    "sweep": [
+      {
+        "k1": -0.2,
+        "bowPx": 10.76,
+        "ms": 0.3
+      },
+      {
+        "k1": -0.16,
+        "bowPx": 8.26,
+        "ms": 0.6
+      },
+      {
+        "k1": -0.14,
+        "bowPx": 7.12,
+        "ms": 0.4
+      },
+      {
+        "k1": -0.1,
+        "bowPx": 4.83,
+        "ms": 0.3
+      },
+      {
+        "k1": -0.06,
+        "bowPx": 2.81,
+        "ms": 0.5
+      },
+      {
+        "k1": -0.03,
+        "bowPx": 1.54,
+        "ms": 0.4
+      },
+      {
+        "k1": 0,
+        "bowPx": 0.03,
+        "ms": 0.7
+      },
+      {
+        "k1": 0.03,
+        "bowPx": 1.53,
+        "ms": 0.6
+      },
+      {
+        "k1": 0.06,
+        "bowPx": 3.1,
+        "ms": 0.3
+      },
+      {
+        "k1": 0.1,
+        "bowPx": 4.82,
+        "ms": 0.5
+      },
+      {
+        "k1": 0.14,
+        "bowPx": 6.38,
+        "ms": 0.3
+      },
+      {
+        "k1": 0.16,
+        "bowPx": 7.06,
+        "ms": 0.3
+      },
+      {
+        "k1": 0.2,
+        "bowPx": 8.87,
+        "ms": 0.3
+      }
+    ],
+    "chosenK1": 0.16,
+    "measuredBowPx": 7.06,
+    "frameMsRun1": 0.4,
+    "frameMsRun2": 1.5,
+    "deterministic": true,
+    "pngBytesRun1": 613360,
+    "pngBytesRun2": 613360,
+    "determinismScope": "two runs, same machine, Chrome 157 + ANGLE SwiftShader only"
+  }
+}

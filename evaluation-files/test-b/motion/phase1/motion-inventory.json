@@ -1,0 +1,666 @@
+{
+  "reference": {
+    "path": "evaluation-files/test-b/motion/out/replica/frames",
+    "fps": 18,
+    "decoded_frames": 437,
+    "edit_window": [
+      1,
+      305
+    ],
+    "resolution": [
+      1024,
+      576
+    ],
+    "capture": "lossy 18fps; scores are diagnostic only"
+  },
+  "replica": {
+    "shot": "s01",
+    "range": [
+      10,
+      115
+    ],
+    "renderer": "Python/OpenCV compositor; NOT rendered by VideoEngine/ExportEngine (second pipeline)",
+    "engine_integrated": false,
+    "script": "s01/build_wall.py",
+    "camera": "s01/camera-final.json",
+    "fit": "s01/camera-refined.json (CMA-ES, 3 params, masked crest NCC)",
+    "render_dir": "s01/render",
+    "video": "s01/side-by-side-f10-f115.mp4",
+    "strip": "s01/start-mid-end-strip.png"
+  },
+  "motion_model": {
+    "element_motion": "raw per-frame measured tracks played back as stepped keyframes; no easing fits",
+    "camera": "measured track, optional CMA-ES per-frame correction with weak prior and median smoothing",
+    "origin_policy": "fitted track = measured; shots without a fitted track = described; MISSING items have no origin"
+  },
+  "shots": [
+    {
+      "id": "s01",
+      "name": "wall glide",
+      "f0": 10,
+      "f1": 115,
+      "camera": "pan right and up, decelerating then reversing; constant row-scale ~0.98",
+      "camera_origin": "measured",
+      "tracks": [
+        {
+          "name": "FCB crest card L",
+          "range": [
+            10,
+            60
+          ],
+          "kind": "per-frame xy template/colour track",
+          "origin": "measured"
+        },
+        {
+          "name": "FCB crest card C",
+          "range": [
+            60,
+            115
+          ],
+          "kind": "per-frame xy template track",
+          "origin": "measured"
+        },
+        {
+          "name": "wall left edge",
+          "range": [
+            10,
+            46
+          ],
+          "kind": "per-frame threshold edge x",
+          "origin": "measured"
+        },
+        {
+          "name": "right card stack edge",
+          "range": [
+            64,
+            115
+          ],
+          "kind": "per-frame luminance edge x",
+          "origin": "measured"
+        }
+      ],
+      "effects": [
+        "3-tap camera motion blur (authored)",
+        "radial vignette (authored)",
+        "right-edge card shadow + lit rim (measured edge, authored shading)",
+        "left black slide panel (measured edge)"
+      ],
+      "transitions": "none (single continuous camera shot)",
+      "engine": [
+        "camera-3d",
+        "sprite-layer",
+        "mask",
+        "shader:vignette",
+        "motion-blur"
+      ],
+      "missing": [
+        "animated per-slot crest identity (Real/FCB/PSG)",
+        "multi-plane overlapping card stack + per-card parallax",
+        "page-curl / ribbed card gutter",
+        "per-card print-size variation",
+        "TikTok watermark (intentionally omitted)"
+      ],
+      "note": "Reconstructed as s01 wall page + camera-final.json; f10-f115 render shipped.",
+      "start_frame": "frames/ss01_start_f010.png",
+      "mid_frame": "frames/ss01_mid_f062.png",
+      "end_frame": "frames/ss01_end_f115.png"
+    },
+    {
+      "id": "s02",
+      "name": "wall burst / type page",
+      "f0": 116,
+      "f1": 145,
+      "camera": "wall camera largely continues; rapid content flips, no hard cuts",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "plate instants",
+          "range": [
+            116,
+            142
+          ],
+          "values": [
+            116,
+            131,
+            133,
+            142
+          ],
+          "kind": "digital plate detections",
+          "origin": "described"
+        },
+        {
+          "name": "crest page to type page",
+          "range": [
+            116,
+            140
+          ],
+          "kind": "slot identity / page swap",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "plate cuts (invert + brightness + contrast), already passing the flip gate",
+        "fast directional smear",
+        "WHAT'S WHAT'S UP!! type page with text echo"
+      ],
+      "transitions": "plate at 116, 131, 133, 142; blank 144; hold 145",
+      "engine": [
+        "sprite-layer",
+        "track-matte",
+        "motion-blur",
+        "text-layer"
+      ],
+      "missing": [
+        "burst page assets and type design",
+        "text echo on the type page",
+        "exact plate-to-plate timing at 18fps"
+      ],
+      "note": "Expected hardest shot: rapid non-cut page changes over the same wall.",
+      "start_frame": "frames/ss02_start_f116.png",
+      "mid_frame": "frames/ss02_mid_f130.png",
+      "end_frame": "frames/ss02_end_f145.png"
+    },
+    {
+      "id": "s03",
+      "name": "Yamal collage",
+      "f0": 146,
+      "f1": 166,
+      "camera": "near-static with slight push/scan",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "portrait cutout + type block",
+          "range": [
+            146,
+            166
+          ],
+          "kind": "static layout, slowly revealed",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "progressive glitch ramp f163-166",
+        "RGB split",
+        "pixel sort",
+        "scanlines"
+      ],
+      "transitions": "cut in from s02 at 146",
+      "engine": [
+        "sprite-layer",
+        "text-layer",
+        "shader:glitch-blocks",
+        "shader:chromatic-aberration",
+        "shader:scanlines"
+      ],
+      "missing": [
+        "portrait cutout asset",
+        "pixel-sort shader",
+        "LAMINE YAMAL / RANEL MADE THIS SHI type assets"
+      ],
+      "note": "Glitch ramp is progressive, not a single on/off effect.",
+      "start_frame": "frames/ss03_start_f146.png",
+      "mid_frame": "frames/ss03_mid_f156.png",
+      "end_frame": "frames/ss03_end_f166.png"
+    },
+    {
+      "id": "s04",
+      "name": "dark polaroid page",
+      "f0": 167,
+      "f1": 179,
+      "camera": "slow drift",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "floating polaroid cards",
+          "range": [
+            167,
+            179
+          ],
+          "kind": "multi-card parallax",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "card shadows",
+        "vertical LAMINE type"
+      ],
+      "transitions": "cut at 167",
+      "engine": [
+        "sprite-layer",
+        "mask",
+        "text-layer"
+      ],
+      "missing": [
+        "polaroid photo assets",
+        "per-card 3D parallax"
+      ],
+      "note": "Short establishing page.",
+      "start_frame": "frames/ss04_start_f167.png",
+      "mid_frame": "frames/ss04_mid_f173.png",
+      "end_frame": "frames/ss04_end_f179.png"
+    },
+    {
+      "id": "s05",
+      "name": "article page sweep",
+      "f0": 180,
+      "f1": 195,
+      "camera": "fast perspective sweep",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "tilted photos + vertical type band",
+          "range": [
+            180,
+            195
+          ],
+          "kind": "rigid page transform",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "directional motion blur",
+        "perspective page warp"
+      ],
+      "transitions": "cut at 180",
+      "engine": [
+        "camera-3d",
+        "sprite-layer",
+        "motion-blur",
+        "text-layer"
+      ],
+      "missing": [
+        "article/photo assets",
+        "perspective page-warp primitive"
+      ],
+      "note": "High camera velocity; blur is the dominant cue.",
+      "start_frame": "frames/ss05_start_f180.png",
+      "mid_frame": "frames/ss05_mid_f187.png",
+      "end_frame": "frames/ss05_end_f195.png"
+    },
+    {
+      "id": "s06",
+      "name": "IT'S UP / horns page",
+      "f0": 196,
+      "f1": 222,
+      "camera": "vertical pan down a tall dark-red page",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "tall page",
+          "range": [
+            196,
+            222
+          ],
+          "kind": "single-layer vertical translation",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "vignette",
+        "type stack"
+      ],
+      "transitions": "cut at 196; blank 223; hold 224",
+      "engine": [
+        "camera-3d",
+        "sprite-layer",
+        "text-layer",
+        "shader:vignette"
+      ],
+      "missing": [
+        "type assets (IT'S UP!, PUT THE HORNS, ON THE FRONT OF THE BACK)"
+      ],
+      "note": "Longest pan after s01.",
+      "start_frame": "frames/ss06_start_f196.png",
+      "mid_frame": "frames/ss06_mid_f209.png",
+      "end_frame": "frames/ss06_end_f222.png"
+    },
+    {
+      "id": "s07",
+      "name": "avatar / TEXAN page",
+      "f0": 225,
+      "f1": 240,
+      "camera": "pan right and down",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "avatar/cards/article cluster",
+          "range": [
+            225,
+            240
+          ],
+          "kind": "rigid page translation",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "card shadows"
+      ],
+      "transitions": "cut at 225",
+      "engine": [
+        "camera-3d",
+        "sprite-layer",
+        "text-layer"
+      ],
+      "missing": [
+        "avatar, card and article assets"
+      ],
+      "note": "Cream palette matches s04/s05.",
+      "start_frame": "frames/ss07_start_f225.png",
+      "mid_frame": "frames/ss07_mid_f232.png",
+      "end_frame": "frames/ss07_end_f240.png"
+    },
+    {
+      "id": "s08",
+      "name": "large face / TEXAN spread",
+      "f0": 241,
+      "f1": 256,
+      "camera": "push in",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "face + TEXAN type",
+          "range": [
+            241,
+            256
+          ],
+          "kind": "uniform scale",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "mild motion blur"
+      ],
+      "transitions": "cut at 241",
+      "engine": [
+        "camera-3d",
+        "sprite-layer",
+        "text-layer"
+      ],
+      "missing": [
+        "face cutout asset"
+      ],
+      "note": "Continues into s09.",
+      "start_frame": "frames/ss08_start_f241.png",
+      "mid_frame": "frames/ss08_mid_f248.png",
+      "end_frame": "frames/ss08_end_f256.png"
+    },
+    {
+      "id": "s09",
+      "name": "face spread continuation",
+      "f0": 257,
+      "f1": 258,
+      "camera": "push in continues",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "face + TEXAN type",
+          "range": [
+            257,
+            258
+          ],
+          "kind": "uniform scale",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "mild motion blur"
+      ],
+      "transitions": "no cut from s08",
+      "engine": [
+        "camera-3d",
+        "sprite-layer"
+      ],
+      "missing": [
+        "face cutout asset"
+      ],
+      "note": "2-frame tail, grouped separately for the shot table.",
+      "start_frame": "frames/ss09_start_f257.png",
+      "mid_frame": "frames/ss09_mid_f257.png",
+      "end_frame": "frames/ss09_end_f258.png"
+    },
+    {
+      "id": "s10a",
+      "name": "graffiti pattern page",
+      "f0": 259,
+      "f1": 274,
+      "camera": "pan/push over pattern",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "Lamine Yamal graffiti repeat",
+          "range": [
+            259,
+            274
+          ],
+          "kind": "rigid page transform",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "none significant"
+      ],
+      "transitions": "cut at 259",
+      "engine": [
+        "camera-3d",
+        "sprite-layer"
+      ],
+      "missing": [
+        "graffiti pattern asset"
+      ],
+      "note": "Red-on-red page.",
+      "start_frame": "frames/ss10a_start_f259.png",
+      "mid_frame": "frames/ss10a_mid_f266.png",
+      "end_frame": "frames/ss10a_end_f274.png"
+    },
+    {
+      "id": "s10b",
+      "name": "newspaper on brick wall",
+      "f0": 275,
+      "f1": 298,
+      "camera": "push in after reveal",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "page slide/peel",
+          "range": [
+            275,
+            279
+          ],
+          "kind": "two-layer reveal",
+          "origin": "described"
+        },
+        {
+          "name": "newspaper sheet",
+          "range": [
+            279,
+            298
+          ],
+          "kind": "uniform scale",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "page peel/roll",
+        "card shadow"
+      ],
+      "transitions": "page reveal at 275-279",
+      "engine": [
+        "sprite-layer",
+        "mask",
+        "camera-3d"
+      ],
+      "missing": [
+        "page-peel primitive",
+        "newspaper + brick assets"
+      ],
+      "note": "Runner-up for hardest shot; peel is not in the current engine.",
+      "start_frame": "frames/ss10b_start_f275.png",
+      "mid_frame": "frames/ss10b_mid_f286.png",
+      "end_frame": "frames/ss10b_end_f298.png"
+    },
+    {
+      "id": "s11",
+      "name": "newspaper whip to brick",
+      "f0": 299,
+      "f1": 301,
+      "camera": "fast whip / blur",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "newspaper close-up",
+          "range": [
+            299,
+            301
+          ],
+          "kind": "rapid translation",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "strong directional blur"
+      ],
+      "transitions": "blank 302",
+      "engine": [
+        "camera-3d",
+        "motion-blur"
+      ],
+      "missing": [
+        "whip-blur shader",
+        "newspaper/brick assets"
+      ],
+      "note": "Only 3 frames; blur dominates.",
+      "start_frame": "frames/ss11_start_f299.png",
+      "mid_frame": "frames/ss11_mid_f300.png",
+      "end_frame": "frames/ss11_end_f301.png"
+    },
+    {
+      "id": "s12",
+      "name": "white rounded flash to square",
+      "f0": 303,
+      "f1": 305,
+      "camera": "static",
+      "camera_origin": "described",
+      "tracks": [
+        {
+          "name": "white rounded rectangle",
+          "range": [
+            303,
+            305
+          ],
+          "kind": "scale collapse to small square",
+          "origin": "described"
+        }
+      ],
+      "effects": [
+        "hard cut/flash"
+      ],
+      "transitions": "white rounded rect collapses to a square",
+      "engine": [
+        "sprite-layer",
+        "mask",
+        "opacity-keyframe"
+      ],
+      "missing": [
+        "exact corner-radius + timing keyframes"
+      ],
+      "note": "Last shot of the edit window.",
+      "start_frame": "frames/ss12_start_f303.png",
+      "mid_frame": "frames/ss12_mid_f304.png",
+      "end_frame": "frames/ss12_end_f305.png"
+    }
+  ],
+  "missing": [
+    {
+      "id": "M5",
+      "item": "Source art: PSG/Real crests, Yamal portrait, polaroids, article photos, graffiti, newspaper, brick, TEXAN and other type pages",
+      "status": "asset acquisition, not a build item",
+      "shots": "s02-s11",
+      "frames": 184
+    },
+    {
+      "id": "M1",
+      "item": "Animated crest identity per slot (Real / FCB / PSG)",
+      "status": "blocking for s01 fidelity",
+      "shots": "wall f1-f143",
+      "frames": 143
+    },
+    {
+      "id": "M3a",
+      "item": "Hard dark card seams with staggered card offsets (the f019 gutter)",
+      "status": "build now, cheap",
+      "shots": "wall f1-f143",
+      "frames": 143
+    },
+    {
+      "id": "M4",
+      "item": "Per-card print-size variation (crest 248px -> 175px); verify against fitted camera perspective first",
+      "status": "verify, then decide",
+      "shots": "s01",
+      "frames": 106
+    },
+    {
+      "id": "M2",
+      "item": "Multi-plane overlapping card stack with per-card depth/parallax",
+      "status": "blocking for s01 fidelity",
+      "shots": "s01 right edge + s04",
+      "frames": 65
+    },
+    {
+      "id": "M3b",
+      "item": "Page curl / peel primitive",
+      "status": "defer: most expensive, least screen time",
+      "shots": "s10b f275-279",
+      "frames": 5
+    },
+    {
+      "id": "M6",
+      "item": "Pixel-sort and whip-blur shaders",
+      "status": "defer",
+      "shots": "s03 f163-166 + s11 f299-301",
+      "frames": 7
+    },
+    {
+      "id": "MW",
+      "item": "Perspective page warp (s05)",
+      "status": "covered by the camera pass",
+      "shots": "s05 f180-195",
+      "frames": 16
+    },
+    {
+      "id": "MS12",
+      "item": "Rounded-rectangle corner-radius keyframes",
+      "status": "defer",
+      "shots": "s12 f303-305",
+      "frames": 3
+    },
+    {
+      "id": "ME",
+      "item": "Text echo on the s02 type page",
+      "status": "build with s02 type page",
+      "shots": "s02 f116-145",
+      "frames": 30
+    },
+    {
+      "id": "M7",
+      "item": "TikTok watermark",
+      "status": "intentionally omitted",
+      "shots": "all",
+      "frames": 305
+    },
+    {
+      "id": "M8",
+      "item": "Wall continues behind the burst to about f143; s01 replica stops at f115 as scoped",
+      "status": "scope note",
+      "shots": "s01/s02 boundary",
+      "frames": 28
+    }
+  ],
+  "hardest_shot": {
+    "id": "s02",
+    "range": [
+      116,
+      145
+    ],
+    "reason": "rapid plate cuts and page/type swaps over the same wall; flip gate already passes, remaining gaps are slot identities and type page; s10b page peel is runner-up"
+  }
+}
