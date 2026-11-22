@@ -175,7 +175,13 @@ Gate definitions above are unchanged. Pre-registration commits: `8f3ffbcd`
 HEAD and gate-file SHA-256 and refuses to run if the gate file differs from HEAD
 (`gateProvenance` in `packages/agent-runner/src/gate-provenance.ts`).
 
-### G1–G4 — PASS (run at `d3a7c7b8`)
+### G1–G4 — PASS (run at `bc4ada79`)
+
+The first passing run was at `d3a7c7b8`. It was repeated at `bc4ada79` after
+correcting the DNA's `generator.durationSeconds` from 16.8889 (304/18, the last
+frame's timestamp) to **16.9444 (305/18, the 305-frame duration)**. The
+generator ignores that field — it schedules from `editWindowFrames` — so every
+gate value below is identical; only the report's `dnaSha256` changed.
 
 Report: `motion/gate-reports/generator.json`. Gate SHA-256 `386a37fc…`,
 generator SHA-256 `794a2bb2…` before, after, and at HEAD.

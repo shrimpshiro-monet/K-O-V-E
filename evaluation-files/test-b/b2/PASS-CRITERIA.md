@@ -445,7 +445,8 @@ The DNA-driven generator is implemented as one 18 fps timeline built from
 `dna/burst-events-final.json` (/4) plus one page and one hero asset
 (`packages/agent-runner/src/burst-generator.ts`, commit `0aabd7fe`). Gates were
 pre-registered in `GENERATOR-GATES.md` at `8f3ffbcd`; the runner ran at
-`d3a7c7b8`. Report: `motion/gate-reports/generator.json` (git HEAD `d3a7c7b8`,
+`bc4ada79` (first pass at `d3a7c7b8`; repeated after fixing the DNA duration to
+305/18). Report: `motion/gate-reports/generator.json` (git HEAD `bc4ada79`,
 gate SHA `386a37fc…`, generator SHA `794a2bb2…` identical before, after, and at
 HEAD).
 
@@ -608,7 +609,7 @@ frames, so triage may cap the result. Stage 2 remains **NOT PASSED**.
 | 4 (16:53) | **PASS all gates** | Anton metrics measured (19); stage-1 type re-judged at 225px + stretchY 0.895 with the E-bottom gate in place. Cap 185 exact, bottom +2, stem −3, crossbar −5, area +6.2%; photo SSIM 0.957–0.980, page 0.995, whole-frame 0.903 |
 | Curry (19:21) | **PASS (design + assertions)** | Three-page subject swap: 3 × 90 frames, two live video cards, 9.00s concatenated cut, layout/card/type assertions pass, video cards advance in exported frames. No stage-1 gate re-judged; this is a new content test |
 | Motion (stage 2) | **PASS (silhouette + height)** | Masked slit render measured at 30fps: height RMSE ~1px / max 2.2px (gate ≤3 / ≤6); silhouette widthFraction 1.000 / fillFraction ~1.000 at all 32 opened bands; band 9px→352px over 0.4444s |
-| Generator G1–G4 (`d3a7c7b8`) | **PASS** | One 18fps timeline, two asset sets; all measured instants exact; generator source unchanged; retime moved only 167–169; all 29 clips + 29 keyframes carry provenance |
+| Generator G1–G4 (`bc4ada79`) | **PASS** | One 18fps timeline, two asset sets; all measured instants exact; generator source unchanged; retime moved only 167–169; all 29 clips + 29 keyframes carry provenance |
 | M4b (`2b52d114`) | **PASS** | 18fps, 9 frames, f276 excluded: band RMSE 2.92px / max 5.00px at f281 (limits 10.6 / 21); full-width bands |
 
 **Stage 1 verdict: PASS (objective gates, run 4).** Awaiting the reviewer's
