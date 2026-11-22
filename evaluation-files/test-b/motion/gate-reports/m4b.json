@@ -1,0 +1,144 @@
+{
+  "schema": "kove.test-b.m4b-report/1",
+  "gitHead": "2b52d114a4dd37c431c3f168673f9adcb75c5cab",
+  "gateFile": "packages/agent-runner/src/test-b2-m4b.tmp.test.ts",
+  "gateFileSha256": "619fc37bdff3c530dfcf359b8194f21fad75a5760a2ff48de5e70bbc3e3fed22",
+  "gateFileDirty": false,
+  "gate": "M4b",
+  "gateDefinition": "evaluation-files/test-b/b2/GENERATOR-GATES.md#m4b--same-18-fps-pass",
+  "dnaFile": "evaluation-files/test-b/motion/dna/band-reveal.json",
+  "dnaSha256": "3ee9f22e7c824ccdea8f931d9d966107e942163ea842e3f16794d97288f1ece1",
+  "referenceFile": "evaluation-files/test-b/motion/out/band.json",
+  "referenceSha256": "1e2b44284135b7e4dd4fb87e10946f14dbf96a67ea2a5c37ade1384615cc525d",
+  "timebase": {
+    "fps": 18,
+    "firstReferenceFrame": 274,
+    "referenceFrames": 9,
+    "durationSeconds": 0.5,
+    "alignment": "exact: render frame N = reference frame 274 + (N-1)",
+    "referenceFrameShift": 0,
+    "allowanceReferenceFrames": 0.5
+  },
+  "mask": {
+    "keyframes": 9,
+    "bandPx": {
+      "from": 8.98,
+      "to": 351.99
+    }
+  },
+  "thresholds": {
+    "rmsePx": 10.6,
+    "maxAbsPx": 21
+  },
+  "excludedReferenceFrames": [
+    276
+  ],
+  "excludedReason": "18-frame resampler lattice duplicate (band-reveal.json droppedFrames)",
+  "rows": [
+    {
+      "renderFrame": 1,
+      "referenceFrame": 274,
+      "seconds": 0,
+      "reference": 9,
+      "measured": 10,
+      "error": 1,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 2,
+      "referenceFrame": 275,
+      "seconds": 0.0556,
+      "reference": 42,
+      "measured": 42,
+      "error": 0,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 3,
+      "referenceFrame": 276,
+      "seconds": 0.1111,
+      "reference": 42,
+      "measured": 80,
+      "error": 38,
+      "excluded": true,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 4,
+      "referenceFrame": 277,
+      "seconds": 0.1667,
+      "reference": 128,
+      "measured": 131,
+      "error": 3,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 5,
+      "referenceFrame": 278,
+      "seconds": 0.2222,
+      "reference": 269,
+      "measured": 266,
+      "error": -3,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 6,
+      "referenceFrame": 279,
+      "seconds": 0.2778,
+      "reference": 299,
+      "measured": 301,
+      "error": 2,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 7,
+      "referenceFrame": 280,
+      "seconds": 0.3333,
+      "reference": 318,
+      "measured": 322,
+      "error": 4,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 8,
+      "referenceFrame": 281,
+      "seconds": 0.3889,
+      "reference": 334,
+      "measured": 339,
+      "error": 5,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 1
+    },
+    {
+      "renderFrame": 9,
+      "referenceFrame": 282,
+      "seconds": 0.4444,
+      "reference": 352,
+      "measured": 354,
+      "error": 2,
+      "excluded": false,
+      "widthFraction": 1,
+      "fillFraction": 0.9978
+    }
+  ],
+  "scoredRows": 8,
+  "rmse": 2.915,
+  "maxAbs": 5,
+  "maxAbsFrame": 281,
+  "pass": true,
+  "m4": "unchanged failure: M4b is the corrected gate, not an edit to M4"
+}
