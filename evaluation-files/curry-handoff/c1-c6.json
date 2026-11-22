@@ -1,0 +1,43 @@
+{
+  "C1_segments": {
+    "expected": 8,
+    "detected": 8,
+    "pass": true
+  },
+  "C2_acts": {
+    "status": "N/A - generator v2 has no reference act structure"
+  },
+  "C3_hard_edits": {
+    "expected_cut_frames": [
+      22,
+      44,
+      65,
+      87,
+      108,
+      130,
+      152
+    ],
+    "detected": [
+      22,
+      44,
+      65,
+      87,
+      108,
+      130,
+      152
+    ],
+    "all_expected_detected": true,
+    "next_frame_below_12": false
+  },
+  "C4_burst": {
+    "status": "N/A - no burst specified in generator v2"
+  },
+  "C5_flashes": {
+    "status": "N/A - no flash plates specified"
+  },
+  "C6_no_hidden_edits": {
+    "unexpected_big_diffs": [],
+    "pass": true
+  },
+  "frame_count": 173
+}

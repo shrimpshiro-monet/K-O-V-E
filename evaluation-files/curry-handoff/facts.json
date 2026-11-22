@@ -1,0 +1,13 @@
+{
+  "subject": "Stephen Curry",
+  "status": "UNVERIFIED - from assistant memory, do not render as text until confirmed",
+  "facts": [
+    {"id":"f1","text":"Born March 14, 1988, Akron, Ohio"},
+    {"id":"f2","text":"Drafted 7th overall in 2009 by the Warriors, from Davidson"},
+    {"id":"f3","text":"4x NBA champion: 2015, 2017, 2018, 2022"},
+    {"id":"f4","text":"2x MVP (2015, 2016); 2016 was the first unanimous MVP"},
+    {"id":"f5","text":"2022 Finals MVP"},
+    {"id":"f6","text":"402 threes in 2015-16, the single-season record at the time"},
+    {"id":"f7","text":"Passed Ray Allen as the all-time three-point leader, Dec 2021, Madison Square Garden"}
+  ]
+}

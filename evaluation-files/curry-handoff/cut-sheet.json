@@ -1,0 +1,290 @@
+[
+  {
+    "frame": 0,
+    "time": 0,
+    "page_type": "spread",
+    "asset": "P1.jpg",
+    "asset_id": "photo1",
+    "crop_rect": {
+      "x": 0.08,
+      "y": 0.12,
+      "width": 0.84,
+      "height": 0.7
+    },
+    "layer_scale": 1,
+    "camera": [
+      {
+        "time": 0,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 1.2,
+        "panX": 8,
+        "panY": 6,
+        "zoom": 1.03,
+        "rotation": 0,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "01",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  },
+  {
+    "frame": 22,
+    "time": 1.2,
+    "page_type": "tile-wall",
+    "asset": "P2.jpg",
+    "asset_id": "photo2",
+    "crop_rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "layer_scale": 0.42,
+    "camera": [
+      {
+        "time": 1.2,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 2.4,
+        "panX": 8,
+        "panY": 6,
+        "zoom": 1.03,
+        "rotation": 0.2,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "02",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  },
+  {
+    "frame": 43,
+    "time": 2.4,
+    "page_type": "giant-type",
+    "asset": "P3.png",
+    "asset_id": "photo3",
+    "crop_rect": {
+      "x": 0.08,
+      "y": 0.12,
+      "width": 0.84,
+      "height": 0.7
+    },
+    "layer_scale": 1,
+    "camera": [
+      {
+        "time": 2.4,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 3.5999999999999996,
+        "panX": 8,
+        "panY": 6,
+        "zoom": 1.03,
+        "rotation": 0,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "CURRY",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  },
+  {
+    "frame": 65,
+    "time": 3.5999999999999996,
+    "page_type": "band-reveal",
+    "asset": "P4.jpg",
+    "asset_id": "photo4",
+    "crop_rect": {
+      "x": 0.08,
+      "y": 0.12,
+      "width": 0.84,
+      "height": 0.7
+    },
+    "layer_scale": 1,
+    "camera": [
+      {
+        "time": 3.5999999999999996,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 4.8,
+        "panX": 8,
+        "panY": -10,
+        "zoom": 1.03,
+        "rotation": 0,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "MOTION STUDY",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  },
+  {
+    "frame": 86,
+    "time": 4.8,
+    "page_type": "hero-card",
+    "asset": "P5.jpg",
+    "asset_id": "photo5",
+    "crop_rect": {
+      "x": 0.25,
+      "y": 0.08,
+      "width": 0.5,
+      "height": 0.5
+    },
+    "layer_scale": 1.05,
+    "camera": [
+      {
+        "time": 4.8,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 6,
+        "panX": -12,
+        "panY": 6,
+        "zoom": 1.06,
+        "rotation": 0,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "05",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  },
+  {
+    "frame": 108,
+    "time": 6,
+    "page_type": "spread",
+    "asset": "P6.jpg",
+    "asset_id": "photo6",
+    "crop_rect": {
+      "x": 0.08,
+      "y": 0.12,
+      "width": 0.84,
+      "height": 0.7
+    },
+    "layer_scale": 1,
+    "camera": [
+      {
+        "time": 6,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 7.2,
+        "panX": 8,
+        "panY": 6,
+        "zoom": 1.03,
+        "rotation": 0,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "06",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  },
+  {
+    "frame": 130,
+    "time": 7.199999999999999,
+    "page_type": "tile-wall",
+    "asset": "P1.jpg",
+    "asset_id": "photo1",
+    "crop_rect": {
+      "x": 0,
+      "y": 0,
+      "width": 1,
+      "height": 1
+    },
+    "layer_scale": 0.42,
+    "camera": [
+      {
+        "time": 7.199999999999999,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 8.399999999999999,
+        "panX": 8,
+        "panY": 6,
+        "zoom": 1.03,
+        "rotation": 0.2,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "07",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  },
+  {
+    "frame": 151,
+    "time": 8.4,
+    "page_type": "giant-type",
+    "asset": "P2.jpg",
+    "asset_id": "photo2",
+    "crop_rect": {
+      "x": 0.08,
+      "y": 0.12,
+      "width": 0.84,
+      "height": 0.7
+    },
+    "layer_scale": 1,
+    "camera": [
+      {
+        "time": 8.4,
+        "panX": 0,
+        "panY": 0,
+        "zoom": 1,
+        "rotation": 0
+      },
+      {
+        "time": 9.6,
+        "panX": 8,
+        "panY": 6,
+        "zoom": 1.03,
+        "rotation": 0,
+        "keystone": 0,
+        "lensK1": 0,
+        "blur": 0
+      }
+    ],
+    "text": "CURRY",
+    "fact_text": null,
+    "fact_reason": "facts unverified; no fact text rendered"
+  }
+]

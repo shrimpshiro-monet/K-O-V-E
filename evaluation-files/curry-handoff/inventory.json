@@ -1,0 +1,70 @@
+{
+  "P1": {
+    "source_path": "evaluation-files/test-b/curry/photos/card-1.jpg",
+    "file": "curry-handoff/photos/P1.jpg",
+    "width": 480,
+    "height": 640,
+    "face_box_xywh": [
+      254,
+      196,
+      48,
+      48
+    ],
+    "face_detector": "haarcascade_frontalface_default.xml"
+  },
+  "P2": {
+    "source_path": "evaluation-files/test-b/curry/photos/card-7.jpg",
+    "file": "curry-handoff/photos/P2.jpg",
+    "width": 480,
+    "height": 640,
+    "face_box_xywh": null,
+    "face_detector": "haarcascade_frontalface_default.xml"
+  },
+  "P3": {
+    "source_path": "evaluation-files/test-b/curry/photos/avatar.png",
+    "file": "curry-handoff/photos/P3.png",
+    "width": 300,
+    "height": 300,
+    "face_box_xywh": [
+      55,
+      63,
+      199,
+      199
+    ],
+    "face_detector": "haarcascade_frontalface_default.xml"
+  },
+  "P4": {
+    "source_path": "evaluation-files/test-b/curry/photos/card-3.jpg",
+    "file": "curry-handoff/photos/P4.jpg",
+    "width": 480,
+    "height": 640,
+    "face_box_xywh": null,
+    "face_detector": "haarcascade_frontalface_default.xml"
+  },
+  "P5": {
+    "source_path": "evaluation-files/test-b/curry/photos/card-4.jpg",
+    "file": "curry-handoff/photos/P5.jpg",
+    "width": 480,
+    "height": 640,
+    "face_box_xywh": [
+      358,
+      432,
+      27,
+      27
+    ],
+    "face_detector": "haarcascade_frontalface_default.xml"
+  },
+  "P6": {
+    "source_path": "evaluation-files/test-b/curry/photos/card-6.jpg",
+    "file": "curry-handoff/photos/P6.jpg",
+    "width": 480,
+    "height": 640,
+    "face_box_xywh": [
+      122,
+      156,
+      250,
+      250
+    ],
+    "face_detector": "haarcascade_frontalface_default.xml"
+  }
+}

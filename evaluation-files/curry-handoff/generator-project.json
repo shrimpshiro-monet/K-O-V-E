@@ -1,0 +1,1157 @@
+{
+  "id": "generator-v2",
+  "name": "Curry generator v2",
+  "createdAt": 0,
+  "modifiedAt": 0,
+  "settings": {
+    "width": 1024,
+    "height": 576,
+    "frameRate": 18,
+    "sampleRate": 48000,
+    "channels": 2
+  },
+  "mediaLibrary": {
+    "items": [
+      {
+        "id": "photo1",
+        "name": "P1.jpg",
+        "type": "image",
+        "fileHandle": null,
+        "blob": null,
+        "sourceUrl": "/assets/P1.jpg",
+        "metadata": {
+          "duration": 10,
+          "width": 480,
+          "height": 640,
+          "frameRate": 0,
+          "codec": "jpeg",
+          "sampleRate": 0,
+          "channels": 0,
+          "fileSize": 1,
+          "hasVideo": true,
+          "hasAudio": false
+        },
+        "thumbnailUrl": null,
+        "waveformData": null
+      },
+      {
+        "id": "photo2",
+        "name": "P2.jpg",
+        "type": "image",
+        "fileHandle": null,
+        "blob": null,
+        "sourceUrl": "/assets/P2.jpg",
+        "metadata": {
+          "duration": 10,
+          "width": 480,
+          "height": 640,
+          "frameRate": 0,
+          "codec": "jpeg",
+          "sampleRate": 0,
+          "channels": 0,
+          "fileSize": 1,
+          "hasVideo": true,
+          "hasAudio": false
+        },
+        "thumbnailUrl": null,
+        "waveformData": null
+      },
+      {
+        "id": "photo3",
+        "name": "P3.png",
+        "type": "image",
+        "fileHandle": null,
+        "blob": null,
+        "sourceUrl": "/assets/P3.png",
+        "metadata": {
+          "duration": 10,
+          "width": 300,
+          "height": 300,
+          "frameRate": 0,
+          "codec": "png",
+          "sampleRate": 0,
+          "channels": 0,
+          "fileSize": 1,
+          "hasVideo": true,
+          "hasAudio": false
+        },
+        "thumbnailUrl": null,
+        "waveformData": null
+      },
+      {
+        "id": "photo4",
+        "name": "P4.jpg",
+        "type": "image",
+        "fileHandle": null,
+        "blob": null,
+        "sourceUrl": "/assets/P4.jpg",
+        "metadata": {
+          "duration": 10,
+          "width": 480,
+          "height": 640,
+          "frameRate": 0,
+          "codec": "jpeg",
+          "sampleRate": 0,
+          "channels": 0,
+          "fileSize": 1,
+          "hasVideo": true,
+          "hasAudio": false
+        },
+        "thumbnailUrl": null,
+        "waveformData": null
+      },
+      {
+        "id": "photo5",
+        "name": "P5.jpg",
+        "type": "image",
+        "fileHandle": null,
+        "blob": null,
+        "sourceUrl": "/assets/P5.jpg",
+        "metadata": {
+          "duration": 10,
+          "width": 480,
+          "height": 640,
+          "frameRate": 0,
+          "codec": "jpeg",
+          "sampleRate": 0,
+          "channels": 0,
+          "fileSize": 1,
+          "hasVideo": true,
+          "hasAudio": false
+        },
+        "thumbnailUrl": null,
+        "waveformData": null
+      },
+      {
+        "id": "photo6",
+        "name": "P6.jpg",
+        "type": "image",
+        "fileHandle": null,
+        "blob": null,
+        "sourceUrl": "/assets/P6.jpg",
+        "metadata": {
+          "duration": 10,
+          "width": 480,
+          "height": 640,
+          "frameRate": 0,
+          "codec": "jpeg",
+          "sampleRate": 0,
+          "channels": 0,
+          "fileSize": 1,
+          "hasVideo": true,
+          "hasAudio": false
+        },
+        "thumbnailUrl": null,
+        "waveformData": null
+      }
+    ]
+  },
+  "timeline": {
+    "camera": {
+      "keyframes": [
+        {
+          "time": 0,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 1.2,
+          "panX": 8,
+          "panY": 6,
+          "zoom": 1.03,
+          "rotation": 0,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        },
+        {
+          "time": 1.2,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 2.4,
+          "panX": 8,
+          "panY": 6,
+          "zoom": 1.03,
+          "rotation": 0.2,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        },
+        {
+          "time": 2.4,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 3.5999999999999996,
+          "panX": 8,
+          "panY": 6,
+          "zoom": 1.03,
+          "rotation": 0,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        },
+        {
+          "time": 3.5999999999999996,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 4.8,
+          "panX": 8,
+          "panY": -10,
+          "zoom": 1.03,
+          "rotation": 0,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        },
+        {
+          "time": 4.8,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 6,
+          "panX": -12,
+          "panY": 6,
+          "zoom": 1.06,
+          "rotation": 0,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        },
+        {
+          "time": 6,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 7.2,
+          "panX": 8,
+          "panY": 6,
+          "zoom": 1.03,
+          "rotation": 0,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        },
+        {
+          "time": 7.199999999999999,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 8.399999999999999,
+          "panX": 8,
+          "panY": 6,
+          "zoom": 1.03,
+          "rotation": 0.2,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        },
+        {
+          "time": 8.4,
+          "panX": 0,
+          "panY": 0,
+          "zoom": 1,
+          "rotation": 0
+        },
+        {
+          "time": 9.6,
+          "panX": 8,
+          "panY": 6,
+          "zoom": 1.03,
+          "rotation": 0,
+          "keystone": 0,
+          "lensK1": 0,
+          "blur": 0
+        }
+      ]
+    },
+    "tracks": [
+      {
+        "id": "v1",
+        "type": "video",
+        "name": "Page layers 1",
+        "hidden": false,
+        "muted": false,
+        "locked": false,
+        "solo": false,
+        "transitions": [],
+        "clips": [
+          {
+            "id": "cut0",
+            "mediaId": "photo1",
+            "trackId": "v1",
+            "startTime": 0,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0.08,
+                "y": 0.12,
+                "width": 0.84,
+                "height": 0.7
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut1-tile0",
+            "mediaId": "photo2",
+            "trackId": "v1",
+            "startTime": 1.2,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                -230,
+                -120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut2",
+            "mediaId": "photo3",
+            "trackId": "v1",
+            "startTime": 2.4,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0.08,
+                "y": 0.12,
+                "width": 0.84,
+                "height": 0.7
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut3",
+            "mediaId": "photo4",
+            "trackId": "v1",
+            "startTime": 3.5999999999999996,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0.08,
+                "y": 0.12,
+                "width": 0.84,
+                "height": 0.7
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut4",
+            "mediaId": "photo5",
+            "trackId": "v1",
+            "startTime": 4.8,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1.05,
+                "y": 1.05
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0.25,
+                "y": 0.08,
+                "width": 0.5,
+                "height": 0.5
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut5",
+            "mediaId": "photo6",
+            "trackId": "v1",
+            "startTime": 6,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0.08,
+                "y": 0.12,
+                "width": 0.84,
+                "height": 0.7
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut6-tile0",
+            "mediaId": "photo1",
+            "trackId": "v1",
+            "startTime": 7.199999999999999,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                -230,
+                -120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut7",
+            "mediaId": "photo2",
+            "trackId": "v1",
+            "startTime": 8.4,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0.08,
+                "y": 0.12,
+                "width": 0.84,
+                "height": 0.7
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          }
+        ]
+      },
+      {
+        "id": "v2",
+        "type": "video",
+        "name": "Page layers 2",
+        "hidden": false,
+        "muted": false,
+        "locked": false,
+        "solo": false,
+        "transitions": [],
+        "clips": [
+          {
+            "id": "cut1-tile1",
+            "mediaId": "photo2",
+            "trackId": "v2",
+            "startTime": 1.2,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                230,
+                -120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut6-tile1",
+            "mediaId": "photo1",
+            "trackId": "v2",
+            "startTime": 7.199999999999999,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                230,
+                -120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          }
+        ]
+      },
+      {
+        "id": "v3",
+        "type": "video",
+        "name": "Page layers 3",
+        "hidden": false,
+        "muted": false,
+        "locked": false,
+        "solo": false,
+        "transitions": [],
+        "clips": [
+          {
+            "id": "cut1-tile2",
+            "mediaId": "photo2",
+            "trackId": "v3",
+            "startTime": 1.2,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                -230,
+                120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut6-tile2",
+            "mediaId": "photo1",
+            "trackId": "v3",
+            "startTime": 7.199999999999999,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                -230,
+                120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          }
+        ]
+      },
+      {
+        "id": "v4",
+        "type": "video",
+        "name": "Page layers 4",
+        "hidden": false,
+        "muted": false,
+        "locked": false,
+        "solo": false,
+        "transitions": [],
+        "clips": [
+          {
+            "id": "cut1-tile3",
+            "mediaId": "photo2",
+            "trackId": "v4",
+            "startTime": 1.2,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                230,
+                120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "cut6-tile3",
+            "mediaId": "photo1",
+            "trackId": "v4",
+            "startTime": 7.199999999999999,
+            "duration": 1.2,
+            "inPoint": 0,
+            "outPoint": 1.2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": [
+                230,
+                120
+              ],
+              "scale": {
+                "x": 0.42,
+                "y": 0.42
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1,
+              "fitMode": "cover",
+              "crop": {
+                "x": 0,
+                "y": 0,
+                "width": 1,
+                "height": 1
+              }
+            },
+            "volume": 1,
+            "keyframes": []
+          }
+        ]
+      },
+      {
+        "id": "t1",
+        "type": "text",
+        "name": "Text",
+        "hidden": false,
+        "muted": false,
+        "locked": false,
+        "solo": false,
+        "transitions": [],
+        "clips": []
+      }
+    ],
+    "subtitles": [],
+    "duration": 9.6,
+    "markers": []
+  },
+  "textClips": [
+    {
+      "id": "cut0-tag",
+      "trackId": "t1",
+      "startTime": 0,
+      "duration": 1.2,
+      "text": "01",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": -420,
+          "y": -230
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    },
+    {
+      "id": "cut1-tag",
+      "trackId": "t1",
+      "startTime": 1.2,
+      "duration": 1.2,
+      "text": "02",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": -420,
+          "y": -230
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    },
+    {
+      "id": "cut2-type",
+      "trackId": "t1",
+      "startTime": 2.4,
+      "duration": 1.2,
+      "text": "CURRY",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 168,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 40
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    },
+    {
+      "id": "cut3-band",
+      "trackId": "t1",
+      "startTime": 3.5999999999999996,
+      "duration": 1.2,
+      "text": "MOTION STUDY",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 48,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#0b1b34",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": -180
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    },
+    {
+      "id": "cut4-tag",
+      "trackId": "t1",
+      "startTime": 4.8,
+      "duration": 1.2,
+      "text": "05",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": -420,
+          "y": -230
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    },
+    {
+      "id": "cut5-tag",
+      "trackId": "t1",
+      "startTime": 6,
+      "duration": 1.2,
+      "text": "06",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": -420,
+          "y": -230
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    },
+    {
+      "id": "cut6-tag",
+      "trackId": "t1",
+      "startTime": 7.199999999999999,
+      "duration": 1.2,
+      "text": "07",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 36,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": -420,
+          "y": -230
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    },
+    {
+      "id": "cut7-type",
+      "trackId": "t1",
+      "startTime": 8.4,
+      "duration": 1.2,
+      "text": "CURRY",
+      "style": {
+        "fontFamily": "Arial",
+        "fontSize": 168,
+        "fontWeight": 700,
+        "fontStyle": "normal",
+        "color": "#ffffff",
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1,
+        "letterSpacing": 1
+      },
+      "transform": {
+        "position": {
+          "x": 0,
+          "y": 40
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1,
+        "fitMode": "none"
+      },
+      "keyframes": [],
+      "effects": []
+    }
+  ]
+}
