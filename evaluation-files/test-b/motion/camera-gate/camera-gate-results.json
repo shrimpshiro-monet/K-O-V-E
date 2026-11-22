@@ -1,0 +1,164 @@
+{
+  "environment": {
+    "browser": "157.0.8103.79",
+    "gl": {
+      "version": "WebGL 2.0 (OpenGL ES 3.0 Chromium)",
+      "renderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)"
+    }
+  },
+  "fixtures": [
+    {
+      "name": "stage1",
+      "inPageSha256": "dce16b0425385a14b52e4b74e8899a36e7105e6ab25b264d9feab67ebb97ee87",
+      "time": 0.5,
+      "baselinePngBytes": 2359296,
+      "identityRms": 0,
+      "identityMax": 0,
+      "changedFraction": 0,
+      "pass": true
+    },
+    {
+      "name": "burst",
+      "inPageSha256": "178040655d6a8a47dc929c807a37c18bc9ec0b756135a279df398d5680210276",
+      "time": 0.5,
+      "baselinePngBytes": 2359296,
+      "identityRms": 0,
+      "identityMax": 0,
+      "changedFraction": 0,
+      "pass": true
+    }
+  ],
+  "effectAndExport": {
+    "inPageSha256": "f685a87c445ac7d99a9b900761288614b81a1d4cfad3e5790d3807a3ba1e1b39",
+    "identityRms": 0,
+    "pass": true,
+    "exportBytesHeader": 207395,
+    "exportLastProgress": {
+      "phase": "complete",
+      "progress": 1,
+      "estimatedTimeRemaining": 0,
+      "currentFrame": 36,
+      "totalFrames": 36,
+      "bytesWritten": 207395,
+      "currentBitrate": 5475775.577557756
+    },
+    "exportBytesOnDisk": 207395
+  },
+  "effectGoldens": [
+    {
+      "id": "brightness",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "contrast",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "saturation",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "grayscale",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "sepia",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "invert",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "hue",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "blur",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "sharpen",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "vignette",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "grain",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "temperature",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "tint",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "tonal",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "chromaKey",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "shadow",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "glow",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "motion-blur",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "radial-blur",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "chromatic-aberration",
+      "rms": 0,
+      "pass": true
+    },
+    {
+      "id": "shader",
+      "rms": 0,
+      "pass": true
+    }
+  ],
+  "crossRenderer": {
+    "frame": 19,
+    "camx": 173.9795918367347,
+    "camy": 72.74285714285715,
+    "scale": 0.98,
+    "rms": 0.234,
+    "maxDiff": 4.0,
+    "pass_1px_rms": true,
+    "note": "RMS in 8-bit BGR levels; ~1 level ~= sub-pixel alignment at this scale"
+  }
+}
