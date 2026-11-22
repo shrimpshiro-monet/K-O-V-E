@@ -1,6 +1,6 @@
 {
   "schema": "kove.test-b.generator-report/1",
-  "gitHead": "d3a7c7b804c775d5387915bf940d03770cd2d082",
+  "gitHead": "bc4ada79e49c822b529fdc710c4ac78dbc6aebba",
   "gateFile": "packages/agent-runner/src/test-b2-generator.tmp.test.ts",
   "gateFileSha256": "386a37fc12d5e569fed30703cb8924463cd3571d000edc1c0c47245da4a76b73",
   "gateFileDirty": false,
@@ -10,7 +10,7 @@
   "generatorSha256Head": "794a2bb211f60ded08621a0d6dc3165e36f922aa61dc1b2908505e1898f85612",
   "generatorDiff": false,
   "dnaFile": "evaluation-files/test-b/motion/dna/burst-events-final.json",
-  "dnaSha256": "65fc5463ad2fa86b06bf664328a9999a33c3fd3470fbcf33fd679c7e4d069afe",
+  "dnaSha256": "63f889745927ac1292647a0140a460ae5bd4d0f9cb3bbe70dcc302baa0eadf24",
   "timebase": {
     "fps": 18,
     "lastFrame": 305,
