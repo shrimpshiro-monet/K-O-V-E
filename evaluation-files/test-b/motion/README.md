@@ -350,6 +350,8 @@ now rendered at full strength in `packages/agent/src/eval/effect-goldens.test.ts
    motion, page variety, type quality and music sync. Only if the burst ranks
    top two, run the 8-rater ablation ("which is closer to the reference", ≥7/8,
    p≈0.035). Otherwise cap at plate-bake and stop. B5 uses the same raters.
+   Kit: `evaluation-files/test-b/b2/TRIAGE.md` and `triage/`; no responses
+   collected yet.
 2. ✅ **Masked band reveal + generator — gates pass, content open.** Keyframed
    rectangular mask on the print layer, 30fps structure test and 18fps M4b. M4b
    scores RMSE 2.92px / maxAbs 5.00px against the reference samples (f276

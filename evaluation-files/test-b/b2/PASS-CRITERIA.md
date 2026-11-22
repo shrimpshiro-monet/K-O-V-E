@@ -474,10 +474,11 @@ was not adopted because the gate was fitted and passed on the committed
 primitive.
 
 Still open: human triage (5–8 people rank burst/flip, camera motion, page
-variety, type quality, music sync); the 8-rater ablation (≥7/8, p≈0.035) only if
-burst ranks top two, otherwise cap at plate-bake and stop; B5. The extractor is
-unvalidated, and the generator's burst shot is static for 136 frames, so triage
-may cap the result. Stage 2 remains **NOT PASSED**.
+variety, type quality, music sync; kit and pre-registered aggregation in
+`TRIAGE.md`); the 8-rater ablation (≥7/8, p≈0.035) only if burst ranks top two,
+otherwise cap at plate-bake and stop; B5. No responses have been collected yet.
+The extractor is unvalidated, and the generator's burst shot is static for 136
+frames, so triage may cap the result. Stage 2 remains **NOT PASSED**.
 
 
 ## Amendments (all measured before judging; none loosen a threshold)
