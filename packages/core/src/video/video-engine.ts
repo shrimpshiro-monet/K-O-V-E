@@ -5,6 +5,8 @@ import type {
   Effect,
   Transform,
   Subtitle,
+  CameraTrack,
+  CameraKeyframe,
 } from "../types/timeline";
 import { cssFilterForEffect } from "./effect-filter-css";
 import type {
@@ -138,6 +140,7 @@ export class VideoEngine {
   private preloadQueue: PreloadRequest[] = [];
   private isPreloading = false;
   private compositeCanvas: OffscreenCanvas | null = null;
+  private cameraCanvas: OffscreenCanvas | null = null;
   private compositeCtx: OffscreenCanvasRenderingContext2D | null = null;
   private decodeCanvas: OffscreenCanvas | null = null;
   private decodeCtx: OffscreenCanvasRenderingContext2D | null = null;
@@ -673,6 +676,71 @@ export class VideoEngine {
     }
   }
 
+  /** Linear sample of the composition camera track. Returns null when the
+   *  track is absent, so the legacy Canvas2D path stays bit-identical. */
+  private sampleCamera(track: CameraTrack | undefined, time: number): CameraKeyframe | null {
+    if (!track || track.keyframes.length === 0) return null;
+    const frames = track.keyframes;
+    if (frames.length === 1) return frames[0]!;
+    if (time <= frames[0]!.time) return frames[0]!;
+    if (time >= frames[frames.length - 1]!.time) return frames[frames.length - 1]!;
+    for (let i = 1; i < frames.length; i++) {
+      const b = frames[i]!;
+      if (time > b.time) continue;
+      const a = frames[i - 1]!;
+      const t = (time - a.time) / Math.max(1e-9, b.time - a.time);
+      return {
+        time,
+        panX: a.panX + (b.panX - a.panX) * t,
+        panY: a.panY + (b.panY - a.panY) * t,
+        zoom: a.zoom + (b.zoom - a.zoom) * t,
+        rotation: a.rotation + (b.rotation - a.rotation) * t,
+        keystone: (a.keystone ?? 0) + ((b.keystone ?? 0) - (a.keystone ?? 0)) * t,
+        lensK1: (a.lensK1 ?? 0) + ((b.lensK1 ?? 0) - (a.lensK1 ?? 0)) * t,
+        blur: (a.blur ?? 0) + ((b.blur ?? 0) - (a.blur ?? 0)) * t,
+      };
+    }
+    return frames[frames.length - 1]!;
+  }
+
+  /** Apply the fitted pan/zoom/rotation to the finished composite.
+   *  keystone, lensK1 and blur are stored but intentionally ignored here —
+   *  they need the deferred WebGL pass. */
+  private applyCameraToComposite(
+    source: OffscreenCanvas,
+    camera: CameraKeyframe,
+    width: number,
+    height: number,
+  ): OffscreenCanvas {
+    if (
+      camera.zoom === 1 && camera.panX === 0 && camera.panY === 0 &&
+      (camera.rotation ?? 0) === 0
+    ) return source;
+    if (
+      !this.cameraCanvas || this.cameraCanvas.width !== width ||
+      this.cameraCanvas.height !== height
+    ) {
+      this.cameraCanvas = new OffscreenCanvas(width, height);
+    }
+    const target = this.cameraCanvas;
+    const ctx = target.getContext("2d")!;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = "#000000";
+    ctx.fillRect(0, 0, width, height);
+    const a = (camera.rotation ?? 0) * Math.PI / 180;
+    const cos = Math.cos(a) * camera.zoom;
+    const sin = Math.sin(a) * camera.zoom;
+    const cx = width / 2, cy = height / 2;
+    ctx.setTransform(
+      cos, sin, -sin, cos,
+      cx + camera.panX - cos * cx + sin * cy,
+      cy + camera.panY - sin * cx - cos * cy,
+    );
+    ctx.drawImage(source, 0, 0);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    return target;
+  }
+
   /**
    * Renders a single video frame at a specific time with all overlays.
    * Combines video tracks, text clips, shape graphics, and subtitles.
@@ -1186,7 +1254,9 @@ export class VideoEngine {
       height,
     );
 
-    const imageBitmap = await createImageBitmap(canvas);
+    const camera = this.sampleCamera(timeline.camera, time);
+    const finalCanvas = camera ? this.applyCameraToComposite(canvas, camera, width, height) : canvas;
+    const imageBitmap = await createImageBitmap(finalCanvas);
 
     return {
       image: imageBitmap,

@@ -160,6 +160,8 @@
   "crossRenderer": {
     "unit": "RMS in 8-bit intensity levels (not pixels)",
     "threshold_levels": 1.0,
+    "canvas_threshold_levels": 5.0,
+    "canvas_note": "Canvas2D high-quality resampling vs OpenCV INTER_LINEAR differs by a few intensity levels; phase correlation confirms sub-0.02px geometric agreement.",
     "poses": [
       {
         "pose": "f10-start",
@@ -168,7 +170,10 @@
         "scale": 0.98,
         "rms_levels": 0.225,
         "max_diff_levels": 4.0,
-        "pass": true
+        "pass": true,
+        "canvas_rms_levels": 2.638,
+        "canvas_max_diff_levels": 16.0,
+        "canvas_pass": true
       },
       {
         "pose": "min-scale",
@@ -177,7 +182,10 @@
         "scale": 0.98,
         "rms_levels": 0.213,
         "max_diff_levels": 3.0,
-        "pass": true
+        "pass": true,
+        "canvas_rms_levels": 3.332,
+        "canvas_max_diff_levels": 14.0,
+        "canvas_pass": true
       },
       {
         "pose": "f115-reversal",
@@ -186,7 +194,10 @@
         "scale": 0.98,
         "rms_levels": 0.207,
         "max_diff_levels": 4.0,
-        "pass": true
+        "pass": true,
+        "canvas_rms_levels": 4.206,
+        "canvas_max_diff_levels": 76.0,
+        "canvas_pass": true
       },
       {
         "pose": "large-offset-left",
@@ -195,7 +206,10 @@
         "scale": 0.98,
         "rms_levels": 0.217,
         "max_diff_levels": 4.0,
-        "pass": true
+        "pass": true,
+        "canvas_rms_levels": 2.765,
+        "canvas_max_diff_levels": 14.0,
+        "canvas_pass": true
       },
       {
         "pose": "large-offset-right",
@@ -204,9 +218,13 @@
         "scale": 0.98,
         "rms_levels": 0.192,
         "max_diff_levels": 4.0,
-        "pass": true
+        "pass": true,
+        "canvas_rms_levels": 3.814,
+        "canvas_max_diff_levels": 47.0,
+        "canvas_pass": true
       }
     ],
-    "all_pass": true
+    "all_pass": true,
+    "canvas_all_pass": true
   }
 }

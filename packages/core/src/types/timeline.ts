@@ -2,8 +2,27 @@ import type { TransitionType } from "./effects";
 import type { EmphasisAnimation } from "../graphics/types";
 import type { StabilizationProfile } from "../video/stabilization/types";
 
+/** Composition-level camera keyframe. Pan/zoom/rotation are applied to the
+ *  finished layer composite; keystone, lensK1 and blur are schema-only for now. */
+export interface CameraKeyframe {
+  readonly time: number;
+  readonly panX: number;
+  readonly panY: number;
+  readonly zoom: number;
+  readonly rotation: number;
+  readonly keystone?: number;
+  readonly lensK1?: number;
+  readonly blur?: number;
+}
+
+export interface CameraTrack {
+  readonly keyframes: readonly CameraKeyframe[];
+}
+
 export interface Timeline {
   readonly tracks: Track[];
+  /** Optional composition camera. Absent or identity keeps the current renderer output. */
+  readonly camera?: CameraTrack;
   readonly subtitles: Subtitle[];
   readonly duration: number;
   readonly markers: Marker[];

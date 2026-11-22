@@ -178,6 +178,33 @@ function diff({ a, b }: { a: Uint8Array; b: Uint8Array }) {
   return { rms: Math.sqrt(sum / (a.length / 4 * 3)), max, changed: changed / (a.length / 4) };
 }
 
+function makeCameraProject({ panX, panY, zoom }: { panX: number; panY: number; zoom: number }) {
+  return {
+    id: "canvas-camera-gate", name: "canvas camera gate", createdAt: 0, modifiedAt: 0,
+    settings: { width: 1024, height: 576, frameRate: 18, sampleRate: 48000, channels: 2 },
+    mediaLibrary: { items: [{
+      id: "page", name: "page", type: "image", fileHandle: null, blob: null,
+      sourceUrl: "/assets/page-f019.png",
+      metadata: { duration: 2, width: 1024, height: 576, frameRate: 0, codec: "png",
+        sampleRate: 0, channels: 0, fileSize: 1, hasVideo: true, hasAudio: false },
+      thumbnailUrl: null, waveformData: null,
+    }] },
+    timeline: {
+      camera: { keyframes: [{ time: 0, panX, panY, zoom, rotation: 0,
+        keystone: 0, lensK1: 0, blur: 0 }] },
+      tracks: [{
+        id: "v1", type: "image", name: "Page", hidden: false, muted: false,
+        locked: false, solo: false, transitions: [],
+        clips: [{
+          id: "c", mediaId: "page", trackId: "v1", startTime: 0, duration: 2,
+          inPoint: 0, outPoint: 2, audioEffects: [], transform: transform(), opacity: 1,
+          volume: 1, keyframes: [], effects: [],
+        }],
+      }], subtitles: [], duration: 2, markers: [],
+    },
+  };
+}
+
 function effectIds(): string[] {
   return [...SUPPORTED_CLIP_EFFECT_TYPES];
 }
@@ -313,7 +340,7 @@ async function loadFixture({ name }: { name: string }): Promise<unknown> {
 }
 
 (globalThis as unknown as { __gate: unknown }).__gate = {
-  ensure, projectHash, loadFixture, hydrate, render, identityPass, warpPage, rgbaToBase64, rgbaToPng, effectIds, makeEffectProject, resetPassInvocations, passInvocationCount,
+  ensure, projectHash, loadFixture, hydrate, render, identityPass, warpPage, rgbaToBase64, rgbaToPng, effectIds, makeEffectProject, makeCameraProject, resetPassInvocations, passInvocationCount,
   diff, makeSmallProject, exportSmall,
   glInfo: () => {
     const gl = initGL().gl;

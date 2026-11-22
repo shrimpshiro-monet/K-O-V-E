@@ -36,6 +36,7 @@ function copyFixtures() {
   copyFileSync(join(ROOT, "evaluation-files/test-b/curry/out/burst/burst-project.json"), join(work, "burst.json"));
   copyFileSync(join(ROOT, "evaluation-files/test-b/motion/out/replica/s01/wall-page.png"), join(work, "wall-page.png"));
   copyFileSync(join(ROOT, "evaluation-files/test-b/motion/out/replica/s01/camera-final.json"), join(work, "camera-final.json"));
+  copyFileSync(join(ROOT, "evaluation-files/test-b/motion/profile/ref-f019.png"), join(work, "assets/page-f019.png"));
   for (const [id, src] of Object.entries(ASSETS)) {
     copyFileSync(join(ROOT, src), join(work, "assets", `${id}.png`));
   }
@@ -199,7 +200,15 @@ async function main() {
       const glWarp = await G("warpPage", pose);
       const glB64 = await G("rgbaToPng", { rgba: glWarp, width: 1024, height: 576 });
       writeFileSync(join(HERE, `cross-renderer-gl-${pose.name}.png`), Buffer.from(glB64, "base64"));
-      results.crossRenderer.poses.push({ ...pose, glPngBytes: glB64.length });
+      const camProject = await G("makeCameraProject", {
+        panX: pose.scale * (512 - pose.camx),
+        panY: pose.scale * (288 - pose.camy),
+        zoom: pose.scale,
+      });
+      const camFrame = await G("render", { project: camProject, time: 0, width: 1024, height: 576 });
+      const camB64 = await G("rgbaToPng", { rgba: camFrame, width: 1024, height: 576 });
+      writeFileSync(join(HERE, `canvas-camera-${pose.name}.png`), Buffer.from(camB64, "base64"));
+      results.crossRenderer.poses.push({ ...pose, glPngBytes: glB64.length, canvasPngBytes: camB64.length });
     }
     console.log(`cross-renderer: ${poses.length} poses written`);
     writeFileSync(join(HERE, "camera-gate-results.json"), JSON.stringify(results, null, 2));
