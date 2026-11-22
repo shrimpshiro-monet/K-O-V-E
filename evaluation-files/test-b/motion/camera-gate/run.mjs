@@ -37,6 +37,7 @@ function copyFixtures() {
   copyFileSync(join(ROOT, "evaluation-files/test-b/motion/out/replica/s01/wall-page.png"), join(work, "wall-page.png"));
   copyFileSync(join(ROOT, "evaluation-files/test-b/motion/out/replica/s01/camera-final.json"), join(work, "camera-final.json"));
   copyFileSync(join(ROOT, "evaluation-files/test-b/motion/profile/ref-f019.png"), join(work, "assets/page-f019.png"));
+  copyFileSync(join(ROOT, "evaluation-files/test-b/curry/photos/card-3.jpg"), join(work, "assets/test-photo.jpg"));
   for (const [id, src] of Object.entries(ASSETS)) {
     copyFileSync(join(ROOT, src), join(work, "assets", `${id}.png`));
   }
@@ -155,6 +156,22 @@ async function main() {
     }
     console.log(`ffprobe frames=${stream.nb_read_frames} ${stream.width}x${stream.height} codec=${stream.codec_name}`);
 
+    // Target-resolution export through ExportEngine.
+    const large = await G("makeLargeProject", {});
+    const largeHash = await G("projectHash", { project: large });
+    const largeExp = await G("exportSmall", { project: large });
+    writeFileSync(join(HERE, "identity-gate-export-1024.mp4"), Buffer.from(largeExp.b64, "base64"));
+    const largeProbe = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-count_frames",
+      "-select_streams", "v:0", "-show_entries", "stream=width,height,nb_read_frames,codec_name",
+      "-of", "json", join(HERE, "identity-gate-export-1024.mp4")], { encoding: "utf8" }));
+    const ls = largeProbe.streams[0];
+    results.export1024 = { inPageSha256: largeHash, ffprobe: ls,
+      bytesOnDisk: readFileSync(join(HERE, "identity-gate-export-1024.mp4")).length };
+    if (Number(ls.nb_read_frames) !== 31 || ls.width !== 1024 || ls.height !== 576) {
+      throw new Error(`1024 export ffprobe mismatch: ${JSON.stringify(ls)}`);
+    }
+    console.log(`1024 export: ${ls.nb_read_frames}f ${ls.width}x${ls.height} ${results.export1024.bytesOnDisk}B`);
+
     // Full clip-effect registry: identity camera must not perturb any golden.
     const EFFECT_PARAMS = {
       brightness: { value: 60 }, contrast: { value: 2.2 }, saturation: { value: 0 },
@@ -193,6 +210,7 @@ async function main() {
       { name: `f${reversal}-reversal`, camx: cam.camx[String(reversal)], camy: cam.camy[String(reversal)], scale: maxScale },
       { name: "large-offset-left", camx: cam.camx["60"] - 150, camy: cam.camy["60"] - 60, scale: maxScale },
       { name: "large-offset-right", camx: cam.camx["60"] + 150, camy: cam.camy["60"] + 60, scale: maxScale },
+      { name: "rot-2deg", camx: cam.camx["60"], camy: cam.camy["60"], scale: maxScale, rotation: 2 },
     ];
     writeFileSync(join(HERE, "cross-renderer-poses.json"), JSON.stringify(poses, null, 2));
     results.crossRenderer = { thresholdLabel: "RMS in 8-bit intensity levels (< 1.0)", poses: [] };
@@ -204,12 +222,21 @@ async function main() {
         panX: pose.scale * (512 - pose.camx),
         panY: pose.scale * (288 - pose.camy),
         zoom: pose.scale,
+        rotation: pose.rotation ?? 0,
       });
       const camFrame = await G("render", { project: camProject, time: 0, width: 1024, height: 576 });
       const camB64 = await G("rgbaToPng", { rgba: camFrame, width: 1024, height: 576 });
       writeFileSync(join(HERE, `canvas-camera-${pose.name}.png`), Buffer.from(camB64, "base64"));
       results.crossRenderer.poses.push({ ...pose, glPngBytes: glB64.length, canvasPngBytes: camB64.length });
     }
+    for (const viaCamera of [true, false]) {
+      const p = await G("makeZoomProject", { viaCamera });
+      const frame = await G("render", { project: p, time: 0, width: 1024, height: 576 });
+      const b64 = await G("rgbaToPng", { rgba: frame, width: 1024, height: 576 });
+      writeFileSync(join(HERE, `zoom-${viaCamera ? "camera" : "layer"}.png`), Buffer.from(b64, "base64"));
+    }
+    console.log("sharpness pair written");
+
     console.log(`cross-renderer: ${poses.length} poses written`);
     writeFileSync(join(HERE, "camera-gate-results.json"), JSON.stringify(results, null, 2));
   } finally {

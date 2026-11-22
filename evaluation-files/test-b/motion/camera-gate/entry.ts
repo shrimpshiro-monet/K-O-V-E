@@ -178,7 +178,7 @@ function diff({ a, b }: { a: Uint8Array; b: Uint8Array }) {
   return { rms: Math.sqrt(sum / (a.length / 4 * 3)), max, changed: changed / (a.length / 4) };
 }
 
-function makeCameraProject({ panX, panY, zoom }: { panX: number; panY: number; zoom: number }) {
+function makeCameraProject({ panX, panY, zoom, rotation = 0 }: { panX: number; panY: number; zoom: number; rotation?: number }) {
   return {
     id: "canvas-camera-gate", name: "canvas camera gate", createdAt: 0, modifiedAt: 0,
     settings: { width: 1024, height: 576, frameRate: 18, sampleRate: 48000, channels: 2 },
@@ -190,7 +190,7 @@ function makeCameraProject({ panX, panY, zoom }: { panX: number; panY: number; z
       thumbnailUrl: null, waveformData: null,
     }] },
     timeline: {
-      camera: { keyframes: [{ time: 0, panX, panY, zoom, rotation: 0,
+      camera: { keyframes: [{ time: 0, panX, panY, zoom, rotation,
         keystone: 0, lensK1: 0, blur: 0 }] },
       tracks: [{
         id: "v1", type: "image", name: "Page", hidden: false, muted: false,
@@ -199,6 +199,43 @@ function makeCameraProject({ panX, panY, zoom }: { panX: number; panY: number; z
           id: "c", mediaId: "page", trackId: "v1", startTime: 0, duration: 2,
           inPoint: 0, outPoint: 2, audioEffects: [], transform: transform(), opacity: 1,
           volume: 1, keyframes: [], effects: [],
+        }],
+      }], subtitles: [], duration: 2, markers: [],
+    },
+  };
+}
+
+function makeLargeProject() {
+  const p = makeSmallProject() as unknown as Record<string, unknown> & {
+    settings: { width: number; height: number }; timeline: { duration: number };
+  };
+  p.settings = { ...p.settings, width: 1024, height: 576 };
+  return p;
+}
+
+// Same photo, two ways to reach zoom 1.18: post-composite camera vs layer scale.
+function makeZoomProject({ viaCamera }: { viaCamera: boolean }) {
+  const scale = viaCamera ? 1 : 1.18;
+  return {
+    id: viaCamera ? "zoom-camera" : "zoom-layer", name: "zoom test", createdAt: 0, modifiedAt: 0,
+    settings: { width: 1024, height: 576, frameRate: 18, sampleRate: 48000, channels: 2 },
+    mediaLibrary: { items: [{
+      id: "page", name: "page", type: "image", fileHandle: null, blob: null,
+      sourceUrl: "/assets/test-photo.jpg",
+      metadata: { duration: 2, width: 1024, height: 576, frameRate: 0, codec: "jpeg",
+        sampleRate: 0, channels: 0, fileSize: 1, hasVideo: true, hasAudio: false },
+      thumbnailUrl: null, waveformData: null,
+    }] },
+    timeline: {
+      ...(viaCamera ? { camera: { keyframes: [{ time: 0, panX: 0, panY: 0, zoom: 1.18, rotation: 0 }] } } : {}),
+      tracks: [{
+        id: "v1", type: "image", name: "Photo", hidden: false, muted: false,
+        locked: false, solo: false, transitions: [],
+        clips: [{
+          id: "c", mediaId: "page", trackId: "v1", startTime: 0, duration: 2,
+          inPoint: 0, outPoint: 2, audioEffects: [], transform: {
+            ...transform(), scale: { x: scale, y: scale },
+          }, volume: 1, keyframes: [], effects: [],
         }],
       }], subtitles: [], duration: 2, markers: [],
     },
@@ -232,7 +269,7 @@ function makeEffectProject({ id, params }: { id: string; params: Record<string, 
   };
 }
 
-async function makeSmallProject() {
+function makeSmallProject() {
   // Effect-bearing project with locally generated media (no external assets).
   return {
     id: "identity-gate", name: "identity gate", createdAt: 0, modifiedAt: 0,
@@ -282,8 +319,9 @@ async function exportSmall({ project }: { project: unknown }) {
     async close() {}, async abort() {},
   };
   let last: unknown = null;
+  const ps = (project as { settings: { width: number; height: number; frameRate: number } }).settings;
   for await (const p of exp.exportVideo(project as never,
-    { width: 320, height: 240, frameRate: 18, format: "mp4", codec: "h264" }, writable as never)) {
+    { width: ps.width, height: ps.height, frameRate: ps.frameRate, format: "mp4", codec: "h264" }, writable as never)) {
     last = p;
   }
   const size = Math.max(0, ...chunks.map((c) => c.pos + c.data.length));
@@ -340,7 +378,7 @@ async function loadFixture({ name }: { name: string }): Promise<unknown> {
 }
 
 (globalThis as unknown as { __gate: unknown }).__gate = {
-  ensure, projectHash, loadFixture, hydrate, render, identityPass, warpPage, rgbaToBase64, rgbaToPng, effectIds, makeEffectProject, makeCameraProject, resetPassInvocations, passInvocationCount,
+  ensure, projectHash, loadFixture, hydrate, render, identityPass, warpPage, rgbaToBase64, rgbaToPng, effectIds, makeEffectProject, makeCameraProject, makeLargeProject, makeZoomProject, resetPassInvocations, passInvocationCount,
   diff, makeSmallProject, exportSmall,
   glInfo: () => {
     const gl = initGL().gl;

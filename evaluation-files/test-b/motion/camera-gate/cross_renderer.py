@@ -30,7 +30,12 @@ for pose in poses:
     cv2.imwrite(f"{HERE}/cross-renderer-opencv-{pose['name']}.png", cv_img)
     # Canvas2D composition camera vs OpenCV affine on the same 1024x576 page.
     cx2, cy2, z = pose["camx"], pose["camy"], pose["scale"]
-    M2 = np.array([[z, 0, 512 - z * cx2], [0, z, 288 - z * cy2]], np.float64)
+    pan_x, pan_y = z * (512 - cx2), z * (288 - cy2)
+    if pose.get("rotation"):
+        M2 = cv2.getRotationMatrix2D((512, 288), -pose["rotation"], z)
+        M2[:, 2] += (pan_x, pan_y)
+    else:
+        M2 = np.array([[z, 0, 512 - z * cx2], [0, z, 288 - z * cy2]], np.float64)
     cv_page = cv2.warpAffine(page, M2, (1024, 576), flags=cv2.INTER_LINEAR,
                             borderMode=cv2.BORDER_CONSTANT, borderValue=(0, 0, 0))
     canvas = cv2.imread(f"{HERE}/canvas-camera-{pose['name']}.png")
@@ -52,3 +57,19 @@ results["crossRenderer"] = {
 }
 json.dump(results, open(results_path, "w"), indent=2)
 print(json.dumps(results["crossRenderer"], indent=2))
+
+# Zoom path sharpness: post-composite camera vs layer transform at zoom 1.18.
+a = cv2.imread(f"{HERE}/zoom-camera.png", cv2.IMREAD_GRAYSCALE)
+b = cv2.imread(f"{HERE}/zoom-layer.png", cv2.IMREAD_GRAYSCALE)
+if a is not None and b is not None:
+    va = float(cv2.Laplacian(a, cv2.CV_64F).var())
+    vb = float(cv2.Laplacian(b, cv2.CV_64F).var())
+    results["sharpness"] = {
+        "zoom": 1.18,
+        "camera_laplacian_var": round(va, 2),
+        "layer_laplacian_var": round(vb, 2),
+        "camera_softer_percent": round((1 - va / vb) * 100, 2) if vb else None,
+        "push_in_must_use_layer_transform": (1 - va / vb) > 0.15 if vb else None,
+    }
+    json.dump(results, open(results_path, "w"), indent=2)
+    print(json.dumps(results["sharpness"], indent=2))

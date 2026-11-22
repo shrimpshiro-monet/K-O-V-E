@@ -46,9 +46,19 @@
       "currentFrame": 31,
       "totalFrames": 31,
       "bytesWritten": 178659,
-      "currentBitrate": 4305036.144578313
+      "currentBitrate": 4266483.582089552
     },
     "exportBytesOnDisk": 178659
+  },
+  "export1024": {
+    "inPageSha256": "3e33c65562cba1405db3ef384ee7a92d1b46edb721b833ef0a754a8cfd77f96c",
+    "ffprobe": {
+      "codec_name": "h264",
+      "width": 1024,
+      "height": 576,
+      "nb_read_frames": "31"
+    },
+    "bytesOnDisk": 684649
   },
   "effectGoldens": [
     {
@@ -222,9 +232,28 @@
         "canvas_rms_levels": 3.814,
         "canvas_max_diff_levels": 47.0,
         "canvas_pass": true
+      },
+      {
+        "pose": "rot-2deg",
+        "camx": 423.432,
+        "camy": -5.346,
+        "scale": 0.98,
+        "rms_levels": 0.213,
+        "max_diff_levels": 3.0,
+        "pass": true,
+        "canvas_rms_levels": 3.344,
+        "canvas_max_diff_levels": 20.0,
+        "canvas_pass": true
       }
     ],
     "all_pass": true,
     "canvas_all_pass": true
+  },
+  "sharpness": {
+    "zoom": 1.18,
+    "camera_laplacian_var": 18.94,
+    "layer_laplacian_var": 19.39,
+    "camera_softer_percent": 2.34,
+    "push_in_must_use_layer_transform": false
   }
 }
