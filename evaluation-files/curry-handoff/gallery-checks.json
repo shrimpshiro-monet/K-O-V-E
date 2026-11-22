@@ -1,0 +1,126 @@
+{
+  "gallery_checks": [
+    {
+      "page": "spread",
+      "photo": "P1",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        190,
+        70,
+        80,
+        95
+      ]
+    },
+    {
+      "page": "tile-wall",
+      "photo": "P1",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        190,
+        70,
+        80,
+        95
+      ]
+    },
+    {
+      "page": "giant-type",
+      "photo": "P1",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        190,
+        70,
+        80,
+        95
+      ]
+    },
+    {
+      "page": "hero-card",
+      "photo": "P1",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        190,
+        70,
+        80,
+        95
+      ]
+    },
+    {
+      "page": "band-reveal",
+      "photo": "P1",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        190,
+        70,
+        80,
+        95
+      ]
+    },
+    {
+      "page": "spread",
+      "photo": "P6",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        186,
+        51,
+        118,
+        118
+      ]
+    },
+    {
+      "page": "tile-wall",
+      "photo": "P6",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        186,
+        51,
+        118,
+        118
+      ]
+    },
+    {
+      "page": "giant-type",
+      "photo": "P6",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        186,
+        51,
+        118,
+        118
+      ]
+    },
+    {
+      "page": "hero-card",
+      "photo": "P6",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        186,
+        51,
+        118,
+        118
+      ]
+    },
+    {
+      "page": "band-reveal",
+      "photo": "P6",
+      "coverage": 1.0,
+      "coverage_pass": true,
+      "face_box": [
+        186,
+        51,
+        118,
+        118
+      ]
+    }
+  ],
+  "all_coverage_pass": true,
+  "notes": "text intentionally absent: facts unverified; P3 repo avatar excluded (no originals available)"
+}

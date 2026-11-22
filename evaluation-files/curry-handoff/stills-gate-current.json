@@ -1,0 +1,95 @@
+{
+  "source": "evaluation-files/curry-handoff/generator-v2.mp4",
+  "frame_count": 173,
+  "rows": [
+    {
+      "frame": 0,
+      "page": "spread",
+      "asset": "P1.jpg",
+      "coverage": 0.808,
+      "coverage_pass": false,
+      "face_margin_ok": true,
+      "upscale": 1.29,
+      "upscale_pass": true,
+      "pass": false
+    },
+    {
+      "frame": 22,
+      "page": "tile-wall",
+      "asset": "P2.jpg",
+      "coverage": 0.104,
+      "coverage_pass": false,
+      "face_margin_ok": null,
+      "upscale": 0.38,
+      "upscale_pass": true,
+      "pass": false
+    },
+    {
+      "frame": 43,
+      "page": "giant-type",
+      "asset": "P3.png",
+      "coverage": 0.106,
+      "coverage_pass": false,
+      "face_margin_ok": false,
+      "upscale": 2.74,
+      "upscale_pass": false,
+      "pass": false
+    },
+    {
+      "frame": 65,
+      "page": "band-reveal",
+      "asset": "P4.jpg",
+      "coverage": 0.873,
+      "coverage_pass": false,
+      "face_margin_ok": null,
+      "upscale": 1.29,
+      "upscale_pass": true,
+      "pass": false
+    },
+    {
+      "frame": 86,
+      "page": "hero-card",
+      "asset": "P5.jpg",
+      "coverage": 0.88,
+      "coverage_pass": false,
+      "face_margin_ok": false,
+      "upscale": 1.89,
+      "upscale_pass": true,
+      "pass": false
+    },
+    {
+      "frame": 108,
+      "page": "spread",
+      "asset": "P6.jpg",
+      "coverage": 0.998,
+      "coverage_pass": true,
+      "face_margin_ok": true,
+      "upscale": 1.29,
+      "upscale_pass": true,
+      "pass": true
+    },
+    {
+      "frame": 130,
+      "page": "tile-wall",
+      "asset": "P1.jpg",
+      "coverage": 0.075,
+      "coverage_pass": false,
+      "face_margin_ok": true,
+      "upscale": 0.38,
+      "upscale_pass": true,
+      "pass": false
+    },
+    {
+      "frame": 151,
+      "page": "giant-type",
+      "asset": "P2.jpg",
+      "coverage": 0.076,
+      "coverage_pass": false,
+      "face_margin_ok": null,
+      "upscale": 1.29,
+      "upscale_pass": true,
+      "pass": false
+    }
+  ],
+  "all_pass": false
+}

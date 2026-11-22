@@ -5,12 +5,13 @@
     "width": 480,
     "height": 640,
     "face_box_xywh": [
-      254,
-      196,
-      48,
-      48
+      190,
+      70,
+      80,
+      95
     ],
-    "face_detector": "haarcascade_frontalface_default.xml"
+    "face_detector": "haarcascade_frontalface_default.xml",
+    "face_source": "manual annotation: MediaPipe and Haar both failed on open-mouth/tilt"
   },
   "P2": {
     "source_path": "evaluation-files/test-b/curry/photos/card-7.jpg",
@@ -38,8 +39,14 @@
     "file": "curry-handoff/photos/P4.jpg",
     "width": 480,
     "height": 640,
-    "face_box_xywh": null,
-    "face_detector": "haarcascade_frontalface_default.xml"
+    "face_box_xywh": [
+      212,
+      179,
+      102,
+      102
+    ],
+    "face_detector": "haarcascade_frontalface_default.xml",
+    "face_source": "mediapipe face_detection model_selection=0"
   },
   "P5": {
     "source_path": "evaluation-files/test-b/curry/photos/card-4.jpg",
@@ -60,11 +67,12 @@
     "width": 480,
     "height": 640,
     "face_box_xywh": [
-      122,
-      156,
-      250,
-      250
+      186,
+      51,
+      118,
+      118
     ],
-    "face_detector": "haarcascade_frontalface_default.xml"
+    "face_detector": "haarcascade_frontalface_default.xml",
+    "face_source": "mediapipe face_detection model_selection=0"
   }
 }
