@@ -131,10 +131,11 @@ The renderer already has the primitive: `Mask` on `Project.masks`,
 `Mask.keyframes`, and `MaskEngine.applyMask` are applied per clip by
 `VideoEngine` (`drawClipFrameToContext`). `revealMask()` in
 `packages/agent-runner/src/motion-dna.ts` bakes the fitted bezier at the render
-rate (30fps) into 15 linear keyframes (14 render frames plus the measured end
-between frames) and returns the `Mask` plus `bandPx` (start/end height in
-canvas pixels). Mask paths are normalised 0..1 across the canvas; the renderer
-scales them to the frame.
+rate: 15 linear keyframes at 30fps (14 render frames plus the measured end
+between frames), or 9 at 18fps, where the measured end lands exactly on the last
+render frame. It returns the `Mask` plus `bandPx` (start/end height in canvas
+pixels). Mask paths are normalised 0..1 across the canvas; the renderer scales
+them to the frame.
 
 Playback (`packages/agent-runner/src/motion-dna.ts`):
 
@@ -159,6 +160,7 @@ The masked render (gated test below) measures **silhouette and height**:
 |---|---|---|
 | Height (vs DNA fit) | RMSE ~1px, max 2.2px at each render frame (gate ≤3 / ≤6) | pass (vs fit only) |
 | Height (vs reference) | RMSE 14.51px all 9 frames / 7.07px excl. f276; maxAbs 38.7px at f276 | **fail** — structural; fit rises through f276's flat duplicate plateau |
+| M4b: height at 18 fps | 9 frames at the reference instants (no 30fps offset), f276 excluded: RMSE **2.92px** / maxAbs **5.00px** at f281 (limits 10.6 / 21) | **pass** — corrected gate; M4 failure stays |
 | Silhouette | 32 opened bands, widthFraction 1.000, fillFraction ~1.000, edges 0/WIDTH | pass (outline only) |
 | Band | 9px → 352px over 0.4444s | matches measured |
 
@@ -200,6 +202,17 @@ The masked render compares against the **DNA fit at each render frame** (no
 interpolation between render frames, which would alias the steep part of the
 curve at 30fps), so the height number separates playback error from the fit's
 own model error.
+
+M4b repeats the reveal at 18fps, so render frame N is reference frame 274+(N−1),
+and scores the non-duplicate reference samples in absolute pixels:
+
+```sh
+KOVE_TEST_B2_M4B=1 pnpm --filter @kove-advanced/agent-runner test:run \
+  src/test-b2-m4b.tmp.test.ts
+```
+
+The run writes `gate-reports/m4b.json` with git HEAD, gate-file SHA-256, and the
+per-frame reference/render/error rows.
 
 ### Curry cut
 
@@ -257,6 +270,9 @@ Artifacts (gitignored, in `out/`):
 - `band-fit.png` — measured samples vs the fitted bezier.
 - `render-band.json` — per-frame measured band of the masked render (30fps,
   with xLeft/xRight/widthFraction/fillFraction).
+- `m4b/` — 18fps M4b print + plate, decoded frames, and `m4b-band.json`.
+- `gate-reports/generator.json` (committed) — G1–G4 on the 18fps generator.
+- `gate-reports/m4b.json` (committed) — M4b at the reference instants.
 - `motion-test.mp4` / `motion-plate.mp4` — the masked render and its clean
   plate; `out/render/frames` and `out/render/plate` hold the decoded frames.
 - `motion-strip.png` / `motion-curves.png` / `roundtrip.json` — old render
@@ -313,29 +329,35 @@ $venv $tool compare
 
 ## Next
 
-**2026-11-21 status:** flip gate **PASS** through the export path. Route B (hard
+**2026-11-22 status:** flip gate **PASS** through the export path. Route B (hard
 flip plate: clip `invert(1)` + brightness + contrast at opacity 1) renders
 12.34 / 8.41 / 22.87 px against bars 18.49 / 13.03 / 33.13. Route C
 (invert-blend + levels) is equivalent at 12.28 / 8.40 / 22.85. Route A proved
 clip-level `difference` is ignored by `renderFrame` (it matches source-over,
-not the difference prediction). **No engine change.** Event unit corrected to
-15 events / 18 kinds / 23 source frames; burst f116–146 is 4 events / 5 kinds /
-10 source frames. The extractor is **not validated** (13/15 family, 11/15
-strict; hand-labelled). M4 still fails; stage 2 remains NOT PASSED.
+not the difference prediction). **No engine change.** f142 remains the weakest
+site (strip SSIM 0.664, luma std 58.8→37.0); a std-matching affine would score
+25.04px, still under the 33.13px bar, but was not adopted. Event unit is 15
+events / 18 kinds / 24 source frames; burst f116–146 is 4 events / 5 kinds / 10
+source frames. The extractor is **not validated** (13/15 family, 11/15 strict;
+hand-labelled). The DNA-driven 18fps generator passes G1–G4
+(`gate-reports/generator.json`) and M4b passes at RMSE 2.92px / max 5.00px
+(`gate-reports/m4b.json`). M4 still fails; stage 2 remains NOT PASSED. Invert is
+now rendered at full strength in `packages/agent/src/eval/effect-goldens.test.ts`
+(35.98% of pixels changed).
 
-1. **Generator-driven burst at 18fps.** Build from
-   `dna/burst-events-final.json` (schema /3) + user assets, zero hand-placed
-   values; swap assets and re-run with no edits to prove it. Then the ablation:
-   8 raters, "which is closer to the reference", ≥7/8 (p≈0.035). The triage
-   (burst vs camera vs page variety vs type vs music) needs 5–8 people and
-   decides how much effort the burst deserves.
-2. ✅ **Masked band reveal — structure done, content open.** Keyframed rectangular
-   mask on the print layer, rendered at 30fps. Silhouette passes (widthFraction
-   1.000 at all 32 opened bands) and height vs the DNA fit passes (RMSE ~1px).
-   But M4 vs the reference **fails** (RMSE 14.51px all 9 frames, maxAbs 38.7px
-   at f276 lattice plateau), and the render reveals a plain cream stand-in
-   (`page-curry.png`), not the newspaper print. Close this by swapping in the
-   actual print asset and re-running M4.
+1. **Human triage, then ablation.** Put the reference, the current Curry cut and
+   the generated 18fps timeline in front of 5–8 people; rank burst/flip, camera
+   motion, page variety, type quality and music sync. Only if the burst ranks
+   top two, run the 8-rater ablation ("which is closer to the reference", ≥7/8,
+   p≈0.035). Otherwise cap at plate-bake and stop. B5 uses the same raters.
+2. ✅ **Masked band reveal + generator — gates pass, content open.** Keyframed
+   rectangular mask on the print layer, 30fps structure test and 18fps M4b. M4b
+   scores RMSE 2.92px / maxAbs 5.00px against the reference samples (f276
+   excluded), silhouette stays full-width. M4's failure (14.51px all 9 / 38.7px
+   at f276) is kept permanently and is not edited by M4b. The render still
+   reveals `page-curry.png`, a cream stand-in, not the newspaper print; the
+   generator's burst shot is static for 136 frames. Both are content limits for
+   triage, not gate failures.
 3. Camera-move DNA, but only after the camera estimator passes an identity
    test on a known-static range (frames 1–9 already pass: max|t|=0.000px).
 4. Page wipes, speed ramps, audio, then the full cut.

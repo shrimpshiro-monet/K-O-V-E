@@ -287,7 +287,9 @@ It is **not** a pass.
 f276), and the render reveals a plain cream stand-in through the slit, not the
 newspaper print. Content inside the band is unvalidated. M4 failure stays in this
 log permanently; gates are not loosened after a render. The path to pass is M4b
-(see below), plus the actual print asset.
+(see below), plus the actual print asset. *(Written before M4b ran. M4b has since
+passed — see the 2026-11-22 generator section — but M4 is not edited and its
+failure stays.)*
 
 **M4b (new gate, pre-registered before next render):**
 - Render at exactly the reference instants (90fps test project, or evaluate the
@@ -391,7 +393,8 @@ Event counts after the transition merge (`dna/burst-events-final.json`, schema
 `/3`, commit `73b02ddf`): **15 events, 18 kinds, 23 source frames**. Burst
 f116–146: **4 events, 5 kinds, 10 source frames** (3 flip runs + 1 transition
 with blank+cut phases). The earlier "5 events" counted the blank and cut
-separately; as one transition it is 4.
+separately; as one transition it is 4. Schema `/4` (`b726acd3`) keeps the same
+15 events / 18 kinds and adds the f305 dark return, making **24 source frames**.
 
 Extractor validation: the blank+return-test extractor agrees with the hand
 labels on **13/15** held-out candidates under the kind-family mapping
@@ -436,10 +439,45 @@ mathematically wrong — raw frame difference is not the affine residual. The
 control now checks the committed direct differences; the gate thresholds and
 fitted models did not change.
 
-Still open: generator-driven burst at 18fps from the DNA with no hand-placed
-values; ablation with 8 raters and ≥7/8 (p≈0.035); B5; M4b. The extractor is
-unvalidated and Curry still has no page-level variety beyond the current
-spreads. Stage 2 remains **NOT PASSED** while M4 fails.
+#### Generator and corrected end-to-end gate (2026-11-22)
+
+The DNA-driven generator is implemented as one 18 fps timeline built from
+`dna/burst-events-final.json` (/4) plus one page and one hero asset
+(`packages/agent-runner/src/burst-generator.ts`, commit `0aabd7fe`). Gates were
+pre-registered in `GENERATOR-GATES.md` at `8f3ffbcd`; the runner ran at
+`d3a7c7b8`. Report: `motion/gate-reports/generator.json` (git HEAD `d3a7c7b8`,
+gate SHA `386a37fc…`, generator SHA `794a2bb2…` identical before, after, and at
+HEAD).
+
+| Gate | Measured | Verdict |
+|---|---|---|
+| G1 instants | Plates, returns, blanks, cuts and exit exact on both asset sets; no unplanned `YDIF ≥ 20` | pass |
+| G2 zero edits | Generator SHA unchanged; plates A 18.5/41.4 and 30.0/51.4, B 18.3/40.9 and 29.1/52.2 (box mean 15–37, std 38–59); page means 197.0 vs 224.0 | pass |
+| G3 retime | `bf06` 167→170 moved only 167–169 pre-encode; the rest bit-identical | pass |
+| G4 provenance | 29 clips + 29 keyframes per set; all 15 event ids plus `opening`; all `targetOrigin: authored` | pass |
+
+M4b (pre-registered `2b52d114`; report `motion/gate-reports/m4b.json`) renders
+the band reveal at 18 fps, so render frame N is reference frame 274+(N−1) with
+zero shift. Excluding the f276 lattice duplicate, band height RMSE is **2.92px**
+and maxAbs **5.00px** at f281, against limits 10.6 / 21. All 9 bands are
+full-width (widthFraction 1.000, fillFraction 0.998–1.000). **M4b PASS.**
+
+M4 is not edited. Its failure — RMSE 14.51px over all 9 frames, 7.07px
+excluding f276, maxAbs 38.7px at f276 — stays in this log permanently. Stage 2
+remains **NOT PASSED** while M4 fails, even though the corrected gate passes.
+
+Known limit of the validated flip primitive, recorded without moving a bar: at
+141→142 the strip SSIM is 0.664 and luma std falls 58.8→37.0 (12.34px at
+130→131, 8.41px at 132→133). The fitted L1 flip flattens f142. A std-matching
+affine would preserve contrast at MAE 25.04px, still under the 33.13px bar, but
+was not adopted because the gate was fitted and passed on the committed
+primitive.
+
+Still open: human triage (5–8 people rank burst/flip, camera motion, page
+variety, type quality, music sync); the 8-rater ablation (≥7/8, p≈0.035) only if
+burst ranks top two, otherwise cap at plate-bake and stop; B5. The extractor is
+unvalidated, and the generator's burst shot is static for 136 frames, so triage
+may cap the result. Stage 2 remains **NOT PASSED**.
 
 
 ## Amendments (all measured before judging; none loosen a threshold)
@@ -569,6 +607,8 @@ spreads. Stage 2 remains **NOT PASSED** while M4 fails.
 | 4 (16:53) | **PASS all gates** | Anton metrics measured (19); stage-1 type re-judged at 225px + stretchY 0.895 with the E-bottom gate in place. Cap 185 exact, bottom +2, stem −3, crossbar −5, area +6.2%; photo SSIM 0.957–0.980, page 0.995, whole-frame 0.903 |
 | Curry (19:21) | **PASS (design + assertions)** | Three-page subject swap: 3 × 90 frames, two live video cards, 9.00s concatenated cut, layout/card/type assertions pass, video cards advance in exported frames. No stage-1 gate re-judged; this is a new content test |
 | Motion (stage 2) | **PASS (silhouette + height)** | Masked slit render measured at 30fps: height RMSE ~1px / max 2.2px (gate ≤3 / ≤6); silhouette widthFraction 1.000 / fillFraction ~1.000 at all 32 opened bands; band 9px→352px over 0.4444s |
+| Generator G1–G4 (`d3a7c7b8`) | **PASS** | One 18fps timeline, two asset sets; all measured instants exact; generator source unchanged; retime moved only 167–169; all 29 clips + 29 keyframes carry provenance |
+| M4b (`2b52d114`) | **PASS** | 18fps, 9 frames, f276 excluded: band RMSE 2.92px / max 5.00px at f281 (limits 10.6 / 21); full-width bands |
 
 **Stage 1 verdict: PASS (objective gates, run 4).** Awaiting the reviewer's
 checklist confirmation and blind comparison is not part of this stage.
@@ -588,7 +628,9 @@ bed are still required before any public use.
 the reference fails (RMSE 14.51px all 9 frames, maxAbs 38.7px at f276), and the
 render reveals a plain cream stand-in through the slit, not the newspaper print.
 M4b is the corrected gate (render at ref instants, lattice dups missing, ±0.5 ref
-frame tolerance). Public release still requires confirmed Curry rights and an
+frame tolerance) and it **passes** at 2.92px RMSE / 5.00px max, but it does not
+edit or overturn M4. The M4 failure stays in the log permanently, so stage 2
+remains NOT PASSED. Public release still requires confirmed Curry rights and an
 owned music bed.
 
 

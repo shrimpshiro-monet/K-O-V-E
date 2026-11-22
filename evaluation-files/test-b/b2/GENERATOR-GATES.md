@@ -165,3 +165,55 @@ failure stays in the log.
 
 Reports: `evaluation-files/test-b/motion/gate-reports/generator.json` and
 `gate-reports/m4b.json`, each with git HEAD, gate-file SHA-256, and dirty refusal.
+
+---
+
+## Results (2026-11-22, after the pre-registration)
+
+Gate definitions above are unchanged. Pre-registration commits: `8f3ffbcd`
+(G1–G4 + M4b definition), `2b52d114` (M4b runner). Every report records its git
+HEAD and gate-file SHA-256 and refuses to run if the gate file differs from HEAD
+(`gateProvenance` in `packages/agent-runner/src/gate-provenance.ts`).
+
+### G1–G4 — PASS (run at `d3a7c7b8`)
+
+Report: `motion/gate-reports/generator.json`. Gate SHA-256 `386a37fc…`,
+generator SHA-256 `794a2bb2…` before, after, and at HEAD.
+
+| Gate | Measured | Verdict |
+|---|---|---|
+| G1 instants | Plates 116/131/133/142, returns 117/132/134/143, blanks 144–145 / 223–224 / 302, cuts 10/146/167/180/196/225/241/257/259/299, exit 303 white + 304–305 dark all exact on both asset sets. No unplanned `YDIF ≥ 20` on either. | **PASS** |
+| G2 zero edits | Generator source unchanged across both runs. Plate mean/std: A f116 18.5/41.4, f131/133/142 30.0/51.4; B f116 18.3/40.9, f131/133/142 29.1/52.2. All inside mean 15–37, std 38–59. Page means 197.0 (A) vs 224.0 (B). | **PASS** |
+| G3 retime | `bf06` 167→170. Pre-encode luma changed only 167, 168, 169; the other 302 frames are bit-identical (MAE ≈ 43.9 at each changed frame). Decoded-hash diagnostic also flagged only 167–169 in this run; the G3.1 correction stands. | **PASS** |
+| G4 provenance | 29 clips and 29 keyframes per set; all 15 event ids plus `opening` present; no missing `sourceEventId` or `targetOrigin: authored`; plates name bf01–bf03; overlays name bf04/bf09/bf15/bf16. | **PASS** |
+
+### M4b — PASS (run at `2b52d114`)
+
+Report: `motion/gate-reports/m4b.json`. Gate SHA-256 `619fc37b…`. 18 fps,
+9 frames; render frame N is reference frame 274 + (N−1) with zero shift, so the
+±0.5-reference-frame allowance is unused. Mask baked at 18 fps: 9 keyframes,
+8.98 → 351.99 px.
+
+| Reference frame | 274 | 275 | 276 | 277 | 278 | 279 | 280 | 281 | 282 |
+|---|---|---|---|---|---|---|---|---|---|
+| reference px | 9 | 42 | 42 (duplicate) | 128 | 269 | 299 | 318 | 334 | 352 |
+| render px | 10 | 42 | 80 (excluded) | 131 | 266 | 301 | 322 | 339 | 354 |
+| error px | +1 | 0 | — | +3 | −3 | +2 | +4 | +5 | +2 |
+
+RMSE **2.92 px** (limit 10.6), maxAbs **5.00 px** at f281 (limit 21), 8/9
+scored. All 9 rendered bands are full-width: widthFraction 1.000, fillFraction
+0.998–1.000. The f276 lattice duplicate is reported but not scored.
+
+M4 is untouched: RMSE 14.51 px over all 9 frames / 7.07 px excluding f276,
+maxAbs 38.7 px at f276 remains a failure in `PASS-CRITERIA.md`. M4b is the
+corrected gate, not an edit to M4, and stage 2 is not marked PASS while M4
+fails.
+
+### Flip-strip limitation at f142
+
+The validated route-B/C flip primitive does not preserve f142's contrast. Strip
+SSIM is 0.664 at 141→142 (12.34 px at 130→131, 8.41 px at 132→133); luma std
+falls 58.8 → 37.0. The fitted L1 flip flattens that frame. A std-matching affine
+preserves contrast (MAE 25.04 px, still under the 33.13 px bar) but was **not
+adopted**, because the gate was fitted and passed on the committed primitive.
+This is a known fidelity limit for the flip, not a threshold change.
