@@ -72,6 +72,9 @@ const EFFECT_PARAMS: Readonly<Record<string, Record<string, unknown>>> = {
   brightness: { value: 60, amount: 60 },
   contrast: { value: 2.2, amount: 60 },
   saturation: { value: 0, amount: 80 },
+  // The invert filter reads `amount` (0..1); the fallback {value:1, amount:50}
+  // would test a 50% inversion, not the hard flip the burst plates use.
+  invert: { amount: 1 },
   hue: { rotation: 90, value: 90, angle: 90 },
   blur: { radius: 6, amount: 6, size: 6 },
   sharpen: { amount: 90, value: 90 },
