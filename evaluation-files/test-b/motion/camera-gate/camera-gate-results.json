@@ -29,20 +29,26 @@
     }
   ],
   "effectAndExport": {
-    "inPageSha256": "f685a87c445ac7d99a9b900761288614b81a1d4cfad3e5790d3807a3ba1e1b39",
+    "inPageSha256": "9636edde742c23427a0f9acd56cfacb3bd2ef07a2978613f6be74c831dceff9a",
+    "ffprobe": {
+      "codec_name": "h264",
+      "width": 320,
+      "height": 240,
+      "nb_read_frames": "31"
+    },
     "identityRms": 0,
     "pass": true,
-    "exportBytesHeader": 207395,
+    "exportBytesHeader": 178659,
     "exportLastProgress": {
       "phase": "complete",
       "progress": 1,
       "estimatedTimeRemaining": 0,
-      "currentFrame": 36,
-      "totalFrames": 36,
-      "bytesWritten": 207395,
-      "currentBitrate": 5475775.577557756
+      "currentFrame": 31,
+      "totalFrames": 31,
+      "bytesWritten": 178659,
+      "currentBitrate": 4305036.144578313
     },
-    "exportBytesOnDisk": 207395
+    "exportBytesOnDisk": 178659
   },
   "effectGoldens": [
     {
@@ -152,13 +158,55 @@
     }
   ],
   "crossRenderer": {
-    "frame": 19,
-    "camx": 173.9795918367347,
-    "camy": 72.74285714285715,
-    "scale": 0.98,
-    "rms": 0.234,
-    "maxDiff": 4.0,
-    "pass_1px_rms": true,
-    "note": "RMS in 8-bit BGR levels; ~1 level ~= sub-pixel alignment at this scale"
+    "unit": "RMS in 8-bit intensity levels (not pixels)",
+    "threshold_levels": 1.0,
+    "poses": [
+      {
+        "pose": "f10-start",
+        "camx": -129.082,
+        "camy": 100,
+        "scale": 0.98,
+        "rms_levels": 0.225,
+        "max_diff_levels": 4.0,
+        "pass": true
+      },
+      {
+        "pose": "min-scale",
+        "camx": 423.432,
+        "camy": -5.346,
+        "scale": 0.98,
+        "rms_levels": 0.213,
+        "max_diff_levels": 3.0,
+        "pass": true
+      },
+      {
+        "pose": "f115-reversal",
+        "camx": 545.19,
+        "camy": -12.899,
+        "scale": 0.98,
+        "rms_levels": 0.207,
+        "max_diff_levels": 4.0,
+        "pass": true
+      },
+      {
+        "pose": "large-offset-left",
+        "camx": 273.432,
+        "camy": -65.346,
+        "scale": 0.98,
+        "rms_levels": 0.217,
+        "max_diff_levels": 4.0,
+        "pass": true
+      },
+      {
+        "pose": "large-offset-right",
+        "camx": 573.432,
+        "camy": 54.654,
+        "scale": 0.98,
+        "rms_levels": 0.192,
+        "max_diff_levels": 4.0,
+        "pass": true
+      }
+    ],
+    "all_pass": true
   }
 }

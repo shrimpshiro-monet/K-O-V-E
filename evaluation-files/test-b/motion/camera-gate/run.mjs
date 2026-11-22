@@ -127,17 +127,32 @@ async function main() {
     const small = await G("makeSmallProject", {});
     const smallHash = await G("projectHash", { project: small });
     const smallBase = await G("render", { project: small, time: 0.5, width: 320, height: 240 });
+    await G("resetPassInvocations", {});
     const smallPassed = await G("identityPass", { rgba: smallBase, width: 320, height: 240 });
+    const invocationCount = await G("passInvocationCount", {});
+    const shifted = await G("identityPass", { rgba: smallBase, width: 320, height: 240, dx: 0.5, dy: 0 });
+    const sensitivityDiff = await G("diff", { a: smallBase, b: shifted });
     const smallDiff = await G("diff", { a: smallBase, b: smallPassed });
+    if (invocationCount !== 1) throw new Error(`identity pass invoked ${invocationCount} times, expected 1`);
+    if (!(sensitivityDiff.rms > 0.5)) throw new Error(`sensitivity control too weak: RMS ${sensitivityDiff.rms}`);
+    console.log(`sensitivity 0.5px RMS=${round(sensitivityDiff.rms)} invocations=${invocationCount}`);
     const exp = await G("exportSmall", { project: small });
     writeFileSync(join(HERE, "identity-gate-export.mp4"), Buffer.from(exp.b64, "base64"));
-    results.effectAndExport = { inPageSha256: smallHash,
+    const probe = JSON.parse(execFileSync("ffprobe", ["-v", "error", "-select_streams", "v:0",
+      "-count_frames", "-show_entries", "stream=width,height,nb_read_frames,codec_name", "-of", "json",
+      join(HERE, "identity-gate-export.mp4")], { encoding: "utf8" }));
+    const stream = probe.streams[0];
+    results.effectAndExport = { inPageSha256: smallHash, ffprobe: stream,
       identityRms: round(smallDiff.rms), pass: smallDiff.rms === 0,
       exportBytesHeader: exp.bytes, exportLastProgress: exp.lastProgress, exportBytesOnDisk:
         readFileSync(join(HERE, "identity-gate-export.mp4")).length };
     console.log("effect/export", results.effectAndExport);
     if (smallDiff.rms !== 0) throw new Error("effect frames changed under identity camera");
     if (results.effectAndExport.exportBytesOnDisk < 1000) throw new Error("export file too small");
+    if (Number(stream.nb_read_frames) !== 31 || stream.width !== 320 || stream.height !== 240) {
+      throw new Error(`ffprobe mismatch: ${JSON.stringify(stream)}`);
+    }
+    console.log(`ffprobe frames=${stream.nb_read_frames} ${stream.width}x${stream.height} codec=${stream.codec_name}`);
 
     // Full clip-effect registry: identity camera must not perturb any golden.
     const EFFECT_PARAMS = {
@@ -167,13 +182,26 @@ async function main() {
     console.log(`effect goldens: ${ids.length} effects, all RMS 0`);
 
     const cam = JSON.parse(readFileSync(join(work, "camera-final.json"), "utf8"));
-    const c = cam.camx["19"], y = cam.camy["19"], s = cam.scale["19"];
-    const glWarp = await G("warpPage", { camx: c, camy: y, scale: s });
-    const glB64 = await G("rgbaToPng", { rgba: glWarp, width: 1024, height: 576 });
-    writeFileSync(join(work, "gl-warp.png"), Buffer.from(glB64, "base64"));
-    writeFileSync(join(HERE, "cross-renderer-gl.png"), Buffer.from(glB64, "base64"));
-    results.crossRenderer = { frame: 19, camx: c, camy: y, scale: s,
-      glPngBytes: glB64.length, status: "awaiting OpenCV comparison" };
+    const frames = Object.keys(cam.camx).map(Number).sort((a, b) => a - b);
+    const scales = frames.map((f) => cam.scale[String(f)]);
+    const minScale = Math.min(...scales), maxScale = Math.max(...scales);
+    const reversal = frames.reduce((best, f) => cam.camy[String(f)] < cam.camy[String(best)] ? f : best, frames[0]);
+    const poses = [
+      { name: `f${frames[0]}-start`, camx: cam.camx[String(frames[0])], camy: cam.camy[String(frames[0])], scale: minScale },
+      { name: "min-scale", camx: cam.camx["60"], camy: cam.camy["60"], scale: minScale },
+      { name: `f${reversal}-reversal`, camx: cam.camx[String(reversal)], camy: cam.camy[String(reversal)], scale: maxScale },
+      { name: "large-offset-left", camx: cam.camx["60"] - 150, camy: cam.camy["60"] - 60, scale: maxScale },
+      { name: "large-offset-right", camx: cam.camx["60"] + 150, camy: cam.camy["60"] + 60, scale: maxScale },
+    ];
+    writeFileSync(join(HERE, "cross-renderer-poses.json"), JSON.stringify(poses, null, 2));
+    results.crossRenderer = { thresholdLabel: "RMS in 8-bit intensity levels (< 1.0)", poses: [] };
+    for (const pose of poses) {
+      const glWarp = await G("warpPage", pose);
+      const glB64 = await G("rgbaToPng", { rgba: glWarp, width: 1024, height: 576 });
+      writeFileSync(join(HERE, `cross-renderer-gl-${pose.name}.png`), Buffer.from(glB64, "base64"));
+      results.crossRenderer.poses.push({ ...pose, glPngBytes: glB64.length });
+    }
+    console.log(`cross-renderer: ${poses.length} poses written`);
     writeFileSync(join(HERE, "camera-gate-results.json"), JSON.stringify(results, null, 2));
   } finally {
     await page?.close().catch(() => undefined);

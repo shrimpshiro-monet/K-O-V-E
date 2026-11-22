@@ -64,13 +64,18 @@ in vec2 vUv;
 uniform sampler2D uTex;
 uniform mat3 uH;
 uniform vec2 uTexSize;
+uniform vec2 uScreenSize;
 out vec4 outColor;
 void main(){
-  vec2 screenPx = vec2(vUv.x, 1.0 - vUv.y) * vec2(1024.0, 576.0);
+  vec2 screenPx = vec2(vUv.x, 1.0 - vUv.y) * uScreenSize;
   vec3 q = uH * vec3(screenPx, 1.0);
   vec2 uv = (q.xy / q.z) / uTexSize;
   outColor = texture(uTex, uv);
 }`;
+
+let passInvocations = 0;
+function resetPassInvocations() { passInvocations = 0; }
+function passInvocationCount() { return passInvocations; }
 
 let glState: {
   gl: WebGL2RenderingContext; program: WebGLProgram; tex: WebGLTexture;
@@ -136,11 +141,16 @@ async function rgbaToPng({ rgba, width, height }: { rgba: Uint8Array; width: num
   return btoa(binary);
 }
 
-async function identityPass({ rgba, width = 1024, height = 576 }: { rgba: Uint8Array; width?: number; height?: number }) {
+async function identityPass({ rgba, width = 1024, height = 576, dx = 0, dy = 0 }: { rgba: Uint8Array; width?: number; height?: number; dx?: number; dy?: number }) {
+  passInvocations++;
   const st = initGL();
   const { gl, tex, canvas } = st;
   gl.viewport(0, 0, width, height);
   gl.useProgram(st.program);
+  gl.uniformMatrix3fv(gl.getUniformLocation(st.program, "uH"), false,
+    new Float32Array([1, 0, 0, 0, 1, 0, -dx, -dy, 1]));
+  gl.uniform2f(gl.getUniformLocation(st.program, "uTexSize"), width, height);
+  gl.uniform2f(gl.getUniformLocation(st.program, "uScreenSize"), width, height);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, width, height, 0, gl.RGBA, gl.UNSIGNED_BYTE, rgba);
   gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   gl.finish();
@@ -187,11 +197,11 @@ function makeEffectProject({ id, params }: { id: string; params: Record<string, 
       id: "v1", type: "video", name: "Video 1", hidden: false, muted: false,
       locked: false, solo: false, transitions: [],
       clips: [{
-        id: "c", mediaId: "source", trackId: "v1", startTime: 0, duration: 2,
-        inPoint: 0, outPoint: 2, audioEffects: [], transform: transform(), volume: 1,
+        id: "c", mediaId: "source", trackId: "v1", startTime: 0, duration: 31 / 18,
+        inPoint: 0, outPoint: 31 / 18, audioEffects: [], transform: transform(), volume: 1,
         keyframes: [], effects: [{ id: `e-${id}`, type: id, enabled: true, params }],
       }],
-    }], subtitles: [], duration: 2, markers: [] },
+    }], subtitles: [], duration: 31 / 18, markers: [] },
   };
 }
 
@@ -211,14 +221,14 @@ async function makeSmallProject() {
       id: "v1", type: "video", name: "Video 1", hidden: false, muted: false,
       locked: false, solo: false, transitions: [],
       clips: [{
-        id: "c", mediaId: "source", trackId: "v1", startTime: 0, duration: 2,
-        inPoint: 0, outPoint: 2, audioEffects: [], transform: transform(), volume: 1,
+        id: "c", mediaId: "source", trackId: "v1", startTime: 0, duration: 31 / 18,
+        inPoint: 0, outPoint: 31 / 18, audioEffects: [], transform: transform(), volume: 1,
         keyframes: [], effects: [
           { id: "inv", type: "invert", enabled: true, params: { amount: 1 } },
           { id: "bri", type: "brightness", enabled: true, params: { value: 40 } },
         ],
       }],
-    }], subtitles: [], duration: 2, markers: [] },
+    }], subtitles: [], duration: 31 / 18, markers: [] },
   };
 }
 
@@ -268,6 +278,7 @@ async function warpPage({ camx, camy, scale }: { camx: number; camy: number; sca
   const px = new Uint8Array(c.getContext("2d")!.getImageData(0, 0, bmp.width, bmp.height).data);
   gl.viewport(0, 0, 1024, 576);
   gl.useProgram(st.program);
+  gl.uniform2f(gl.getUniformLocation(st.program, "uScreenSize"), 1024, 576);
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, bmp.width, bmp.height, 0, gl.RGBA, gl.UNSIGNED_BYTE, px);
   // screen px -> page px, then + origin offset so texel is in image space
   const h = [
@@ -302,7 +313,7 @@ async function loadFixture({ name }: { name: string }): Promise<unknown> {
 }
 
 (globalThis as unknown as { __gate: unknown }).__gate = {
-  ensure, projectHash, loadFixture, hydrate, render, identityPass, warpPage, rgbaToBase64, rgbaToPng, effectIds, makeEffectProject,
+  ensure, projectHash, loadFixture, hydrate, render, identityPass, warpPage, rgbaToBase64, rgbaToPng, effectIds, makeEffectProject, resetPassInvocations, passInvocationCount,
   diff, makeSmallProject, exportSmall,
   glInfo: () => {
     const gl = initGL().gl;
