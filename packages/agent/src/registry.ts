@@ -29,6 +29,7 @@ import { PRE_BAKED_GENRES } from "./director/genres";
 import { reviewEditPlan, reviewMaterializedDraft, type EditPlanReview } from "./director/plan-review";
 import { normalizeEditPlan, validateEditPlan, canonicalizePlanTransitions, canonicalizeTransitionType, compileCameraMoves, isSupportedEffectType, isSupportedTransitionType, computePlanPlacement, scorePromptCompleteness, generateExpansionQuestions, isColorGradeType, SUPPORTED_CLIP_EFFECT_TYPES, SUPPORTED_EFFECT_TYPES, SUPPORTED_TRANSITION_TYPES, resolveSignatureEffect, buildSignatureEffectParams, SIGNATURE_EFFECT_NAMES, relayPlanSegmentsSequentially, reviewRenderedDraft, applyMographContract, validateMographPlan, isMographRequest, type PlacementRepair } from "@kove-advanced/creation-schema";
 import type { DirectorValidationIssue } from "@kove-advanced/creation-schema";
+import { enforceBudget, transitionBudget } from "./director/transition-budget";
 import {
   getDirectorPlanState,
   setDirectorPlanState,
@@ -34981,10 +34982,36 @@ The planning message also carries moment-zoom frames beneath the regular preview
       ): { plan: EditPlan; issues: readonly DirectorValidationIssue[] } => {
         const normalized = normalizeDirectorPlanInput(raw);
         const withVocabulary = canonicalizePlanTransitions(normalized);
+        // ---- Phase 2: transition budget enforcement ----
+        // Rewrite the LLM's planned transitions so the resulting histogram
+        // stays within tolerance of the reference histogram. Never invents
+        // types, never exceeds budget + tolerance, prefers rewriting the
+        // lowest-confidence classifier calls first.
+        const referenceTransitions = Array.isArray(
+          (providedReferenceAnalysis as { styleEvidence?: { transitions?: unknown } })?.styleEvidence
+            ?.transitions,
+        )
+          ? ((providedReferenceAnalysis as { styleEvidence: { transitions: unknown[] } }).styleEvidence
+              .transitions as unknown as { readonly type?: string }[])
+          : [];
+        const referenceBudget = transitionBudget(referenceTransitions);
+        const candidates: Array<{ type: string; confidence?: number }> =
+          withVocabulary.transitions.map((t) => ({
+            type: t.type,
+            confidence: undefined,
+          }));
+        const enforcedTransitions = enforceBudget(candidates, referenceBudget, 1);
+        const withBudget = {
+          ...withVocabulary,
+          transitions: withVocabulary.transitions.map((t, i) => ({
+            ...t,
+            type: enforcedTransitions[i]?.type ?? t.type,
+          })),
+        };
         const resolved = normalizeEditPlan(
           {
-            ...withVocabulary,
-            segments: withVocabulary.segments.map((seg) => ({
+            ...withBudget,
+            segments: withBudget.segments.map((seg) => ({
               ...seg,
               sourceVideoId: resolveDirectorVideoId(resolvedMap, seg.sourceVideoId),
             })),
