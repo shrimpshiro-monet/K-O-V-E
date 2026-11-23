@@ -1,40 +1,51 @@
 """Content-aware shot matching for reference-directed editing.
 
-Extracts a 5-number signature for any shot and for any reference cut slot,
-computes cosine distance between signatures, and stubs a Hungarian
-assignment (scipy.optimize.linear_sum_assignment) over a 26xN matrix so
-the engine assigns shots to slots by content match instead of directory order.
+Extracts a signature for any shot and for any reference cut slot, normalizes
+each dimension across the pool, and computes cosine distance between
+signatures so the engine assigns shots to slots by content match instead of
+directory order.
 
-This is Phase 1 of the content-aware edit build. It changes what the engine
-is (cut-placer -> editor) without tuning any existing parameter.
+Signature dimensions (7 after Fix A):
+  [0] sin(pre-shot  motion direction rad)
+  [1] cos(pre-shot  motion direction rad)
+  [2] sin(post-shot motion direction rad)
+  [3] cos(post-shot motion direction rad)
+  [4] pre-shot  edge density   (mean |Sobel x| + |Sobel y|)
+  [5] post-shot edge density   (mean |Sobel x| + |Sobel y|)
+  [6] post-shot dominant hue   (degrees 0..360, HSV H channel peak bin)
+
+Angles are encoded as (sin, cos) pairs so 0.1 rad and 6.20 rad (0.08 rad
+apart circularly) are close, not far. Every dimension is z-score normalized
+across the shot+slot pool before cosine, so no single dimension (e.g. edge
+density at magnitude ~60) dominates the angle/hue dimensions.
+
+This is Phase 1 Fix A. It changes what the matcher sees without tuning any
+parameter.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import List, Sequence, Tuple
 
 import cv2
 import numpy as np
 
-# Five-number shot signature:
-#   [0] pre-shot  motion direction (rad, 0..2pi)
-#   [1] post-shot motion direction (rad, 0..2pi)
-#   [2] pre-shot  edge density  (mean |Sobel x| + |Sobel y|)
-#   [3] post-shot edge density  (mean |Sobel x| + |Sobel y|)
-#   [4] post-shot dominant hue  (degrees, 0..360, HSV H channel peak bin)
-SIGNATURE_DIM = 5
+# Signature dimension count: sin/cos pre, sin/cos post, edge pre, edge post, hue
+SIGNATURE_DIM = 7
 
 
 @dataclass
 class ShotSignature:
+    """Raw (pre-normalization) signature values."""
+
     pre_motion_dir_rad: float
     post_motion_dir_rad: float
     pre_edge_density: float
     post_edge_density: float
     post_dominant_hue_deg: float
 
-    def vector(self) -> np.ndarray:
+    def raw_vector(self) -> np.ndarray:
         return np.array(
             [
                 self.pre_motion_dir_rad,
@@ -46,9 +57,44 @@ class ShotSignature:
             dtype=np.float64,
         )
 
+    def normalized_vector(self, stats: "PoolStats") -> np.ndarray:
+        """Return the 7-dim normalized vector: (sin θ, cos θ) per angle, then
+        z-scored edge/hue."""
+        raw7 = expand_to_7dim(self.raw_vector())
+        return stats.normalize(raw7)
+
+
+@dataclass
+class PoolStats:
+    """Per-dimension mean/std computed across a shot+slot pool (7-dim)."""
+
+    means: np.ndarray
+    stds: np.ndarray
+
+    def normalize(self, v: np.ndarray) -> np.ndarray:
+        return (v - self.means) / (self.stds + 1e-12)
+
+    @classmethod
+    def from_raw_vectors(cls, vectors: Sequence[np.ndarray]) -> "PoolStats":
+        expanded = [expand_to_7dim(v) for v in vectors]
+        arr = np.stack([np.asarray(v, dtype=np.float64) for v in expanded])
+        return cls(
+            means=arr.mean(axis=0),
+            stds=arr.std(axis=0),
+        )
+
+
+def expand_to_7dim(raw5: np.ndarray) -> np.ndarray:
+    """Expand a 5-dim raw signature to 7-dim: (sin θ, cos θ) per angle,
+    then edge_pre, edge_post, hue."""
+    angles = np.array([raw5[0], raw5[1]])
+    sc = np.concatenate([np.sin(angles), np.cos(angles)])
+    rest = raw5[2:]
+    return np.concatenate([sc, rest])
+
 
 def shot_signature(frames: Sequence[np.ndarray]) -> ShotSignature:
-    """Extract the 5-number signature from a shot's sampled frames.
+    """Extract the raw signature from a shot's sampled frames.
 
     ``frames`` should be sampled BGR frames spanning the shot, with the first
     frame treated as the pre-cut side and the last frame as the post-cut side.
@@ -116,16 +162,20 @@ def match_shots_to_slots(
     shot_signatures: List[ShotSignature],
     slot_signatures: List[ShotSignature],
 ) -> List[Tuple[int, int, float]]:
-    """Stub: assign shots to reference slots by minimum total cosine distance.
+    """Assign shots to reference slots by minimum total cosine distance.
+
+    Uses the Hungarian algorithm (scipy.optimize.linear_sum_assignment) over
+    a cost matrix built from normalized signatures. Angles are encoded as
+    (sin, cos) pairs; all 7 dimensions are z-scored across the combined
+    shot+slot pool before computing cosine, so the distance spread is driven
+    by content differences rather than unit magnitude.
 
     Returns a list of (shot_index, slot_index, distance) triples for the
-    optimal one-to-one assignment via the Hungarian algorithm. Unbalanced
-    matrices (more shots than slots, or vice versa) are padded with a
+    optimal one-to-one assignment. Unbalanced matrices are padded with a
     high-cost dummy row/column so every slot still receives a shot.
 
-    The reference has 11 cuts; the curry-hero-v2 render used 26 clips
-    (evaluation-files/wow-reviews/curry-hero-montage/curry-project-v2.json).
-    This is built for a 26 x N shot-to-slot matrix.
+    Built for a 26 x N shot-to-slot matrix (reference has 11 cuts; the
+    curry-hero-v2 render used 26 clips).
     """
     from scipy.optimize import linear_sum_assignment
 
@@ -134,11 +184,17 @@ def match_shots_to_slots(
     if n_shots == 0 or n_slots == 0:
         return []
 
+    # Build raw 5-dim vectors, then expand to 7-dim normalized via pool stats.
+    all_raw = [s.raw_vector() for s in shot_signatures] + [
+        s.raw_vector() for s in slot_signatures
+    ]
+    stats = PoolStats.from_raw_vectors(all_raw)
+
+    shot_vecs = [s.normalized_vector(stats) for s in shot_signatures]
+    slot_vecs = [s.normalized_vector(stats) for s in slot_signatures]
+
     size = max(n_shots, n_slots)
     cost = np.full((size, size), 1e6, dtype=np.float64)
-
-    shot_vecs = [s.vector() for s in shot_signatures]
-    slot_vecs = [s.vector() for s in slot_signatures]
 
     for i in range(n_shots):
         for j in range(n_slots):

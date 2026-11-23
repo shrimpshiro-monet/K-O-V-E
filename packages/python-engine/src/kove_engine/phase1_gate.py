@@ -38,22 +38,32 @@ SOURCE_POOL = [
     "scrapbook_test/Steph Curry IGNITES For 56 PTS In Orlando | February 27, 2025.mp4",
 ]
 
-# Current render (curry-hero-v2.mp4) clip timeline from curry-project-v2.json.
-# Each entry: (timeline_start_s, media_id). endTime is null => abuts next clip.
-RENDER_CLIPS = [
-    (0.0, "curry-source"), (2.25, "curry-source"), (4.5, "curry-source"),
-    (6.75, "curry-source"), (7.2, "curry-source"), (7.65, "curry-source"),
-    (8.1, "curry-source"), (8.55, "curry-source"), (8.566666666666666, "black-card"),
-    (9.0, "curry-source"), (9.45, "curry-source"), (9.45, "curry-source"),
-    (9.9, "curry-source"), (10.35, "curry-source"), (10.8, "curry-source"),
-    (10.8, "black-card"), (11.25, "curry-source"), (11.7, "curry-source"),
-    (12.15, "curry-source"), (12.6, "curry-source"), (13.05, "curry-source"),
-    (13.066666666666666, "black-card"), (13.5, "curry-source"), (13.95, "curry-source"),
-    (14.4, "flash-white"), (14.5, "black-card"),
-]
+RENDER_PROJECT = "evaluation-files/wow-reviews/curry-hero-montage/curry-project-v2.json"
 RENDER_SOURCE = "scrapbook_test/High Quality Steph Curry Clips for Edits! (2024-25).mp4"
 SCENE_THRESHOLD = 0.3
 FRAME_PAD_S = 0.2  # seconds before/after a cut for slot signature
+
+
+def load_render_clips() -> List[dict]:
+    """Read actual clip inPoints from curry-project-v2.json."""
+    with open(RENDER_PROJECT) as f:
+        proj = json.load(f)
+    clips = []
+    for track in proj["project"]["timeline"]["tracks"]:
+        if track.get("type") != "video":
+            continue
+        for clip in track.get("clips", []):
+            if clip.get("mediaId") == "curry-source":
+                clips.append({
+                    "start": float(clip.get("startTime", 0)),
+                    "inPoint": float(clip.get("inPoint", 0)),
+                    "outPoint": float(clip.get("outPoint", clip.get("inPoint", 0) + 1)),
+                })
+    clips.sort(key=lambda c: c["start"])
+    return clips
+
+
+RENDER_CLIPS: List[dict] = []
 
 
 @dataclass
@@ -142,18 +152,17 @@ def signature_for_shot(video: str, start_s: float, end_s: float, tmpdir: str) ->
 
 
 def render_source_at(clip_timeline_s: float) -> Tuple[str, float]:
-    """Which render clip covers timeline T, and the estimated source time."""
+    """Which render clip covers timeline T, and its ACTUAL source inPoint."""
+    if not RENDER_CLIPS:
+        RENDER_CLIPS.extend(load_render_clips())
     covering = None
-    for start, media in RENDER_CLIPS:
-        if start <= clip_timeline_s:
-            covering = (start, media)
+    for clip in RENDER_CLIPS:
+        if clip["start"] <= clip_timeline_s:
+            covering = clip
     if covering is None:
         return ("<none>", 0.0)
-    start, media = covering
-    if media != "curry-source":
-        return (media, 0.0)
-    source_time = clip_timeline_s - start
-    return ("curry-source (High Quality Steph Curry Clips)", source_time)
+    media = "curry-source (High Quality Steph Curry Clips)"
+    return (media, covering["inPoint"])
 
 
 def main() -> int:
@@ -191,19 +200,8 @@ def main() -> int:
 
     print(f"[gate] total source shots: {len(shots)}")
 
-    # --- signatures as matrices ---
-    shot_vecs = [s.signature.vector() for s in shots]
-    slot_vecs = [s.vector() for s in slot_sigs]
-
-    # --- run the matcher ---
-    raw = match_shots_to_slots(
-        [ShotSignature(
-            pre_motion_dir_rad=v[0], post_motion_dir_rad=v[1],
-            pre_edge_density=v[2], post_edge_density=v[3],
-            post_dominant_hue_deg=v[4],
-        ) for v in shot_vecs],
-        slot_sigs,
-    )
+    # --- run the matcher (normalization handled inside match_shots_to_slots) ---
+    raw = match_shots_to_slots([s.signature for s in shots], slot_sigs)
     # raw is list of (shot_index, slot_index, distance), sorted by shot_index.
     # Re-key by actual slot index so reporting lines up with REFERENCE_CUTS_S.
     by_slot: dict[int, Tuple[int, float]] = {}
