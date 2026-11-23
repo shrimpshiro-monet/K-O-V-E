@@ -30,6 +30,7 @@ import { reviewEditPlan, reviewMaterializedDraft, type EditPlanReview } from "./
 import { normalizeEditPlan, validateEditPlan, canonicalizePlanTransitions, canonicalizeTransitionType, compileCameraMoves, isSupportedEffectType, isSupportedTransitionType, computePlanPlacement, scorePromptCompleteness, generateExpansionQuestions, isColorGradeType, SUPPORTED_CLIP_EFFECT_TYPES, SUPPORTED_EFFECT_TYPES, SUPPORTED_TRANSITION_TYPES, resolveSignatureEffect, buildSignatureEffectParams, SIGNATURE_EFFECT_NAMES, relayPlanSegmentsSequentially, reviewRenderedDraft, applyMographContract, validateMographPlan, isMographRequest, type PlacementRepair } from "@kove-advanced/creation-schema";
 import type { DirectorValidationIssue } from "@kove-advanced/creation-schema";
 import { enforceBudget, transitionBudget } from "./director/transition-budget";
+import { suppressOrphans } from "./director/orphan-suppression";
 import {
   getDirectorPlanState,
   setDirectorPlanState,
@@ -35008,10 +35009,92 @@ The planning message also carries moment-zoom frames beneath the regular preview
             type: enforcedTransitions[i]?.type ?? t.type,
           })),
         };
+        // ---- Phase 3: orphan cut suppression ----
+        // Drop planned transitions whose cut is not anchored to a reference cut
+        // within ±anchorToleranceS and not anchored to a musical onset.
+        // Dropped cuts are returned for evidence, never reclassified.
+        const fpsNum =
+          typeof providedReferenceAnalysis === "object" &&
+          providedReferenceAnalysis !== null &&
+          "fps" in providedReferenceAnalysis &&
+          typeof (providedReferenceAnalysis as { fps?: { num?: number; den?: number } }).fps?.num === "number"
+            ? (providedReferenceAnalysis as { fps: { num: number; den: number } }).fps.num
+            : 30;
+        const fpsDen =
+          typeof providedReferenceAnalysis === "object" &&
+          providedReferenceAnalysis !== null &&
+          "fps" in providedReferenceAnalysis &&
+          typeof (providedReferenceAnalysis as { fps?: { den?: number } }).fps?.den === "number"
+            ? (providedReferenceAnalysis as { fps: { num: number; den: number } }).fps.den
+            : 1;
+        const fps = fpsNum / fpsDen;
+        const refShotTimes: number[] = [];
+        if (
+          typeof providedReferenceAnalysis === "object" &&
+          providedReferenceAnalysis !== null &&
+          Array.isArray(
+            (providedReferenceAnalysis as { shots?: unknown }).shots,
+          )
+        ) {
+          const shots = (providedReferenceAnalysis as { shots: unknown[] }).shots;
+          for (const shot of shots) {
+            if (
+              typeof shot === "object" &&
+              shot !== null &&
+              typeof (shot as { startFrame?: unknown }).startFrame === "number"
+            ) {
+              refShotTimes.push(
+                (shot as { startFrame: number }).startFrame / fps,
+              );
+            }
+          }
+        }
+        const onsetTimes: number[] = [];
+        if (
+          typeof providedReferenceAnalysis === "object" &&
+          providedReferenceAnalysis !== null &&
+          Array.isArray(
+            (providedReferenceAnalysis as { beatGridMs?: unknown }).beatGridMs,
+          )
+        ) {
+          const grid = (providedReferenceAnalysis as { beatGridMs: number[] }).beatGridMs;
+          onsetTimes.push(...grid.map((ms) => ms / 1000));
+        }
+        const cutInputs = withBudget.transitions.map((t) => ({
+          time_s: t.afterSegmentIndex * (1 / fps),
+          type: t.type,
+        }));
+        const suppression = suppressOrphans(
+          cutInputs,
+          refShotTimes.map((t) => ({ time_s: t })),
+          onsetTimes,
+          0.4,
+        );
+        // suppressOrphans preserves input order in `kept`, so rebuild kept indices
+        // by walking both arrays in parallel.
+        const keptIndices = new Set<number>();
+        let keptCursor = 0;
+        for (let i = 0; i < cutInputs.length; i++) {
+          const keptItem = suppression.kept[keptCursor];
+          if (
+            keptItem &&
+            Math.abs(keptItem.time_s - cutInputs[i].time_s) < 1e-6 &&
+            keptItem.type === cutInputs[i].type
+          ) {
+            keptIndices.add(i);
+            keptCursor++;
+          }
+        }
+        const withOrphansSuppressed = {
+          ...withBudget,
+          transitions: withBudget.transitions.filter(
+            (_t, i) => keptIndices.has(i),
+          ),
+        };
         const resolved = normalizeEditPlan(
           {
-            ...withBudget,
-            segments: withBudget.segments.map((seg) => ({
+            ...withOrphansSuppressed,
+            segments: withOrphansSuppressed.segments.map((seg) => ({
               ...seg,
               sourceVideoId: resolveDirectorVideoId(resolvedMap, seg.sourceVideoId),
             })),
