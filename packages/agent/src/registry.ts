@@ -32,6 +32,7 @@ import type { DirectorValidationIssue } from "@kove-advanced/creation-schema";
 import { enforceBudget, transitionBudget } from "./director/transition-budget";
 import { suppressOrphans } from "./director/orphan-suppression";
 import { insertReferenceCuts } from "./director/cut-insertion";
+import { placeSoundDesign, type SoundDesignPlacement } from "./director/audio-match";
 import {
   getDirectorPlanState,
   setDirectorPlanState,
@@ -34978,6 +34979,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
       // each preparePlan call replaces the previous plan wholesale, so the
       // last relay's changes are the ones that matter for reporting.
       let placementRepairs: readonly PlacementRepair[] = [];
+      let soundDesignPlacements: readonly SoundDesignPlacement[] = [];
 
       const preparePlan = (
         raw: unknown,
@@ -35154,6 +35156,21 @@ The planning message also carries moment-zoom frames beneath the regular preview
           );
         }
         const resolved = insertionResolved;
+        // ---- Phase 4.6: sound design placement ----
+        // Place impact sounds at surviving transitions anchored to reference
+        // onsets. Only runs when we have reference onsets (from beat grid).
+        // Transitions dropped by Phase 3.5 get no sound. Transitions inserted
+        // by Phase 4.5 get sound if an onset is near their reference anchor.
+        soundDesignPlacements = onsetTimes.length > 0
+          ? placeSoundDesign(
+              resolved.transitions.map((t) => ({
+                time_s: t.afterSegmentIndex,
+                type: t.type,
+              })),
+              onsetTimes,
+              0.2,
+            )
+          : [];
         // Deterministic placement relay (C2): stacked same-track shots are
         // re-laid by arithmetic — push-forward per track, gaps kept — before
         // validation ever judges them. This is the "repair shows the corrected
@@ -35583,6 +35600,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
         idempotencyKey,
         idempotentReplay: false,
         placementRepairs,
+        soundDesignPlacements,
         replacedPrevious: previousCommit
           ? { revision: previousCommit.revision, removedArtifacts: cleanup.removed }
           : null,
