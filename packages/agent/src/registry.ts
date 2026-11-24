@@ -31,6 +31,7 @@ import { normalizeEditPlan, validateEditPlan, canonicalizePlanTransitions, canon
 import type { DirectorValidationIssue } from "@kove-advanced/creation-schema";
 import { enforceBudget, transitionBudget } from "./director/transition-budget";
 import { suppressOrphans } from "./director/orphan-suppression";
+import { insertReferenceCuts } from "./director/cut-insertion";
 import {
   getDirectorPlanState,
   setDirectorPlanState,
@@ -35060,47 +35061,99 @@ The planning message also carries moment-zoom frames beneath the regular preview
           const grid = (providedReferenceAnalysis as { beatGridMs: number[] }).beatGridMs;
           onsetTimes.push(...grid.map((ms) => ms / 1000));
         }
-        const cutInputs = withBudget.transitions.map((t) => ({
-          time_s: t.afterSegmentIndex * (1 / fps),
-          type: t.type,
-        }));
-        const suppression = suppressOrphans(
-          cutInputs,
-          refShotTimes.map((t) => ({ time_s: t })),
-          onsetTimes,
-          0.4,
-        );
-        // suppressOrphans preserves input order in `kept`, so rebuild kept indices
-        // by walking both arrays in parallel.
-        const keptIndices = new Set<number>();
-        let keptCursor = 0;
-        for (let i = 0; i < cutInputs.length; i++) {
-          const keptItem = suppression.kept[keptCursor];
-          if (
-            keptItem &&
-            Math.abs(keptItem.time_s - cutInputs[i].time_s) < 1e-6 &&
-            keptItem.type === cutInputs[i].type
-          ) {
-            keptIndices.add(i);
-            keptCursor++;
+        // ---- Phase 3: orphan suppression ----
+        // Only suppress orphans when we have reference cuts to anchor to.
+        // Without a reference, every transition is an "orphan" and would be
+        // incorrectly dropped.
+        let withOrphansSuppressed = withBudget;
+        if (refShotTimes.length > 0) {
+          const cutInputs = withBudget.transitions.map((t) => ({
+            time_s: t.afterSegmentIndex,
+            type: t.type,
+          }));
+          const suppression = suppressOrphans(
+            cutInputs,
+            refShotTimes.map((t) => ({ time_s: t })),
+            onsetTimes,
+            0.4,
+          );
+          // suppressOrphans preserves input order in `kept`, so rebuild kept indices
+          // by walking both arrays in parallel.
+          const keptIndices = new Set<number>();
+          let keptCursor = 0;
+          for (let i = 0; i < cutInputs.length; i++) {
+            const keptItem = suppression.kept[keptCursor];
+            if (
+              keptItem &&
+              Math.abs(keptItem.time_s - cutInputs[i].time_s) < 1e-6 &&
+              keptItem.type === cutInputs[i].type
+            ) {
+              keptIndices.add(i);
+              keptCursor++;
+            }
           }
+          withOrphansSuppressed = {
+            ...withBudget,
+            transitions: withBudget.transitions.filter(
+              (_t, i) => keptIndices.has(i),
+            ),
+          };
         }
-        const withOrphansSuppressed = {
-          ...withBudget,
-          transitions: withBudget.transitions.filter(
-            (_t, i) => keptIndices.has(i),
-          ),
-        };
-        const resolved = normalizeEditPlan(
-          {
-            ...withOrphansSuppressed,
-            segments: withOrphansSuppressed.segments.map((seg) => ({
-              ...seg,
-              sourceVideoId: resolveDirectorVideoId(resolvedMap, seg.sourceVideoId),
+
+        // matcherAssignments comes from match_shots_to_slots (Python kove_engine).
+        // When not yet wired into the TS pipeline, it's empty and Phase 4.5
+        // is skipped (existing cuts stand alone).
+        const matcherAssignments: ReadonlyArray<{
+          readonly shot_idx: number;
+          readonly slot_idx: number;
+          readonly dist: number;
+        }> = [];
+
+        let insertionResolved: EditPlan;
+        // ---- Phase 4.5: cut insertion ----
+        if (refShotTimes.length > 0 && matcherAssignments.length > 0) {
+          const insertion = insertReferenceCuts(
+            refShotTimes.map((_, i) => ({ time_s: i })),
+            matcherAssignments,
+            withOrphansSuppressed.transitions.map((t, i) => ({
+              time_s: i,
+              type: t.type,
             })),
-          },
-          resolvedMap,
-        );
+            0.4,
+          );
+          const mergedTransitions = [
+            ...withOrphansSuppressed.transitions,
+            ...insertion.inserted.map((cut) => ({
+              afterSegmentIndex: cut.slot_idx,
+              type: cut.type,
+              duration: 0.1,
+              rationale: `inserted at reference cut ${cut.time_s.toFixed(3)}s (${cut.source})`,
+            })),
+          ];
+          insertionResolved = normalizeEditPlan(
+            {
+              ...withOrphansSuppressed,
+              transitions: mergedTransitions,
+              segments: withOrphansSuppressed.segments.map((seg) => ({
+                ...seg,
+                sourceVideoId: resolveDirectorVideoId(resolvedMap, seg.sourceVideoId),
+              })),
+            },
+            resolvedMap,
+          );
+        } else {
+          insertionResolved = normalizeEditPlan(
+            {
+              ...withOrphansSuppressed,
+              segments: withOrphansSuppressed.segments.map((seg) => ({
+                ...seg,
+                sourceVideoId: resolveDirectorVideoId(resolvedMap, seg.sourceVideoId),
+              })),
+            },
+            resolvedMap,
+          );
+        }
+        const resolved = insertionResolved;
         // Deterministic placement relay (C2): stacked same-track shots are
         // re-laid by arithmetic — push-forward per track, gaps kept — before
         // validation ever judges them. This is the "repair shows the corrected
