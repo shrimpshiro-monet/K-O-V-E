@@ -9,6 +9,7 @@ import type {
   CameraKeyframe,
 } from "../types/timeline";
 import { cssFilterForEffect } from "./effect-filter-css";
+import { TRANSITION_TYPES } from "../types/effects";
 import type {
   MediaItem,
   Project,
@@ -2250,12 +2251,14 @@ export class VideoEngine {
     const visitTrack = (track: Track): void => {
       if (track.hidden) return;
       for (const clip of track.clips) {
-        for (const effect of clip.effects) {
+        for (const effect of clip.effects ?? []) {
           if (effect.enabled) declaredEffectIds.add(effect.id);
         }
       }
-      for (const transition of track.transitions) {
-        declaredTransitionIds.add(transition.id);
+      for (const transition of track.transitions ?? []) {
+        // Only effects-bearing transitions are declared/verified. Legacy hardCut
+        // (and any other non-effect transition) renders as a plain clip boundary.
+        if (TRANSITION_TYPES.includes(transition.type)) declaredTransitionIds.add(transition.id);
       }
     };
 

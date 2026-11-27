@@ -11,7 +11,7 @@ export function getTrackTransitionAudioFades(
 ): TransitionAudioFades {
   let fadeIn = 0;
   let fadeOut = 0;
-  for (const transition of track.transitions) {
+  for (const transition of track.transitions ?? []) {
     if (transition.params.audioFade !== true) continue;
     const duration = Math.max(0, transition.duration);
     if (transition.clipBId) {

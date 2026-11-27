@@ -349,7 +349,7 @@ export class AudioEngine {
     const sourceTime = clip.inPoint + offsetInClip;
     const clipAudioEffects = resolveClipAudioEffects(clip, timeline);
     const pan = getPanFromAudioEffects(
-      clipAudioEffects.length > 0 ? clipAudioEffects : clip.effects,
+      clipAudioEffects.length > 0 ? clipAudioEffects : (clip.effects ?? []),
     );
     const transitionFades = getTrackTransitionAudioFades(track, clip.id);
 
@@ -361,7 +361,7 @@ export class AudioEngine {
       timelineStartTime: clipStart,
       duration: clipEnd - clipStart,
       clipDuration: clip.duration,
-      volume: clip.volume,
+      volume: clip.volume ?? 1,
       volumeAutomation: resolveClipVolumeAutomation(clip, timeline),
       pan,
       effects: clipAudioEffects,
