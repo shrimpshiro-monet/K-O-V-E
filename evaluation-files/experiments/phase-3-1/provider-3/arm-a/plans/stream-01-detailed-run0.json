@@ -1,0 +1,37 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 15,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "rationale": "Hook: 2s before the dry line lands cold, establishing the setup for the anti-climax",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "silence",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 15,
+      "startTime": 0,
+      "duration": 15,
+      "volume": 1,
+      "rationale": "Use original mic and room audio exactly as recorded, no music bed"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 15,
+    "targetPlatform": "twitch",
+    "genre": "clip",
+    "pacing": "medium",
+    "rationale": "15-second Twitch clip capturing the driest, most deadpan moment with hard cuts only, no captions, no music, no zoom, no effects, original audio preserved"
+  }
+}

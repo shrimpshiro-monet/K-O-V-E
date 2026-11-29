@@ -1,0 +1,1600 @@
+{
+  "experiment_id": "phase-3-1",
+  "note": "Diagnostics only. Structural metrics and style scores are not human preference.",
+  "pairs": [
+    {
+      "case_id": "game-01",
+      "prompt_id": "cinematic-grade",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "cinematic-grade",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "cinematic-grade",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "cinematic-look",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "cinematic-look",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "cinematic-look",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-detailed",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-detailed",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-detailed",
+      "run": 2,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-genre",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-genre",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-genre",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-vague",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-vague",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 3,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "game-01",
+      "prompt_id": "game-01-vague",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 4,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "cinematic-grade",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "cinematic-grade",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "cinematic-grade",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "cinematic-look",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "cinematic-look",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "cinematic-look",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-detailed",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-detailed",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-detailed",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-genre",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 4,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-genre",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 3,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-genre",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-vague",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 3,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-vague",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "multi-03",
+      "prompt_id": "multi-03-vague",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 4,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "cinematic-grade",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "cinematic-grade",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "cinematic-grade",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "cinematic-look",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "cinematic-look",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "cinematic-look",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-detailed",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-detailed",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-detailed",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-genre",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-genre",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-genre",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-vague",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-vague",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "pod-01",
+      "prompt_id": "pod-01-vague",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "cinematic-grade",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0.5,
+        "final_style": 0.5,
+        "effects": 1,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": [
+          "an explicit color grade was requested but the plan carries no grade effect"
+        ]
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "cinematic-grade",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0.5,
+        "effects": 1,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "cinematic-grade",
+      "run": 2,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "cinematic-look",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "cinematic-look",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 10,
+        "grade_effects": 10,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "cinematic-look",
+      "run": 2,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 1,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-detailed",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-detailed",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-detailed",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 3,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-genre",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 4,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-genre",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 1,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-genre",
+      "run": 2,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 3,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-vague",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-vague",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "sport-01",
+      "prompt_id": "sport-01-vague",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "cinematic-grade",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "cinematic-grade",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "cinematic-grade",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "cinematic-look",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "cinematic-look",
+      "run": 1,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 35,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "cinematic-look",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-detailed",
+      "run": 0,
+      "A": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-detailed",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-detailed",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-genre",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-genre",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-genre",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-vague",
+      "run": 0,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 3,
+        "grade_effects": 3,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-vague",
+      "run": 1,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 1,
+        "final_style": 1,
+        "effects": 2,
+        "grade_effects": 2,
+        "revision": false,
+        "revision_reason": []
+      }
+    },
+    {
+      "case_id": "stream-01",
+      "prompt_id": "stream-01-vague",
+      "run": 2,
+      "A": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      },
+      "B": {
+        "first_style": 0,
+        "final_style": 0,
+        "effects": 0,
+        "grade_effects": 0,
+        "revision": false,
+        "revision_reason": []
+      }
+    }
+  ],
+  "means": {
+    "A": {
+      "first_style": 0.293,
+      "effects": 1.093,
+      "revision_rate": 0
+    },
+    "B": {
+      "first_style": 0.313,
+      "effects": 0.6,
+      "revision_rate": 0
+    }
+  },
+  "unpaired": {
+    "A": 75,
+    "B": 75,
+    "pairs": 75
+  }
+}

@@ -1,0 +1,251 @@
+{
+  "segments": [
+    {
+      "rationale": "wide arena shot, establishing the stage, 0.0s.",
+      "sourceEndTime": 2,
+      "sourceStartTime": 0,
+      "targetPosition": 0,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "close up of Curry, immediate connection, 2.0s.",
+      "sourceEndTime": 3.5,
+      "sourceStartTime": 2,
+      "targetPosition": 2,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Curry preparing, cinematic setup, 3.5s.",
+      "sourceEndTime": 7,
+      "sourceStartTime": 3.5,
+      "targetPosition": 3.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "dribbling and movement, building energy, 7.0s.",
+      "sourceEndTime": 10,
+      "sourceStartTime": 7,
+      "targetPosition": 7,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "approach to the shot, 10.0s.",
+      "sourceEndTime": 13,
+      "sourceStartTime": 10,
+      "targetPosition": 10,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "shot release, speed ramp for emphasis, 13.0s.",
+      "sourceEndTime": 15.5,
+      "sourceStartTime": 13,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.5,
+            "time": 0.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.5,
+            "time": 1
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 1.5
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 13,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "ball in net, payoff, 16.0s.",
+      "sourceEndTime": 19,
+      "sourceStartTime": 16,
+      "targetPosition": 16,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "celebration reaction, 19.0s.",
+      "sourceEndTime": 23,
+      "sourceStartTime": 19,
+      "targetPosition": 19,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "skill highlight, 23.0s.",
+      "sourceEndTime": 27,
+      "sourceStartTime": 23,
+      "targetPosition": 23,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "skill highlight, 27.0s.",
+      "sourceEndTime": 31,
+      "sourceStartTime": 27,
+      "targetPosition": 27,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "intense movement, 31.0s.",
+      "sourceEndTime": 35,
+      "sourceStartTime": 31,
+      "targetPosition": 31,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "intense movement, 35.0s.",
+      "sourceEndTime": 39,
+      "sourceStartTime": 35,
+      "targetPosition": 35,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "final big shot, 39.0s.",
+      "sourceEndTime": 42,
+      "sourceStartTime": 39,
+      "targetPosition": 39,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "final reaction, letting it breathe, 42.0s.",
+      "sourceEndTime": 45,
+      "sourceStartTime": 42,
+      "targetPosition": 42,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "fade",
+      "animationInSec": 0.5,
+      "content": "STEPH CURRY",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Title card for context, 1.0s.",
+      "style": "title",
+      "startTime": 1
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "content": "THE CHEF",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "rationale": "Callout for personality, 35.0s.",
+      "style": "callout",
+      "startTime": 35
+    }
+  ],
+  "effects": [
+    {
+      "params": {
+        "brightness": 1,
+        "contrast": 1.1,
+        "saturation": 1.1
+      },
+      "rationale": "Consistent cinematic color grade across the edit.",
+      "targetSegmentIndex": 0,
+      "type": "colorGrade"
+    }
+  ],
+  "transitions": [
+    {
+      "afterSegmentIndex": 2,
+      "duration": 0.5,
+      "rationale": "Smooth transition between setup and development, 7.0s.",
+      "type": "hardCut"
+    },
+    {
+      "afterSegmentIndex": 11,
+      "duration": 0.5,
+      "rationale": "Transition into the final payoff, 39.0s.",
+      "type": "crossfade"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Using source audio as the cinematic bed for the highlight reel.",
+      "sourceVideoId": "video-1",
+      "startTime": 0,
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "rationale": "Impact sound on the shot release to emphasize the cinematic moment.",
+      "sourceVideoId": "video-1",
+      "startTime": 13.5,
+      "type": "sfx"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "Sports",
+    "pacing": "medium",
+    "rationale": "A cinematic highlight reel of Steph Curry, using speed ramps, subtle camera moves, and high-contrast grading to emphasize skill and impact.",
+    "targetDuration": 45,
+    "targetPlatform": "social"
+  }
+}

@@ -1,0 +1,310 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 0,
+      "sourceEndTime": 2,
+      "targetPosition": 0,
+      "speed": 1,
+      "rationale": "Hook: Steph Curry dribbling, establishes subject and energy immediately",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 15,
+      "sourceEndTime": 17,
+      "targetPosition": 2,
+      "speed": 1,
+      "rationale": "Setup: Curry receives inbound pass, context for the play",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 17.5,
+      "sourceEndTime": 20.5,
+      "targetPosition": 4,
+      "speed": 1,
+      "rationale": "Build: Drive to the basket, escalating action",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 20.5,
+      "sourceEndTime": 22.5,
+      "targetPosition": 7,
+      "speed": 1,
+      "rationale": "Payoff: Three-point release, peak motion moment",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 22.5,
+      "sourceEndTime": 24.5,
+      "targetPosition": 9.5,
+      "speed": 1,
+      "rationale": "Speed ramp in: Slow motion release peak",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 24.5,
+      "sourceEndTime": 26.5,
+      "targetPosition": 11.5,
+      "speed": 0.5,
+      "rationale": "Speed ramp hold: Ball in flight, dramatic pause",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 26.5,
+      "sourceEndTime": 28.5,
+      "targetPosition": 13.5,
+      "speed": 1,
+      "rationale": "Speed ramp out: Return to normal speed for result",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceEndTime": 30.5,
+      "sourceStartTime": 28.5,
+      "targetPosition": 15.5,
+      "speed": 1,
+      "rationale": "Result: Score/celebration, payoff moment",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 5,
+      "sourceEndTime": 8,
+      "targetPosition": 17.5,
+      "speed": 1,
+      "rationale": "Transition: Miles Morales web-swing, new character",
+      "effects": []
+    },
+    {
+      "sourceId": "video-2",
+      "sourceStartTime": 8,
+      "sourceEndTime": 11,
+      "targetPosition": 20.5,
+      "speed": 1,
+      "rationale": "Build: Spider-Man traversal, kinetic energy",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 11,
+      "sourceEndTime": 13,
+      "targetPosition": 23.5,
+      "speed": 1,
+      "rationale": "Payoff: Web-zip landing, impact moment",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 13,
+      "sourceEndTime": 15,
+      "targetPosition": 25.5,
+      "speed": 1,
+      "rationale": "Speed ramp in: Slow motion landing impact",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 15,
+      "sourceEndTime": 17,
+      "targetPosition": 27.5,
+      "speed": 0.5,
+      "rationale": "Speed ramp hold: Character reaction, dramatic pause",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 17,
+      "sourceEndTime": 19,
+      "targetPosition": 29.5,
+      "speed": 1,
+      "rationale": "Speed ramp out: Return to normal speed",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 19,
+      "sourceEndTime": 22,
+      "targetPosition": 31.5,
+      "rationale": "Landing: Hero pose, final energy hold",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 35,
+      "sourceEndTime": 37,
+      "targetPosition": 34.5,
+      "speed": 1,
+      "rationale": "Final hook: Curry three-pointer, bookend energy",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 37,
+      "sourceEndTime": 40,
+      "targetPosition": 36.5,
+      "speed": 1,
+      "rationale": "Final payoff: Swish, crowd reaction",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceEndTime": 45,
+      "sourceStartTime": 40,
+      "targetPosition": 40,
+      "speed": 1,
+      "rationale": "Final landing: Celebration, hold for impact",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "content": "CLUTCH",
+      "style": "title",
+      "startTime": 0.5,
+      "duration": 1.5,
+      "position": {
+        "x": 0.5,
+        "y": 0.1
+      },
+      "fontFamily": "Impact",
+      "fontSize": 48,
+      "color": "#FF0000",
+      "animation": "typewriter",
+      "rationale": "Hook text: Bold callout on opening shot"
+    },
+    {
+      "content": "THE RELEASE",
+      "style": "callout",
+      "startTime": 21,
+      "duration": 1,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "fontFamily": "Arial",
+      "fontSize": 32,
+      "color": "#FFFFFF",
+      "animation": "slide-up",
+      "rationale": "Payoff callout: Highlights the shooting moment"
+    },
+    {
+      "content": "WEB-SWING",
+      "style": "callout",
+      "startTime": 21,
+      "duration": 1,
+      "position": {
+        "x": 0.1,
+        "y": 0.5
+      },
+      "fontFamily": "Arial",
+      "fontSize": 28,
+      "color": "#00FFFF",
+      "animation": "fade",
+      "rationale": "Transition callout: Introduces Spider-Man energy"
+    }
+  ],
+  "effects": [
+    {
+      "targetSegmentIndex": 3,
+      "type": "chromatic-aberration",
+      "params": {
+        "amount": 8
+      },
+      "rationale": "Impact effect on three-point release"
+    },
+    {
+      "targetSegmentIndex": 10,
+      "type": "motion-blur",
+      "params": {
+        "distance": 15,
+        "angle": 45
+      },
+      "rationale": "Motion blur on web-zip landing"
+    },
+    {
+      "targetSegmentIndex": 17,
+      "type": "glow",
+      "params": {
+        "radius": 12,
+        "intensity": 1.5
+      },
+      "rationale": "Glow on final swish for emphasis"
+    }
+  ],
+  "transitions": [
+    {
+      "afterSegmentIndex": 0,
+      "type": "whipPan",
+      "duration": 0.3,
+      "rationale": "Energy transition into setup"
+    },
+    {
+      "afterSegmentIndex": 8,
+      "type": "crossZoom",
+      "duration": 0.4,
+      "rationale": "Character transition to Spider-Man"
+    },
+    {
+      "afterSegmentIndex": 15,
+      "type": "flash",
+      "duration": 0.2,
+      "rationale": "Impact flash on final swish"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0.7,
+      "rationale": "Music bed driving the montage energy"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 22.5,
+      "sourceEndTime": 22.6,
+      "startTime": 22.5,
+      "duration": 0.1,
+      "volume": 1,
+      "rationale": "SFX on three-point release impact"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 11,
+      "sourceEndTime": 11.1,
+      "startTime": 23.5,
+      "duration": 0.1,
+      "volume": 1,
+      "rationale": "SFX on web-zip landing impact"
+    }
+  ],
+  "motionMoments": [
+    {
+      "move": "particle-burst-on-cut",
+      "segmentIndex": 3,
+      "atTime": 22.5,
+      "duration": 0.3,
+      "insertIntoEditor": true,
+      "rationale": "Particle burst on three-point release peak"
+    }
+  ],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "tiktok",
+    "genre": "sports-montage",
+    "pacing": "medium",
+    "rationale": "Hype montage combining Steph Curry and Miles Morales energy with speed ramps, effects, and text for social media impact"
+  }
+}

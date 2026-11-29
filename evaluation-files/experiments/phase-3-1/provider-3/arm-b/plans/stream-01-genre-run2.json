@@ -1,0 +1,26 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "rationale": "Full source clip for stream-clip format, 45s target duration with medium pacing",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "twitch",
+    "genre": "stream-clip",
+    "pacing": "medium",
+    "rationale": "Stream clip from MikeRoss.mp4, 45s duration with medium pacing for Twitch platform"
+  }
+}

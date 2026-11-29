@@ -361,7 +361,7 @@ function safeCaseDirectory(outputDirectory: string, caseId: string, run: number)
   return result;
 }
 
-async function replayPlan(
+export async function replayPlan(
   entry: EvalProject,
   prompt: EvalPrompt,
   corpusDirectory: string,

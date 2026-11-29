@@ -1,0 +1,158 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 2,
+  "case_id": "stream-01",
+  "prompt_id": "cinematic-grade",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "effects": [
+          "colorGrade"
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.1,
+              "saturation": 1,
+              "brightness": 1
+            },
+            "rationale": "Cinematic color grade with cool shadows and warm highlights applied globally to the full footage"
+          }
+        ],
+        "rationale": "Full footage with cinematic color grade treatment"
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "silence",
+        "startTime": 0,
+        "duration": 45,
+        "rationale": "No audio bed provided, using silence for 45s target duration"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "social",
+      "genre": "cinematic",
+      "pacing": "medium",
+      "rationale": "45-second cinematic edit with cool shadows and warm highlights color grade applied to full footage"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "effects": [
+          "colorGrade"
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.1,
+              "saturation": 1,
+              "brightness": 1
+            },
+            "rationale": "Cinematic color grade with cool shadows and warm highlights applied globally to the full footage"
+          }
+        ],
+        "rationale": "Full footage with cinematic color grade treatment"
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "silence",
+        "startTime": 0,
+        "duration": 45,
+        "rationale": "No audio bed provided, using silence for 45s target duration"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "social",
+      "genre": "cinematic",
+      "pacing": "medium",
+      "rationale": "45-second cinematic edit with cool shadows and warm highlights color grade applied to full footage"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 1,
+    "shotsPerMinute": 1.3333333333333333,
+    "medianShotDuration": 45,
+    "shortestShotDuration": 45,
+    "longestShotDuration": 45,
+    "shotLengthContrast": 1,
+    "treatedShotRatio": 1,
+    "effectHits": 2,
+    "effectHitsPerMinute": 2.6666666666666665,
+    "distinctEffectTypes": 1,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 0,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      1.3333333333333333,
+      0,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 2,
+  "grade_effect_count": 2,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}

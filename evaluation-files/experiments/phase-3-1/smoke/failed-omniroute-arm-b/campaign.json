@@ -1,0 +1,14 @@
+{
+  "gitCommit": "aa735b0e3389075476912a87a01a23dfb2ee9fdb",
+  "model": "auto/coding",
+  "provider": "omni",
+  "promptSet": [
+    "sport-01/sport-01-detailed"
+  ],
+  "corpusHash": "4c93ba5827565ab422443bcebd8412a4338d81a863049080608cc8b1c0241d1d",
+  "runsPerCombo": 1,
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  }
+}

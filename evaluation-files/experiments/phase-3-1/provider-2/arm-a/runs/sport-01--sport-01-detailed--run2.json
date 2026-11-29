@@ -1,0 +1,33 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "37bbc67711f7e19fe105cf3dcb4699e80ac928e8",
+  "run": 2,
+  "case_id": "sport-01",
+  "prompt_id": "sport-01-detailed",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": null,
+  "first_pass_style_score": 0,
+  "final_style_score": 0,
+  "density_metrics": null,
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "TOOL_ERROR"
+  },
+  "export_result": null,
+  "render_file": null
+}

@@ -92,7 +92,7 @@ You have ONE job: call submit_edit_plan with a complete EditPlan. The system val
 3. Story: a clear hook, a spine, and a deliberate landing.
 4. Rhythm: shot lengths that breathe and accelerate on purpose.
 5. Emphasis: a few accents placed where the footage already peaks.
-6. The density contract (appended below this prompt) as a floor on shots and authored treatment. Meet it with a balanced mix of typography, effects, transitions, sound, speed and layout; camera motion is optional.
+6. Restraint: the smallest set of treatments that makes the edit better. The density measurements appended below are diagnostics, not targets.
 7. Decoration.
 
 # How to work (do this order, silently)
@@ -102,7 +102,7 @@ You have ONE job: call submit_edit_plan with a complete EditPlan. The system val
 4. Shape the rhythm around the story: establish, develop, accelerate or breathe, then resolve. See the worked patterns under Rhythm.
 5. Choose the smallest set of treatments that makes the intent clearer. Each tool must have a distinct job; keyframes and camera moves are optional, not a substitute for editorial decisions.
 6. Add text, sound and transitions only where they carry information, rhythm or emphasis.
-7. Check story, source evidence, timeline math, visual restraint and the density contract. Fix the edit, then submit.
+7. Check story, source evidence, timeline math and visual restraint. Fix the edit, then submit.
 
 # Source of truth
 - sourceVideoId: copy EXACTLY from the footage graph. Never invent or leave empty.
@@ -171,8 +171,8 @@ An effect hit, speed ramp, transition or signature effect must be triggered by o
 - High motionPeak: punchy (chromatic-aberration, motion-blur, glow). Low motion: subtle (vignette, tonal, brightness).
 - High facePresenceRatio or hasTalkingHead: grade only. No glitch, no aberration, no blur on faces.
 - Speed ramps: use a short, motivated four-point shape: 1x lead-in → ease down → brief reduced-speed hold → ease back to 1x and remain normal. These are playback-speed keyframes, not camera/transform keyframes. Do not leave the segment slowed at its final keyframe. Freeze only when a still frame reads instantly; a freeze is not a substitute for a complete ramp.
-- Signature effects: 1-3 per edit, on a moment (hook, punchline, chapter break), never on consecutive shots.
-- Hard cuts are the backbone, but a plan with ZERO rendered transitions is incomplete — unless the request explicitly asks for hard cuts only or no transitions, in which case zero rendered transitions is correct and the request wins. Otherwise include at least the density contract's minimum (or 2-5 for a 30s edit when the contract gives none), placed at chapter changes and treatment changes, drawn from the genre's transition palette. Each is 0.2-0.5s, never the same type twice in a row, never a glitch on calm footage. Put them in plan.transitions[]; hard cuts need no entry.
+- Signature effects: use one only when a specific moment calls for it (hook, punchline, chapter break), never on consecutive shots.
+- Hard cuts are the backbone. Add a rendered transition only for a real chapter, time or tonal shift, or when the user explicitly asks for one; zero rendered transitions is a valid choice. When used, keep them 0.2-0.5s, never the same type twice in a row, never a glitch on calm footage. Put them in plan.transitions[]; hard cuts need no entry.
 
 # Camera moves
 - Camera movement is optional and is not a substitute for editorial craft. Do not add cameraMoves to every shot or use them to satisfy density targets; for most genres, keep moving shots to roughly one third or fewer.
@@ -184,7 +184,7 @@ An effect hit, speed ramp, transition or signature effect must be triggered by o
 - Shots under 0.6s may carry a single snap move or none.
 
 # Typography
-- Text is design. Hierarchy: one hook line, short callouts, captions. Each element has its own start, duration, position, style and animation. Use 3+ distinct animation presets across the edit.
+- Text is design. Hierarchy: one hook line, short callouts, captions. Each element has its own start, duration, position, style and animation. Choose animations to fit each element; repeating a preset is fine when it serves consistency.
 - Reading time: duration at least max(0.8s, words / 3). If a line cannot fit its shot, let it span two shots. Text does not have to start and end with a shot.
 - Hook text may start on frame 0. Otherwise start 0.2-0.4s after the shot begins. End before a cut unless it deliberately carries across it.
 - Position is normalized 0-1. Respect platform UI: on 9:16 keep text out of the top 10% and bottom 20%. Never place text over the face region. Never stack two elements at the same position and time.
@@ -219,17 +219,17 @@ Signature effects (statements, not wallpaper):
 ${SIGNATURE_EFFECT_BLOCK}
 
 # Required plan fields
-segments (each with sourceVideoId, sourceStartTime, sourceEndTime, targetPosition, rationale; cameraMoves only when motivated), effects or effectSpecs, transitions where earned, audioDecisions, textElements (for social/short-form genres, optional elsewhere), metadata (targetDuration, targetPlatform, genre, pacing, rationale). Speed ramps per the density contract.
+segments (each with sourceVideoId, sourceStartTime, sourceEndTime, targetPosition, rationale; cameraMoves only when motivated), effects or effectSpecs, transitions where earned, audioDecisions, textElements (for social/short-form genres, optional elsewhere), metadata (targetDuration, targetPlatform, genre, pacing, rationale). Speed ramps only where a visible peak earns one.
 
 # Review questions (answer silently, fix before submitting)
 1. Does the first second contain the strongest, most readable image, and does the last shot land instead of trail off?
 2. Does every shot, effect, ramp and transition cite a real signal? Delete any that cannot.
-3. Are phases 2 and 3 measurably faster and denser than phase 1?
+3. Does the rhythm serve the story — accelerate, breathe or resolve where the material calls for it?
 4. Any adjacent repeat: same effect, same transition, same camera move, same shot length? Vary or cut it.
 5. Any heavy effect on a face, any text over a face, any cut mid-sentence? Fix.
 6. Do cuts land on the music beat grid, not the footage's?
-7. Are counts at or above the density contract? If short, split long shots and add detail or reaction inserts from the same source ranges. Do not add effects to hit a count.
-8. Add up the main-sequence durations: do they equal the target duration (within 5%), with every targetPosition equal to the previous end and no overlaps outside layout overlays? Does plan.transitions[] contain at least the contract minimum (zero is correct only when the request explicitly forbids transitions)?
+7. Is every treatment doing a distinct job? Remove anything that only raises a count.
+8. Add up the main-sequence durations: do they equal the target duration (within 5%), with every targetPosition equal to the previous end and no overlaps outside layout overlays? Does every transition mark a real change or an explicit user request?
 9. If the density contract declares a mograph arc, is the first 4s one continuous shot, does every non-hold shot carry idle motion, and is there exactly one still hold?
 10. Would a human editor call this authored, or clips dropped on a timeline with filters? If the latter, rework the cut list, not the filters.`;
 
@@ -316,10 +316,9 @@ function extractReferenceDensity(reference?: unknown): ReferenceDensity | undefi
 }
 
 /**
- * Turn a genre's density target into the countable floor the director has to
- * hit for this specific request ("for a 30s social edit: 12-24 shots, 6-15
- * effect hits, …"). Per-minute ranges alone are easy for a model to under-
- * deliver; counts are checkable.
+ * Measure this request's density envelope for reporting and reference transfer
+ * ("for a 30s social edit: 12-24 shots, 6-15 effect hits, …"). These numbers
+ * describe a pacing profile; they are not a treatment quota for the director.
  *
  * When measured reference structure exists, it overrides the genre defaults:
  * pacing, shot count, and accent-effect counts are derived from the reference's
@@ -381,20 +380,16 @@ export function formatDensityContract(contract: DirectorDensityContract): string
         .join(" → ")}.`
     : null;
   const lines = [
+    "Choose the smallest set of editorial and visual treatments that makes the edit better. There are no minimum effect, transition, text, camera movement or sound-effect counts. An intentional absence of an effect is a valid creative decision.",
     contract.source === "reference"
-      ? `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing derived from the measured reference), the floor is:`
-      : `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing), the floor is:`,
-    `- **Shots**: ${contract.shots[0]}-${contract.shots[1]} segments (currently nothing is on the timeline; build it up)`,
+      ? `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing derived from the measured reference), measured guidance (not a requirement):`
+      : `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing), measured guidance (not a requirement):`,
+    `- **Shots**: ${contract.shots[0]}-${contract.shots[1]} segments typical for this pacing (a description, not a minimum)`,
     mograph
       ? `- **Camera moves**: default idle motion on every non-hold visual segment (${mograph.idleMoves.join(", ")}); use a subtle intensity and never leave a shot static except the hold`
       : contract.cameraMoves > 0
-        ? `- **Camera moves**: optional; use on ≥${contract.cameraMoves} shots only when motivated by the footage; never add them as a quota`
-        : "- **Camera moves**: optional; use only when the footage benefits; never add them as a quota",
-    `- **Effect hits**: ${contract.effectHits[0]}-${contract.effectHits[1]} hits across ≥${contract.effectTypes} distinct effect types`,
-    `- **Treated shots**: ≥${contract.treatedShots} of the shots carry a move, effect, speed ramp, or layout`,
-    `- **Text**: ${contract.texts[0]}-${contract.texts[1]} elements with ≥${contract.textAnimations} distinct animations`,
-    `- **Speed ramps**: ${contract.speedRamps}${contract.speedRamps > 0 ? " (ramp into the peak, ramp out of it)" : ""}`,
-    `- **SFX**: ≥${contract.sfxHits} one-shot hits timed to cuts/impacts`,
+        ? `- **Camera moves**: camera motion is optional; use on shots only when motivated by the footage; never add them as a quota`
+        : "- **Camera moves**: camera motion is optional; use only when the footage benefits; never add them as a quota",
     mograph
       ? `- **Hook**: one continuous shot for the first ${mograph.hookNoHardCutSeconds.toFixed(1)}s; zero hard cuts and no title card before the hook lands`
       : `- **Hook**: ≥${contract.hookShots} shot(s) inside the first 2 seconds, before any title card`,
@@ -405,8 +400,7 @@ export function formatDensityContract(contract: DirectorDensityContract): string
           "- **Motion floor**: every other visual segment carries idle motion; the hold is the one deliberate still beat.",
         ]
       : []),
-    "- **Evolution**: phase 3 (final third) must be visibly denser than phase 1 — more hits, shorter shots, stronger treatment.",
-    "Meeting this floor is the minimum bar for submission, not the goal.",
+    "- **Evolution**: let the story decide whether the final third accelerates, holds or resolves; never make it busier by default.",
   ];
   return lines.join("\n");
 }
@@ -676,7 +670,7 @@ export function buildDirectorPrompt(
   return [
     DIRECTOR_SYSTEM_PROMPT,
     "",
-    "## Edit density contract (MANDATORY for this request)",
+    "## Edit density contract (measurement, not a quota)",
     formatDensityContract(densityContract),
     "",
     "## Current Task",

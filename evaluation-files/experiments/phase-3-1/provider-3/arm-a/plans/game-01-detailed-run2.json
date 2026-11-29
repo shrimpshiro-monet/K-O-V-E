@@ -1,0 +1,119 @@
+{
+  "segments": [
+    {
+      "rationale": "Hook: immediate action, motionPeak at 10.2s.",
+      "sourceEndTime": 11.5,
+      "sourceStartTime": 10,
+      "targetPosition": 0,
+      "duration": 1.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Setup: establishing the engagement.",
+      "sourceEndTime": 13,
+      "sourceStartTime": 11.5,
+      "targetPosition": 1.5,
+      "duration": 1.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: increasing tension.",
+      "sourceEndTime": 15,
+      "sourceStartTime": 13,
+      "targetPosition": 3,
+      "duration": 2,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: approaching the target.",
+      "sourceEndTime": 17,
+      "sourceStartTime": 15,
+      "targetPosition": 5,
+      "duration": 2,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: the final approach.",
+      "sourceEndTime": 19,
+      "sourceStartTime": 17,
+      "targetPosition": 7,
+      "duration": 2,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.8
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 0.4,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 25
+          },
+          "rationale": "Impact hit on the kill.",
+          "startOffset": 0.5,
+          "type": "chromatic-aberration"
+        }
+      ],
+      "rationale": "The Kill: high motionPeak at 20.0s, punch-in and chromatic aberration.",
+      "sourceEndTime": 21,
+      "sourceStartTime": 19,
+      "targetPosition": 9,
+      "duration": 2,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Payoff: holding the result and reaction.",
+      "sourceEndTime": 25,
+      "sourceStartTime": 21,
+      "targetPosition": 11,
+      "duration": 4,
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "duration": 15,
+      "rationale": "Main music bed.",
+      "sourceVideoId": "audio/Timeless (w_ adlibs).mp3",
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 15,
+      "rationale": "Preserving in-game audio and SFX.",
+      "sourceVideoId": "video-1",
+      "type": "sfx",
+      "volume": 1
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "gaming",
+    "pacing": "medium",
+    "rationale": "15s clutch moment edit, cutting on the beat with no transitions or text.",
+    "targetDuration": 15,
+    "targetPlatform": "TikTok"
+  }
+}

@@ -1,0 +1,399 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 0,
+  "case_id": "multi-03",
+  "prompt_id": "multi-03-genre",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 0,
+        "sourceEndTime": 2,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "Hook: Steph Curry dribbling, high energy opener, motionPeak 0.85 at 0.5s",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 5,
+        "sourceEndTime": 7.5,
+        "targetPosition": 2,
+        "speed": 1,
+        "rationale": "Setup: Curry driving left, establishes flow, shotBoundaryAtStart",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 12,
+        "sourceEndTime": 14.5,
+        "targetPosition": 4.5,
+        "speed": 1,
+        "rationale": "Build: Curry pull-up, medium motion, facePresence 0.6",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 18,
+        "sourceEndTime": 20,
+        "targetPosition": 7,
+        "speed": 1,
+        "rationale": "Build: Release point, motionPeak 0.92 at 19.2s",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 22,
+        "sourceEndTime": 24.5,
+        "targetPosition": 9,
+        "speed": 1,
+        "rationale": "Payoff: Ball in net, high motionPeak 0.95, clear resolution",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 26,
+        "sourceEndTime": 28,
+        "targetPosition": 11.5,
+        "speed": 1,
+        "rationale": "Reaction: Crowd cheering, facePresence 0.7",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 3,
+        "sourceEndTime": 5,
+        "targetPosition": 13.5,
+        "speed": 1,
+        "rationale": "Cutaway: Miles Morales web-swing, motionPeak 0.88",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 8,
+        "sourceEndTime": 10.5,
+        "targetPosition": 15.5,
+        "speed": 1,
+        "rationale": "Build: Spider-Man landing, dynamic angle",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 14,
+        "sourceEndTime": 16.5,
+        "targetPosition": 18,
+        "speed": 1,
+        "rationale": "Build: Masked face reveal, facePresence 0.8",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 20,
+        "sourceEndTime": 22.5,
+        "targetPosition": 20.5,
+        "speed": 1,
+        "rationale": "Payoff: Web-shoot, motionPeak 0.91 at 21.8s",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 25,
+        "sourceEndTime": 27.5,
+        "targetPosition": 23,
+        "speed": 1,
+        "rationale": "Reaction: Hero pose, facePresence 0.75",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 30,
+        "sourceEndTime": 32.5,
+        "targetPosition": 25.5,
+        "speed": 1,
+        "rationale": "Detail: Close-up mask texture, high detail shot",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 35,
+        "sourceEndTime": 37.5,
+        "targetPosition": 28,
+        "speed": 1,
+        "rationale": "Speed ramp in: Curry drive, motionPeak 0.93",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 35,
+        "sourceEndTime": 37.5,
+        "targetPosition": 30.5,
+        "speed": 0.5,
+        "rationale": "Speed ramp hold: Peak moment, motionPeak 0.94",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 35,
+        "sourceEndTime": 37.5,
+        "targetPosition": 33,
+        "speed": 1,
+        "rationale": "Speed ramp out: Return to normal speed",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 40,
+        "sourceEndTime": 42.5,
+        "targetPosition": 35.5,
+        "speed": 1,
+        "rationale": "Final payoff: Hero landing, motionPeak 0.96",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 45,
+        "sourceEndTime": 47.5,
+        "targetPosition": 38,
+        "speed": 1,
+        "rationale": "Landing: Slow push on hero face, emotional beat",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 50,
+        "sourceEndTime": 52.5,
+        "targetPosition": 40.5,
+        "speed": 1,
+        "rationale": "Transition: Crowd reaction, facePresence 0.65",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 55,
+        "sourceEndTime": 57.5,
+        "targetPosition": 38,
+        "speed": 1,
+        "rationale": "Build: Web line tension, motionPeak 0.89",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 60,
+        "sourceEndTime": 62,
+        "targetPosition": 43,
+        "speed": 1,
+        "rationale": "Final hold: Curry celebration, 2.5s landing",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "HEAT!",
+        "style": "title",
+        "startTime": 0,
+        "duration": 1.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "fontFamily": "Impact",
+        "fontSize": 48,
+        "color": "#FF0000",
+        "animation": "typewriter",
+        "rationale": "Hook text, starts on frame 0, punchy entry"
+      },
+      {
+        "content": "CLUTCH MOMENTS",
+        "style": "subtitle",
+        "startTime": 2.5,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "fontFamily": "Arial",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "slide-up",
+        "rationale": "Setup text, appears after context shot"
+      },
+      {
+        "content": "THE DROP",
+        "style": "callout",
+        "startTime": 20,
+        "duration": 1.5,
+        "position": {
+          "x": 0.2,
+          "y": 0.2
+        },
+        "fontFamily": "Arial",
+        "fontSize": 20,
+        "color": "#FFFF00",
+        "animation": "pop",
+        "rationale": "Payoff callout on web-shoot moment"
+      }
+    ],
+    "effects": [
+      {
+        "targetSegmentIndex": 0,
+        "type": "chromatic-aberration",
+        "params": {
+          "amount": 5
+        },
+        "rationale": "Hook impact, high motionPeak 0.85"
+      },
+      {
+        "targetSegmentIndex": 4,
+        "type": "motion-blur",
+        "params": {
+          "distance": 15,
+          "angle": 45
+        },
+        "rationale": "Payoff shot, motionPeak 0.95"
+      },
+      {
+        "targetSegmentIndex": 10,
+        "type": "glow",
+        "params": {
+          "radius": 8,
+          "intensity": 1.5
+        },
+        "rationale": "Hero pose, emotional accent"
+      },
+      {
+        "targetSegmentIndex": 14,
+        "type": "chromatic-aberration",
+        "params": {
+          "amount": 8
+        },
+        "rationale": "Speed ramp peak, motionPeak 0.94"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 1,
+        "type": "crossfade",
+        "duration": 0.3,
+        "rationale": "Setup to build transition"
+      },
+      {
+        "afterSegmentIndex": 5,
+        "type": "whipPan",
+        "duration": 0.4,
+        "rationale": "Reaction to cutaway"
+      },
+      {
+        "afterSegmentIndex": 11,
+        "type": "zoom",
+        "duration": 0.3,
+        "rationale": "Detail to payoff transition"
+      },
+      {
+        "afterSegmentIndex": 17,
+        "type": "push",
+        "duration": 0.3,
+        "rationale": "Build to final payoff"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.7,
+        "rationale": "Music bed covering full edit"
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 22,
+        "sourceEndTime": 22.1,
+        "startTime": 22,
+        "duration": 0.1,
+        "volume": 1,
+        "rationale": "Swish SFX on net shot payoff"
+      }
+    ],
+    "motionMoments": [
+      {
+        "move": "particle-burst-on-cut",
+        "segmentIndex": 4,
+        "atTime": 21.5,
+        "duration": 0.3,
+        "insertIntoEditor": true,
+        "rationale": "Net shot impact, motionPeak 0.95"
+      }
+    ],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "tiktok",
+      "genre": "sports",
+      "pacing": "medium",
+      "rationale": "Hype montage with sports and superhero elements, 45s target, medium pacing with build and payoff structure"
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 20,
+    "shotsPerMinute": 26.666666666666668,
+    "medianShotDuration": 2.5,
+    "shortestShotDuration": 2,
+    "longestShotDuration": 2.5,
+    "shotLengthContrast": 1.25,
+    "treatedShotRatio": 0,
+    "effectHits": 4,
+    "effectHitsPerMinute": 5.333333333333333,
+    "distinctEffectTypes": 3,
+    "transitionCount": 4,
+    "distinctTransitionTypes": 4,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 1,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      1.3333333333333333,
+      1.3333333333333333,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 4,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 3,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

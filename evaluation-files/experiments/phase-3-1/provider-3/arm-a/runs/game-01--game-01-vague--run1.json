@@ -1,0 +1,587 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 1,
+  "case_id": "game-01",
+  "prompt_id": "game-01-vague",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "snap-zoom",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Fast opening shot, hook, rhythmic placement.",
+        "sourceEndTime": 1.2,
+        "sourceStartTime": 0,
+        "sourceVideoId": "video-1",
+        "targetPosition": 0,
+        "targetIndex": "0",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Quick follow-up, hook, rhythmic placement.",
+        "sourceEndTime": 2.2,
+        "sourceStartTime": 1,
+        "sourceVideoId": "video-1",
+        "targetPosition": 1.2,
+        "targetIndex": "1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Establishing shot, setup, rhythmic placement.",
+        "sourceEndTime": 5,
+        "sourceStartTime": 2.2,
+        "sourceVideoId": "video-1",
+        "targetPosition": 2.4000000000000004,
+        "targetIndex": "2",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 7,
+        "sourceStartTime": 5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 5.2,
+        "targetIndex": "3",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 8.5,
+        "sourceStartTime": 7,
+        "sourceVideoId": "video-1",
+        "targetPosition": 7.2,
+        "targetIndex": "4",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 10,
+        "sourceStartTime": 8.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 8.7,
+        "targetIndex": "5",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 12,
+        "sourceStartTime": 10,
+        "sourceVideoId": "video-1",
+        "targetPosition": 10.2,
+        "targetIndex": "6",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 14,
+        "sourceStartTime": 12,
+        "sourceVideoId": "video-1",
+        "targetPosition": 12,
+        "targetIndex": "7",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 16,
+        "sourceStartTime": 14,
+        "sourceVideoId": "video-1",
+        "targetPosition": 14,
+        "targetIndex": "8",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 18,
+        "sourceStartTime": 16,
+        "sourceVideoId": "video-1",
+        "targetPosition": 16,
+        "targetIndex": "9",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Development shot, rhythmic placement.",
+        "sourceEndTime": 20,
+        "sourceStartTime": 18,
+        "sourceVideoId": "video-1",
+        "targetPosition": 18,
+        "targetIndex": "10",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Pre-ramp build, rhythmic placement.",
+        "sourceEndTime": 22,
+        "sourceStartTime": 20,
+        "sourceVideoId": "video-1",
+        "targetPosition": 20,
+        "targetIndex": "11",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Speed ramp shot, build, rhythmic placement.",
+        "sourceEndTime": 25,
+        "sourceStartTime": 22,
+        "sourceVideoId": "video-1",
+        "speed": 1,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.4,
+              "time": 0.5
+            },
+            {
+              "speed": 0.4,
+              "time": 1.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 2
+            },
+            {
+              "speed": 1,
+              "time": 3
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 22,
+        "targetIndex": "12",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Transition to climax, rhythmic placement.",
+        "sourceEndTime": 26.5,
+        "sourceStartTime": 25,
+        "sourceVideoId": "video-1",
+        "targetPosition": 25,
+        "targetIndex": "13",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.7
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 0.5,
+            "intensity": 1,
+            "params": {
+              "radius": "15",
+              "intensity": "1.5"
+            },
+            "rationale": "Visual accent on the beat, rhythmic placement.",
+            "startOffset": 0,
+            "type": "glow"
+          },
+          {
+            "duration": 0.5,
+            "params": {
+              "amount": "20"
+            },
+            "rationale": "Visual accent on the beat, rhythmic placement.",
+            "startOffset": 0,
+            "type": "chromatic-aberration"
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 27.5,
+        "sourceStartTime": 26.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 26.5,
+        "targetIndex": "14",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-out",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 28.5,
+        "sourceStartTime": 27.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 27.5,
+        "targetIndex": "15",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 29.5,
+        "sourceStartTime": 28.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 28.5,
+        "targetIndex": "16",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-out",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 30.5,
+        "sourceStartTime": 29.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 29.5,
+        "targetIndex": "17",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 31.5,
+        "sourceStartTime": 30.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 30.5,
+        "targetIndex": "18",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-out",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 32.5,
+        "sourceStartTime": 31.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 31.5,
+        "targetIndex": "19",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 33.5,
+        "sourceStartTime": 32.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 32.5,
+        "targetIndex": "20",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-out",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 34.5,
+        "sourceStartTime": 33.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 33.5,
+        "targetIndex": "21",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 35.5,
+        "sourceStartTime": 34.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 34.5,
+        "targetIndex": "22",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-out",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Climax shot, high energy, rhythmic placement.",
+        "sourceEndTime": 36.5,
+        "sourceStartTime": 35.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 35.5,
+        "targetIndex": "23",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Transition to landing, rhythmic placement.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 36.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 36.5,
+        "targetIndex": "24",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Landing shot, rhythmic placement.",
+        "sourceEndTime": 40,
+        "sourceStartTime": 38,
+        "sourceVideoId": "video-1",
+        "targetPosition": 38,
+        "targetIndex": "25",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Landing shot, rhythmic placement.",
+        "sourceEndTime": 42.5,
+        "sourceStartTime": 40,
+        "sourceVideoId": "video-1",
+        "targetPosition": 40,
+        "targetIndex": "26",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 2.5,
+            "params": {
+              "amount": "30",
+              "midpoint": "0.5",
+              "feather": "0.3"
+            },
+            "rationale": "Final mood setting, rhythmic placement.",
+            "startOffset": 0,
+            "type": "vignette"
+          }
+        ],
+        "rationale": "Final landing shot, resolution, rhythmic placement.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 42.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 42.5,
+        "targetIndex": "27",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "content": "MILES",
+        "duration": 1,
+        "position": {
+          "x": 0.5,
+          "y": 0.3
+        },
+        "rationale": "Hook text, rhythmic placement.",
+        "startTime": 0.2,
+        "style": "title"
+      },
+      {
+        "animation": "pop",
+        "content": "MORALES",
+        "duration": 1,
+        "position": {
+          "x": 0.5,
+          "y": 0.7
+        },
+        "rationale": "Hook text, rhythmic placement.",
+        "startTime": 1.4,
+        "style": "title"
+      },
+      {
+        "animation": "glitch",
+        "content": "GO HARD",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Climax text slam, rhythmic placement.",
+        "startTime": 26.5,
+        "style": "title"
+      },
+      {
+        "animation": "scale",
+        "content": "UNSTOPPABLE",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Final text resolve, rhythmic placement.",
+        "startTime": 38,
+        "style": "title"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 1,
+        "duration": 0.4,
+        "rationale": "Transition between hook and setup, rhythmic placement.",
+        "type": "hardCut"
+      },
+      {
+        "afterSegmentIndex": 6,
+        "duration": 0.4,
+        "rationale": "Transition between development phases, rhythmic placement.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 12,
+        "duration": 0.4,
+        "rationale": "Transition into climax, rhythmic placement.",
+        "type": "glitch"
+      },
+      {
+        "afterSegmentIndex": 23,
+        "duration": 0.5,
+        "rationale": "Transition into landing, rhythmic placement.",
+        "type": "flash"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "High-energy music bed to drive the 'go hard' intent.",
+        "sourceVideoId": "video-1",
+        "type": "music",
+        "volume": 0.8
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact SFX on the 'GO HARD' text slam.",
+        "sourceStartTime": 26.5,
+        "sourceVideoId": "video-1",
+        "startTime": 26.5,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Action/Montage",
+      "pacing": "fast",
+      "rationale": "A high-energy, rhythmic montage designed to 'go hard' using fast cuts, speed ramps, and heavy visual treatments.",
+      "targetDuration": 45,
+      "targetPlatform": "social"
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 28,
+    "shotsPerMinute": 37.333333333333336,
+    "medianShotDuration": 1.5,
+    "shortestShotDuration": 1,
+    "longestShotDuration": 3,
+    "shotLengthContrast": 3,
+    "treatedShotRatio": 0.5357142857142857,
+    "effectHits": 3,
+    "effectHitsPerMinute": 4,
+    "distinctEffectTypes": 3,
+    "transitionCount": 4,
+    "distinctTransitionTypes": 4,
+    "textCount": 4,
+    "textsPerMinute": 5.333333333333333,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 14,
+    "cameraMoveRatio": 0.5,
+    "distinctCameraMoves": 5,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      2.6666666666666665,
+      6.666666666666666,
+      6
+    ],
+    "escalation": "rising"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 3,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0.5,
+  "text_count": 4,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

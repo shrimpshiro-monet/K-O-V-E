@@ -1,0 +1,618 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 2,
+  "case_id": "sport-01",
+  "prompt_id": "cinematic-look",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Curry action, hook to grab attention, high quality clip.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Curry reaction, hook continuation, high quality clip.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 1.5,
+        "targetPosition": 1.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Wide court view, setup to establish context, high quality clip.",
+        "sourceEndTime": 7,
+        "sourceStartTime": 3,
+        "targetPosition": 3,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Curry dribbling, development to build rhythm, high quality clip.",
+        "sourceEndTime": 11,
+        "sourceStartTime": 7,
+        "targetPosition": 7,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Close up Curry, development for intensity, high quality clip.",
+        "sourceEndTime": 14,
+        "sourceStartTime": 11,
+        "targetPosition": 11,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Shot attempt, development to build tension, high quality clip.",
+        "sourceEndTime": 18,
+        "sourceStartTime": 14,
+        "targetPosition": 14,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Defense reaction, development for variety, high quality clip.",
+        "sourceEndTime": 22,
+        "sourceStartTime": 18,
+        "targetPosition": 18,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Curry movement, development to accelerate, high quality clip.",
+        "sourceEndTime": 26,
+        "sourceStartTime": 22,
+        "targetPosition": 22,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Curry preparing shot, build-up to payoff, high quality clip.",
+        "sourceEndTime": 30,
+        "sourceStartTime": 26,
+        "targetPosition": 26,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "The big shot, payoff for the build, high quality clip. Slow motion to emphasize the shot release.",
+        "sourceEndTime": 34,
+        "sourceStartTime": 30,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "speed": 0.5,
+              "time": 2
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 3
+            },
+            {
+              "speed": 1,
+              "time": 4
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 30,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Celebration, reaction to payoff, high quality clip.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 34,
+        "targetPosition": 34,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Crowd/Atmosphere, landing to resolve, high quality clip.",
+        "sourceEndTime": 42,
+        "sourceStartTime": 38,
+        "targetPosition": 38,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Final Curry look, landing to close, high quality clip.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 42,
+        "targetPosition": 42,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "scale",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "color": "#FFFFFF",
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "fontSize": 72,
+        "position": {
+          "x": 0.5,
+          "y": 0.3
+        },
+        "rationale": "Title card for the subject.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "slide-up",
+        "animationInSec": 0.3,
+        "animationOutSec": 0.3,
+        "color": "#FFFFFF",
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "fontSize": 48,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Emphasis text for the build.",
+        "startTime": 20,
+        "style": "callout"
+      },
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "animationOutSec": 0.2,
+        "color": "#FFFFFF",
+        "content": "THE CHEF",
+        "duration": 3,
+        "fontSize": 64,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Punchy nickname for the payoff.",
+        "startTime": 35,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "contrast": 1.1,
+          "saturation": 1.1
+        },
+        "rationale": "Cinematic color grade for high contrast and saturation.",
+        "targetSegmentIndex": 0,
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "duration": 0.5,
+        "rationale": "Smooth transition from setup to development.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "duration": 0.5,
+        "rationale": "Blur transition to signal the big payoff.",
+        "type": "blur"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Cinematic music bed to drive the edit.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "A cinematic, high-energy highlight reel of Steph Curry, using speed ramps, smooth transitions, and a moody color grade to emphasize his skill.",
+      "targetDuration": 45,
+      "targetPlatform": "social"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Curry action, hook to grab attention, high quality clip.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Curry reaction, hook continuation, high quality clip.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 1.5,
+        "targetPosition": 1.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Wide court view, setup to establish context, high quality clip.",
+        "sourceEndTime": 7,
+        "sourceStartTime": 3,
+        "targetPosition": 3,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Curry dribbling, development to build rhythm, high quality clip.",
+        "sourceEndTime": 11,
+        "sourceStartTime": 7,
+        "targetPosition": 7,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Close up Curry, development for intensity, high quality clip.",
+        "sourceEndTime": 14,
+        "sourceStartTime": 11,
+        "targetPosition": 11,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Shot attempt, development to build tension, high quality clip.",
+        "sourceEndTime": 18,
+        "sourceStartTime": 14,
+        "targetPosition": 14,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Defense reaction, development for variety, high quality clip.",
+        "sourceEndTime": 22,
+        "sourceStartTime": 18,
+        "targetPosition": 18,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Curry movement, development to accelerate, high quality clip.",
+        "sourceEndTime": 26,
+        "sourceStartTime": 22,
+        "targetPosition": 22,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Curry preparing shot, build-up to payoff, high quality clip.",
+        "sourceEndTime": 30,
+        "sourceStartTime": 26,
+        "targetPosition": 26,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "The big shot, payoff for the build, high quality clip. Slow motion to emphasize the shot release.",
+        "sourceEndTime": 34,
+        "sourceStartTime": 30,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "speed": 0.5,
+              "time": 2
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 3
+            },
+            {
+              "speed": 1,
+              "time": 4
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 30,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Celebration, reaction to payoff, high quality clip.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 34,
+        "targetPosition": 34,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Crowd/Atmosphere, landing to resolve, high quality clip.",
+        "sourceEndTime": 42,
+        "sourceStartTime": 38,
+        "targetPosition": 38,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Final Curry look, landing to close, high quality clip.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 42,
+        "targetPosition": 42,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "scale",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "color": "#FFFFFF",
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "fontSize": 72,
+        "position": {
+          "x": 0.5,
+          "y": 0.3
+        },
+        "rationale": "Title card for the subject.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "slide-up",
+        "animationInSec": 0.3,
+        "animationOutSec": 0.3,
+        "color": "#FFFFFF",
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "fontSize": 48,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Emphasis text for the build.",
+        "startTime": 20,
+        "style": "callout"
+      },
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "animationOutSec": 0.2,
+        "color": "#FFFFFF",
+        "content": "THE CHEF",
+        "duration": 3,
+        "fontSize": 64,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Punchy nickname for the payoff.",
+        "startTime": 35,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "contrast": 1.1,
+          "saturation": 1.1
+        },
+        "rationale": "Cinematic color grade for high contrast and saturation.",
+        "targetSegmentIndex": 0,
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "duration": 0.5,
+        "rationale": "Smooth transition from setup to development.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "duration": 0.5,
+        "rationale": "Blur transition to signal the big payoff.",
+        "type": "blur"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Cinematic music bed to drive the edit.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "A cinematic, high-energy highlight reel of Steph Curry, using speed ramps, smooth transitions, and a moody color grade to emphasize his skill.",
+      "targetDuration": 45,
+      "targetPlatform": "social"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 13,
+    "shotsPerMinute": 17.333333333333332,
+    "medianShotDuration": 4,
+    "shortestShotDuration": 1.5,
+    "longestShotDuration": 4,
+    "shotLengthContrast": 2.6666666666666665,
+    "treatedShotRatio": 0.46153846153846156,
+    "effectHits": 1,
+    "effectHitsPerMinute": 1.3333333333333333,
+    "distinctEffectTypes": 1,
+    "transitionCount": 2,
+    "distinctTransitionTypes": 2,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 5,
+    "cameraMoveRatio": 0.38461538461538464,
+    "distinctCameraMoves": 5,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      2.6666666666666665,
+      1.3333333333333333,
+      2
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 1,
+  "grade_effect_count": 1,
+  "camera_move_ratio": 0.38461538461538464,
+  "text_count": 3,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}

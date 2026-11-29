@@ -1,0 +1,46 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "targetPosition": 0,
+      "duration": 45,
+      "rationale": "Full podcast segment used as source for 45s edit; the entire footage is a single continuous segment with medium motion, providing flexibility for pacing and coverage.",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [
+    {
+      "type": "colorGrade",
+      "params": {
+        "contrast": 1.1,
+        "saturation": 1,
+        "brightness": 1
+      },
+      "rationale": "Base color grade applied to entire edit for cinematic look."
+    }
+  ],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0.7,
+      "rationale": "Use source audio as music bed for the 45s edit, volume lowered to 0.7 to allow for potential voice clarity."
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "social",
+    "genre": "podcast",
+    "pacing": "medium",
+    "rationale": "45s medium-paced podcast edit with cinematic cool shadows and warm highlights color grade applied across the entire timeline."
+  }
+}

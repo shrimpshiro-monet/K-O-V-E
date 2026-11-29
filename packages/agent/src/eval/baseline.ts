@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { dirname, extname, resolve } from "node:path";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Project, MediaItem } from "@kove-advanced/core/types/project";
 import type { Track } from "@kove-advanced/core/types/timeline";
@@ -9,6 +9,7 @@ import { validateEditPlan } from "@kove-advanced/creation-schema";
 import { HeadlessHost } from "../headless-host";
 import type { EditingHost } from "../host";
 import { executeTool } from "../executor";
+import { createTurnContext, type PlanEditArtifacts } from "../turn-context";
 import { makeClientFromSend, withRetry } from "../llm";
 import type { LLMClient, LLMSend } from "../llm";
 import {
@@ -912,8 +913,27 @@ interface PlanEditData {
   readonly effectCount?: number;
   readonly transitionCount?: number;
   readonly audioCount?: number;
-  readonly planReview?: { score?: number };
+  readonly planReview?: {
+    readonly score?: number;
+    readonly deviations?: readonly string[];
+    readonly revisionApplied?: boolean;
+  };
 }
+
+/** Raw plans and review context for one case-run, before any report rollup. */
+export interface CaseArtifacts {
+  readonly caseId: string;
+  readonly run: number;
+  readonly firstPassPlan: EditPlan | null;
+  readonly finalPlan: EditPlan | null;
+  readonly revisionApplied: boolean;
+  readonly revisionReasons: readonly string[];
+  readonly toolOk: boolean;
+  readonly toolCode: string | null;
+  readonly materializes: boolean;
+}
+
+export type CaseArtifactsCallback = (artifacts: CaseArtifacts) => void;
 
 /**
  * transitionCount is the materializer's own count of successful
@@ -945,6 +965,9 @@ export async function runBaselineCase(opts: {
   readonly root?: string;
   readonly run?: number;
   readonly references?: readonly ReferenceFingerprint[];
+  readonly onArtifacts?: CaseArtifactsCallback;
+  /** Arm-specific mirror of the shared plan dump directory. */
+  readonly planCopyDir?: string;
 }): Promise<BaselineCaseResult> {
   const started = Date.now();
   const id = `${opts.entry.id}/${opts.prompt.id}`;
@@ -957,6 +980,10 @@ export async function runBaselineCase(opts: {
   let toolOk = false;
   let toolCode: string | null = null;
   let data: PlanEditData | null = null;
+  const emitted: { artifacts: PlanEditArtifacts | null } = { artifacts: null };
+  const turnContext = createTurnContext(false, (artifacts) => {
+    emitted.artifacts = artifacts;
+  });
   let planValidates = false;
   let materializes = false;
 
@@ -979,6 +1006,7 @@ export async function runBaselineCase(opts: {
         ...(genre ? { genreId: genre.id } : {}),
       },
       host,
+      turnContext,
     );
 
     toolOk = result.ok;
@@ -993,7 +1021,15 @@ export async function runBaselineCase(opts: {
     // Dump the produced plan either way: the accepted editPlan on success, or
     // the rejected plan the failure payload carries. Audits read these.
     const producedPlan = data?.editPlan ?? data?.plan ?? null;
-    if (producedPlan) dumpPlanJson(opts.entry.id, opts.prompt.id, run, producedPlan);
+    if (producedPlan) {
+      const dumped = dumpPlanJson(opts.entry.id, opts.prompt.id, run, producedPlan);
+      // The baseline dump directory is shared across arms. Mirror each dump
+      // into the arm's own folder before another arm can overwrite it.
+      if (dumped && opts.planCopyDir) {
+        mkdirSync(opts.planCopyDir, { recursive: true });
+        copyFileSync(dumped, resolve(opts.planCopyDir, basename(dumped)));
+      }
+    }
 
     // Gate A — the produced plan validates against the segment map it was
     // given (plan_edit itself only fails on error-severity issues, so
@@ -1108,6 +1144,20 @@ export async function runBaselineCase(opts: {
     const passed = Object.values(gates).every(Boolean) && toolOk;
     if (!passed && failures.length === 0) failures.push("one or more hard gates failed");
 
+    // Plans are emitted after the gates so a harness can pair them with the
+    // authoritative materialization result for the same case-run.
+    opts.onArtifacts?.({
+      caseId: id,
+      run,
+      firstPassPlan: emitted.artifacts?.firstPassPlan ?? null,
+      finalPlan: emitted.artifacts?.finalPlan ?? data?.editPlan ?? data?.plan ?? null,
+      revisionApplied: emitted.artifacts?.revisionApplied ?? data?.planReview?.revisionApplied ?? false,
+      revisionReasons: emitted.artifacts?.revisionReasons ?? data?.planReview?.deviations ?? [],
+      toolOk,
+      toolCode,
+      materializes,
+    });
+
     const failureText = failures.join("\n");
     return {
       id,
@@ -1212,7 +1262,12 @@ export interface RunBaselineOptions {
   readonly root?: string;
   /** Directory of measured reference profiles (real-*.json). Default: evaluation-files/reference. */
   readonly referenceDir?: string;
+  /** Override the corpus (used by paired experiments that select a subset). */
+  readonly corpus?: readonly EvalProject[];
   readonly onCase?: (result: BaselineCaseResult) => void;
+  readonly onCaseArtifacts?: CaseArtifactsCallback;
+  /** Arm-specific mirror of the shared plan dump directory (paired runs). */
+  readonly planCopyDir?: string;
   /**
    * Merge the previous report at reportPath and skip measured case-runs.
    * Quota and infra rows are dropped and re-run; reports from older gate
@@ -1337,7 +1392,7 @@ export function summarizeBaseline(
 /** Runs every corpus project × prompt combination and writes the report. */
 export async function runBaseline(opts: RunBaselineOptions = {}): Promise<BaselineSummary> {
   const root = opts.root ?? CORPUS_DIR;
-  const corpus = loadCorpus(opts.root ? resolve(opts.root, "projects.json") : CORPUS_PATH);
+  const corpus = opts.corpus ?? loadCorpus(opts.root ? resolve(opts.root, "projects.json") : CORPUS_PATH);
   const missing = missingAssets(corpus, root);
   if (missing.length > 0) {
     throw new Error(`Corpus asset gate failed:\n${missing.join("\n")}`);
@@ -1433,6 +1488,8 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
       root,
       run: item.run,
       references,
+      onArtifacts: opts.onCaseArtifacts,
+      planCopyDir: opts.planCopyDir,
     });
     if (result.quotaExhausted) quotaHit = true;
     // Durable journal: a mid-run crash (or harness timeout) keeps every row

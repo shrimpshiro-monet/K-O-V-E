@@ -8,6 +8,7 @@ import {
 import type { EditingHost, TextOverlayOptions, OverlayRef } from "../host";
 import { HeadlessHost } from "../headless-host";
 import { executeTool } from "../executor";
+import { createTurnContext, type PlanEditArtifacts } from "../turn-context";
 import { setPlanEditRankingEnabled } from "../registry";
 import { MockLLMClient, type LLMClient, type LLMResponse, type LLMTurnInput } from "../llm";
 import { getDirectorPlanState } from "./plan-state";
@@ -256,9 +257,7 @@ describe("plan_edit integrity", () => {
     const first = await executeTool("plan_edit", { prompt: "make a highlight" }, h.host);
     expect(first.ok).toBe(true);
     const edlAfterFirst = snapshotEdl(h.project);
-    // plan + the bounded density revision (the fixture is thin; the scripted
-    // revision returned no tool call, so the original plan is what committed).
-    expect(h.llm.calls).toBe(2);
+    expect(h.llm.calls).toBe(1);
 
     const second = await executeTool("plan_edit", { prompt: "make a highlight" }, h.host);
     expect(second.ok).toBe(true);
@@ -268,7 +267,7 @@ describe("plan_edit integrity", () => {
     // Exact persisted EDL — byte-identical.
     expect(snapshotEdl(h.project)).toBe(edlAfterFirst);
     // No second planning call: the repeat was free.
-    expect(h.llm.calls).toBe(2);
+    expect(h.llm.calls).toBe(1);
   });
 
   it("rejects a stale base revision and leaves the committed EDL untouched", async () => {
@@ -439,7 +438,7 @@ describe("plan_edit integrity", () => {
 
     expect(result.ok).toBe(true);
     expect(timelineClips(h.project)).toHaveLength(2);
-    expect(h.llm.calls).toBe(3); // plan + one repair + one density revision
+    expect(h.llm.calls).toBe(2); // plan + one repair
     expect(getDirectorPlanState(h.project).revision).toBe(1);
   });
 
@@ -527,9 +526,8 @@ describe("plan_edit integrity", () => {
     const clips = timelineClips(h.project);
     expect(clips).toHaveLength(2);
     expect(clips.map((clip) => clip.startTime)).toEqual([0, 4]);
-    // No repair call — placement was deterministic. (A density revision may
-    // still run because the fixture is thin; it is a different gate.)
-    expect(h.llm.calls).toBeLessThanOrEqual(2);
+    // No repair or revision call — placement was deterministic.
+    expect(h.llm.calls).toBe(1);
   });
 
   it("shows the repair the relayed plan when stacking is not the only error", async () => {
@@ -743,16 +741,52 @@ describe("plan_edit integrity", () => {
     const result = await executeTool("plan_edit", { prompt: "long plan" }, h.host);
 
     expect(result.ok).toBe(true);
-    expect(h.llm.calls).toBe(3); // truncated plan + retry + one density revision
+    expect(h.llm.calls).toBe(2); // truncated plan + retry
     expect(getDirectorPlanState(h.project).revision).toBe(1);
   });
 
-  it("revises a thin plan once, then commits the denser plan with camera moves on the clips", async () => {
+  it("corrects only the named style issue when a revision is requested", async () => {
+    const first = validPlan();
+    const revised = validPlan({ transitions: [] }); // hard cuts match the genre
+    const h = harness([planResponse(first), planResponse(revised)]);
+    const artifacts: PlanEditArtifacts[] = [];
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "make a sports highlight", genreId: "sports-highlight" },
+      h.host,
+      createTurnContext(false, (emitted) => { artifacts.push(emitted); }),
+    );
+
+    expect(result.ok).toBe(true);
+    expect(h.llm.calls).toBe(2); // plan + one style revision
+
+    const revisionSystem = h.llm.systems[1] ?? "";
+    expect(revisionSystem).toContain("Internal plan review");
+    expect(revisionSystem).toContain("cutStyle soft does not match hard");
+    expect(revisionSystem).not.toContain("Density score");
+
+    const revisionUser = h.llm.users[1] ?? "";
+    expect(revisionUser).toContain("fix only the issues named in the review");
+    expect(revisionUser).toContain("Do not add effects, text or camera moves to satisfy a quota");
+
+    // Only the named issue changed: the cut list, effects and text were left alone.
+    const data = result.data as {
+      editPlan: { segments: unknown[]; effects: unknown[]; textElements: unknown[]; transitions: unknown[] };
+    };
+    // Both plans go out-of-band, never back into the outer LLM context.
+    expect(artifacts).toHaveLength(1);
+    expect(artifacts[0]?.firstPassPlan?.transitions).toHaveLength(1);
+    expect(result.data).not.toHaveProperty("firstPassPlan");
+    expect(data.editPlan.segments).toHaveLength(2);
+    expect(data.editPlan.effects).toEqual([]);
+    expect(data.editPlan.textElements).toEqual([]);
+    expect(data.editPlan.transitions).toEqual([]);
+  });
+
+  it("commits camera moves as real clip keyframes without a density revision", async () => {
     // A populated 8s short-form plan: shots inside the first 2s, camera motion
-    // on every shot, varied effect hits, text choreography, SFX, and a denser
-    // final third so the density review sees evolution rather than a loop.
-    // Durations sum to exactly 8s — the length gate holds plans to the
-    // contract target the prompt asks for (±10%).
+    // on every shot, varied effect hits, text choreography and SFX. Durations
+    // sum to exactly 8s — the length gate holds plans to the contract target.
     const durations = [0.6, 0.6, 0.8, 1.6, 0.8, 1.8, 0.9, 0.9];
     const moves = ["snap-zoom", "slow-push", "handheld", "drift-left", "whip-shake", "breathe", "punch-in", "sway"];
     const effects = ["chromatic-aberration", "glow", "motion-blur", "grain"];
@@ -810,22 +844,17 @@ describe("plan_edit integrity", () => {
       metadata: { targetDuration: 8, targetPlatform: "tiktok", genre: "social-reel", pacing: "fast", rationale: "dense" },
     });
 
-    const h = harness([planResponse(validPlan()), planResponse(densePlan)]);
+    const h = harness([planResponse(densePlan)]);
     const result = await executeTool("plan_edit", { prompt: "make a 8s tiktok edit" }, h.host);
 
     expect(result.ok).toBe(true);
-    expect(h.llm.calls).toBe(2); // thin plan + exactly one density revision
-
-    // The revision prompt is a concrete brief, not a vague "make it better".
-    const revisionPrompt = h.llm.systems[1] ?? "";
-    expect(revisionPrompt).toContain("Density score");
-    expect(revisionPrompt).toContain("cameraMoves");
+    // No second call: density is reported, not a reason to revise.
+    expect(h.llm.calls).toBe(1);
 
     const data = result.data as {
-      density: { score: number; revisionApplied?: boolean; cameraMoveCount: number };
+      density: { score: number; cameraMoveCount: number };
       editPlan: { segments: unknown[] };
     };
-    expect(data.density.revisionApplied).toBe(true);
     expect(data.density.score).toBeGreaterThan(0.6);
     expect(data.editPlan.segments).toHaveLength(8);
 

@@ -1,0 +1,367 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 0.5,
+      "sourceEndTime": 1.2,
+      "targetPosition": 0,
+      "speed": 1,
+      "rationale": "Hook: Steph Curry dribbling toward basket, action already in progress, high energy entry",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 2.1,
+      "sourceEndTime": 3.8,
+      "targetPosition": 0.7,
+      "speed": 1,
+      "rationale": "Setup: Wide shot establishing court and defender, context for the play",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 5,
+      "sourceEndTime": 6.5,
+      "targetPosition": 2.5,
+      "speed": 1,
+      "rationale": "Build: Curry in triple threat position, tension building",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 8.2,
+      "sourceEndTime": 9.8,
+      "targetPosition": 4,
+      "speed": 1,
+      "rationale": "Development: Defender closing out, shot clock winding down",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 11.5,
+      "sourceEndTime": 13.2,
+      "targetPosition": 5.8,
+      "speed": 1,
+      "rationale": "Payoff setup: Release point, motion peak for speed ramp",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 13.2,
+      "sourceEndTime": 14.8,
+      "targetPosition": 7.6,
+      "speed": 0.5,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "time": 0,
+            "speed": 1
+          },
+          {
+            "time": 0.3,
+            "speed": 0.5,
+            "easing": "ease-in"
+          },
+          {
+            "time": 0.8,
+            "speed": 0.5
+          },
+          {
+            "time": 1.1,
+            "speed": 1,
+            "easing": "ease-out"
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "rationale": "Payoff: Release and follow-through with slow motion peak",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 15,
+      "sourceEndTime": 16.8,
+      "targetPosition": 9.2,
+      "speed": 1,
+      "rationale": "Landing: Ball swishing through net, reaction shot",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 18.5,
+      "sourceEndTime": 20.2,
+      "targetPosition": 11,
+      "speed": 1,
+      "rationale": "Reaction: Teammate celebration, emotional payoff",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 22,
+      "sourceEndTime": 23.5,
+      "targetPosition": 12.8,
+      "speed": 1,
+      "rationale": "Detail: Close-up of hands on ball, craftsmanship",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 25,
+      "sourceEndTime": 26.8,
+      "targetPosition": 14.5,
+      "speed": 1,
+      "rationale": "Build 2: Curry walking off court, medium pace",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 28.5,
+      "sourceEndTime": 30.2,
+      "targetPosition": 16.3,
+      "speed": 1,
+      "rationale": "Development: Crowd reaction, atmosphere",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 32,
+      "sourceEndTime": 33.8,
+      "targetPosition": 18.1,
+      "speed": 1,
+      "rationale": "Build 3: Curry pointing to fans, connection",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 35.5,
+      "sourceEndTime": 37.2,
+      "targetPosition": 19.8,
+      "speed": 1,
+      "rationale": "Payoff accent: Deep three attempt, motion peak",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 37.2,
+      "sourceEndTime": 38.8,
+      "targetPosition": 21.5,
+      "speed": 0.6,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "time": 0,
+            "speed": 1
+          },
+          {
+            "time": 0.4,
+            "speed": 0.6,
+            "easing": "ease-in"
+          },
+          {
+            "time": 0.9,
+            "speed": 0.6
+          },
+          {
+            "time": 1.3,
+            "speed": 1,
+            "easing": "ease-out"
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "rationale": "Slow motion release for dramatic effect",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceEndTime": 40.5,
+      "sourceStartTime": 39,
+      "targetPosition": 23.1,
+      "speed": 1,
+      "rationale": "Landing: Successful shot, net movement",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 42,
+      "sourceEndTime": 43.5,
+      "targetPosition": 24.8,
+      "speed": 1,
+      "rationale": "Final: Curry smiling, celebration complete",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 44,
+      "sourceEndTime": 45,
+      "targetPosition": 26.3,
+      "speed": 1,
+      "rationale": "Hold: Final reaction shot, let it breathe",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "content": "STEPH CURRY",
+      "style": "title",
+      "startTime": 0.1,
+      "duration": 1.5,
+      "position": {
+        "x": 0.5,
+        "y": 0.1
+      },
+      "fontFamily": "Impact",
+      "fontSize": 48,
+      "color": "#FF0000",
+      "animation": "typewriter",
+      "rationale": "Hook text, appears with opening action"
+    },
+    {
+      "content": "TRIPLE THREAT",
+      "style": "callout",
+      "startTime": 4.2,
+      "duration": 1.2,
+      "position": {
+        "x": 0.1,
+        "y": 0.8
+      },
+      "fontFamily": "Arial",
+      "fontSize": 24,
+      "color": "#FFFFFF",
+      "animation": "slide-up",
+      "rationale": "Callout during build phase"
+    },
+    {
+      "content": "SWISH",
+      "style": "callout",
+      "startTime": 9.3,
+      "duration": 0.8,
+      "position": {
+        "x": 0.8,
+        "y": 0.8
+      },
+      "fontFamily": "Arial",
+      "fontSize": 24,
+      "color": "#00FF00",
+      "animation": "pop",
+      "rationale": "Payoff accent on successful shot"
+    }
+  ],
+  "effects": [
+    {
+      "targetSegmentIndex": 4,
+      "type": "chromatic-aberration",
+      "params": {
+        "amount": 3
+      },
+      "rationale": "Impact effect on release point"
+    },
+    {
+      "targetSegmentIndex": 7,
+      "type": "glow",
+      "params": {
+        "radius": 8,
+        "intensity": 1.5
+      },
+      "rationale": "Celebration glow on teammate reaction"
+    },
+    {
+      "targetSegmentIndex": 12,
+      "type": "motion-blur",
+      "params": {
+        "distance": 15,
+        "angle": 45
+      },
+      "rationale": "Motion blur on deep three attempt"
+    },
+    {
+      "targetSegmentIndex": 15,
+      "type": "chromatic-aberration",
+      "params": {
+        "amount": 4
+      },
+      "rationale": "Impact effect on swish"
+    }
+  ],
+  "transitions": [
+    {
+      "afterSegmentIndex": 1,
+      "type": "crossfade",
+      "duration": 0.2,
+      "rationale": "Chapter transition from hook to setup"
+    },
+    {
+      "afterSegmentIndex": 4,
+      "type": "whipPan",
+      "duration": 0.25,
+      "rationale": "Energy build transition to release"
+    },
+    {
+      "afterSegmentIndex": 6,
+      "type": "zoom",
+      "duration": 0.25,
+      "rationale": "Transition to payoff swish"
+    },
+    {
+      "afterSegmentIndex": 10,
+      "type": "slide",
+      "duration": 0.2,
+      "rationale": "Build to reaction transition"
+    },
+    {
+      "afterSegmentIndex": 13,
+      "type": "blur",
+      "duration": 0.2,
+      "rationale": "Transition to landing"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0.7,
+      "rationale": "Music bed for entire edit"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 12.8,
+      "sourceEndTime": 13,
+      "startTime": 12.8,
+      "duration": 0.2,
+      "volume": 0.9,
+      "rationale": "Swish impact SFX on payoff"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 37,
+      "sourceEndTime": 37.3,
+      "startTime": 37,
+      "duration": 0.3,
+      "volume": 0.8,
+      "rationale": "Whoosh SFX on deep three release"
+    }
+  ],
+  "motionMoments": [
+    {
+      "move": "particle-burst-on-cut",
+      "segmentIndex": 7,
+      "atTime": 9.3,
+      "duration": 0.3,
+      "insertIntoEditor": true,
+      "rationale": "Particle burst on swish payoff"
+    }
+  ],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "tiktok",
+    "genre": "sports",
+    "pacing": "medium",
+    "rationale": "Medium-paced Curry highlight with hook, build, payoff, and landing structure"
+  }
+}

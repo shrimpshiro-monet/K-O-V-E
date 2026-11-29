@@ -1,0 +1,11 @@
+{
+  "project": "steph-curry-highlight-project.json",
+  "output": "steph-curry-highlight-render.mp4",
+  "exporter": "K.O.V.E. browser ExportEngine via MirrorCompositor",
+  "resolution": "576x576",
+  "frameRate": 30,
+  "mediaNote": "curry-highlights mapped to real High Quality Steph Curry Clips (2024-25).mp4",
+  "duration": 18098,
+  "framesRendered": 345,
+  "fileSize": 6297354
+}

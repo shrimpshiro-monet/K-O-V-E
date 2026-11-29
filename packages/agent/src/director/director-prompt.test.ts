@@ -128,7 +128,13 @@ describe("director prompt", () => {
 
   it("injects the density contract, camera vocabulary and text presets into the task prompt", () => {
     const prompt = buildDirectorPrompt(segmentMap, "make a 30s tiktok edit", PRE_BAKED_GENRES[0]);
-    expect(prompt).toContain("## Edit density contract (MANDATORY for this request)");
+    expect(prompt).toContain("## Edit density contract (measurement, not a quota)");
+    expect(prompt).toContain("There are no minimum effect, transition, text, camera movement or sound-effect counts");
+    expect(prompt).not.toContain("Effect hits**");
+    expect(prompt).not.toContain("Treated shots**");
+    expect(prompt).not.toContain("Speed ramps**:");
+    expect(prompt).not.toContain("SFX**:");
+    expect(prompt).not.toContain("3+ distinct animation presets");
     expect(prompt).toContain("Shots");
     expect(prompt).toContain("slow-push");
     expect(prompt).toContain("snap-zoom");
@@ -179,9 +185,8 @@ describe("director prompt", () => {
     for (const name of ["crossZoom", "zoomBlur", "motionSmear", "strobeCut", "impactShake", "lumaWipe", "inkBleed", "tileFlip", "sliceSlide", "lightLeak", "vhsScan", "paperBurn", "pixelSort", "filmRoll"]) {
       expect(prompt, name).toContain(name);
     }
-    // v2 flips the old restraint rule: transitions are REQUIRED punctuation.
-    // (The baseline shipped 0 rendered transitions in 36/36 runs.)
-    expect(prompt).toContain("a plan with ZERO rendered transitions is incomplete");
+    // Transitions are earned, not required — zero is valid without a reason.
+    expect(prompt).toContain("zero rendered transitions is a valid choice");
     expect(prompt).toContain("Hard cuts are the backbone");
     expect(prompt).toContain("never the same type twice in a row");
     expect(prompt).toContain("Put them in plan.transitions[]");
@@ -360,12 +365,9 @@ describe("director prompt", () => {
     expect(optedOut).not.toContain("Same person btw");
   });
 
-  it("carves explicitly hard-cut requests out of the zero-transitions rule", () => {
-    expect(DIRECTOR_SYSTEM_PROMPT).toContain("ZERO rendered transitions is incomplete");
-    expect(DIRECTOR_SYSTEM_PROMPT).toContain(
-      "unless the request explicitly asks for hard cuts only or no transitions",
-    );
-    expect(DIRECTOR_SYSTEM_PROMPT).toContain("the request wins");
+  it("allows zero transitions and still honors an explicit transition request", () => {
+    expect(DIRECTOR_SYSTEM_PROMPT).toContain("zero rendered transitions is a valid choice");
+    expect(DIRECTOR_SYSTEM_PROMPT).toContain("or when the user explicitly asks for one");
   });
 });
 

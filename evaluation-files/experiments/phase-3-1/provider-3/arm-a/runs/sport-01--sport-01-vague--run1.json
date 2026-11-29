@@ -1,0 +1,718 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 1,
+  "case_id": "sport-01",
+  "prompt_id": "sport-01-vague",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "rationale": "Quick crossover to grab attention immediately, hook.",
+        "sourceEndTime": 6.5,
+        "sourceStartTime": 5,
+        "targetPosition": 0,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Fast shot release to establish momentum, hook.",
+        "sourceEndTime": 13.5,
+        "sourceStartTime": 12,
+        "targetPosition": 1.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Wide shot of Curry to orient the viewer, setup.",
+        "sourceEndTime": 23,
+        "sourceStartTime": 20,
+        "targetPosition": 3,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Close up of Curry's focus, setup.",
+        "sourceEndTime": 28,
+        "sourceStartTime": 25,
+        "targetPosition": 6,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Dribbling sequence to build rhythm, development.",
+        "sourceEndTime": 33,
+        "sourceStartTime": 30,
+        "targetPosition": 9,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Shot attempt to escalate tension, development.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 35,
+        "targetPosition": 12,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Celebration to show energy, development.",
+        "sourceEndTime": 43,
+        "sourceStartTime": 40,
+        "targetPosition": 15,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 47.5,
+        "sourceStartTime": 45,
+        "targetPosition": 18,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 50.5,
+        "sourceStartTime": 48,
+        "targetPosition": 20.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 53.5,
+        "sourceStartTime": 51,
+        "targetPosition": 23,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 56.5,
+        "sourceStartTime": 54,
+        "targetPosition": 25.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 59.5,
+        "sourceStartTime": 57,
+        "targetPosition": 28,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Intense dribbling to build to the climax, development.",
+        "sourceEndTime": 62.5,
+        "sourceStartTime": 60,
+        "targetPosition": 30.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 1,
+            "easing": "ease-in-out",
+            "intensity": 0.5,
+            "params": {
+              "radius": 15,
+              "intensity": 1.5
+            },
+            "rationale": "Glow on the shot release for impact.",
+            "startOffset": 0.5,
+            "type": "glow"
+          },
+          {
+            "duration": 0.5,
+            "easing": "ease-in-out",
+            "intensity": 1,
+            "params": {
+              "amount": 20
+            },
+            "rationale": "Chromatic aberration on the shot release for energy.",
+            "startOffset": 0.2,
+            "type": "chromatic-aberration"
+          }
+        ],
+        "rationale": "The big shot with a speed ramp and heavy effects, payoff.",
+        "sourceEndTime": 68,
+        "sourceStartTime": 63,
+        "speed": 1,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.4,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 33,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Celebration shot, payoff.",
+        "sourceEndTime": 71.5,
+        "sourceStartTime": 68,
+        "targetPosition": 38,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Final iconic shot to resolve the edit, landing.",
+        "sourceEndTime": 72.8,
+        "sourceStartTime": 71.5,
+        "targetPosition": 41.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "content": "STEPH CURRY",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "rationale": "Hook title.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "slide-up",
+        "animationInSec": 0.3,
+        "content": "THE CHEF",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Mid-edit callout.",
+        "startTime": 15,
+        "style": "callout"
+      },
+      {
+        "animation": "glitch",
+        "animationInSec": 0.2,
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "rationale": "Climax title.",
+        "startTime": 33,
+        "style": "title"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "duration": 0.4,
+        "rationale": "Transition from hook to setup.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 5,
+        "duration": 0.4,
+        "rationale": "Transition to development phase.",
+        "type": "glitch"
+      },
+      {
+        "afterSegmentIndex": 12,
+        "duration": 0.5,
+        "rationale": "Transition into the payoff.",
+        "type": "zoom"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source video's audio as the primary music bed to maintain energy.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot release to emphasize the payoff.",
+        "sourceStartTime": 64.5,
+        "sourceVideoId": "video-1",
+        "startTime": 33,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Hype",
+      "pacing": "fast",
+      "rationale": "A high-energy, fast-paced edit of Steph Curry highlights, utilizing speed ramps, rhythmic cuts, and impactful effects to create a 'hype' feel.",
+      "targetDuration": 45,
+      "targetPlatform": "social_media"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "rationale": "Quick crossover to grab attention immediately, hook.",
+        "sourceEndTime": 6.5,
+        "sourceStartTime": 5,
+        "targetPosition": 0,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Fast shot release to establish momentum, hook.",
+        "sourceEndTime": 13.5,
+        "sourceStartTime": 12,
+        "targetPosition": 1.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Wide shot of Curry to orient the viewer, setup.",
+        "sourceEndTime": 23,
+        "sourceStartTime": 20,
+        "targetPosition": 3,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Close up of Curry's focus, setup.",
+        "sourceEndTime": 28,
+        "sourceStartTime": 25,
+        "targetPosition": 6,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Dribbling sequence to build rhythm, development.",
+        "sourceEndTime": 33,
+        "sourceStartTime": 30,
+        "targetPosition": 9,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Shot attempt to escalate tension, development.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 35,
+        "targetPosition": 12,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Celebration to show energy, development.",
+        "sourceEndTime": 43,
+        "sourceStartTime": 40,
+        "targetPosition": 15,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 47.5,
+        "sourceStartTime": 45,
+        "targetPosition": 18,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 50.5,
+        "sourceStartTime": 48,
+        "targetPosition": 20.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 53.5,
+        "sourceStartTime": 51,
+        "targetPosition": 23,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 56.5,
+        "sourceStartTime": 54,
+        "targetPosition": 25.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Quick cut of a shot, development.",
+        "sourceEndTime": 59.5,
+        "sourceStartTime": 57,
+        "targetPosition": 28,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Intense dribbling to build to the climax, development.",
+        "sourceEndTime": 62.5,
+        "sourceStartTime": 60,
+        "targetPosition": 30.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 1,
+            "easing": "ease-in-out",
+            "intensity": 0.5,
+            "params": {
+              "radius": 15,
+              "intensity": 1.5
+            },
+            "rationale": "Glow on the shot release for impact.",
+            "startOffset": 0.5,
+            "type": "glow"
+          },
+          {
+            "duration": 0.5,
+            "easing": "ease-in-out",
+            "intensity": 1,
+            "params": {
+              "amount": 20
+            },
+            "rationale": "Chromatic aberration on the shot release for energy.",
+            "startOffset": 0.2,
+            "type": "chromatic-aberration"
+          }
+        ],
+        "rationale": "The big shot with a speed ramp and heavy effects, payoff.",
+        "sourceEndTime": 68,
+        "sourceStartTime": 63,
+        "speed": 1,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.4,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 33,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Celebration shot, payoff.",
+        "sourceEndTime": 71.5,
+        "sourceStartTime": 68,
+        "targetPosition": 38,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Final iconic shot to resolve the edit, landing.",
+        "sourceEndTime": 72.8,
+        "sourceStartTime": 71.5,
+        "targetPosition": 41.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "content": "STEPH CURRY",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "rationale": "Hook title.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "slide-up",
+        "animationInSec": 0.3,
+        "content": "THE CHEF",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Mid-edit callout.",
+        "startTime": 15,
+        "style": "callout"
+      },
+      {
+        "animation": "glitch",
+        "animationInSec": 0.2,
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "rationale": "Climax title.",
+        "startTime": 33,
+        "style": "title"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "duration": 0.4,
+        "rationale": "Transition from hook to setup.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 5,
+        "duration": 0.4,
+        "rationale": "Transition to development phase.",
+        "type": "glitch"
+      },
+      {
+        "afterSegmentIndex": 12,
+        "duration": 0.5,
+        "rationale": "Transition into the payoff.",
+        "type": "zoom"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source video's audio as the primary music bed to maintain energy.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot release to emphasize the payoff.",
+        "sourceStartTime": 64.5,
+        "sourceVideoId": "video-1",
+        "startTime": 33,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Hype",
+      "pacing": "fast",
+      "rationale": "A high-energy, fast-paced edit of Steph Curry highlights, utilizing speed ramps, rhythmic cuts, and impactful effects to create a 'hype' feel.",
+      "targetDuration": 45,
+      "targetPlatform": "social_media"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 16,
+    "shotsPerMinute": 21.333333333333332,
+    "medianShotDuration": 2.5,
+    "shortestShotDuration": 1.2999999999999972,
+    "longestShotDuration": 5,
+    "shotLengthContrast": 3.8461538461538547,
+    "treatedShotRatio": 0.0625,
+    "effectHits": 2,
+    "effectHitsPerMinute": 2.6666666666666665,
+    "distinctEffectTypes": 2,
+    "transitionCount": 3,
+    "distinctTransitionTypes": 3,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 1,
+    "cameraMoveRatio": 0.0625,
+    "distinctCameraMoves": 1,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      0.6666666666666666,
+      0.6666666666666666,
+      4
+    ],
+    "escalation": "rising"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 2,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0.0625,
+  "text_count": 3,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 76472,
+    "framesRendered": 1350,
+    "fileSize": 88081420,
+    "sha256": "68aebdaa0320dbc2b6cfb7a54dbe8525fda74a63a200389878e75819d16e8dea",
+    "probe": {
+      "durationSec": 45.077333,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T12:49:17.000000Z",
+        "title": "sport-01",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T12:49:17.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T12:49:17.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-vague--run1.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-vague--run1.review.mp4",
+  "review_sha256": "d893ddc115bc264e6a802b33cc7d112e7acd68044a080a6e6395e9e14ef1d4b1",
+  "review_probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

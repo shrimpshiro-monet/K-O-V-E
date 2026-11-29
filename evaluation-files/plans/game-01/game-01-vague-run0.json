@@ -3,580 +3,593 @@
     {
       "cameraMoves": [
         {
-          "move": "punch-in",
+          "move": "snap-zoom",
           "intensity": 0.8
         }
       ],
-      "rationale": "Strong visual hook, punchy start, motionPeak .45 beat@0.5s",
-      "sourceEndTime": 1,
-      "sourceStartTime": 0,
-      "sourceVideoId": "video-1",
+      "rationale": "Striking visual hook to grab attention immediately.",
+      "sourceEndTime": 11,
+      "sourceStartTime": 10,
       "targetPosition": 0,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "whip-shake",
-          "intensity": 0.9
-        }
-      ],
-      "rationale": "High energy transition, hook payoff, motionPeak .60 beat@1.5s",
-      "sourceEndTime": 2,
-      "sourceStartTime": 1,
+      "targetDuration": "1",
       "sourceVideoId": "video-1",
-      "targetPosition": 1,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "slow-push",
-          "intensity": 0.3
-        }
-      ],
-      "rationale": "Establishing the vibe, build phase, stable shot",
-      "sourceEndTime": 4,
-      "sourceStartTime": 2,
-      "sourceVideoId": "video-1",
-      "targetPosition": 2,
-      "trackIndex": 0,
       "effects": []
     },
     {
       "cameraMoves": [
         {
           "move": "drift-right",
-          "intensity": 0.4
+          "intensity": 0.3
         }
       ],
-      "rationale": "B-roll movement, build phase, drift motion",
-      "sourceEndTime": 6,
-      "sourceStartTime": 4,
+      "rationale": "Establishing the character vibe.",
+      "sourceEndTime": 47.5,
+      "sourceStartTime": 46,
+      "targetPosition": 1,
+      "targetDuration": "1.5",
       "sourceVideoId": "video-1",
-      "targetPosition": 4,
-      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.2
+        }
+      ],
+      "rationale": "Contextual setup.",
+      "sourceEndTime": 104,
+      "sourceStartTime": 100,
+      "targetPosition": 2.5,
+      "targetDuration": "4",
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
       "cameraMoves": [
         {
           "move": "handheld",
-          "intensity": 0.5
-        }
-      ],
-      "rationale": "Adding raw energy, build phase, handheld jitter",
-      "sourceEndTime": 8,
-      "sourceStartTime": 6,
-      "sourceVideoId": "video-1",
-      "targetPosition": 6,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "breathe",
-          "intensity": 0.3
-        }
-      ],
-      "rationale": "Rhythmic contrast, build phase, breathing motion",
-      "sourceEndTime": 10,
-      "sourceStartTime": 8,
-      "sourceVideoId": "video-1",
-      "targetPosition": 8,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "tilt-up",
           "intensity": 0.4
         }
       ],
-      "rationale": "Dynamic reveal, build phase, upward motion",
-      "sourceEndTime": 12.5,
-      "sourceStartTime": 10,
+      "rationale": "Adding energy to the development.",
+      "sourceEndTime": 122,
+      "sourceStartTime": 120,
+      "targetPosition": 6.5,
+      "targetDuration": "2",
       "sourceVideoId": "video-1",
-      "targetPosition": 10,
-      "trackIndex": 0,
       "effects": []
     },
     {
       "cameraMoves": [
         {
           "move": "drift-left",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Visual variety in development.",
+      "sourceEndTime": 133,
+      "sourceStartTime": 130,
+      "targetPosition": 8.5,
+      "targetDuration": "3",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
           "intensity": 0.4
         }
       ],
-      "rationale": "Lateral movement, build phase, drift motion",
-      "sourceEndTime": 15,
-      "sourceStartTime": 12.5,
+      "rationale": "Increasing tension.",
+      "sourceEndTime": 142,
+      "sourceStartTime": 140,
+      "targetPosition": 11.5,
+      "targetDuration": "2",
       "sourceVideoId": "video-1",
-      "targetPosition": 12.5,
-      "trackIndex": 0,
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "snap-zoom",
-          "intensity": 0.9
+          "move": "slow-push",
+          "intensity": 0.3
         }
       ],
-      "rationale": "Climax trigger, speed ramp start, high energy beat@15.0s",
-      "sourceEndTime": 16,
-      "sourceStartTime": 15,
+      "rationale": "Maintaining momentum.",
+      "sourceEndTime": 152,
+      "sourceStartTime": 150,
+      "targetPosition": 13.5,
+      "targetDuration": "2",
       "sourceVideoId": "video-1",
-      "speedRamp": {
-        "keyframes": [
-          {
-            "easing": "ease-in",
-            "speed": 1,
-            "time": 0
-          },
-          {
-            "easing": "ease-out",
-            "speed": 2,
-            "time": 0.5
-          },
-          {
-            "easing": "ease-in",
-            "speed": 1,
-            "time": 1
-          }
-        ],
-        "pitchCorrection": true
-      },
-      "targetPosition": 15,
-      "trackIndex": 0,
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "whip-shake",
-          "intensity": 0.8
+          "move": "handheld",
+          "intensity": 0.4
         }
       ],
-      "rationale": "Rapid cut, climax intensity, motionPeak .70 beat@16.5s",
-      "sourceEndTime": 16.8,
-      "sourceStartTime": 16,
+      "rationale": "Building towards the peak.",
+      "sourceEndTime": 162,
+      "sourceStartTime": 160,
+      "targetPosition": 15.5,
+      "targetDuration": "2",
       "sourceVideoId": "video-1",
-      "targetPosition": 16,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "punch-in",
-          "intensity": 0.7
-        }
-      ],
-      "rationale": "Aggressive emphasis, climax, beat@17.2s",
-      "sourceEndTime": 17.5,
-      "sourceStartTime": 16.8,
-      "sourceVideoId": "video-1",
-      "targetPosition": 16.8,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "punch-out",
-          "intensity": 0.7
-        }
-      ],
-      "rationale": "Rhythmic bounce, climax, beat@18.0s",
-      "sourceEndTime": 18.2,
-      "sourceStartTime": 17.5,
-      "sourceVideoId": "video-1",
-      "targetPosition": 17.5,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "whip-shake",
-          "intensity": 0.8
-        }
-      ],
-      "rationale": "High impact, climax, beat@18.8s",
-      "sourceEndTime": 19,
-      "sourceStartTime": 18.2,
-      "sourceVideoId": "video-1",
-      "targetPosition": 18.2,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "punch-in",
-          "intensity": 0.7
-        }
-      ],
-      "rationale": "Aggressive emphasis, climax, beat@19.6s",
-      "sourceEndTime": 19.8,
-      "sourceStartTime": 19,
-      "sourceVideoId": "video-1",
-      "targetPosition": 19,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "punch-out",
-          "intensity": 0.7
-        }
-      ],
-      "rationale": "Rhythmic bounce, climax, beat@20.4s",
-      "sourceEndTime": 20.6,
-      "sourceStartTime": 19.8,
-      "sourceVideoId": "video-1",
-      "targetPosition": 19.8,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "whip-shake",
-          "intensity": 0.8
-        }
-      ],
-      "rationale": "High impact, climax, beat@21.2s",
-      "sourceEndTime": 21.5,
-      "sourceStartTime": 20.6,
-      "sourceVideoId": "video-1",
-      "targetPosition": 20.6,
-      "trackIndex": 0,
       "effects": []
     },
     {
       "cameraMoves": [
         {
           "move": "drift-right",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Rhythmic build.",
+      "sourceEndTime": 167,
+      "sourceStartTime": 165,
+      "targetPosition": 17.5,
+      "targetDuration": "2",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
           "intensity": 0.4
         }
       ],
-      "rationale": "Pattern interrupt, climax, drift motion",
-      "sourceEndTime": 22.5,
-      "sourceStartTime": 21.5,
+      "rationale": "Final build before the ramp.",
+      "sourceEndTime": 172,
+      "sourceStartTime": 170,
+      "targetPosition": 19.5,
+      "targetDuration": "2",
       "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "The core energy shift: a dramatic speed ramp into the climax.",
+      "sourceEndTime": 185,
+      "sourceStartTime": 181,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 1.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 2.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 4
+          }
+        ],
+        "pitchCorrection": true
+      },
       "targetPosition": 21.5,
-      "trackIndex": 0,
+      "targetDuration": "4",
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "drift-left",
-          "intensity": 0.4
+          "move": "whip-shake",
+          "intensity": 0.6
         }
       ],
-      "rationale": "Pattern interrupt, climax, drift motion",
-      "sourceEndTime": 23.5,
-      "sourceStartTime": 22.5,
+      "rationale": "Rapid-fire climax hit.",
+      "sourceEndTime": 187,
+      "sourceStartTime": 186,
+      "targetPosition": 25.5,
+      "targetDuration": "1",
       "sourceVideoId": "video-1",
-      "targetPosition": 22.5,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "tilt-up",
-          "intensity": 0.5
-        }
-      ],
-      "rationale": "Dynamic movement, climax, upward motion",
-      "sourceEndTime": 24.5,
-      "sourceStartTime": 23.5,
-      "sourceVideoId": "video-1",
-      "targetPosition": 23.5,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "tilt-down",
-          "intensity": 0.5
-        }
-      ],
-      "rationale": "Dynamic movement, climax, downward motion",
-      "sourceEndTime": 25.5,
-      "sourceStartTime": 24.5,
-      "sourceVideoId": "video-1",
-      "targetPosition": 24.5,
-      "trackIndex": 0,
       "effects": []
     },
     {
       "cameraMoves": [
         {
           "move": "punch-in",
-          "intensity": 0.7
+          "intensity": 0.5
         }
       ],
-      "rationale": "Aggressive emphasis, climax, beat@26.0s",
-      "sourceEndTime": 26.5,
-      "sourceStartTime": 25.5,
-      "sourceVideoId": "video-1",
-      "targetPosition": 25.5,
-      "trackIndex": 0,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "punch-out",
-          "intensity": 0.7
-        }
-      ],
-      "rationale": "Rhythmic bounce, climax, beat@27.0s",
-      "sourceEndTime": 27.5,
-      "sourceStartTime": 26.5,
-      "sourceVideoId": "video-1",
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 188,
+      "sourceStartTime": 187,
       "targetPosition": 26.5,
-      "trackIndex": 0,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "whip-shake",
-          "intensity": 0.8
+          "move": "punch-in",
+          "intensity": 0.5
         }
       ],
-      "rationale": "High impact, climax, beat@28.0s",
-      "sourceEndTime": 28.5,
-      "sourceStartTime": 27.5,
-      "sourceVideoId": "video-1",
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 189,
+      "sourceStartTime": 188,
       "targetPosition": 27.5,
-      "trackIndex": 0,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "snap-zoom",
-          "intensity": 0.9
+          "move": "punch-in",
+          "intensity": 0.5
         }
       ],
-      "rationale": "Climax peak, high energy beat@29.0s",
-      "sourceEndTime": 30.5,
-      "sourceStartTime": 28.5,
-      "sourceVideoId": "video-1",
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 190,
+      "sourceStartTime": 189,
       "targetPosition": 28.5,
-      "trackIndex": 0,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "whip-shake",
-          "intensity": 0.8
+          "move": "punch-in",
+          "intensity": 0.5
         }
       ],
-      "rationale": "High impact, climax, beat@31.0s",
-      "sourceEndTime": 32,
-      "sourceStartTime": 30.5,
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 191,
+      "sourceStartTime": 190,
+      "targetPosition": 29.5,
+      "targetDuration": "1",
       "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 192,
+      "sourceStartTime": 191,
       "targetPosition": 30.5,
-      "trackIndex": 0,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "slow-push",
-          "intensity": 0.3
+          "move": "punch-in",
+          "intensity": 0.5
         }
       ],
-      "rationale": "Transitioning out of climax, build-down, stable shot",
-      "sourceEndTime": 35,
-      "sourceStartTime": 32,
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 193,
+      "sourceStartTime": 192,
+      "targetPosition": 31.5,
+      "targetDuration": "1",
       "sourceVideoId": "video-1",
-      "targetPosition": 32,
-      "trackIndex": 0,
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "slow-push",
-          "intensity": 0.3
+          "move": "punch-in",
+          "intensity": 0.5
         }
       ],
-      "rationale": "Landing, final hold, intentional shot",
-      "sourceEndTime": 40,
-      "sourceStartTime": 35,
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 194,
+      "sourceStartTime": 193,
+      "targetPosition": 32.5,
+      "targetDuration": "1",
       "sourceVideoId": "video-1",
-      "targetPosition": 35,
-      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 195,
+      "sourceStartTime": 194,
+      "targetPosition": 33.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 196,
+      "sourceStartTime": 195,
+      "targetPosition": 34.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 197,
+      "sourceStartTime": 196,
+      "targetPosition": 35.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 198,
+      "sourceStartTime": 197,
+      "targetPosition": 36.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 199,
+      "sourceStartTime": 198,
+      "targetPosition": 37.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 200,
+      "sourceStartTime": 199,
+      "targetPosition": 38.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 201,
+      "sourceStartTime": 200,
+      "targetPosition": 39.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 202,
+      "sourceStartTime": 201,
+      "targetPosition": 40.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 203,
+      "sourceStartTime": 202,
+      "targetPosition": 41.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 204,
+      "sourceStartTime": 203,
+      "targetPosition": 42.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 205,
+      "sourceStartTime": 204,
+      "targetPosition": 43.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
       "cameraMoves": [
         {
           "move": "pull-back",
-          "intensity": 0.4
+          "intensity": 0.2
         }
       ],
-      "rationale": "Final landing, end of sequence, pull-back motion",
-      "sourceEndTime": 45,
-      "sourceStartTime": 40,
+      "rationale": "Final landing shot to resolve the energy.",
+      "sourceEndTime": 205.5,
+      "sourceStartTime": 205,
+      "targetPosition": 44.5,
+      "targetDuration": "1",
       "sourceVideoId": "video-1",
-      "targetPosition": 40,
-      "trackIndex": 0,
       "effects": []
     }
   ],
   "textElements": [
     {
       "animation": "pop",
-      "animationInSec": 0.2,
+      "animationInSec": 0.1,
       "color": "#FFFFFF",
-      "content": "MILES",
-      "duration": 1,
-      "fontSize": 72,
+      "content": "MILES MORALES",
+      "duration": 1.5,
+      "fontSize": 60,
       "position": {
         "x": 0.5,
-        "y": 0.4
+        "y": 0.2
       },
-      "rationale": "Hook text, immediate impact",
+      "rationale": "Hook text.",
       "startTime": 0.5,
       "style": "title"
     },
     {
-      "animation": "glitch",
-      "animationInSec": 0.1,
-      "color": "#FFFFFF",
-      "content": "GO HARD",
-      "duration": 2,
-      "fontSize": 80,
-      "position": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "rationale": "Climax text, high energy accent",
-      "startTime": 15.5,
-      "style": "title"
-    },
-    {
       "animation": "fade",
-      "animationInSec": 1,
+      "animationInSec": 0.5,
       "color": "#FFFFFF",
-      "content": "FINISH",
-      "duration": 3,
+      "content": "SPIDER-VERSE",
+      "duration": 2,
       "fontSize": 40,
       "position": {
         "x": 0.5,
         "y": 0.8
       },
-      "rationale": "Landing text, subtle end",
-      "startTime": 36,
+      "rationale": "Contextual text.",
+      "startTime": 3,
       "style": "subtitle"
+    },
+    {
+      "animation": "glitch",
+      "animationInSec": 0.1,
+      "color": "#FF0000",
+      "content": "GO HARD",
+      "duration": 1,
+      "fontSize": 80,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Hype text for the climax.",
+      "startTime": 30,
+      "style": "callout"
     }
   ],
-  "effects": [
-    {
-      "params": {
-        "amount": "15"
-      },
-      "rationale": "Visual accent on high energy beat, climax intensity",
-      "targetSegmentIndex": 9,
-      "type": "chromatic-aberration"
-    },
-    {
-      "params": {
-        "amount": "0.5",
-        "blockSize": "20",
-        "rgbSplit": "10",
-        "speed": "1"
-      },
-      "rationale": "Glitch hit on climax beat, high energy accent",
-      "targetSegmentIndex": 12,
-      "type": "glitch-blocks"
-    },
-    {
-      "params": {
-        "amount": "15"
-      },
-      "rationale": "Visual accent on high energy beat, climax intensity",
-      "targetSegmentIndex": 15,
-      "type": "chromatic-aberration"
-    },
-    {
-      "params": {
-        "amount": "0.5",
-        "blockSize": "20",
-        "rgbSplit": "10",
-        "speed": "1"
-      },
-      "rationale": "Glitch hit on climax beat, high energy accent",
-      "targetSegmentIndex": 18,
-      "type": "glitch-blocks"
-    },
-    {
-      "params": {
-        "amount": "15"
-      },
-      "rationale": "Visual accent on high energy beat, climax intensity",
-      "targetSegmentIndex": 21,
-      "type": "chromatic-aberration"
-    },
-    {
-      "params": {
-        "amount": "0.5",
-        "blockSize": "20",
-        "rgbSplit": "10",
-        "speed": "1"
-      },
-      "rationale": "Glitch hit on climax beat, high energy accent",
-      "targetSegmentIndex": 24,
-      "type": "glitch-blocks"
-    }
-  ],
+  "effects": [],
   "transitions": [
     {
-      "afterSegmentIndex": 7,
-      "duration": 0.3,
-      "rationale": "Glitch transition into climax phase",
+      "afterSegmentIndex": 10,
+      "duration": 0.4,
+      "rationale": "Glitch transition into the high-energy climax.",
       "type": "glitch"
     },
     {
-      "afterSegmentIndex": 26,
-      "duration": 0.5,
-      "rationale": "Smooth zoom transition into landing phase",
-      "type": "zoom"
+      "afterSegmentIndex": 12,
+      "duration": 0.3,
+      "rationale": "Whip pan to accelerate the rapid-fire cuts.",
+      "type": "whipPan"
     }
   ],
   "audioDecisions": [
     {
       "duration": 45,
-      "rationale": "Music bed for the entire edit to drive energy.",
+      "rationale": "Driving the energy of the edit.",
       "sourceVideoId": "video-1",
-      "startTime": 0,
       "type": "music",
       "volume": 0.7
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the hook.",
+      "sourceStartTime": 0,
+      "type": "sfx",
+      "volume": 1
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the ramp transition.",
+      "sourceStartTime": 21.5,
+      "type": "sfx",
+      "volume": 1
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the glitch transition.",
+      "sourceStartTime": 25.5,
+      "type": "sfx",
+      "volume": 1
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the climax build.",
+      "sourceStartTime": 30,
+      "type": "sfx",
+      "volume": 1
     }
   ],
   "motionMoments": [],
   "metadata": {
     "genre": "Action/Hype",
     "pacing": "fast",
-    "rationale": "Aggressive, high-energy edit with rapid cuts, heavy effects, and rhythmic camera moves to fulfill the 'make it go hard' request.",
+    "rationale": "A high-energy, rapid-fire edit designed to 'go hard' using speed ramps, heavy chromatic aberration, and dense rhythmic cutting.",
     "targetDuration": 45,
-    "targetPlatform": "social_media_vertical"
+    "targetPlatform": "social"
   }
 }

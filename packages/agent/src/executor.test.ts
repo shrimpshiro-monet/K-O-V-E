@@ -9586,8 +9586,8 @@ describe("executeTool", () => {
       segments: [{ ...planA.segments[0], sourceEndTime: 6, rationale: "longer clip" }],
     };
 
-    // Thin fixtures ⇒ one bounded density revision per turn; echo the turn's
-    // plan when the revision call arrives (see the text-teardown test above).
+    // Echo the turn's plan for every director call (see the text-teardown
+    // test above). Density no longer triggers a second planning call.
     const planByPrompt: Array<[string, unknown]> = [
       ["make a highlight", planA],
       ["make it longer", planB],

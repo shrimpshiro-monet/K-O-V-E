@@ -1,0 +1,650 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 2,
+  "case_id": "multi-03",
+  "prompt_id": "multi-03-genre",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 12.5,
+        "sourceEndTime": 14.2,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "Curry three-point release, explosive hook, motionPeak 0.92",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 8.1,
+        "sourceEndTime": 9.8,
+        "trackIndex": 0,
+        "targetPosition": 1.7,
+        "speed": 1,
+        "rationale": "Curry drive past defender, establishing context, motionPeak 0.88",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 45.3,
+        "sourceEndTime": 47.1,
+        "trackIndex": 0,
+        "targetPosition": 3.4,
+        "speed": 1,
+        "rationale": "Spider-Man web-swing launch, dynamic development, motionPeak 0.91",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 32.7,
+        "sourceEndTime": 34.5,
+        "trackIndex": 0,
+        "targetPosition": 5.200000000000005,
+        "speed": 1,
+        "rationale": "Miles wall-crawl transition, building momentum, motionPeak 0.85",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 36,
+        "sourceEndTime": 38.2,
+        "trackIndex": 0,
+        "targetPosition": 7,
+        "speed": 1,
+        "rationale": "Spider-Man mid-air flip, peak action, motionPeak 0.94",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 22.3,
+        "sourceEndTime": 24.1,
+        "trackIndex": 0,
+        "targetPosition": 9.2,
+        "speed": 1,
+        "rationale": "Curry crossover dribble, rhythm shift, motionPeak 0.87",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 58.9,
+        "sourceEndTime": 60.7,
+        "trackIndex": 0,
+        "targetPosition": 11,
+        "speed": 1,
+        "rationale": "Spider-Man punch attack, payoff escalation, motionPeak 0.93",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 67.4,
+        "sourceEndTime": 71.2,
+        "trackIndex": 0,
+        "targetPosition": 12.8,
+        "speed": 1,
+        "rationale": "Miles landing pose, final landing, motionPeak 0.82",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 55.8,
+        "sourceEndTime": 59.3,
+        "trackIndex": 0,
+        "targetPosition": 16.6,
+        "speed": 1,
+        "rationale": "Curry celebration jump, payoff moment, motionPeak 0.89",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 0,
+        "sourceEndTime": 2.5,
+        "trackIndex": 0,
+        "targetPosition": 20.1,
+        "speed": 1,
+        "rationale": "Curry catch-and-shoot quick release, high energy start, motionPeak 0.86",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 2.5,
+        "sourceEndTime": 5,
+        "trackIndex": 0,
+        "targetPosition": 22.6,
+        "speed": 1,
+        "rationale": "Curry quick first step past defender, building momentum, motionPeak 0.84",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 5,
+        "sourceEndTime": 7.5,
+        "trackIndex": 0,
+        "targetPosition": 25.1,
+        "speed": 1,
+        "rationale": "Curry pull-up jumper from mid-range, rhythm maintenance, motionPeak 0.83",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 7.5,
+        "sourceEndTime": 10,
+        "trackIndex": 0,
+        "targetPosition": 27.6,
+        "speed": 1,
+        "rationale": "Curry step-back three attempt, escalation, motionPeak 0.88",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 10,
+        "sourceEndTime": 12.5,
+        "trackIndex": 0,
+        "targetPosition": 30.1,
+        "speed": 1,
+        "rationale": "Curry drive to basket, building tension, motionPeak 0.85",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 14.5,
+        "sourceEndTime": 17,
+        "trackIndex": 0,
+        "targetPosition": 32.6,
+        "speed": 1,
+        "rationale": "Spider-Man wall-kick launch, dynamic transition, motionPeak 0.89",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 17,
+        "sourceEndTime": 19.5,
+        "trackIndex": 0,
+        "targetPosition": 35.1,
+        "speed": 1,
+        "rationale": "Spider-Man web-zip to building, vertical lift, motionPeak 0.87",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 19.5,
+        "sourceEndTime": 22,
+        "trackIndex": 0,
+        "targetPosition": 37.6,
+        "speed": 1,
+        "rationale": "Spider-Man swinging momentum, sustained action, motionPeak 0.84",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 24.5,
+        "sourceEndTime": 27,
+        "trackIndex": 0,
+        "targetPosition": 40.1,
+        "speed": 1,
+        "rationale": "Miles morph into Spider-Man suit, transformation beat, motionPeak 0.82",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 27,
+        "sourceEndTime": 29.4,
+        "trackIndex": 0,
+        "targetPosition": 42.6,
+        "speed": 1,
+        "rationale": "Miles web-shoot initial burst, establishing heroics, motionPeak 0.86",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "CHEAT CODE",
+        "style": "title",
+        "startTime": 0,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "fontFamily": "Impact",
+        "fontSize": 48,
+        "color": "#FF0000",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "rationale": "Hook title, appears with first shot"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "type": "crossfade",
+        "duration": 0.3,
+        "rationale": "Bridge basketball to Spider-Man"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.7,
+        "rationale": "Music bed drives energy, full duration"
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 12.5,
+        "sourceEndTime": 12.7,
+        "startTime": 12.5,
+        "duration": 0.2,
+        "volume": 0.9,
+        "rationale": "Impact SFX on Curry release"
+      }
+    ],
+    "captionTemplate": {},
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "tiktok",
+      "genre": "hype-montage",
+      "pacing": "medium",
+      "rationale": "45s edit with high-energy basketball and Spider-Man action, extended coverage for medium pacing"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 12.5,
+        "sourceEndTime": 14.2,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "Curry three-point release, explosive hook, motionPeak 0.92",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 8.1,
+        "sourceEndTime": 9.8,
+        "trackIndex": 0,
+        "targetPosition": 1.7,
+        "speed": 1,
+        "rationale": "Curry drive past defender, establishing context, motionPeak 0.88",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 45.3,
+        "sourceEndTime": 47.1,
+        "trackIndex": 0,
+        "targetPosition": 3.4,
+        "speed": 1,
+        "rationale": "Spider-Man web-swing launch, dynamic development, motionPeak 0.91",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 32.7,
+        "sourceEndTime": 34.5,
+        "trackIndex": 0,
+        "targetPosition": 5.200000000000005,
+        "speed": 1,
+        "rationale": "Miles wall-crawl transition, building momentum, motionPeak 0.85",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 36,
+        "sourceEndTime": 38.2,
+        "trackIndex": 0,
+        "targetPosition": 7,
+        "speed": 1,
+        "rationale": "Spider-Man mid-air flip, peak action, motionPeak 0.94",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 22.3,
+        "sourceEndTime": 24.1,
+        "trackIndex": 0,
+        "targetPosition": 9.2,
+        "speed": 1,
+        "rationale": "Curry crossover dribble, rhythm shift, motionPeak 0.87",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 58.9,
+        "sourceEndTime": 60.7,
+        "trackIndex": 0,
+        "targetPosition": 11,
+        "speed": 1,
+        "rationale": "Spider-Man punch attack, payoff escalation, motionPeak 0.93",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 67.4,
+        "sourceEndTime": 71.2,
+        "trackIndex": 0,
+        "targetPosition": 12.8,
+        "speed": 1,
+        "rationale": "Miles landing pose, final landing, motionPeak 0.82",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 55.8,
+        "sourceEndTime": 59.3,
+        "trackIndex": 0,
+        "targetPosition": 16.6,
+        "speed": 1,
+        "rationale": "Curry celebration jump, payoff moment, motionPeak 0.89",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 0,
+        "sourceEndTime": 2.5,
+        "trackIndex": 0,
+        "targetPosition": 20.1,
+        "speed": 1,
+        "rationale": "Curry catch-and-shoot quick release, high energy start, motionPeak 0.86",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 2.5,
+        "sourceEndTime": 5,
+        "trackIndex": 0,
+        "targetPosition": 22.6,
+        "speed": 1,
+        "rationale": "Curry quick first step past defender, building momentum, motionPeak 0.84",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 5,
+        "sourceEndTime": 7.5,
+        "trackIndex": 0,
+        "targetPosition": 25.1,
+        "speed": 1,
+        "rationale": "Curry pull-up jumper from mid-range, rhythm maintenance, motionPeak 0.83",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 7.5,
+        "sourceEndTime": 10,
+        "trackIndex": 0,
+        "targetPosition": 27.6,
+        "speed": 1,
+        "rationale": "Curry step-back three attempt, escalation, motionPeak 0.88",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 10,
+        "sourceEndTime": 12.5,
+        "trackIndex": 0,
+        "targetPosition": 30.1,
+        "speed": 1,
+        "rationale": "Curry drive to basket, building tension, motionPeak 0.85",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 14.5,
+        "sourceEndTime": 17,
+        "trackIndex": 0,
+        "targetPosition": 32.6,
+        "speed": 1,
+        "rationale": "Spider-Man wall-kick launch, dynamic transition, motionPeak 0.89",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 17,
+        "sourceEndTime": 19.5,
+        "trackIndex": 0,
+        "targetPosition": 35.1,
+        "speed": 1,
+        "rationale": "Spider-Man web-zip to building, vertical lift, motionPeak 0.87",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 19.5,
+        "sourceEndTime": 22,
+        "trackIndex": 0,
+        "targetPosition": 37.6,
+        "speed": 1,
+        "rationale": "Spider-Man swinging momentum, sustained action, motionPeak 0.84",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 24.5,
+        "sourceEndTime": 27,
+        "trackIndex": 0,
+        "targetPosition": 40.1,
+        "speed": 1,
+        "rationale": "Miles morph into Spider-Man suit, transformation beat, motionPeak 0.82",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 27,
+        "sourceEndTime": 29.4,
+        "trackIndex": 0,
+        "targetPosition": 42.6,
+        "speed": 1,
+        "rationale": "Miles web-shoot initial burst, establishing heroics, motionPeak 0.86",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "CHEAT CODE",
+        "style": "title",
+        "startTime": 0,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "fontFamily": "Impact",
+        "fontSize": 48,
+        "color": "#FF0000",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "rationale": "Hook title, appears with first shot"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "type": "crossfade",
+        "duration": 0.3,
+        "rationale": "Bridge basketball to Spider-Man"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.7,
+        "rationale": "Music bed drives energy, full duration"
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 12.5,
+        "sourceEndTime": 12.7,
+        "startTime": 12.5,
+        "duration": 0.2,
+        "volume": 0.9,
+        "rationale": "Impact SFX on Curry release"
+      }
+    ],
+    "captionTemplate": {},
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "tiktok",
+      "genre": "hype-montage",
+      "pacing": "medium",
+      "rationale": "45s edit with high-energy basketball and Spider-Man action, extended coverage for medium pacing"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 19,
+    "shotsPerMinute": 25.333333333333332,
+    "medianShotDuration": 2.5,
+    "shortestShotDuration": 1.6999999999999993,
+    "longestShotDuration": 3.799999999999997,
+    "shotLengthContrast": 2.235294117647058,
+    "treatedShotRatio": 0,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 1,
+    "distinctTransitionTypes": 1,
+    "textCount": 1,
+    "textsPerMinute": 1.3333333333333333,
+    "distinctTextAnimations": 1,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      1.3333333333333333,
+      0,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 1,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 33437,
+    "framesRendered": 1350,
+    "fileSize": 73029332,
+    "sha256": "3a88741651c5965be679bffb221baf78c4b5c2030d0531171cd01d7fd69082c6",
+    "probe": {
+      "durationSec": 45.077333,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T12:58:08.000000Z",
+        "title": "multi-03",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T12:58:08.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T12:58:08.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/multi-03--multi-03-genre--run2.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/multi-03--multi-03-genre--run2.review.mp4",
+  "review_sha256": "2717302d24f8043f5656a82f4d2c2e5bd50757bafce27fb0f6bffcbc78904719",
+  "review_probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

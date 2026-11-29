@@ -1,0 +1,355 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 2,
+  "case_id": "sport-01",
+  "prompt_id": "sport-01-detailed",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [
+      {
+        "rationale": "Gather for rank 3, establishing the shot, motionPeak 0.4.",
+        "sourceEndTime": 8,
+        "sourceStartTime": 5,
+        "targetPosition": 0,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 0.5,
+            "intensity": 1,
+            "params": {
+              "value": 20
+            },
+            "rationale": "Brightness hit on release, motionPeak 0.8.",
+            "startOffset": 0,
+            "type": "brightness"
+          }
+        ],
+        "rationale": "Release for rank 3, speed ramp to hold the moment, motionPeak 0.8.",
+        "sourceEndTime": 10,
+        "sourceStartTime": 8,
+        "targetPosition": 3,
+        "targetVideoId": "video-1",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 2.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 4
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Swish and reaction for rank 3, payoff, motionPeak 0.6.",
+        "sourceEndTime": 17,
+        "sourceStartTime": 10,
+        "targetPosition": 7,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Gather for rank 2, establishing the shot, motionPeak 0.4.",
+        "sourceEndTime": 28,
+        "sourceStartTime": 25,
+        "targetPosition": 14,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 0.5,
+            "intensity": 1,
+            "params": {
+              "value": 20
+            },
+            "rationale": "Brightness hit on release, motionPeak 0.8.",
+            "startOffset": 0,
+            "type": "brightness"
+          }
+        ],
+        "rationale": "Release for rank 2, speed ramp to hold the moment, motionPeak 0.8.",
+        "sourceEndTime": 30,
+        "sourceStartTime": 28,
+        "targetPosition": 17,
+        "targetVideoId": "video-1",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 2.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 4
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Swish and reaction for rank 2, payoff, motionPeak 0.6.",
+        "sourceEndTime": 39,
+        "sourceStartTime": 30,
+        "targetPosition": 21,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Gather for rank 1, establishing the shot, motionPeak 0.4.",
+        "sourceEndTime": 48,
+        "sourceStartTime": 45,
+        "targetPosition": 30,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 0.5,
+            "intensity": 1,
+            "params": {
+              "value": 20
+            },
+            "rationale": "Brightness hit on release, motionPeak 0.8.",
+            "startOffset": 0,
+            "type": "brightness"
+          }
+        ],
+        "rationale": "Release for rank 1, speed ramp to hold the moment, motionPeak 0.8.",
+        "sourceEndTime": 50,
+        "sourceStartTime": 48,
+        "targetPosition": 33,
+        "targetVideoId": "video-1",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 2.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 4
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Close-up of the swish, high impact, motionPeak 0.9.",
+        "sourceEndTime": 53,
+        "sourceStartTime": 50,
+        "targetPosition": 35,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Final reaction and crowd celebration, landing, motionPeak 0.7.",
+        "sourceEndTime": 60,
+        "sourceStartTime": 53,
+        "targetPosition": 38,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "color": "#FFFFFF",
+        "content": "3",
+        "duration": 2.8,
+        "fontSize": 120,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Burned-in number card for rank 3.",
+        "startTime": 0.2,
+        "style": "title"
+      },
+      {
+        "animation": "bounce",
+        "animationInSec": 0.2,
+        "color": "#FFFFFF",
+        "content": "2",
+        "duration": 2.8,
+        "fontSize": 120,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Burned-in number card for rank 2.",
+        "startTime": 14.2,
+        "style": "title"
+      },
+      {
+        "animation": "scale",
+        "animationInSec": 0.2,
+        "color": "#FFFFFF",
+        "content": "1",
+        "duration": 2.8,
+        "fontSize": 120,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Burned-in number card for rank 1.",
+        "startTime": 28.2,
+        "style": "title"
+      }
+    ],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Natural crowd audio preserved from source.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "A top-3 countdown of Steph Curry's best makes, using a gather-release-swish structure with speed ramps for emphasis.",
+      "targetDuration": 45,
+      "targetPlatform": "TikTok"
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 10,
+    "shotsPerMinute": 13.333333333333334,
+    "medianShotDuration": 3,
+    "shortestShotDuration": 2,
+    "longestShotDuration": 9,
+    "shotLengthContrast": 4.5,
+    "treatedShotRatio": 0.3,
+    "effectHits": 3,
+    "effectHitsPerMinute": 4,
+    "distinctEffectTypes": 1,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 3,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 3,
+    "cameraMoveRatio": 0.3,
+    "distinctCameraMoves": 1,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      3.333333333333333,
+      2.6666666666666665,
+      2
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 3,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0.3,
+  "text_count": 3,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

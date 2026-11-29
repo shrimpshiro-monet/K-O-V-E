@@ -1,0 +1,496 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 1,
+  "case_id": "sport-01",
+  "prompt_id": "cinematic-look",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 2.5,
+        "sourceEndTime": 6.5,
+        "targetPosition": 0,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Hook: Curry pulling up for a signature deep three, establishes subject and style immediately. Slow push adds intentionality. Source 2.5-6.5s captures the windup and release."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 12,
+        "sourceEndTime": 17,
+        "targetPosition": 4,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.3
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Setup: Wide court establishing shot, Curry bringing ball up floor. Drift-left adds cinematic motion to establishing coverage. Source 12-17s shows full court context."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 22,
+        "sourceEndTime": 26.5,
+        "targetPosition": 9,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 4.5,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: Tight on Curry's handles — crossover, between-the-legs. Slow push emphasizes skill detail. Source 22-26.5s isolates the dribble sequence."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 31,
+        "sourceEndTime": 36,
+        "targetPosition": 13.5,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.3
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: Catch-and-shoot rhythm three, clean release. Drift-right mirrors previous drift-left for visual variety. Source 31-36s captures full shooting motion."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 40.5,
+        "sourceEndTime": 45,
+        "targetPosition": 18.5,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 4.5,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: Off-ball movement, Curry curling off screen, catching in rhythm. Slow push tracks the cutter. Source 40.5-45s shows the off-ball gravity."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 48,
+        "sourceEndTime": 53,
+        "targetPosition": 23,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "handheld",
+            "intensity": 0.3
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: Transition defense to offense, Curry pushing pace. Handheld adds energy matching fast-break intensity. Source 48-53s captures the sprint and early offense."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 55,
+        "sourceEndTime": 60,
+        "targetPosition": 28,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.6
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: Step-back three creation, defender trailing. Stronger push isolates the separation move. Source 55-60s shows the signature step-back."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 62,
+        "sourceEndTime": 68,
+        "targetPosition": 33,
+        "speed": 0.85,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 7,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Payoff: Deep logo three — the signature Curry moment. Slight slow-mo (0.85x) extends the release and flight for weight. Source 62-68s captures the full arc and reaction. Target duration ~7.06s."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 68,
+        "sourceEndTime": 72,
+        "targetPosition": 40.06,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Landing: Celebration and bench reaction, pull-back reveals the arena context. Resolves the payoff with emotional release. Source 68-72s shows the aftermath."
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 72,
+        "sourceEndTime": 72.8,
+        "targetPosition": 44.06,
+        "speed": 1,
+        "cameraMoves": [],
+        "hold": true,
+        "effects": [],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.15,
+              "saturation": 0.9,
+              "brightness": 0.98
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 0.8,
+            "easing": "linear",
+            "rationale": "Cinematic teal-orange grade applied globally for cohesive film look"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Final hold: Curry walking away / final frame, held static to let the edit breathe and land. No camera move — stillness contrasts the motion. Source 72-72.8s provides the closing image."
+      }
+    ],
+    "textElements": [
+      {
+        "content": "STEPHEN CURRY",
+        "style": "title",
+        "startTime": 0.5,
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "fontFamily": "Inter",
+        "fontSize": 72,
+        "color": "#FFFFFF",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "Minimal title card introducing subject, faded in after hook establishes visual language. Positioned top-safe for 9:16."
+      },
+      {
+        "content": "2024-25 SEASON",
+        "style": "subtitle",
+        "startTime": 1,
+        "duration": 2.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.25
+        },
+        "fontFamily": "Inter",
+        "fontSize": 36,
+        "color": "#CCCCCC",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "Context subtitle, secondary hierarchy. Fades with title."
+      },
+      {
+        "content": "THE CHEF",
+        "style": "callout",
+        "startTime": 40.06,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "fontFamily": "Inter",
+        "fontSize": 48,
+        "color": "#FFD700",
+        "animation": "scale",
+        "animationInSec": 0.3,
+        "animationOutSec": 0.5,
+        "rationale": "Nickname callout on payoff landing beat, gold accent for emphasis. Bottom-safe, animates in on the pull-back shot."
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 6,
+        "type": "crossfade",
+        "duration": 0.4,
+        "rationale": "Soft transition marking shift from half-court sets to transition/pace section — tonal chapter change."
+      },
+      {
+        "afterSegmentIndex": 8,
+        "type": "dipToBlack",
+        "duration": 0.3999999999999986,
+        "rationale": "Brief dip to black before the signature logo three payoff — creates anticipation and isolates the climax."
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.65,
+        "rationale": "Use source audio as music bed — assumes the edit compilation has a soundtrack. Volume ducked under any potential dialogue (none detected)."
+      }
+    ],
+    "captionTemplate": {},
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "instagram",
+      "genre": "sports-cinematic",
+      "pacing": "medium",
+      "rationale": "Cinematic sports portrait of Steph Curry 2024-25 season. Structure: hook (signature deep three) → setup (court context) → development (handles, shooting, off-ball, transition, step-back) → payoff (logo three in slow-mo) → landing (celebration pull-back, final hold). Global teal-orange colorGrade for film look. Camera moves motivated: slow-push on skill/emphasis beats, drift on establishing, handheld on pace, pull-back on resolution. Two earned transitions: crossfade at chapter shift, dipToBlack before climax. Minimal text: title/subtitle at open, nickname callout at payoff. Source audio used as music bed at 0.65 volume. Total timeline exactly 45s."
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 10,
+    "shotsPerMinute": 13.333333333333334,
+    "medianShotDuration": 5,
+    "shortestShotDuration": 0.7999999999999972,
+    "longestShotDuration": 6,
+    "shotLengthContrast": 7.500000000000027,
+    "treatedShotRatio": 1,
+    "effectHits": 10,
+    "effectHitsPerMinute": 13.333333333333334,
+    "distinctEffectTypes": 1,
+    "transitionCount": 2,
+    "distinctTransitionTypes": 2,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 2,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 9,
+    "cameraMoveRatio": 0.9,
+    "distinctCameraMoves": 5,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      6.666666666666666,
+      4,
+      4
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 10,
+  "grade_effect_count": 10,
+  "camera_move_ratio": 0.9,
+  "text_count": 3,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

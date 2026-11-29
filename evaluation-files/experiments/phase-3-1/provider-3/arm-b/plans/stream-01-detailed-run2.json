@@ -1,0 +1,46 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 28,
+      "sourceEndTime": 30,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "rationale": "Context 2 seconds before the deadpan line: shows the subject's reaction setup, building for the dry one-liner to land cold",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 30,
+      "sourceEndTime": 43,
+      "trackIndex": 0,
+      "targetPosition": 2,
+      "speed": 1,
+      "rationale": "Hold on the silence after the deadpan line: the dry one-liner has landed, holding the silent reaction and room tone for 13 seconds",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 28,
+      "sourceEndTime": 43,
+      "startTime": 0,
+      "duration": 15,
+      "volume": 1,
+      "rationale": "Original mic and room audio preserved exactly as recorded from source; no added music or SFX"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 15,
+    "targetPlatform": "twitch",
+    "genre": "dry humor",
+    "pacing": "medium",
+    "rationale": "15-second Twitch clip built from the driest, most deadpan moment: 2-second context before a dry one-liner, then 13-second hold on the silence after it lands cold. Hard cuts only, no effects, no zoom, no music, no captions."
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "effects": [
+        "colorGrade"
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.15,
+            "saturation": 0.9,
+            "brightness": 0.95
+          },
+          "rationale": "Cinematic color grade with enhanced contrast and muted saturation for filmic look"
+        }
+      ],
+      "rationale": "Full source from video-1, cinematic treatment applied throughout"
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "silence",
+      "startTime": 0,
+      "duration": 145.1,
+      "volume": 0.7,
+      "rationale": "Silence bed for cinematic pacing, allowing visual treatment to speak"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 145.1,
+    "targetPlatform": "youtube",
+    "genre": "cinematic",
+    "pacing": "medium",
+    "rationale": "Cinematic edit combining both video sources with color grading, crossfade transition, and medium pacing for dramatic effect"
+  }
+}

@@ -1,0 +1,396 @@
+{
+  "segments": [
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "Hook: immediate action with a punch-in for emphasis, motionPeak at source 0.0s.",
+      "sourceEndTime": 1.5,
+      "sourceStartTime": 0,
+      "targetPosition": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Hook: quick reaction shot to establish energy.",
+      "sourceEndTime": 3,
+      "sourceStartTime": 2,
+      "targetPosition": 1.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Setup: wide shot of Curry to establish context.",
+      "sourceEndTime": 8,
+      "sourceStartTime": 5,
+      "targetPosition": 2.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Setup: medium shot to build subject familiarity.",
+      "sourceEndTime": 13,
+      "sourceStartTime": 10,
+      "targetPosition": 5.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: quick movement to increase pace.",
+      "sourceEndTime": 17,
+      "sourceStartTime": 15,
+      "targetPosition": 8.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: detail shot of the ball/hands.",
+      "sourceEndTime": 19.5,
+      "sourceStartTime": 18,
+      "targetPosition": 10.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: quick cut to maintain rhythm.",
+      "sourceEndTime": 21.5,
+      "sourceStartTime": 20,
+      "targetPosition": 12,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: shot of Curry preparing for a move.",
+      "sourceEndTime": 23.5,
+      "sourceStartTime": 22,
+      "targetPosition": 13.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: speed ramp into a major shot to build tension.",
+      "sourceEndTime": 29,
+      "sourceStartTime": 25,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 1
+          },
+          {
+            "speed": 0.4,
+            "time": 2
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 3
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 15,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: follow-through of the shot.",
+      "sourceEndTime": 32,
+      "sourceStartTime": 30,
+      "targetPosition": 19,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: reaction shot.",
+      "sourceEndTime": 35,
+      "sourceStartTime": 33,
+      "targetPosition": 21,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: quick cut to a different angle.",
+      "sourceEndTime": 38,
+      "sourceStartTime": 36,
+      "targetPosition": 23,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: close up on Curry's face.",
+      "sourceEndTime": 41,
+      "sourceStartTime": 39,
+      "targetPosition": 25,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: quick dribble move.",
+      "sourceEndTime": 43.5,
+      "sourceStartTime": 42,
+      "targetPosition": 27,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: transition shot.",
+      "sourceEndTime": 45.5,
+      "sourceStartTime": 44,
+      "targetPosition": 28.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Payoff: rapid-fire sequence of highlights to maximize energy.",
+      "sourceEndTime": 47,
+      "sourceStartTime": 46,
+      "targetPosition": 30,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: high-intensity shot.",
+      "sourceEndTime": 49,
+      "sourceStartTime": 48,
+      "targetPosition": 31,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick reaction.",
+      "sourceEndTime": 51,
+      "sourceStartTime": 50,
+      "targetPosition": 32,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 53,
+      "sourceStartTime": 52,
+      "targetPosition": 33,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 55,
+      "sourceStartTime": 54,
+      "targetPosition": 34,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 57,
+      "sourceStartTime": 56,
+      "targetPosition": 35,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 59,
+      "sourceStartTime": 58,
+      "targetPosition": 36,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 61,
+      "sourceStartTime": 60,
+      "targetPosition": 37,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 63,
+      "sourceStartTime": 62,
+      "targetPosition": 38,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 65,
+      "sourceStartTime": 64,
+      "targetPosition": 39,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 67,
+      "sourceStartTime": 66,
+      "targetPosition": 40,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Payoff: quick cut.",
+      "sourceEndTime": 69,
+      "sourceStartTime": 68,
+      "targetPosition": 41,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "pull-back",
+          "intensity": 0.6
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 1.5,
+          "params": {
+            "amount": 40,
+            "midpoint": 0.5,
+            "feather": 0.3
+          },
+          "rationale": "Subtle vignette to focus on the final shot.",
+          "type": "vignette"
+        }
+      ],
+      "rationale": "Landing: slow pull-back on a final celebratory shot.",
+      "sourceEndTime": 71.5,
+      "sourceStartTime": 70,
+      "targetPosition": 42,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "pull-back",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "Landing: final hold on the subject.",
+      "sourceEndTime": 72.8,
+      "sourceStartTime": 71.5,
+      "targetPosition": 43.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "scale",
+      "content": "STEPH CURRY",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Title text for the hook.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "content": "THE CHEF",
+      "duration": 1.5,
+      "position": {
+        "x": 0.8,
+        "y": 0.3
+      },
+      "rationale": "Callout text for the transition.",
+      "startTime": 15.5,
+      "style": "callout"
+    },
+    {
+      "animation": "fade",
+      "content": "UNSTOPPABLE",
+      "duration": 3,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "rationale": "Final subtitle for the landing.",
+      "startTime": 35,
+      "style": "subtitle"
+    }
+  ],
+  "effects": [
+    {
+      "params": {
+        "amount": 15
+      },
+      "rationale": "Chromatic aberration on the glitch transition for extra impact.",
+      "targetSegmentIndex": 15,
+      "type": "chromatic-aberration"
+    }
+  ],
+  "transitions": [
+    {
+      "afterSegmentIndex": 7,
+      "duration": 0.4,
+      "rationale": "Whip pan to transition from setup to development.",
+      "type": "whipPan"
+    },
+    {
+      "afterSegmentIndex": 14,
+      "duration": 0.4,
+      "rationale": "Glitch transition to signal the high-intensity payoff phase.",
+      "type": "glitch"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Using the source video's audio as the musical bed for the montage.",
+      "sourceVideoId": "video-1",
+      "startTime": 0,
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact SFX on the whip-pan transition to emphasize the chapter change.",
+      "sourceVideoId": "video-1",
+      "startTime": 15,
+      "type": "sfx"
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact SFX on the glitch transition to emphasize the shift to the high-intensity payoff phase.",
+      "sourceVideoId": "video-1",
+      "startTime": 30,
+      "type": "sfx"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "sports-montage",
+    "pacing": "medium",
+    "rationale": "A high-energy sports montage of Steph Curry, building from a clean setup into a rapid-fire payoff sequence.",
+    "targetDuration": 45,
+    "targetPlatform": "social-media"
+  }
+}

@@ -16,7 +16,7 @@ import {
   canonicalizeTargetTransitions,
   compareEditDensity,
   compareStyleProfile,
-  formatDensityBrief,
+  isColorGradeType,
   measureEditDensity,
   resolveDensityTarget,
   reviewRenderedDraft,
@@ -37,8 +37,8 @@ export interface EditPlanReview extends StyleProfileComparison {
   readonly rendered?: RenderedDraftReview;
   /**
    * How populated the timeline is (shot rate, treatments per minute, camera
-   * motion, text/SFX layering, escalation). Style says "right palette"; density
-   * says "someone actually edited this". Both gate the revision pass.
+   * motion, text/SFX layering, escalation). Reported for diagnostics only —
+   * a sparse edit is not a defective one, so density never gates revision.
    */
   readonly density: EditDensityReview;
   /**
@@ -136,6 +136,7 @@ export function reviewEditPlan(
   genre?: Genre,
   referenceAnalysis?: unknown,
   segmentMap?: SegmentMap,
+  userPrompt?: string,
 ): EditPlanReview {
   const profile = measureEditPlanStyle(plan);
   const target = mergeStyleTargets(genreTarget(genre), referenceTarget(referenceAnalysis));
@@ -152,9 +153,18 @@ export function reviewEditPlan(
     densityTarget(genre, plan.metadata.pacing),
   );
 
-  // Density is a gate, not a suggestion: a plan can match the genre palette and
-  // still be eight splices. Both scores must clear their bar before execution.
-  const needsRevision = comparison.score < 0.6 || density.score < 0.6;
+  // An explicitly requested treatment is an expectation, not a quota: missing
+  // it is a real style defect even when every other dimension scores perfectly.
+  const gradeGap = userPrompt && gradeRequested(userPrompt) && !planHasGrade(plan)
+    ? "an explicit color grade was requested but the plan carries no grade effect"
+    : undefined;
+  const style = gradeGap
+    ? { score: Math.min(comparison.score, 0.5), deviations: [...comparison.deviations, gradeGap] }
+    : comparison;
+
+  // Only style (and, downstream, technical validity) can force a revision.
+  // Density is measured and reported, but a clean, sparse cut is a valid edit.
+  const needsRevision = style.score < 0.6;
 
   const effectCost = reviewEffectCost(
     estimateEffectCost(collectPlanEffectEntries(plan), PLAN_REVIEW_FPS),
@@ -162,14 +172,14 @@ export function reviewEditPlan(
     { fps: PLAN_REVIEW_FPS },
   );
 
-  const baseBrief = buildRevisionBrief(comparison.score, comparison.deviations, density);
+  const baseBrief = buildRevisionBrief(style.score, style.deviations);
   const revisionBrief =
     effectCost.warnings.length > 0
       ? `${baseBrief}\n\nEffect-cost review (upper-bound sandbox estimates): ${effectCost.warnings.join(" ")}`
       : baseBrief;
 
   return {
-    ...comparison,
+    ...style,
     profile,
     rhythmScore,
     target,
@@ -178,6 +188,19 @@ export function reviewEditPlan(
     needsRevision,
     revisionBrief,
   };
+}
+
+const GRADE_REQUEST = /\b(?:color[- ]?grad(?:e|ing)|cinematic (?:color|grade)|grade (?:this|it|the footage)|black and white|monochrome)\b/i;
+
+function gradeRequested(prompt: string): boolean {
+  return GRADE_REQUEST.test(prompt);
+}
+
+function planHasGrade(plan: EditPlan): boolean {
+  return plan.effects.some((effect) => isColorGradeType(effect.type))
+    || plan.segments.some((segment) =>
+      segment.effects.some((type) => isColorGradeType(type))
+      || (segment.effectSpecs ?? []).some((spec) => isColorGradeType(spec.type)));
 }
 
 /**
@@ -263,25 +286,16 @@ export function densityTarget(
 }
 
 /**
- * One brief for one bounded revision attempt. The style deviations are
- * phrased as measurable gaps; the density section lists concrete additions.
- * Keeping both in a single message is what makes the second plan a real edit
- * instead of a differently-broken first draft.
+ * One brief for one bounded revision attempt. Only style gaps are actionable:
+ * density directives ("add more effects/text") would reward a busier edit
+ * rather than a better one.
  */
 export function buildRevisionBrief(
   styleScore: number,
   deviations: readonly string[],
-  density: EditDensityReview,
 ): string {
-  const lines: string[] = [];
-  if (styleScore < 0.6) {
-    lines.push(
-      `Style match is ${styleScore.toFixed(2)} against the genre target. Deviations: ` +
-      `${deviations.join("; ") || "bring the measurable style profile closer to target"}.`,
-    );
-  }
-  lines.push(formatDensityBrief(density));
-  return lines.join("\n\n");
+  return `Style match is ${styleScore.toFixed(2)} against the genre target. Deviations: ` +
+    `${deviations.join("; ") || "bring the measurable style profile closer to target"}.`;
 }
 
 export function measureEditPlanStyle(plan: EditPlan): StyleProfile {

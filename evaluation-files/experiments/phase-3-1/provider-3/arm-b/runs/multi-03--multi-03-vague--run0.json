@@ -1,0 +1,536 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 0,
+  "case_id": "multi-03",
+  "prompt_id": "multi-03-vague",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 0,
+        "sourceEndTime": 1.5,
+        "targetPosition": 0,
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Curry dribbling, high energy opening, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 2,
+        "sourceEndTime": 5,
+        "targetPosition": 1.5,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "wide court view, context, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 5,
+        "sourceEndTime": 12,
+        "targetPosition": 4.5,
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Curry moving across court, building tension, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 12,
+        "sourceEndTime": 19,
+        "targetPosition": 11.5,
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Curry approaching basket, focus shift, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 19,
+        "sourceEndTime": 26,
+        "targetPosition": 18.5,
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Curry releases shot, climax, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 26,
+        "sourceEndTime": 33,
+        "targetPosition": 25.5,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Reaction, crowd, resolution, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 33,
+        "sourceEndTime": 40,
+        "targetPosition": 32.5,
+        "cameraMoves": [
+          {
+            "move": "breathe",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "final pose, lingering, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 40,
+        "sourceEndTime": 45.5,
+        "targetPosition": 39.5,
+        "cameraMoves": [],
+        "rationale": "fade out, end of edit, medium motion",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "Curry Clutch",
+        "style": "title",
+        "startTime": 0.2,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "fontFamily": "Arial",
+        "fontSize": 48,
+        "color": "white",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "hook text to brand the highlight"
+      }
+    ],
+    "effects": [
+      {
+        "targetSegmentIndex": 0,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1.2,
+          "saturation": 1.1,
+          "brightness": 1
+        },
+        "intensity": 0.8,
+        "startOffset": 0,
+        "duration": 1.5,
+        "easing": "linear",
+        "rationale": "enhance visual impact for opening"
+      },
+      {
+        "targetSegmentIndex": 5,
+        "type": "vignette",
+        "params": {
+          "amount": 30,
+          "midpoint": 0.5,
+          "feather": 0.3
+        },
+        "intensity": 0.6,
+        "startOffset": 0,
+        "duration": 7,
+        "easing": "ease-in-out",
+        "rationale": "draw eye to climax"
+      },
+      {
+        "targetSegmentIndex": 7,
+        "type": "glow",
+        "params": {
+          "radius": 15,
+          "intensity": 1
+        },
+        "intensity": 0.5,
+        "startOffset": 0,
+        "duration": 5.5,
+        "easing": "ease-in-out",
+        "rationale": "highlight final pose"
+      }
+    ],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.7,
+        "rationale": "background music to drive pacing"
+      }
+    ],
+    "captionTemplate": {},
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "social",
+      "genre": "highlight",
+      "pacing": "medium",
+      "rationale": "energetic Curry highlight reel with medium pacing"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 0,
+        "sourceEndTime": 1.5,
+        "targetPosition": 0,
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Curry dribbling, high energy opening, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 2,
+        "sourceEndTime": 5,
+        "targetPosition": 1.5,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "wide court view, context, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 5,
+        "sourceEndTime": 12,
+        "targetPosition": 4.5,
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Curry moving across court, building tension, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 12,
+        "sourceEndTime": 19,
+        "targetPosition": 11.5,
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Curry approaching basket, focus shift, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 19,
+        "sourceEndTime": 26,
+        "targetPosition": 18.5,
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Curry releases shot, climax, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 26,
+        "sourceEndTime": 33,
+        "targetPosition": 25.5,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Reaction, crowd, resolution, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 33,
+        "sourceEndTime": 40,
+        "targetPosition": 32.5,
+        "cameraMoves": [
+          {
+            "move": "breathe",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "final pose, lingering, medium motion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 40,
+        "sourceEndTime": 45.5,
+        "targetPosition": 39.5,
+        "cameraMoves": [],
+        "rationale": "fade out, end of edit, medium motion",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "Curry Clutch",
+        "style": "title",
+        "startTime": 0.2,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "fontFamily": "Arial",
+        "fontSize": 48,
+        "color": "white",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "hook text to brand the highlight"
+      }
+    ],
+    "effects": [
+      {
+        "targetSegmentIndex": 0,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1.2,
+          "saturation": 1.1,
+          "brightness": 1
+        },
+        "intensity": 0.8,
+        "startOffset": 0,
+        "duration": 1.5,
+        "easing": "linear",
+        "rationale": "enhance visual impact for opening"
+      },
+      {
+        "targetSegmentIndex": 5,
+        "type": "vignette",
+        "params": {
+          "amount": 30,
+          "midpoint": 0.5,
+          "feather": 0.3
+        },
+        "intensity": 0.6,
+        "startOffset": 0,
+        "duration": 7,
+        "easing": "ease-in-out",
+        "rationale": "draw eye to climax"
+      },
+      {
+        "targetSegmentIndex": 7,
+        "type": "glow",
+        "params": {
+          "radius": 15,
+          "intensity": 1
+        },
+        "intensity": 0.5,
+        "startOffset": 0,
+        "duration": 5.5,
+        "easing": "ease-in-out",
+        "rationale": "highlight final pose"
+      }
+    ],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.7,
+        "rationale": "background music to drive pacing"
+      }
+    ],
+    "captionTemplate": {},
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "social",
+      "genre": "highlight",
+      "pacing": "medium",
+      "rationale": "energetic Curry highlight reel with medium pacing"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 8,
+    "shotsPerMinute": 10.666666666666666,
+    "medianShotDuration": 7,
+    "shortestShotDuration": 1.5,
+    "longestShotDuration": 7,
+    "shotLengthContrast": 4.666666666666667,
+    "treatedShotRatio": 0.875,
+    "effectHits": 3,
+    "effectHitsPerMinute": 4,
+    "distinctEffectTypes": 3,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 1,
+    "textsPerMinute": 1.3333333333333333,
+    "distinctTextAnimations": 1,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 7,
+    "cameraMoveRatio": 0.875,
+    "distinctCameraMoves": 5,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      3.333333333333333,
+      1.3333333333333333,
+      0.6666666666666666
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 3,
+  "grade_effect_count": 1,
+  "camera_move_ratio": 0.875,
+  "text_count": 1,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 141157,
+    "framesRendered": 1350,
+    "fileSize": 77380684,
+    "sha256": "a6c0a39d9944d24a2b3efde96e11c0f2cdb64598ca49f91d5910381e06ff5284",
+    "probe": {
+      "durationSec": 45.077333,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T12:58:53.000000Z",
+        "title": "multi-03",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T12:58:53.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T12:58:53.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/multi-03--multi-03-vague--run0.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/multi-03--multi-03-vague--run0.review.mp4",
+  "review_sha256": "d515fbfb428ef47781ca3e667d5a1654c4638efe195ac3eafedb46e7ae256d2f",
+  "review_probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

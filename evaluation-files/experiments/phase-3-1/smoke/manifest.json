@@ -1,0 +1,34 @@
+{
+  "experiment_id": "phase-3-1",
+  "generated_at": "2026-11-28T15:47:24.432Z",
+  "corpus": "/private/var/folders/xg/79c6mh7n3jl31j6s_j41yl6r0000gp/T/opencode/kove-phase31-b/evaluation-files/projects.json",
+  "corpus_root": "/private/var/folders/xg/79c6mh7n3jl31j6s_j41yl6r0000gp/T/opencode/kove-phase31-b/evaluation-files",
+  "cases": [
+    "sport-01"
+  ],
+  "prompts": [
+    "detailed",
+    "vague",
+    "genre",
+    "cinematic-look",
+    "cinematic-grade"
+  ],
+  "runs_per_combo": 1,
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "arms": {
+    "A": {
+      "gitCommit": "aa735b0e3389075476912a87a01a23dfb2ee9fdb",
+      "worktree": ""
+    },
+    "B": {
+      "gitCommit": "aa735b0e3389075476912a87a01a23dfb2ee9fdb",
+      "worktree": ""
+    }
+  },
+  "credentials_in_report": false
+}

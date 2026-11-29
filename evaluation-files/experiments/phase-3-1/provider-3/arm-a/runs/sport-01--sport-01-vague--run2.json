@@ -1,0 +1,282 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 2,
+  "case_id": "sport-01",
+  "prompt_id": "sport-01-vague",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [
+      {
+        "rationale": "Hook: immediate action.",
+        "sourceEndTime": 2.5,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Reaction shot, punch-in for emphasis.",
+        "sourceEndTime": 4.5,
+        "sourceStartTime": 3,
+        "targetPosition": 2.5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Establishing shot, slow push.",
+        "sourceEndTime": 7.5,
+        "sourceStartTime": 5,
+        "targetPosition": 4.5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: quick cut.",
+        "sourceEndTime": 9,
+        "sourceStartTime": 8,
+        "targetPosition": 7.5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "High motion, whip-shake accent.",
+        "sourceEndTime": 12,
+        "sourceStartTime": 10,
+        "targetPosition": 9,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Speed ramp into the shot.",
+        "sourceEndTime": 16,
+        "sourceStartTime": 13,
+        "sourceVideoId": "video-1",
+        "speed": 1,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 2
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 12,
+        "effects": []
+      },
+      {
+        "rationale": "Payoff: big shot.",
+        "sourceEndTime": 19,
+        "sourceStartTime": 17,
+        "targetPosition": 16,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "B-roll, drift right.",
+        "sourceEndTime": 22,
+        "sourceStartTime": 20,
+        "targetPosition": 19,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Fast build.",
+        "sourceEndTime": 24,
+        "sourceStartTime": 23,
+        "targetPosition": 22,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Fast build.",
+        "sourceEndTime": 26,
+        "sourceStartTime": 25,
+        "targetPosition": 24,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "snap-zoom",
+            "intensity": 0.9
+          }
+        ],
+        "rationale": "Climax: snap zoom.",
+        "sourceEndTime": 30,
+        "sourceStartTime": 27,
+        "targetPosition": 26,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Landing: hold reaction.",
+        "sourceEndTime": 35,
+        "sourceStartTime": 31,
+        "targetPosition": 30,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "content": "STEPH CURRY",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Title card.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "slide-up",
+        "content": "UNSTOPPABLE",
+        "duration": 1.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Hype text.",
+        "startTime": 15,
+        "style": "callout"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 1,
+        "duration": 0.3,
+        "rationale": "Transition to development.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 4,
+        "duration": 0.4,
+        "rationale": "Transition to climax.",
+        "type": "glitch"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "High-energy hip-hop bed for hype edit.",
+        "sourceVideoId": "video-1",
+        "type": "music",
+        "volume": 0.7
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact on the first big shot.",
+        "sourceVideoId": "video-1",
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "fast",
+      "rationale": "High-energy hype edit for Steph Curry.",
+      "targetDuration": 45,
+      "targetPlatform": "9:16"
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 12,
+    "shotsPerMinute": 16,
+    "medianShotDuration": 2,
+    "shortestShotDuration": 1,
+    "longestShotDuration": 4,
+    "shotLengthContrast": 4,
+    "treatedShotRatio": 0.5,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 2,
+    "distinctTransitionTypes": 2,
+    "textCount": 2,
+    "textsPerMinute": 2.6666666666666665,
+    "distinctTextAnimations": 2,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 5,
+    "cameraMoveRatio": 0.4166666666666667,
+    "distinctCameraMoves": 5,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      3.333333333333333,
+      2,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0.4166666666666667,
+  "text_count": 2,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

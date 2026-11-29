@@ -1,0 +1,57 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "effects": [],
+      "effectSpecs": [
+        {
+          "type": "tonal",
+          "params": {
+            "shadows": -0.35,
+            "midtones": 0,
+            "highlights": 0.35
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 45,
+          "easing": "linear",
+          "rationale": "Cinematic split-tone grade: cool shadows (-0.35) push teal/blue into the low end, warm highlights (+0.35) add amber/gold to the high end, midtones left neutral for natural skin tones. Applied across the full 45s for consistent look."
+        }
+      ],
+      "layout": {
+        "region": "fullscreen",
+        "fit": "cover"
+      },
+      "rationale": "Full 45s segment of Steph Curry highlights graded with a cinematic cool-shadows/warm-highlights split tone. No cuts needed — the request is for a color grade, not a re-edit."
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "silence",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0,
+      "rationale": "No music bed requested; source audio muted per grade-only intent. If original audio desired, change type to music with volume 0.6."
+    }
+  ],
+  "captionTemplate": {},
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "general",
+    "genre": "sports-highlight",
+    "pacing": "medium",
+    "rationale": "Cinematic color grade applied to 45s of Steph Curry footage: tonal split-tone with cool shadows (-0.35) and warm highlights (+0.35) for a teal-orange film look. Single continuous segment, no editorial cuts, transitions, or text — pure grade."
+  }
+}

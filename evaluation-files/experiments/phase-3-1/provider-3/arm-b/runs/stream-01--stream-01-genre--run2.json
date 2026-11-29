@@ -1,0 +1,198 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 2,
+  "case_id": "stream-01",
+  "prompt_id": "stream-01-genre",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "Full source clip for stream-clip format, 45s target duration with medium pacing",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "twitch",
+      "genre": "stream-clip",
+      "pacing": "medium",
+      "rationale": "Stream clip from MikeRoss.mp4, 45s duration with medium pacing for Twitch platform"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "Full source clip for stream-clip format, 45s target duration with medium pacing",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "twitch",
+      "genre": "stream-clip",
+      "pacing": "medium",
+      "rationale": "Stream clip from MikeRoss.mp4, 45s duration with medium pacing for Twitch platform"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 1,
+    "shotsPerMinute": 1.3333333333333333,
+    "medianShotDuration": 45,
+    "shortestShotDuration": 45,
+    "longestShotDuration": 45,
+    "shotLengthContrast": 1,
+    "treatedShotRatio": 0,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 0,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      0,
+      0,
+      0
+    ],
+    "escalation": "flat"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 31505,
+    "framesRendered": 1350,
+    "fileSize": 75186944,
+    "sha256": "976caa00d0c21a340a4651af2c1f9e1546dc285ebd290dae1616b6c35aa2a94f",
+    "probe": {
+      "durationSec": 45.077333,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T13:04:51.000000Z",
+        "title": "stream-01",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T13:04:51.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T13:04:51.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-genre--run2.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-genre--run2.review.mp4",
+  "review_sha256": "ea46b3039bf785f6c39ca6a5f57f56a36eaf736fb5eecb5c2f48ee3979fdb20f",
+  "review_probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

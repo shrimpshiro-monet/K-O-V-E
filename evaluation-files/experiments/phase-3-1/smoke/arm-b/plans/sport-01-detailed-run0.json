@@ -1,0 +1,145 @@
+{
+  "segments": [
+    {
+      "rationale": "Make #3: gather, shot, and swish. Includes crowd reaction.",
+      "sourceEndTime": 20,
+      "sourceStartTime": 10,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 7
+          },
+          {
+            "speed": 0.4,
+            "time": 8.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 10
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 0,
+      "textElements": [
+        {
+          "animation": "pop",
+          "duration": "2",
+          "rationale": "Burned-in number card for the countdown.",
+          "startTime": "0.5",
+          "style": "title"
+        }
+      ],
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make #2: gather, shot, and swish. Includes crowd reaction.",
+      "sourceEndTime": 43,
+      "sourceStartTime": 30,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 10
+          },
+          {
+            "speed": 0.4,
+            "time": 11.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 13
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 10,
+      "textElements": [
+        {
+          "animation": "pop",
+          "duration": "2",
+          "rationale": "Burned-in number card for the countdown.",
+          "startTime": "0.5",
+          "style": "title"
+        }
+      ],
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Make #1: the most spectacular make, gather, shot, and swish.",
+      "sourceEndTime": 72,
+      "sourceStartTime": 50,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 18
+          },
+          {
+            "speed": 0.4,
+            "time": 20
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 22
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 23,
+      "textElements": [
+        {
+          "animation": "pop",
+          "duration": "2",
+          "rationale": "Burned-in number card for the countdown.",
+          "startTime": "0.5",
+          "style": "title"
+        }
+      ],
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "sports highlight",
+    "pacing": "medium",
+    "rationale": "A 45-second top-3 countdown of Steph Curry highlights with natural audio and number cards. Each clip includes a speed ramp to emphasize the shot release and swish.",
+    "targetDuration": 45,
+    "targetPlatform": "tiktok"
+  }
+}

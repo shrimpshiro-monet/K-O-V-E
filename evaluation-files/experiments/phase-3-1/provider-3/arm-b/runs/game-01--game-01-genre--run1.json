@@ -1,0 +1,82 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 1,
+  "case_id": "game-01",
+  "prompt_id": "game-01-genre",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 0,
+      "targetPlatform": "unknown",
+      "genre": "unknown",
+      "pacing": "medium",
+      "rationale": ""
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 0,
+    "shotCount": 0,
+    "shotsPerMinute": 0,
+    "medianShotDuration": 0,
+    "shortestShotDuration": 0,
+    "longestShotDuration": 0,
+    "shotLengthContrast": 1,
+    "treatedShotRatio": 0,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 0,
+    "motionMomentCount": 0,
+    "hookShots": 0,
+    "hookWindow": 0,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      0,
+      0,
+      0
+    ],
+    "escalation": "flat"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

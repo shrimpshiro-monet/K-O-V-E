@@ -35075,7 +35075,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           }));
           const suppression = suppressOrphans(
             cutInputs,
-            refShotTimes.map((t) => ({ time_s: t })),
+            refShotTimes.map((_, i) => ({ time_s: i })),
             onsetTimes,
             0.4,
           );
@@ -35113,7 +35113,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
 
         let insertionResolved: EditPlan;
         // ---- Phase 4.5: cut insertion ----
-        if (refShotTimes.length > 0 && matcherAssignments.length > 0) {
+        if (refShotTimes.length > 0) {
           const insertion = insertReferenceCuts(
             refShotTimes.map((_, i) => ({ time_s: i })),
             matcherAssignments,
@@ -35254,11 +35254,12 @@ The planning message also carries moment-zoom frames beneath the regular preview
         }
       }
 
-      // ---- Style + density review (bounded to one revision attempt) ----
-      // The brief combines both gates: a plan can match the genre palette and
-      // still be eight splices, and the revision pass is the one chance to fix
-      // that before it reaches the timeline.
-      let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
+      // ---- Style review (bounded to one revision attempt) ----
+      // Density is reported but never gates: a clean, sparse cut is a valid edit.
+      // Snapshot for A/B evaluation: the plan the director produced before any
+      // internal revision, so first-pass quality can be measured separately.
+      const firstPassPlan = finalPlan;
+      let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
       let revisionApplied = false;
       if (planReview.needsRevision) {
         try {
@@ -35269,7 +35270,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
                 role: "user",
                 content:
                   `Revise this EditPlan to address the internal review, then call submit_edit_plan with the complete corrected plan. ` +
-                  `Keep every choice that already works; add the missing density rather than replacing the edit. Do not explain the revision.\n\n` +
+                  `Keep every choice that already works; fix only the issues named in the review rather than replacing the edit. Do not add effects, text or camera moves to satisfy a quota. Do not explain the revision.\n\n` +
                   JSON.stringify(finalPlan),
               },
             ],
@@ -35281,7 +35282,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
             if (revisedBlocking.length === 0) {
               finalPlan = revised.plan;
               finalPlanIssues = revised.issues;
-              planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
+              planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
               revisionApplied = true;
             }
           }
@@ -35520,7 +35521,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           materializedSummary.audioCount = repairedMaterialized.audioCount;
           finalPlan = preparedRepaired.plan;
           finalPlanIssues = preparedRepaired.issues;
-          planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
+          planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
           renderedRepairApplied = true;
           renderedRepairNote = `automated rendered repair applied (replaced ${swap.removed} first-pass artifact(s))`;
           // One final look for the report (bounded: no further repair loop).
@@ -35590,6 +35591,15 @@ The planning message also carries moment-zoom frames beneath the regular preview
           : renderedRepairNote
             ? ` ${renderedRepairNote}.`
             : "");
+
+      // Out-of-band evaluation hook: plans must not re-enter the outer LLM
+      // context through tool_result.data.
+      turnContext?.onPlanArtifacts?.({
+        firstPassPlan,
+        finalPlan,
+        revisionApplied,
+        revisionReasons: planReview.deviations,
+      });
 
       const data = {
         editPlan: finalPlan,

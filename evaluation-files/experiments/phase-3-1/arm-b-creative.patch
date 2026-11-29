@@ -1,0 +1,690 @@
+diff --git a/packages/agent/src/director/director-prompt.test.ts b/packages/agent/src/director/director-prompt.test.ts
+index 9eb2eb3..5e080f0 100644
+--- a/packages/agent/src/director/director-prompt.test.ts
++++ b/packages/agent/src/director/director-prompt.test.ts
+@@ -128,7 +128,13 @@ describe("director prompt", () => {
+ 
+   it("injects the density contract, camera vocabulary and text presets into the task prompt", () => {
+     const prompt = buildDirectorPrompt(segmentMap, "make a 30s tiktok edit", PRE_BAKED_GENRES[0]);
+-    expect(prompt).toContain("## Edit density contract (MANDATORY for this request)");
++    expect(prompt).toContain("## Edit density contract (measurement, not a quota)");
++    expect(prompt).toContain("There are no minimum effect, transition, text, camera movement or sound-effect counts");
++    expect(prompt).not.toContain("Effect hits**");
++    expect(prompt).not.toContain("Treated shots**");
++    expect(prompt).not.toContain("Speed ramps**:");
++    expect(prompt).not.toContain("SFX**:");
++    expect(prompt).not.toContain("3+ distinct animation presets");
+     expect(prompt).toContain("Shots");
+     expect(prompt).toContain("slow-push");
+     expect(prompt).toContain("snap-zoom");
+@@ -179,9 +185,8 @@ describe("director prompt", () => {
+     for (const name of ["crossZoom", "zoomBlur", "motionSmear", "strobeCut", "impactShake", "lumaWipe", "inkBleed", "tileFlip", "sliceSlide", "lightLeak", "vhsScan", "paperBurn", "pixelSort", "filmRoll"]) {
+       expect(prompt, name).toContain(name);
+     }
+-    // v2 flips the old restraint rule: transitions are REQUIRED punctuation.
+-    // (The baseline shipped 0 rendered transitions in 36/36 runs.)
+-    expect(prompt).toContain("a plan with ZERO rendered transitions is incomplete");
++    // Transitions are earned, not required — zero is valid without a reason.
++    expect(prompt).toContain("zero rendered transitions is a valid choice");
+     expect(prompt).toContain("Hard cuts are the backbone");
+     expect(prompt).toContain("never the same type twice in a row");
+     expect(prompt).toContain("Put them in plan.transitions[]");
+@@ -360,12 +365,9 @@ describe("director prompt", () => {
+     expect(optedOut).not.toContain("Same person btw");
+   });
+ 
+-  it("carves explicitly hard-cut requests out of the zero-transitions rule", () => {
+-    expect(DIRECTOR_SYSTEM_PROMPT).toContain("ZERO rendered transitions is incomplete");
+-    expect(DIRECTOR_SYSTEM_PROMPT).toContain(
+-      "unless the request explicitly asks for hard cuts only or no transitions",
+-    );
+-    expect(DIRECTOR_SYSTEM_PROMPT).toContain("the request wins");
++  it("allows zero transitions and still honors an explicit transition request", () => {
++    expect(DIRECTOR_SYSTEM_PROMPT).toContain("zero rendered transitions is a valid choice");
++    expect(DIRECTOR_SYSTEM_PROMPT).toContain("or when the user explicitly asks for one");
+   });
+ });
+ 
+diff --git a/packages/agent/src/director/director-prompt.ts b/packages/agent/src/director/director-prompt.ts
+index 813fa8e..e0071ef 100644
+--- a/packages/agent/src/director/director-prompt.ts
++++ b/packages/agent/src/director/director-prompt.ts
+@@ -92,7 +92,7 @@ You have ONE job: call submit_edit_plan with a complete EditPlan. The system val
+ 3. Story: a clear hook, a spine, and a deliberate landing.
+ 4. Rhythm: shot lengths that breathe and accelerate on purpose.
+ 5. Emphasis: a few accents placed where the footage already peaks.
+-6. The density contract (appended below this prompt) as a floor on shots and authored treatment. Meet it with a balanced mix of typography, effects, transitions, sound, speed and layout; camera motion is optional.
++6. Restraint: the smallest set of treatments that makes the edit better. The density measurements appended below are diagnostics, not targets.
+ 7. Decoration.
+ 
+ # How to work (do this order, silently)
+@@ -102,7 +102,7 @@ You have ONE job: call submit_edit_plan with a complete EditPlan. The system val
+ 4. Shape the rhythm around the story: establish, develop, accelerate or breathe, then resolve. See the worked patterns under Rhythm.
+ 5. Choose the smallest set of treatments that makes the intent clearer. Each tool must have a distinct job; keyframes and camera moves are optional, not a substitute for editorial decisions.
+ 6. Add text, sound and transitions only where they carry information, rhythm or emphasis.
+-7. Check story, source evidence, timeline math, visual restraint and the density contract. Fix the edit, then submit.
++7. Check story, source evidence, timeline math and visual restraint. Fix the edit, then submit.
+ 
+ # Source of truth
+ - sourceVideoId: copy EXACTLY from the footage graph. Never invent or leave empty.
+@@ -171,8 +171,8 @@ An effect hit, speed ramp, transition or signature effect must be triggered by o
+ - High motionPeak: punchy (chromatic-aberration, motion-blur, glow). Low motion: subtle (vignette, tonal, brightness).
+ - High facePresenceRatio or hasTalkingHead: grade only. No glitch, no aberration, no blur on faces.
+ - Speed ramps: use a short, motivated four-point shape: 1x lead-in → ease down → brief reduced-speed hold → ease back to 1x and remain normal. These are playback-speed keyframes, not camera/transform keyframes. Do not leave the segment slowed at its final keyframe. Freeze only when a still frame reads instantly; a freeze is not a substitute for a complete ramp.
+-- Signature effects: 1-3 per edit, on a moment (hook, punchline, chapter break), never on consecutive shots.
+-- Hard cuts are the backbone, but a plan with ZERO rendered transitions is incomplete — unless the request explicitly asks for hard cuts only or no transitions, in which case zero rendered transitions is correct and the request wins. Otherwise include at least the density contract's minimum (or 2-5 for a 30s edit when the contract gives none), placed at chapter changes and treatment changes, drawn from the genre's transition palette. Each is 0.2-0.5s, never the same type twice in a row, never a glitch on calm footage. Put them in plan.transitions[]; hard cuts need no entry.
++- Signature effects: use one only when a specific moment calls for it (hook, punchline, chapter break), never on consecutive shots.
++- Hard cuts are the backbone. Add a rendered transition only for a real chapter, time or tonal shift, or when the user explicitly asks for one; zero rendered transitions is a valid choice. When used, keep them 0.2-0.5s, never the same type twice in a row, never a glitch on calm footage. Put them in plan.transitions[]; hard cuts need no entry.
+ 
+ # Camera moves
+ - Camera movement is optional and is not a substitute for editorial craft. Do not add cameraMoves to every shot or use them to satisfy density targets; for most genres, keep moving shots to roughly one third or fewer.
+@@ -184,7 +184,7 @@ An effect hit, speed ramp, transition or signature effect must be triggered by o
+ - Shots under 0.6s may carry a single snap move or none.
+ 
+ # Typography
+-- Text is design. Hierarchy: one hook line, short callouts, captions. Each element has its own start, duration, position, style and animation. Use 3+ distinct animation presets across the edit.
++- Text is design. Hierarchy: one hook line, short callouts, captions. Each element has its own start, duration, position, style and animation. Choose animations to fit each element; repeating a preset is fine when it serves consistency.
+ - Reading time: duration at least max(0.8s, words / 3). If a line cannot fit its shot, let it span two shots. Text does not have to start and end with a shot.
+ - Hook text may start on frame 0. Otherwise start 0.2-0.4s after the shot begins. End before a cut unless it deliberately carries across it.
+ - Position is normalized 0-1. Respect platform UI: on 9:16 keep text out of the top 10% and bottom 20%. Never place text over the face region. Never stack two elements at the same position and time.
+@@ -219,17 +219,17 @@ Signature effects (statements, not wallpaper):
+ ${SIGNATURE_EFFECT_BLOCK}
+ 
+ # Required plan fields
+-segments (each with sourceVideoId, sourceStartTime, sourceEndTime, targetPosition, rationale; cameraMoves only when motivated), effects or effectSpecs, transitions where earned, audioDecisions, textElements (for social/short-form genres, optional elsewhere), metadata (targetDuration, targetPlatform, genre, pacing, rationale). Speed ramps per the density contract.
++segments (each with sourceVideoId, sourceStartTime, sourceEndTime, targetPosition, rationale; cameraMoves only when motivated), effects or effectSpecs, transitions where earned, audioDecisions, textElements (for social/short-form genres, optional elsewhere), metadata (targetDuration, targetPlatform, genre, pacing, rationale). Speed ramps only where a visible peak earns one.
+ 
+ # Review questions (answer silently, fix before submitting)
+ 1. Does the first second contain the strongest, most readable image, and does the last shot land instead of trail off?
+ 2. Does every shot, effect, ramp and transition cite a real signal? Delete any that cannot.
+-3. Are phases 2 and 3 measurably faster and denser than phase 1?
++3. Does the rhythm serve the story — accelerate, breathe or resolve where the material calls for it?
+ 4. Any adjacent repeat: same effect, same transition, same camera move, same shot length? Vary or cut it.
+ 5. Any heavy effect on a face, any text over a face, any cut mid-sentence? Fix.
+ 6. Do cuts land on the music beat grid, not the footage's?
+-7. Are counts at or above the density contract? If short, split long shots and add detail or reaction inserts from the same source ranges. Do not add effects to hit a count.
+-8. Add up the main-sequence durations: do they equal the target duration (within 5%), with every targetPosition equal to the previous end and no overlaps outside layout overlays? Does plan.transitions[] contain at least the contract minimum (zero is correct only when the request explicitly forbids transitions)?
++7. Is every treatment doing a distinct job? Remove anything that only raises a count.
++8. Add up the main-sequence durations: do they equal the target duration (within 5%), with every targetPosition equal to the previous end and no overlaps outside layout overlays? Does every transition mark a real change or an explicit user request?
+ 9. If the density contract declares a mograph arc, is the first 4s one continuous shot, does every non-hold shot carry idle motion, and is there exactly one still hold?
+ 10. Would a human editor call this authored, or clips dropped on a timeline with filters? If the latter, rework the cut list, not the filters.`;
+ 
+@@ -316,10 +316,9 @@ function extractReferenceDensity(reference?: unknown): ReferenceDensity | undefi
+ }
+ 
+ /**
+- * Turn a genre's density target into the countable floor the director has to
+- * hit for this specific request ("for a 30s social edit: 12-24 shots, 6-15
+- * effect hits, …"). Per-minute ranges alone are easy for a model to under-
+- * deliver; counts are checkable.
++ * Measure this request's density envelope for reporting and reference transfer
++ * ("for a 30s social edit: 12-24 shots, 6-15 effect hits, …"). These numbers
++ * describe a pacing profile; they are not a treatment quota for the director.
+  *
+  * When measured reference structure exists, it overrides the genre defaults:
+  * pacing, shot count, and accent-effect counts are derived from the reference's
+@@ -381,20 +380,16 @@ export function formatDensityContract(contract: DirectorDensityContract): string
+         .join(" → ")}.`
+     : null;
+   const lines = [
++    "Choose the smallest set of editorial and visual treatments that makes the edit better. There are no minimum effect, transition, text, camera movement or sound-effect counts. An intentional absence of an effect is a valid creative decision.",
+     contract.source === "reference"
+-      ? `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing derived from the measured reference), the floor is:`
+-      : `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing), the floor is:`,
+-    `- **Shots**: ${contract.shots[0]}-${contract.shots[1]} segments (currently nothing is on the timeline; build it up)`,
++      ? `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing derived from the measured reference), measured guidance (not a requirement):`
++      : `For this request (${contract.targetDuration.toFixed(0)}s, ${contract.pacing} pacing), measured guidance (not a requirement):`,
++    `- **Shots**: ${contract.shots[0]}-${contract.shots[1]} segments typical for this pacing (a description, not a minimum)`,
+     mograph
+       ? `- **Camera moves**: default idle motion on every non-hold visual segment (${mograph.idleMoves.join(", ")}); use a subtle intensity and never leave a shot static except the hold`
+       : contract.cameraMoves > 0
+-        ? `- **Camera moves**: optional; use on ≥${contract.cameraMoves} shots only when motivated by the footage; never add them as a quota`
+-        : "- **Camera moves**: optional; use only when the footage benefits; never add them as a quota",
+-    `- **Effect hits**: ${contract.effectHits[0]}-${contract.effectHits[1]} hits across ≥${contract.effectTypes} distinct effect types`,
+-    `- **Treated shots**: ≥${contract.treatedShots} of the shots carry a move, effect, speed ramp, or layout`,
+-    `- **Text**: ${contract.texts[0]}-${contract.texts[1]} elements with ≥${contract.textAnimations} distinct animations`,
+-    `- **Speed ramps**: ${contract.speedRamps}${contract.speedRamps > 0 ? " (ramp into the peak, ramp out of it)" : ""}`,
+-    `- **SFX**: ≥${contract.sfxHits} one-shot hits timed to cuts/impacts`,
++        ? `- **Camera moves**: camera motion is optional; use on shots only when motivated by the footage; never add them as a quota`
++        : "- **Camera moves**: camera motion is optional; use only when the footage benefits; never add them as a quota",
+     mograph
+       ? `- **Hook**: one continuous shot for the first ${mograph.hookNoHardCutSeconds.toFixed(1)}s; zero hard cuts and no title card before the hook lands`
+       : `- **Hook**: ≥${contract.hookShots} shot(s) inside the first 2 seconds, before any title card`,
+@@ -405,8 +400,7 @@ export function formatDensityContract(contract: DirectorDensityContract): string
+           "- **Motion floor**: every other visual segment carries idle motion; the hold is the one deliberate still beat.",
+         ]
+       : []),
+-    "- **Evolution**: phase 3 (final third) must be visibly denser than phase 1 — more hits, shorter shots, stronger treatment.",
+-    "Meeting this floor is the minimum bar for submission, not the goal.",
++    "- **Evolution**: let the story decide whether the final third accelerates, holds or resolves; never make it busier by default.",
+   ];
+   return lines.join("\n");
+ }
+@@ -676,7 +670,7 @@ export function buildDirectorPrompt(
+   return [
+     DIRECTOR_SYSTEM_PROMPT,
+     "",
+-    "## Edit density contract (MANDATORY for this request)",
++    "## Edit density contract (measurement, not a quota)",
+     formatDensityContract(densityContract),
+     "",
+     "## Current Task",
+diff --git a/packages/agent/src/director/plan-edit-integrity.test.ts b/packages/agent/src/director/plan-edit-integrity.test.ts
+index 0f919c1..ea0c61d 100644
+--- a/packages/agent/src/director/plan-edit-integrity.test.ts
++++ b/packages/agent/src/director/plan-edit-integrity.test.ts
+@@ -8,6 +8,7 @@ import {
+ import type { EditingHost, TextOverlayOptions, OverlayRef } from "../host";
+ import { HeadlessHost } from "../headless-host";
+ import { executeTool } from "../executor";
++import { createTurnContext, type PlanEditArtifacts } from "../turn-context";
+ import { setPlanEditRankingEnabled } from "../registry";
+ import { MockLLMClient, type LLMClient, type LLMResponse, type LLMTurnInput } from "../llm";
+ import { getDirectorPlanState } from "./plan-state";
+@@ -256,9 +257,7 @@ describe("plan_edit integrity", () => {
+     const first = await executeTool("plan_edit", { prompt: "make a highlight" }, h.host);
+     expect(first.ok).toBe(true);
+     const edlAfterFirst = snapshotEdl(h.project);
+-    // plan + the bounded density revision (the fixture is thin; the scripted
+-    // revision returned no tool call, so the original plan is what committed).
+-    expect(h.llm.calls).toBe(2);
++    expect(h.llm.calls).toBe(1);
+ 
+     const second = await executeTool("plan_edit", { prompt: "make a highlight" }, h.host);
+     expect(second.ok).toBe(true);
+@@ -268,7 +267,7 @@ describe("plan_edit integrity", () => {
+     // Exact persisted EDL — byte-identical.
+     expect(snapshotEdl(h.project)).toBe(edlAfterFirst);
+     // No second planning call: the repeat was free.
+-    expect(h.llm.calls).toBe(2);
++    expect(h.llm.calls).toBe(1);
+   });
+ 
+   it("rejects a stale base revision and leaves the committed EDL untouched", async () => {
+@@ -439,7 +438,7 @@ describe("plan_edit integrity", () => {
+ 
+     expect(result.ok).toBe(true);
+     expect(timelineClips(h.project)).toHaveLength(2);
+-    expect(h.llm.calls).toBe(3); // plan + one repair + one density revision
++    expect(h.llm.calls).toBe(2); // plan + one repair
+     expect(getDirectorPlanState(h.project).revision).toBe(1);
+   });
+ 
+@@ -527,9 +526,8 @@ describe("plan_edit integrity", () => {
+     const clips = timelineClips(h.project);
+     expect(clips).toHaveLength(2);
+     expect(clips.map((clip) => clip.startTime)).toEqual([0, 4]);
+-    // No repair call — placement was deterministic. (A density revision may
+-    // still run because the fixture is thin; it is a different gate.)
+-    expect(h.llm.calls).toBeLessThanOrEqual(2);
++    // No repair or revision call — placement was deterministic.
++    expect(h.llm.calls).toBe(1);
+   });
+ 
+   it("shows the repair the relayed plan when stacking is not the only error", async () => {
+@@ -743,16 +741,52 @@ describe("plan_edit integrity", () => {
+     const result = await executeTool("plan_edit", { prompt: "long plan" }, h.host);
+ 
+     expect(result.ok).toBe(true);
+-    expect(h.llm.calls).toBe(3); // truncated plan + retry + one density revision
++    expect(h.llm.calls).toBe(2); // truncated plan + retry
+     expect(getDirectorPlanState(h.project).revision).toBe(1);
+   });
+ 
+-  it("revises a thin plan once, then commits the denser plan with camera moves on the clips", async () => {
++  it("corrects only the named style issue when a revision is requested", async () => {
++    const first = validPlan();
++    const revised = validPlan({ transitions: [] }); // hard cuts match the genre
++    const h = harness([planResponse(first), planResponse(revised)]);
++    const artifacts: PlanEditArtifacts[] = [];
++    const result = await executeTool(
++      "plan_edit",
++      { prompt: "make a sports highlight", genreId: "sports-highlight" },
++      h.host,
++      createTurnContext(false, (emitted) => { artifacts.push(emitted); }),
++    );
++
++    expect(result.ok).toBe(true);
++    expect(h.llm.calls).toBe(2); // plan + one style revision
++
++    const revisionSystem = h.llm.systems[1] ?? "";
++    expect(revisionSystem).toContain("Internal plan review");
++    expect(revisionSystem).toContain("cutStyle soft does not match hard");
++    expect(revisionSystem).not.toContain("Density score");
++
++    const revisionUser = h.llm.users[1] ?? "";
++    expect(revisionUser).toContain("fix only the issues named in the review");
++    expect(revisionUser).toContain("Do not add effects, text or camera moves to satisfy a quota");
++
++    // Only the named issue changed: the cut list, effects and text were left alone.
++    const data = result.data as {
++      editPlan: { segments: unknown[]; effects: unknown[]; textElements: unknown[]; transitions: unknown[] };
++    };
++    // Both plans go out-of-band, never back into the outer LLM context.
++    expect(artifacts).toHaveLength(1);
++    expect(artifacts[0]?.firstPassPlan?.transitions).toHaveLength(1);
++    expect(result.data).not.toHaveProperty("firstPassPlan");
++    expect(data.editPlan.segments).toHaveLength(2);
++    expect(data.editPlan.effects).toEqual([]);
++    expect(data.editPlan.textElements).toEqual([]);
++    expect(data.editPlan.transitions).toEqual([]);
++  });
++
++  it("commits camera moves as real clip keyframes without a density revision", async () => {
+     // A populated 8s short-form plan: shots inside the first 2s, camera motion
+-    // on every shot, varied effect hits, text choreography, SFX, and a denser
+-    // final third so the density review sees evolution rather than a loop.
+-    // Durations sum to exactly 8s — the length gate holds plans to the
+-    // contract target the prompt asks for (±10%).
++    // on every shot, varied effect hits, text choreography and SFX. Durations
++    // sum to exactly 8s — the length gate holds plans to the contract target.
+     const durations = [0.6, 0.6, 0.8, 1.6, 0.8, 1.8, 0.9, 0.9];
+     const moves = ["snap-zoom", "slow-push", "handheld", "drift-left", "whip-shake", "breathe", "punch-in", "sway"];
+     const effects = ["chromatic-aberration", "glow", "motion-blur", "grain"];
+@@ -810,22 +844,17 @@ describe("plan_edit integrity", () => {
+       metadata: { targetDuration: 8, targetPlatform: "tiktok", genre: "social-reel", pacing: "fast", rationale: "dense" },
+     });
+ 
+-    const h = harness([planResponse(validPlan()), planResponse(densePlan)]);
++    const h = harness([planResponse(densePlan)]);
+     const result = await executeTool("plan_edit", { prompt: "make a 8s tiktok edit" }, h.host);
+ 
+     expect(result.ok).toBe(true);
+-    expect(h.llm.calls).toBe(2); // thin plan + exactly one density revision
+-
+-    // The revision prompt is a concrete brief, not a vague "make it better".
+-    const revisionPrompt = h.llm.systems[1] ?? "";
+-    expect(revisionPrompt).toContain("Density score");
+-    expect(revisionPrompt).toContain("cameraMoves");
++    // No second call: density is reported, not a reason to revise.
++    expect(h.llm.calls).toBe(1);
+ 
+     const data = result.data as {
+-      density: { score: number; revisionApplied?: boolean; cameraMoveCount: number };
++      density: { score: number; cameraMoveCount: number };
+       editPlan: { segments: unknown[] };
+     };
+-    expect(data.density.revisionApplied).toBe(true);
+     expect(data.density.score).toBeGreaterThan(0.6);
+     expect(data.editPlan.segments).toHaveLength(8);
+ 
+diff --git a/packages/agent/src/director/plan-review.test.ts b/packages/agent/src/director/plan-review.test.ts
+index 4f33219..bb8ab39 100644
+--- a/packages/agent/src/director/plan-review.test.ts
++++ b/packages/agent/src/director/plan-review.test.ts
+@@ -74,14 +74,88 @@ describe("edit plan review", () => {
+     });
+ 
+     expect(review.score).toBe(1);
+-    // Style is a perfect match, but this fixture is two splices with one
+-    // effect — the density gate is what stops that shape from shipping.
++    // Two splices with one effect: density is reported but never forces a
++    // revision — a sparse edit that matches the style target can ship.
+     expect(review.density.score).toBeLessThan(0.6);
+-    expect(review.needsRevision).toBe(true);
+-    expect(review.revisionBrief).toContain("Density score");
++    expect(review.needsRevision).toBe(false);
++    expect(review.revisionBrief).not.toContain("Density score");
+     expect(review.revisionBrief).not.toContain("cameraMoves");
+   });
+ 
++  it("accepts a well-timed edit with zero effects", () => {
++    const clean: EditPlan = {
++      ...plan,
++      segments: plan.segments.map((segment) => ({ ...segment, effects: [] })),
++    };
++    const review = reviewEditPlan(clean, {
++      id: "clean",
++      name: "Clean",
++      description: "Nothing needs decorating",
++      rules: {
++        pacing: "fast",
++        transitionPreference: ["hardCut"],
++        effectPalette: [],
++        textStyle: "minimal",
++        cutStyle: "hard",
++        musicRole: "background",
++      },
++      cutsPerMinuteTarget: [24, 45],
++    });
++
++    expect(review.profile.effectPalette).toEqual([]);
++    expect(review.score).toBe(1);
++    expect(review.needsRevision).toBe(false);
++    expect(review.revisionBrief).not.toContain("Density");
++  });
++
++  it("requests a revision for bad style even when the timeline is crowded with effects", () => {
++    const busy: EditPlan = {
++      ...plan,
++      segments: plan.segments.map((segment) => ({
++        ...segment,
++        effects: ["glow", "vignette", "chromatic-aberration", "grain", "sharpen"],
++      })),
++    };
++    const review = reviewEditPlan(busy, {
++      id: "soft",
++      name: "Soft",
++      description: "Slow, soft edit",
++      rules: {
++        pacing: "slow",
++        transitionPreference: ["crossfade"],
++        effectPalette: ["vignette"],
++        textStyle: "minimal",
++        cutStyle: "soft",
++        musicRole: "background",
++      },
++      cutsPerMinuteTarget: [5, 10],
++    });
++
++    expect(review.profile.effectPalette.length).toBeGreaterThanOrEqual(3);
++    expect(review.score).toBeLessThan(0.6);
++    expect(review.needsRevision).toBe(true);
++    expect(review.deviations.join(" ")).toContain("cutStyle");
++    expect(review.revisionBrief).toContain("Style match");
++    expect(review.revisionBrief).not.toContain("Density score");
++  });
++
++  it("detects a requested cinematic grade the plan never applies", () => {
++    const request = "Give this a cinematic grade";
++
++    const graded = reviewEditPlan({
++      ...plan,
++      segments: plan.segments.map((segment) => ({ ...segment, effects: ["colorGrade"] })),
++    }, undefined, undefined, undefined, request);
++    expect(graded.deviations.join(" ")).not.toContain("grade");
++    expect(graded.needsRevision).toBe(false);
++
++    const ungraded = reviewEditPlan(plan, undefined, undefined, undefined, request);
++    expect(ungraded.deviations.join(" ")).toContain("grade");
++    expect(ungraded.score).toBeLessThanOrEqual(0.5);
++    expect(ungraded.needsRevision).toBe(true);
++    expect(ungraded.revisionBrief).toContain("grade");
++  });
++
+   it("accepts a populated plan whose density matches its pacing", () => {
+     const dense: EditPlan = {
+       ...plan,
+diff --git a/packages/agent/src/director/plan-review.ts b/packages/agent/src/director/plan-review.ts
+index da440b6..d5714d9 100644
+--- a/packages/agent/src/director/plan-review.ts
++++ b/packages/agent/src/director/plan-review.ts
+@@ -16,7 +16,7 @@ import {
+   canonicalizeTargetTransitions,
+   compareEditDensity,
+   compareStyleProfile,
+-  formatDensityBrief,
++  isColorGradeType,
+   measureEditDensity,
+   resolveDensityTarget,
+   reviewRenderedDraft,
+@@ -37,8 +37,8 @@ export interface EditPlanReview extends StyleProfileComparison {
+   readonly rendered?: RenderedDraftReview;
+   /**
+    * How populated the timeline is (shot rate, treatments per minute, camera
+-   * motion, text/SFX layering, escalation). Style says "right palette"; density
+-   * says "someone actually edited this". Both gate the revision pass.
++   * motion, text/SFX layering, escalation). Reported for diagnostics only —
++   * a sparse edit is not a defective one, so density never gates revision.
+    */
+   readonly density: EditDensityReview;
+   /**
+@@ -136,6 +136,7 @@ export function reviewEditPlan(
+   genre?: Genre,
+   referenceAnalysis?: unknown,
+   segmentMap?: SegmentMap,
++  userPrompt?: string,
+ ): EditPlanReview {
+   const profile = measureEditPlanStyle(plan);
+   const target = mergeStyleTargets(genreTarget(genre), referenceTarget(referenceAnalysis));
+@@ -152,9 +153,18 @@ export function reviewEditPlan(
+     densityTarget(genre, plan.metadata.pacing),
+   );
+ 
+-  // Density is a gate, not a suggestion: a plan can match the genre palette and
+-  // still be eight splices. Both scores must clear their bar before execution.
+-  const needsRevision = comparison.score < 0.6 || density.score < 0.6;
++  // An explicitly requested treatment is an expectation, not a quota: missing
++  // it is a real style defect even when every other dimension scores perfectly.
++  const gradeGap = userPrompt && gradeRequested(userPrompt) && !planHasGrade(plan)
++    ? "an explicit color grade was requested but the plan carries no grade effect"
++    : undefined;
++  const style = gradeGap
++    ? { score: Math.min(comparison.score, 0.5), deviations: [...comparison.deviations, gradeGap] }
++    : comparison;
++
++  // Only style (and, downstream, technical validity) can force a revision.
++  // Density is measured and reported, but a clean, sparse cut is a valid edit.
++  const needsRevision = style.score < 0.6;
+ 
+   const effectCost = reviewEffectCost(
+     estimateEffectCost(collectPlanEffectEntries(plan), PLAN_REVIEW_FPS),
+@@ -162,14 +172,14 @@ export function reviewEditPlan(
+     { fps: PLAN_REVIEW_FPS },
+   );
+ 
+-  const baseBrief = buildRevisionBrief(comparison.score, comparison.deviations, density);
++  const baseBrief = buildRevisionBrief(style.score, style.deviations);
+   const revisionBrief =
+     effectCost.warnings.length > 0
+       ? `${baseBrief}\n\nEffect-cost review (upper-bound sandbox estimates): ${effectCost.warnings.join(" ")}`
+       : baseBrief;
+ 
+   return {
+-    ...comparison,
++    ...style,
+     profile,
+     rhythmScore,
+     target,
+@@ -180,6 +190,19 @@ export function reviewEditPlan(
+   };
+ }
+ 
++const GRADE_REQUEST = /\b(?:color[- ]?grad(?:e|ing)|cinematic (?:color|grade)|grade (?:this|it|the footage)|black and white|monochrome)\b/i;
++
++function gradeRequested(prompt: string): boolean {
++  return GRADE_REQUEST.test(prompt);
++}
++
++function planHasGrade(plan: EditPlan): boolean {
++  return plan.effects.some((effect) => isColorGradeType(effect.type))
++    || plan.segments.some((segment) =>
++      segment.effects.some((type) => isColorGradeType(type))
++      || (segment.effectSpecs ?? []).some((spec) => isColorGradeType(spec.type)));
++}
++
+ /**
+  * fps used to turn effect durations into frame counts for the cost budget.
+  * Plans don't carry fps; 30 is the long-form default the export path uses.
+@@ -263,25 +286,16 @@ export function densityTarget(
+ }
+ 
+ /**
+- * One brief for one bounded revision attempt. The style deviations are
+- * phrased as measurable gaps; the density section lists concrete additions.
+- * Keeping both in a single message is what makes the second plan a real edit
+- * instead of a differently-broken first draft.
++ * One brief for one bounded revision attempt. Only style gaps are actionable:
++ * density directives ("add more effects/text") would reward a busier edit
++ * rather than a better one.
+  */
+ export function buildRevisionBrief(
+   styleScore: number,
+   deviations: readonly string[],
+-  density: EditDensityReview,
+ ): string {
+-  const lines: string[] = [];
+-  if (styleScore < 0.6) {
+-    lines.push(
+-      `Style match is ${styleScore.toFixed(2)} against the genre target. Deviations: ` +
+-      `${deviations.join("; ") || "bring the measurable style profile closer to target"}.`,
+-    );
+-  }
+-  lines.push(formatDensityBrief(density));
+-  return lines.join("\n\n");
++  return `Style match is ${styleScore.toFixed(2)} against the genre target. Deviations: ` +
++    `${deviations.join("; ") || "bring the measurable style profile closer to target"}.`;
+ }
+ 
+ export function measureEditPlanStyle(plan: EditPlan): StyleProfile {
+diff --git a/packages/agent/src/executor.test.ts b/packages/agent/src/executor.test.ts
+index 33dc996..97cb491 100644
+--- a/packages/agent/src/executor.test.ts
++++ b/packages/agent/src/executor.test.ts
+@@ -9586,8 +9586,8 @@ describe("executeTool", () => {
+       segments: [{ ...planA.segments[0], sourceEndTime: 6, rationale: "longer clip" }],
+     };
+ 
+-    // Thin fixtures ⇒ one bounded density revision per turn; echo the turn's
+-    // plan when the revision call arrives (see the text-teardown test above).
++    // Echo the turn's plan for every director call (see the text-teardown
++    // test above). Density no longer triggers a second planning call.
+     const planByPrompt: Array<[string, unknown]> = [
+       ["make a highlight", planA],
+       ["make it longer", planB],
+diff --git a/packages/agent/src/registry.rendered-repair.test.ts b/packages/agent/src/registry.rendered-repair.test.ts
+index 34149e9..5a3ea21 100644
+--- a/packages/agent/src/registry.rendered-repair.test.ts
++++ b/packages/agent/src/registry.rendered-repair.test.ts
+@@ -215,13 +215,10 @@ describe("plan_edit rendered-review repair cleanup", () => {
+       projectId: "repair-cleanup-regression",
+       // Scripted director sub-calls, in order:
+       // 1: initial plan (1 segment → black rendered frames → repair gate).
+-      // 2: the pre-commit style/density review pass (one bounded revision);
+-      //    it returns the identical plan, which passes validation unchanged.
+-      // 3: the rendered-repair plan (2 segments) whose SECOND clip/add fails —
++      // 2: the rendered-repair plan (2 segments) whose SECOND clip/add fails —
+       //    the first repair artifact is already on the timeline by then.
+       llmScript: [
+         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
+-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
+         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-repair", twoSegmentPlan())] },
+       ],
+       failClipAddAt: 3,
+@@ -241,9 +238,8 @@ describe("plan_edit rendered-review repair cleanup", () => {
+     expect((data.renderedRepairNote as string) ?? "").toContain("injected repair failure");
+     expect(data.quality && (data.quality as { repairApplied?: boolean }).repairApplied).toBe(false);
+ 
+-    // Exactly three LLM calls: plan + bounded density revision + ONE rendered
+-    // repair — never a second repair loop.
+-    expect(harness.llmCalls).toHaveLength(3);
++    // Exactly two LLM calls: plan + ONE rendered repair — never a second loop.
++    expect(harness.llmCalls).toHaveLength(2);
+ 
+     // Timeline: the FIRST plan's only clip, untouched. The repair's
+     // successfully-materialized artifact must have been compensated away
+@@ -273,7 +269,6 @@ describe("plan_edit rendered-review repair cleanup", () => {
+       projectId: "repair-cleanup-empty",
+       llmScript: [
+         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
+-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
+         // The rendered-repair call returns no EditPlan at all.
+         { text: "no plan this time", stopReason: "end_turn", toolUses: [] },
+       ],
+@@ -291,7 +286,7 @@ describe("plan_edit rendered-review repair cleanup", () => {
+       "director returned no EditPlan for the rendered repair",
+     );
+     expect(videoTrackClips(harness)).toHaveLength(1);
+-    expect(harness.llmCalls).toHaveLength(3);
++    expect(harness.llmCalls).toHaveLength(2);
+   });
+ });
+ 
+@@ -300,12 +295,11 @@ describe("plan_edit one-repair limit", () => {
+     installPixelShim();
+     const harness = makeHost({
+       projectId: "repair-once-success",
+-      // The rendered repair (call 3) succeeds and replaces the first plan. The
+-      // re-render still comes back all-black (score 0.35 < 0.6) but NO fourth
++      // The rendered repair (call 2) succeeds and replaces the first plan. The
++      // re-render still comes back all-black (score 0.35 < 0.6) but NO third
+       // LLM call / repair loop is allowed.
+       llmScript: [
+         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
+-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
+         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-repair", twoSegmentPlan())] },
+       ],
+     });
+@@ -318,13 +312,16 @@ describe("plan_edit one-repair limit", () => {
+ 
+     expect(result.ok, result.error?.message ?? result.summary).toBe(true);
+     const data = directorData(result);
+-    expect(harness.llmCalls).toHaveLength(3);
++    expect(harness.llmCalls).toHaveLength(2);
+     expect(data.quality && (data.quality as { repairApplied?: boolean }).repairApplied).toBe(true);
+     expect(result.summary as string).toContain("automated rendered repair applied");
+ 
+     // The repaired plan is what committed; its artifacts replaced the first.
++    // It fixes the rendered defect without adding creative treatments.
+     const editPlan = data.editPlan as EditPlan;
+     expect(editPlan.segments).toHaveLength(2);
++    expect(editPlan.effects).toEqual([]);
++    expect(editPlan.textElements).toEqual([]);
+     expect(videoTrackClips(harness)).toHaveLength(2);
+ 
+     // Review data carries the honesty labels and the measured score.
+@@ -342,7 +339,6 @@ describe("plan_edit one-repair limit", () => {
+       projectId: "repair-once-failure",
+       llmScript: [
+         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
+-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
+         { text: "nothing to say", stopReason: "end_turn", toolUses: [] },
+       ],
+     });
+@@ -360,6 +356,6 @@ describe("plan_edit one-repair limit", () => {
+     expect(quality.score).toBeCloseTo(0.35, 2);
+     expect(quality.sampleCap).toBe(8);
+     expect(quality.sampleTimes).toHaveLength(2);
+-    expect(harness.llmCalls).toHaveLength(3);
++    expect(harness.llmCalls).toHaveLength(2);
+   });
+ });
+diff --git a/packages/agent/src/registry.ts b/packages/agent/src/registry.ts
+index 92820fe..74c81da 100644
+--- a/packages/agent/src/registry.ts
++++ b/packages/agent/src/registry.ts
+@@ -35254,14 +35254,12 @@ The planning message also carries moment-zoom frames beneath the regular preview
+         }
+       }
+ 
+-      // ---- Style + density review (bounded to one revision attempt) ----
+-      // The brief combines both gates: a plan can match the genre palette and
+-      // still be eight splices, and the revision pass is the one chance to fix
+-      // that before it reaches the timeline.
++      // ---- Style review (bounded to one revision attempt) ----
++      // Density is reported but never gates: a clean, sparse cut is a valid edit.
+       // Snapshot for A/B evaluation: the plan the director produced before any
+       // internal revision, so first-pass quality can be measured separately.
+       const firstPassPlan = finalPlan;
+-      let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
++      let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
+       let revisionApplied = false;
+       if (planReview.needsRevision) {
+         try {
+@@ -35272,7 +35270,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
+                 role: "user",
+                 content:
+                   `Revise this EditPlan to address the internal review, then call submit_edit_plan with the complete corrected plan. ` +
+-                  `Keep every choice that already works; add the missing density rather than replacing the edit. Do not explain the revision.\n\n` +
++                  `Keep every choice that already works; fix only the issues named in the review rather than replacing the edit. Do not add effects, text or camera moves to satisfy a quota. Do not explain the revision.\n\n` +
+                   JSON.stringify(finalPlan),
+               },
+             ],
+@@ -35284,7 +35282,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
+             if (revisedBlocking.length === 0) {
+               finalPlan = revised.plan;
+               finalPlanIssues = revised.issues;
+-              planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
++              planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
+               revisionApplied = true;
+             }
+           }
+@@ -35523,7 +35521,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
+           materializedSummary.audioCount = repairedMaterialized.audioCount;
+           finalPlan = preparedRepaired.plan;
+           finalPlanIssues = preparedRepaired.issues;
+-          planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
++          planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
+           renderedRepairApplied = true;
+           renderedRepairNote = `automated rendered repair applied (replaced ${swap.removed} first-pass artifact(s))`;
+           // One final look for the report (bounded: no further repair loop).

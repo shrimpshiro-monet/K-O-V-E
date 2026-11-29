@@ -1,0 +1,47 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "tonal",
+          "params": {
+            "shadows": -0.35,
+            "midtones": 0.05,
+            "highlights": 0.3
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 72.8,
+          "easing": "linear",
+          "rationale": "Cinematic color grade: cool shadows (blue-teal lift) and warm highlights (orange-gold lift) for a modern film look across the full Steph Curry montage."
+        }
+      ],
+      "rationale": "Full source clip receives a unified cinematic grade — cool shadows for depth, warm highlights for skin-tone warmth and golden-hour feel.",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "silence",
+      "rationale": "No audio bed requested; color grade is visual-only."
+    }
+  ],
+  "captionTemplate": {},
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 72.8,
+    "targetPlatform": "general",
+    "genre": "sports-highlight",
+    "pacing": "medium",
+    "rationale": "Single-segment plan applying a cinematic tonal grade (cool shadows, warm highlights) to the full 72.8s Steph Curry footage. No cuts, transitions, or text — pure color treatment."
+  }
+}

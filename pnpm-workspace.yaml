@@ -7,6 +7,10 @@ patchedDependencies:
 onlyBuiltDependencies:
   - electron
 ignoredBuiltDependencies:
+  - "@ffprobe-installer/darwin-arm64"
+  - "@ffprobe-installer/darwin-x64"
+  - "@ffprobe-installer/linux-arm64"
+  - "@ffprobe-installer/linux-x64"
   - core-js
   - esbuild
   - onnxruntime-node
@@ -15,6 +19,10 @@ ignoredBuiltDependencies:
   - tesseract.js
   - workerd
 allowBuilds:
+  "@ffprobe-installer/darwin-arm64": false
+  "@ffprobe-installer/darwin-x64": false
+  "@ffprobe-installer/linux-arm64": false
+  "@ffprobe-installer/linux-x64": false
   core-js: false
   electron: true
   esbuild: false

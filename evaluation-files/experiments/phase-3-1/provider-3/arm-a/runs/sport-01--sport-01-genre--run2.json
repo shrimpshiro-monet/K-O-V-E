@@ -1,0 +1,802 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 2,
+  "case_id": "sport-01",
+  "prompt_id": "sport-01-genre",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Steph Curry shot, hook, motionPeak.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "sourceVideoId": "video-1",
+        "targetPosition": 0,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Celebration, hook, motionPeak.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 1.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 1.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Wide court shot, setup, context.",
+        "sourceEndTime": 7,
+        "sourceStartTime": 3,
+        "sourceVideoId": "video-1",
+        "targetPosition": 3,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Dribbling sequence, development, rhythm.",
+        "sourceEndTime": 11,
+        "sourceStartTime": 7,
+        "sourceVideoId": "video-1",
+        "targetPosition": 7,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Mid-range shot, development, rhythm.",
+        "sourceEndTime": 15,
+        "sourceStartTime": 11,
+        "sourceVideoId": "video-1",
+        "targetPosition": 11,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Movement/transition, development, rhythm.",
+        "sourceEndTime": 19,
+        "sourceStartTime": 15,
+        "sourceVideoId": "video-1",
+        "targetPosition": 15,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Close up, development, rhythm.",
+        "sourceEndTime": 23,
+        "sourceStartTime": 19,
+        "sourceVideoId": "video-1",
+        "targetPosition": 19,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Action shot, development, rhythm.",
+        "sourceEndTime": 27,
+        "sourceStartTime": 23,
+        "sourceVideoId": "video-1",
+        "targetPosition": 23,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Build-up shot, development, rhythm.",
+        "sourceEndTime": 31,
+        "sourceStartTime": 27,
+        "sourceVideoId": "video-1",
+        "targetPosition": 27,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Deep three, climax, motionPeak, speed ramp.",
+        "sourceEndTime": 35,
+        "sourceStartTime": 31,
+        "sourceVideoId": "video-1",
+        "speed": 1,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 0.8
+            },
+            {
+              "speed": 0.5,
+              "time": 1.1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 31,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Reaction, climax, motionPeak, chromatic aberration hit.",
+        "sourceEndTime": 36.5,
+        "sourceStartTime": 35,
+        "sourceVideoId": "video-1",
+        "targetPosition": 35,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Intense action, climax, motionPeak, glitch hit.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 36.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 36.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Fast movement, climax, motionPeak, vignette.",
+        "sourceEndTime": 39.5,
+        "sourceStartTime": 38,
+        "sourceVideoId": "video-1",
+        "targetPosition": 38,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Final highlight, climax, motionPeak.",
+        "sourceEndTime": 42,
+        "sourceStartTime": 39.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 39.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Final walk-off, landing, resolve.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 42,
+        "sourceVideoId": "video-1",
+        "targetPosition": 42,
+        "trackIndex": 0,
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "scale",
+        "animationInSec": 0.2,
+        "animationOutSec": 0.5,
+        "color": "#FFFFFF",
+        "content": "STEPH CURRY",
+        "duration": 2,
+        "fontSize": 72,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Hook title.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "color": "#FFFFFF",
+        "content": "THE CHEF",
+        "duration": 3,
+        "fontSize": 48,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Contextual nickname.",
+        "startTime": 5,
+        "style": "subtitle"
+      },
+      {
+        "animation": "pop",
+        "animationInSec": 0.3,
+        "animationOutSec": 0.3,
+        "color": "#FFD700",
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "fontSize": 64,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Climax emphasis.",
+        "startTime": 31,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "duration": 0.5,
+        "params": {
+          "amount": 15
+        },
+        "rationale": "Impact hit on reaction.",
+        "startOffset": 0,
+        "targetSegmentIndex": 10,
+        "type": "chromatic-aberration"
+      },
+      {
+        "duration": 0.4,
+        "params": {
+          "amount": 20,
+          "blockSize": 10,
+          "rgbSplit": 0.5,
+          "speed": 1
+        },
+        "rationale": "Glitch hit on intense action.",
+        "startOffset": 0,
+        "targetSegmentIndex": 11,
+        "type": "glitch-blocks"
+      },
+      {
+        "duration": 1.5,
+        "params": {
+          "amount": 30,
+          "feather": 0.3,
+          "midpoint": 0.5
+        },
+        "rationale": "Subtle vignette for focus.",
+        "startOffset": 0,
+        "targetSegmentIndex": 12,
+        "type": "vignette"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 1,
+        "duration": 0.5,
+        "rationale": "Smooth transition from hook to setup.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "duration": 0.3,
+        "rationale": "High energy transition into the climax.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 13,
+        "duration": 0.5,
+        "rationale": "Clean exit into the landing.",
+        "type": "dipToBlack"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source video's audio as the primary music bed for the montage.",
+        "sourceVideoId": "video-1",
+        "startTime": 0,
+        "type": "music",
+        "volume": 0.7
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot/climax.",
+        "sourceEndTime": 31.5,
+        "sourceStartTime": 31,
+        "sourceVideoId": "video-1",
+        "startTime": 31,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "sports-montage",
+      "pacing": "medium",
+      "rationale": "A high-energy sports montage of Steph Curry, building from an immediate hook through a rhythmic development into a high-intensity climax and a clean landing.",
+      "targetDuration": 45,
+      "targetPlatform": "social-media"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Steph Curry shot, hook, motionPeak.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "sourceVideoId": "video-1",
+        "targetPosition": 0,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Celebration, hook, motionPeak.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 1.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 1.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Wide court shot, setup, context.",
+        "sourceEndTime": 7,
+        "sourceStartTime": 3,
+        "sourceVideoId": "video-1",
+        "targetPosition": 3,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Dribbling sequence, development, rhythm.",
+        "sourceEndTime": 11,
+        "sourceStartTime": 7,
+        "sourceVideoId": "video-1",
+        "targetPosition": 7,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Mid-range shot, development, rhythm.",
+        "sourceEndTime": 15,
+        "sourceStartTime": 11,
+        "sourceVideoId": "video-1",
+        "targetPosition": 11,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Movement/transition, development, rhythm.",
+        "sourceEndTime": 19,
+        "sourceStartTime": 15,
+        "sourceVideoId": "video-1",
+        "targetPosition": 15,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Close up, development, rhythm.",
+        "sourceEndTime": 23,
+        "sourceStartTime": 19,
+        "sourceVideoId": "video-1",
+        "targetPosition": 19,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Action shot, development, rhythm.",
+        "sourceEndTime": 27,
+        "sourceStartTime": 23,
+        "sourceVideoId": "video-1",
+        "targetPosition": 23,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Build-up shot, development, rhythm.",
+        "sourceEndTime": 31,
+        "sourceStartTime": 27,
+        "sourceVideoId": "video-1",
+        "targetPosition": 27,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Deep three, climax, motionPeak, speed ramp.",
+        "sourceEndTime": 35,
+        "sourceStartTime": 31,
+        "sourceVideoId": "video-1",
+        "speed": 1,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 0.8
+            },
+            {
+              "speed": 0.5,
+              "time": 1.1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "targetPosition": 31,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Reaction, climax, motionPeak, chromatic aberration hit.",
+        "sourceEndTime": 36.5,
+        "sourceStartTime": 35,
+        "sourceVideoId": "video-1",
+        "targetPosition": 35,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Intense action, climax, motionPeak, glitch hit.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 36.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 36.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Fast movement, climax, motionPeak, vignette.",
+        "sourceEndTime": 39.5,
+        "sourceStartTime": 38,
+        "sourceVideoId": "video-1",
+        "targetPosition": 38,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [],
+        "rationale": "Final highlight, climax, motionPeak.",
+        "sourceEndTime": 42,
+        "sourceStartTime": 39.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 39.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Final walk-off, landing, resolve.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 42,
+        "sourceVideoId": "video-1",
+        "targetPosition": 42,
+        "trackIndex": 0,
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "scale",
+        "animationInSec": 0.2,
+        "animationOutSec": 0.5,
+        "color": "#FFFFFF",
+        "content": "STEPH CURRY",
+        "duration": 2,
+        "fontSize": 72,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Hook title.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "color": "#FFFFFF",
+        "content": "THE CHEF",
+        "duration": 3,
+        "fontSize": 48,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Contextual nickname.",
+        "startTime": 5,
+        "style": "subtitle"
+      },
+      {
+        "animation": "pop",
+        "animationInSec": 0.3,
+        "animationOutSec": 0.3,
+        "color": "#FFD700",
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "fontSize": 64,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Climax emphasis.",
+        "startTime": 31,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "duration": 0.5,
+        "params": {
+          "amount": 15
+        },
+        "rationale": "Impact hit on reaction.",
+        "startOffset": 0,
+        "targetSegmentIndex": 10,
+        "type": "chromatic-aberration"
+      },
+      {
+        "duration": 0.4,
+        "params": {
+          "amount": 20,
+          "blockSize": 10,
+          "rgbSplit": 0.5,
+          "speed": 1
+        },
+        "rationale": "Glitch hit on intense action.",
+        "startOffset": 0,
+        "targetSegmentIndex": 11,
+        "type": "glitch-blocks"
+      },
+      {
+        "duration": 1.5,
+        "params": {
+          "amount": 30,
+          "feather": 0.3,
+          "midpoint": 0.5
+        },
+        "rationale": "Subtle vignette for focus.",
+        "startOffset": 0,
+        "targetSegmentIndex": 12,
+        "type": "vignette"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 1,
+        "duration": 0.5,
+        "rationale": "Smooth transition from hook to setup.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "duration": 0.3,
+        "rationale": "High energy transition into the climax.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 13,
+        "duration": 0.5,
+        "rationale": "Clean exit into the landing.",
+        "type": "dipToBlack"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source video's audio as the primary music bed for the montage.",
+        "sourceVideoId": "video-1",
+        "startTime": 0,
+        "type": "music",
+        "volume": 0.7
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot/climax.",
+        "sourceEndTime": 31.5,
+        "sourceStartTime": 31,
+        "sourceVideoId": "video-1",
+        "startTime": 31,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "sports-montage",
+      "pacing": "medium",
+      "rationale": "A high-energy sports montage of Steph Curry, building from an immediate hook through a rhythmic development into a high-intensity climax and a clean landing.",
+      "targetDuration": 45,
+      "targetPlatform": "social-media"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 15,
+    "shotsPerMinute": 20,
+    "medianShotDuration": 4,
+    "shortestShotDuration": 1.5,
+    "longestShotDuration": 4,
+    "shotLengthContrast": 2.6666666666666665,
+    "treatedShotRatio": 0.26666666666666666,
+    "effectHits": 3,
+    "effectHitsPerMinute": 4,
+    "distinctEffectTypes": 3,
+    "transitionCount": 3,
+    "distinctTransitionTypes": 3,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 3,
+    "cameraMoveRatio": 0.2,
+    "distinctCameraMoves": 3,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      2.6666666666666665,
+      0,
+      2.6666666666666665
+    ],
+    "escalation": "flat"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 3,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0.2,
+  "text_count": 3,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 71687,
+    "framesRendered": 1350,
+    "fileSize": 87133811,
+    "sha256": "bc7d84ee8472eb20fdf8824c36ad74b8040d95daa56abbd8f4fab32447df050b",
+    "probe": {
+      "durationSec": 45.077333,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T12:46:23.000000Z",
+        "title": "sport-01",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T12:46:23.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T12:46:23.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-genre--run2.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-genre--run2.review.mp4",
+  "review_sha256": "1bbd16bbb19921e54bd91a7d3efb027d10571405d8ec6f393b4ad0bff0e063b7",
+  "review_probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

@@ -1,0 +1,336 @@
+{
+  "segments": [
+    {
+      "rationale": "Quick shot release, hook, medium motion.",
+      "sourceEndTime": 6,
+      "sourceStartTime": 5,
+      "targetPosition": 0,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Celebration reaction, hook, medium motion.",
+      "sourceEndTime": 14,
+      "sourceStartTime": 12,
+      "targetPosition": 1,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Dribbling setup, establishment, medium motion.",
+      "sourceEndTime": 23,
+      "sourceStartTime": 20,
+      "targetPosition": 3,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Shot attempt, development, medium motion.",
+      "sourceEndTime": 28,
+      "sourceStartTime": 25,
+      "targetPosition": 6,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Ball going in, development, medium motion.",
+      "sourceEndTime": 36,
+      "sourceStartTime": 30,
+      "targetPosition": 9,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick move, development, medium motion.",
+      "sourceEndTime": 41.5,
+      "sourceStartTime": 40,
+      "targetPosition": 15,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick shot, development, medium motion.",
+      "sourceEndTime": 43.5,
+      "sourceStartTime": 42,
+      "targetPosition": 16.5,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick reaction, development, medium motion.",
+      "sourceEndTime": 45.5,
+      "sourceStartTime": 44,
+      "targetPosition": 18,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick dribble, development, medium motion.",
+      "sourceEndTime": 47.5,
+      "sourceStartTime": 46,
+      "targetPosition": 19.5,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick shot, development, medium motion.",
+      "sourceEndTime": 49.5,
+      "sourceStartTime": 48,
+      "targetPosition": 21,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick celebration, development, medium motion.",
+      "sourceEndTime": 51.5,
+      "sourceStartTime": 50,
+      "targetPosition": 22.5,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Build-up shot with speed ramp, development, medium motion.",
+      "sourceEndTime": 55,
+      "sourceStartTime": 52,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 1
+          },
+          {
+            "speed": 0.4,
+            "time": 2
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 3
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 24,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Transition shot, development, medium motion.",
+      "sourceEndTime": 58,
+      "sourceStartTime": 55,
+      "targetPosition": 27,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "effectSpecs": [
+        {
+          "duration": 0.5,
+          "intensity": 1,
+          "params": {
+            "amount": 15
+          },
+          "rationale": "Impact accent, payoff, medium motion.",
+          "startOffset": 0,
+          "type": "chromatic-aberration"
+        }
+      ],
+      "rationale": "Impact shot, payoff, medium motion.",
+      "sourceEndTime": 59.5,
+      "sourceStartTime": 58,
+      "targetPosition": 30,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick cut, payoff, medium motion.",
+      "sourceEndTime": 61.5,
+      "sourceStartTime": 60,
+      "targetPosition": 31.5,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick cut, payoff, medium motion.",
+      "sourceEndTime": 63.5,
+      "sourceStartTime": 62,
+      "targetPosition": 33,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick cut, payoff, medium motion.",
+      "sourceEndTime": 65.5,
+      "sourceStartTime": 64,
+      "targetPosition": 34.5,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick cut, payoff, medium motion.",
+      "sourceEndTime": 67.5,
+      "sourceStartTime": 66,
+      "targetPosition": 36,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick cut, payoff, medium motion.",
+      "sourceEndTime": 69.5,
+      "sourceStartTime": 68,
+      "targetPosition": 37.5,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Quick cut, payoff, medium motion.",
+      "sourceEndTime": 71.5,
+      "sourceStartTime": 70,
+      "targetPosition": 39,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "rationale": "Celebration, landing, medium motion.",
+      "sourceEndTime": 72.8,
+      "sourceStartTime": 71.5,
+      "targetPosition": 41,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Final celebration, landing, medium motion.",
+      "sourceEndTime": 72.8,
+      "sourceStartTime": 70.8,
+      "targetPosition": 43,
+      "sourceVideoId": "video-1",
+      "speed": 1,
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "content": "CURRY",
+      "duration": 1,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Hook text.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "slide-up",
+      "animationInSec": 0.5,
+      "content": "THE CHEF",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "rationale": "Mid-montage text.",
+      "startTime": 15,
+      "style": "subtitle"
+    },
+    {
+      "animation": "scale",
+      "animationInSec": 0.5,
+      "content": "LEGEND",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Final landing text.",
+      "startTime": 40,
+      "style": "title"
+    }
+  ],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 4,
+      "duration": 0.4,
+      "rationale": "Transition between setup and development.",
+      "type": "whipPan"
+    },
+    {
+      "afterSegmentIndex": 12,
+      "duration": 0.4,
+      "rationale": "Transition into the high-density climax.",
+      "type": "glitch"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Driving rhythmic bed for the montage.",
+      "sourceVideoId": "video-1",
+      "startTime": 0,
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact accent on the transition to the climax.",
+      "sourceVideoId": "video-1",
+      "startTime": 30,
+      "type": "sfx"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "sports-montage",
+    "pacing": "medium",
+    "rationale": "A high-energy montage of Steph Curry highlights, building from clean shots to a dense, rhythmic climax.",
+    "targetDuration": 45,
+    "targetPlatform": "social-media"
+  }
+}

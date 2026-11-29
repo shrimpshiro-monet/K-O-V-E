@@ -1,0 +1,46 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "effects": [
+        "colorGrade"
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.1,
+            "saturation": 1,
+            "brightness": 1
+          },
+          "rationale": "Cinematic color grade with cool shadows and warm highlights applied globally to the full footage"
+        }
+      ],
+      "rationale": "Full footage with cinematic color grade treatment"
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "silence",
+      "startTime": 0,
+      "duration": 45,
+      "rationale": "No audio bed provided, using silence for 45s target duration"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "social",
+    "genre": "cinematic",
+    "pacing": "medium",
+    "rationale": "45-second cinematic edit with cool shadows and warm highlights color grade applied to full footage"
+  }
+}

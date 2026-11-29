@@ -1,0 +1,195 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 0,
+      "sourceEndTime": 1.5,
+      "targetPosition": 0,
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "Curry dribbling, high energy opening, medium motion",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 2,
+      "sourceEndTime": 5,
+      "targetPosition": 1.5,
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "wide court view, context, medium motion",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 5,
+      "sourceEndTime": 12,
+      "targetPosition": 4.5,
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Curry moving across court, building tension, medium motion",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 12,
+      "sourceEndTime": 19,
+      "targetPosition": 11.5,
+      "cameraMoves": [
+        {
+          "move": "drift-left",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Curry approaching basket, focus shift, medium motion",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 19,
+      "sourceEndTime": 26,
+      "targetPosition": 18.5,
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "Curry releases shot, climax, medium motion",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 26,
+      "sourceEndTime": 33,
+      "targetPosition": 25.5,
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Reaction, crowd, resolution, medium motion",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 33,
+      "sourceEndTime": 40,
+      "targetPosition": 32.5,
+      "cameraMoves": [
+        {
+          "move": "breathe",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "final pose, lingering, medium motion",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 40,
+      "sourceEndTime": 45.5,
+      "targetPosition": 39.5,
+      "cameraMoves": [],
+      "rationale": "fade out, end of edit, medium motion",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "content": "Curry Clutch",
+      "style": "title",
+      "startTime": 0.2,
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "fontFamily": "Arial",
+      "fontSize": 48,
+      "color": "white",
+      "animation": "fade",
+      "animationInSec": 0.5,
+      "animationOutSec": 0.5,
+      "rationale": "hook text to brand the highlight"
+    }
+  ],
+  "effects": [
+    {
+      "targetSegmentIndex": 0,
+      "type": "colorGrade",
+      "params": {
+        "contrast": 1.2,
+        "saturation": 1.1,
+        "brightness": 1
+      },
+      "intensity": 0.8,
+      "startOffset": 0,
+      "duration": 1.5,
+      "easing": "linear",
+      "rationale": "enhance visual impact for opening"
+    },
+    {
+      "targetSegmentIndex": 5,
+      "type": "vignette",
+      "params": {
+        "amount": 30,
+        "midpoint": 0.5,
+        "feather": 0.3
+      },
+      "intensity": 0.6,
+      "startOffset": 0,
+      "duration": 7,
+      "easing": "ease-in-out",
+      "rationale": "draw eye to climax"
+    },
+    {
+      "targetSegmentIndex": 7,
+      "type": "glow",
+      "params": {
+        "radius": 15,
+        "intensity": 1
+      },
+      "intensity": 0.5,
+      "startOffset": 0,
+      "duration": 5.5,
+      "easing": "ease-in-out",
+      "rationale": "highlight final pose"
+    }
+  ],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0.7,
+      "rationale": "background music to drive pacing"
+    }
+  ],
+  "captionTemplate": {},
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "social",
+    "genre": "highlight",
+    "pacing": "medium",
+    "rationale": "energetic Curry highlight reel with medium pacing"
+  }
+}

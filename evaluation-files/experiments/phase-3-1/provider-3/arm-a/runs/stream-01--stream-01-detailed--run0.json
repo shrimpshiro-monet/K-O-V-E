@@ -1,0 +1,220 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 0,
+  "case_id": "stream-01",
+  "prompt_id": "stream-01-detailed",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 15,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "Hook: 2s before the dry line lands cold, establishing the setup for the anti-climax",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "silence",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 15,
+        "startTime": 0,
+        "duration": 15,
+        "volume": 1,
+        "rationale": "Use original mic and room audio exactly as recorded, no music bed"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 15,
+      "targetPlatform": "twitch",
+      "genre": "clip",
+      "pacing": "medium",
+      "rationale": "15-second Twitch clip capturing the driest, most deadpan moment with hard cuts only, no captions, no music, no zoom, no effects, original audio preserved"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 15,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "Hook: 2s before the dry line lands cold, establishing the setup for the anti-climax",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "silence",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 15,
+        "startTime": 0,
+        "duration": 15,
+        "volume": 1,
+        "rationale": "Use original mic and room audio exactly as recorded, no music bed"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 15,
+      "targetPlatform": "twitch",
+      "genre": "clip",
+      "pacing": "medium",
+      "rationale": "15-second Twitch clip capturing the driest, most deadpan moment with hard cuts only, no captions, no music, no zoom, no effects, original audio preserved"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 15,
+    "shotCount": 1,
+    "shotsPerMinute": 4,
+    "medianShotDuration": 15,
+    "shortestShotDuration": 15,
+    "longestShotDuration": 15,
+    "shotLengthContrast": 1,
+    "treatedShotRatio": 0,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 0,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      0,
+      0,
+      0
+    ],
+    "escalation": "flat"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 10305,
+    "framesRendered": 450,
+    "fileSize": 23407330,
+    "sha256": "ae7bfe5e747b7472cd558d991ac477df7ea04653525f4cb5f7b5ec576f7a2980",
+    "probe": {
+      "durationSec": 15.082667,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T12:51:31.000000Z",
+        "title": "stream-01",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T12:51:31.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T12:51:31.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/stream-01--stream-01-detailed--run0.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/stream-01--stream-01-detailed--run0.review.mp4",
+  "review_sha256": "4e996304cf6e9626c7841b112c90320aea206b91f10a9010c1d7022cb16fe62f",
+  "review_probe": {
+    "durationSec": 15.082667,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

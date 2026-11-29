@@ -1,0 +1,1872 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 1,
+  "case_id": "stream-01",
+  "prompt_id": "cinematic-look",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 3,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade: lift midtones, protect highlights for filmic look"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Subtle film grain for texture"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Gentle vignette to focus attention"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Hook: opening establishing shot, slow push draws viewer in, cinematic grade applied",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 8,
+        "sourceEndTime": 12,
+        "trackIndex": 0,
+        "targetPosition": 3,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Consistent cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Film grain continuity"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Vignette continuity"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Setup: wider context, lateral drift adds cinematic movement",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 20,
+        "sourceEndTime": 23,
+        "trackIndex": 0,
+        "targetPosition": 7,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: detail shot, slow push emphasizes subject",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 35,
+        "sourceEndTime": 40,
+        "trackIndex": 0,
+        "targetPosition": 10,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: complementary drift direction for visual variety",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 50,
+        "sourceEndTime": 54,
+        "trackIndex": 0,
+        "targetPosition": 15,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.6
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 25,
+              "midpoint": 0.55,
+              "feather": 0.35
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Stronger vignette as tension builds"
+          },
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.15
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Boost contrast for dramatic phase"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Build: increasing intensity, stronger grade signals transition to climax",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 65,
+        "sourceEndTime": 70,
+        "trackIndex": 0,
+        "targetPosition": 19,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.7
+          }
+        ],
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1,
+              "easing": "linear"
+            },
+            {
+              "time": 1.5,
+              "speed": 0.35,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 2.5,
+              "speed": 0.35,
+              "easing": "linear"
+            },
+            {
+              "time": 3.5,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "freezeFrames": [],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.15,
+              "midtones": 0.08,
+              "highlights": -0.08
+            },
+            "intensity": 0.8,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Deeper grade for climax"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 20
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "More grain for grit"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 30,
+              "midpoint": 0.5,
+              "feather": 0.3
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Strong vignette focuses on peak action"
+          },
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.2
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "High contrast for impact"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 8
+            },
+            "intensity": 0.5,
+            "startOffset": 1.5,
+            "duration": 1,
+            "easing": "ease-in-out",
+            "rationale": "Chromatic aberration hit on speed ramp peak for optical impact"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Climax: punch-in + speed ramp into peak moment, chromatic aberration accent on the hold",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 78,
+        "sourceEndTime": 82,
+        "trackIndex": 0,
+        "targetPosition": 24,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Return to base cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Reaction: pull-back reveals aftermath, grade settles",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 90,
+        "sourceEndTime": 95,
+        "trackIndex": 0,
+        "targetPosition": 28,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Resolution: slow push on resolving image",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 102,
+        "sourceEndTime": 107,
+        "trackIndex": 0,
+        "targetPosition": 33,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Vignette"
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 0.85
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Desaturate slightly for reflective mood"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Reflection: gentle drift, desaturation signals emotional cooling",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 110,
+        "sourceEndTime": 114.678639,
+        "trackIndex": 0,
+        "targetPosition": 38,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.6
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 25,
+              "midpoint": 0.55,
+              "feather": 0.35
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "linear",
+            "rationale": "Final vignette"
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 0.8
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "ease-in-out",
+            "rationale": "Further desaturation for finality"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Landing: pull-back to wide, desaturated grade holds final frame",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "CINEMATIC",
+        "style": "title",
+        "startTime": 0.5,
+        "duration": 2.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "fontFamily": "Cinzel",
+        "fontSize": 72,
+        "color": "#F5F0E1",
+        "animation": "fade",
+        "animationInSec": 0.8,
+        "animationOutSec": 0.6,
+        "rationale": "Minimal title card at hook, fade in/out, positioned top-safe"
+      },
+      {
+        "content": "A VISUAL STORY",
+        "style": "subtitle",
+        "startTime": 1,
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.25
+        },
+        "fontFamily": "Cinzel",
+        "fontSize": 36,
+        "color": "#D4C4A8",
+        "animation": "slide-up",
+        "animationInSec": 1,
+        "animationOutSec": 0.8,
+        "rationale": "Subtitle reinforces cinematic intent, slide-up animation"
+      },
+      {
+        "content": "ESTABLISH",
+        "style": "callout",
+        "startTime": 3.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.15,
+          "y": 0.85
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.3,
+        "rationale": "Chapter marker, typewriter for tactile feel"
+      },
+      {
+        "content": "DEVELOP",
+        "style": "callout",
+        "startTime": 10.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.85,
+          "y": 0.85
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.3,
+        "rationale": "Second chapter marker, opposite corner"
+      },
+      {
+        "content": "CLIMAX",
+        "style": "callout",
+        "startTime": 19.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "fontFamily": "Inter",
+        "fontSize": 48,
+        "color": "#FFD700",
+        "animation": "scale",
+        "animationInSec": 0.4,
+        "animationOutSec": 0.6,
+        "rationale": "Centered climax label, scale animation for impact"
+      },
+      {
+        "content": "RESOLVE",
+        "style": "callout",
+        "startTime": 28.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.15,
+          "y": 0.15
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "Resolution marker, fade for calm"
+      },
+      {
+        "content": "REFLECT",
+        "style": "callout",
+        "startTime": 33.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.85,
+          "y": 0.15
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "Reflection marker"
+      },
+      {
+        "content": "THE END",
+        "style": "title",
+        "startTime": 41,
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "fontFamily": "Cinzel",
+        "fontSize": 64,
+        "color": "#F5F0E1",
+        "animation": "fade",
+        "animationInSec": 1,
+        "animationOutSec": 1.5,
+        "rationale": "Final title card, slow fade out"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 1,
+        "type": "hardCut",
+        "duration": 0.5,
+        "rationale": "Smooth transition from hook to setup"
+      },
+      {
+        "afterSegmentIndex": 3,
+        "type": "dipToWhite",
+        "duration": 0.6,
+        "rationale": "Chapter break: end of establish phase, dip to white marks tonal shift"
+      },
+      {
+        "afterSegmentIndex": 5,
+        "type": "wipe",
+        "duration": 0.4,
+        "rationale": "Transition from build to climax, directional wipe matches energy"
+      },
+      {
+        "afterSegmentIndex": 6,
+        "type": "crossfade",
+        "duration": 0.5,
+        "rationale": "Climax to reaction, soft crossfade for emotional continuity"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "type": "dipToBlack",
+        "duration": 0.7,
+        "rationale": "Final chapter break before landing, longer dip for finality"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.65,
+        "rationale": "Use source audio as music bed, lowered under dialogue if any"
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.5,
+        "startTime": 19.5,
+        "duration": 0.5,
+        "volume": 0.8,
+        "rationale": "Impact SFX on climax label (repurposed source audio snippet)"
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.3,
+        "startTime": 44.7,
+        "duration": 0.3,
+        "volume": 0.5,
+        "rationale": "Subtle close SFX on final frame"
+      }
+    ],
+    "captionTemplate": {
+      "fontFamily": "Inter",
+      "fontSize": 28,
+      "color": "#FFFFFF",
+      "animation": "fade",
+      "animationInSec": 0.3,
+      "animationOutSec": 0.3
+    },
+    "motionMoments": [
+      {
+        "move": "particle-burst-on-cut",
+        "segmentIndex": 5,
+        "atTime": 19.5,
+        "duration": 0.8,
+        "insertIntoEditor": true,
+        "rationale": "Particle burst on climax transition for visual punctuation"
+      }
+    ],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "youtube",
+      "genre": "cinematic",
+      "pacing": "medium",
+      "rationale": "Cinematic edit with filmic grade, structured arc, speed ramp climax, and minimal typography. 10 segments meet shot count floor. 5+ treated shots (all). 5 transitions meet minimum. 8 text elements with 4 distinct animations (fade, slide-up, typewriter, scale). 1 speed ramp on segment 5. 2 SFX hits. 2 hook shots in first 2s (segments 0-1). Phase 3 (segments 6-9) denser: shorter shots, stronger effects, motion moment. Color grade consistent across all segments with tonal, grain, vignette; contrast and chromatic aberration accents on climax; saturation shifts on resolve."
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 3,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade: lift midtones, protect highlights for filmic look"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Subtle film grain for texture"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Gentle vignette to focus attention"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Hook: opening establishing shot, slow push draws viewer in, cinematic grade applied",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 8,
+        "sourceEndTime": 12,
+        "trackIndex": 0,
+        "targetPosition": 3,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Consistent cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Film grain continuity"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Vignette continuity"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Setup: wider context, lateral drift adds cinematic movement",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 20,
+        "sourceEndTime": 23,
+        "trackIndex": 0,
+        "targetPosition": 7,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 3,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: detail shot, slow push emphasizes subject",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 35,
+        "sourceEndTime": 40,
+        "trackIndex": 0,
+        "targetPosition": 10,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Development: complementary drift direction for visual variety",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 50,
+        "sourceEndTime": 54,
+        "trackIndex": 0,
+        "targetPosition": 15,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.6
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 25,
+              "midpoint": 0.55,
+              "feather": 0.35
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Stronger vignette as tension builds"
+          },
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.15
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Boost contrast for dramatic phase"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Build: increasing intensity, stronger grade signals transition to climax",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 65,
+        "sourceEndTime": 70,
+        "trackIndex": 0,
+        "targetPosition": 19,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.7
+          }
+        ],
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1,
+              "easing": "linear"
+            },
+            {
+              "time": 1.5,
+              "speed": 0.35,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 2.5,
+              "speed": 0.35,
+              "easing": "linear"
+            },
+            {
+              "time": 3.5,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "freezeFrames": [],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.15,
+              "midtones": 0.08,
+              "highlights": -0.08
+            },
+            "intensity": 0.8,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Deeper grade for climax"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 20
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "More grain for grit"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 30,
+              "midpoint": 0.5,
+              "feather": 0.3
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Strong vignette focuses on peak action"
+          },
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.2
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "High contrast for impact"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 8
+            },
+            "intensity": 0.5,
+            "startOffset": 1.5,
+            "duration": 1,
+            "easing": "ease-in-out",
+            "rationale": "Chromatic aberration hit on speed ramp peak for optical impact"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Climax: punch-in + speed ramp into peak moment, chromatic aberration accent on the hold",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 78,
+        "sourceEndTime": 82,
+        "trackIndex": 0,
+        "targetPosition": 24,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "ease-in-out",
+            "rationale": "Return to base cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 4,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Reaction: pull-back reveals aftermath, grade settles",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 90,
+        "sourceEndTime": 95,
+        "trackIndex": 0,
+        "targetPosition": 28,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Vignette"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Resolution: slow push on resolving image",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 102,
+        "sourceEndTime": 107,
+        "trackIndex": 0,
+        "targetPosition": 33,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 20,
+              "midpoint": 0.6,
+              "feather": 0.4
+            },
+            "intensity": 0.4,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "linear",
+            "rationale": "Vignette"
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 0.85
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 5,
+            "easing": "ease-in-out",
+            "rationale": "Desaturate slightly for reflective mood"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Reflection: gentle drift, desaturation signals emotional cooling",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 110,
+        "sourceEndTime": 114.678639,
+        "trackIndex": 0,
+        "targetPosition": 38,
+        "speed": 1,
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.6
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.1,
+              "midtones": 0.05,
+              "highlights": -0.05
+            },
+            "intensity": 0.7,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "ease-in-out",
+            "rationale": "Cinematic grade"
+          },
+          {
+            "type": "grain",
+            "params": {
+              "amount": 15
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "linear",
+            "rationale": "Grain"
+          },
+          {
+            "type": "vignette",
+            "params": {
+              "amount": 25,
+              "midpoint": 0.55,
+              "feather": 0.35
+            },
+            "intensity": 0.5,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "linear",
+            "rationale": "Final vignette"
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 0.8
+            },
+            "intensity": 0.6,
+            "startOffset": 0,
+            "duration": 4.678,
+            "easing": "ease-in-out",
+            "rationale": "Further desaturation for finality"
+          }
+        ],
+        "layout": {
+          "region": "fullscreen",
+          "fit": "cover"
+        },
+        "rationale": "Landing: pull-back to wide, desaturated grade holds final frame",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "CINEMATIC",
+        "style": "title",
+        "startTime": 0.5,
+        "duration": 2.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "fontFamily": "Cinzel",
+        "fontSize": 72,
+        "color": "#F5F0E1",
+        "animation": "fade",
+        "animationInSec": 0.8,
+        "animationOutSec": 0.6,
+        "rationale": "Minimal title card at hook, fade in/out, positioned top-safe"
+      },
+      {
+        "content": "A VISUAL STORY",
+        "style": "subtitle",
+        "startTime": 1,
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.25
+        },
+        "fontFamily": "Cinzel",
+        "fontSize": 36,
+        "color": "#D4C4A8",
+        "animation": "slide-up",
+        "animationInSec": 1,
+        "animationOutSec": 0.8,
+        "rationale": "Subtitle reinforces cinematic intent, slide-up animation"
+      },
+      {
+        "content": "ESTABLISH",
+        "style": "callout",
+        "startTime": 3.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.15,
+          "y": 0.85
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.3,
+        "rationale": "Chapter marker, typewriter for tactile feel"
+      },
+      {
+        "content": "DEVELOP",
+        "style": "callout",
+        "startTime": 10.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.85,
+          "y": 0.85
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.3,
+        "rationale": "Second chapter marker, opposite corner"
+      },
+      {
+        "content": "CLIMAX",
+        "style": "callout",
+        "startTime": 19.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "fontFamily": "Inter",
+        "fontSize": 48,
+        "color": "#FFD700",
+        "animation": "scale",
+        "animationInSec": 0.4,
+        "animationOutSec": 0.6,
+        "rationale": "Centered climax label, scale animation for impact"
+      },
+      {
+        "content": "RESOLVE",
+        "style": "callout",
+        "startTime": 28.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.15,
+          "y": 0.15
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "Resolution marker, fade for calm"
+      },
+      {
+        "content": "REFLECT",
+        "style": "callout",
+        "startTime": 33.5,
+        "duration": 1.5,
+        "position": {
+          "x": 0.85,
+          "y": 0.15
+        },
+        "fontFamily": "Inter",
+        "fontSize": 24,
+        "color": "#FFFFFF",
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "animationOutSec": 0.5,
+        "rationale": "Reflection marker"
+      },
+      {
+        "content": "THE END",
+        "style": "title",
+        "startTime": 41,
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "fontFamily": "Cinzel",
+        "fontSize": 64,
+        "color": "#F5F0E1",
+        "animation": "fade",
+        "animationInSec": 1,
+        "animationOutSec": 1.5,
+        "rationale": "Final title card, slow fade out"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 1,
+        "type": "hardCut",
+        "duration": 0.5,
+        "rationale": "Smooth transition from hook to setup"
+      },
+      {
+        "afterSegmentIndex": 3,
+        "type": "dipToWhite",
+        "duration": 0.6,
+        "rationale": "Chapter break: end of establish phase, dip to white marks tonal shift"
+      },
+      {
+        "afterSegmentIndex": 5,
+        "type": "wipe",
+        "duration": 0.4,
+        "rationale": "Transition from build to climax, directional wipe matches energy"
+      },
+      {
+        "afterSegmentIndex": 6,
+        "type": "crossfade",
+        "duration": 0.5,
+        "rationale": "Climax to reaction, soft crossfade for emotional continuity"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "type": "dipToBlack",
+        "duration": 0.7,
+        "rationale": "Final chapter break before landing, longer dip for finality"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.65,
+        "rationale": "Use source audio as music bed, lowered under dialogue if any"
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.5,
+        "startTime": 19.5,
+        "duration": 0.5,
+        "volume": 0.8,
+        "rationale": "Impact SFX on climax label (repurposed source audio snippet)"
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.3,
+        "startTime": 44.7,
+        "duration": 0.3,
+        "volume": 0.5,
+        "rationale": "Subtle close SFX on final frame"
+      }
+    ],
+    "captionTemplate": {
+      "fontFamily": "Inter",
+      "fontSize": 28,
+      "color": "#FFFFFF",
+      "animation": "fade",
+      "animationInSec": 0.3,
+      "animationOutSec": 0.3
+    },
+    "motionMoments": [
+      {
+        "move": "particle-burst-on-cut",
+        "segmentIndex": 5,
+        "atTime": 19.5,
+        "duration": 0.8,
+        "insertIntoEditor": true,
+        "rationale": "Particle burst on climax transition for visual punctuation"
+      }
+    ],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "youtube",
+      "genre": "cinematic",
+      "pacing": "medium",
+      "rationale": "Cinematic edit with filmic grade, structured arc, speed ramp climax, and minimal typography. 10 segments meet shot count floor. 5+ treated shots (all). 5 transitions meet minimum. 8 text elements with 4 distinct animations (fade, slide-up, typewriter, scale). 1 speed ramp on segment 5. 2 SFX hits. 2 hook shots in first 2s (segments 0-1). Phase 3 (segments 6-9) denser: shorter shots, stronger effects, motion moment. Color grade consistent across all segments with tonal, grain, vignette; contrast and chromatic aberration accents on climax; saturation shifts on resolve."
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 10,
+    "shotsPerMinute": 13.333333333333334,
+    "medianShotDuration": 4.678639000000004,
+    "shortestShotDuration": 3,
+    "longestShotDuration": 5,
+    "shotLengthContrast": 1.6666666666666667,
+    "treatedShotRatio": 1,
+    "effectHits": 35,
+    "effectHitsPerMinute": 46.666666666666664,
+    "distinctEffectTypes": 6,
+    "transitionCount": 5,
+    "distinctTransitionTypes": 5,
+    "textCount": 8,
+    "textsPerMinute": 10.666666666666666,
+    "distinctTextAnimations": 4,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 10,
+    "cameraMoveRatio": 1,
+    "distinctCameraMoves": 5,
+    "layoutVariety": 0,
+    "sfxHits": 2,
+    "audioLayers": 3,
+    "motionMomentCount": 1,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      13.333333333333332,
+      15.333333333333332,
+      8.666666666666666
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 35,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 1,
+  "text_count": 8,
+  "sfx_count": 2,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}

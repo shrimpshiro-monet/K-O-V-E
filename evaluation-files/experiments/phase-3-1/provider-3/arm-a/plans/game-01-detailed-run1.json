@@ -1,0 +1,70 @@
+{
+  "segments": [
+    {
+      "rationale": "Cold open on the start of the clutch.",
+      "sourceEndTime": 105,
+      "sourceStartTime": 100,
+      "targetPosition": 0,
+      "targetDuration": 5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.8
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 0.5,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 20
+          },
+          "rationale": "Visual hit on the kill.",
+          "startOffset": 1.5,
+          "type": "chromatic-aberration"
+        }
+      ],
+      "rationale": "The kill with impact effects.",
+      "sourceEndTime": 110,
+      "sourceStartTime": 105,
+      "targetPosition": 5,
+      "targetDuration": 5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Hold the payoff and reaction.",
+      "sourceEndTime": 115,
+      "sourceStartTime": 110,
+      "targetPosition": 10,
+      "targetDuration": 5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "duration": 15,
+      "rationale": "Music bed for the edit.",
+      "sourceVideoId": "audio/Timeless (w_ adlibs).mp3",
+      "type": "music",
+      "volume": 0.7
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "gaming",
+    "pacing": "medium",
+    "rationale": "15s TikTok of a clutch moment.",
+    "targetDuration": 15,
+    "targetPlatform": "tiktok"
+  }
+}

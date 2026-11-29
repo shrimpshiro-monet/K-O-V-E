@@ -1,0 +1,39 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "effects": [
+        "colorGrade"
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.1,
+            "saturation": 1,
+            "brightness": 0.95
+          },
+          "rationale": "Cinematic color grade with cool shadows (reduced brightness) and warm highlights (increased contrast) for a filmic look"
+        }
+      ],
+      "rationale": "Full source footage with cinematic color grade applied throughout"
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "social",
+    "genre": "cinematic",
+    "pacing": "medium",
+    "rationale": "45-second edit with cinematic color grade featuring cool shadows and warm highlights for a filmic aesthetic"
+  }
+}

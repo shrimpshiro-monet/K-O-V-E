@@ -1,0 +1,50 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "effects": [
+        "colorGrade"
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.15,
+            "saturation": 0.9,
+            "brightness": 0.95
+          },
+          "rationale": "Cinematic color grade with muted contrast and desaturated colors for filmic look"
+        }
+      ],
+      "rationale": "Full basketball highlight reel establishing the cinematic tone with consistent grading"
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0.7,
+      "rationale": "Using available footage audio as music bed for cinematic atmosphere"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "youtube",
+    "genre": "cinematic",
+    "pacing": "medium",
+    "rationale": "Cinematic edit combining basketball and Spider-Man footage with consistent color grading and smooth transitions for a filmic aesthetic"
+  }
+}

@@ -1,0 +1,233 @@
+{
+  "segments": [
+    {
+      "cameraMoves": [
+        {
+          "move": "whip-shake",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "hook, high motion, medium motion",
+      "sourceEndTime": 1,
+      "sourceStartTime": 0,
+      "targetPosition": 0,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "hook, medium motion",
+      "sourceEndTime": 2,
+      "sourceStartTime": 1,
+      "targetPosition": 1,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "setup, medium motion",
+      "sourceEndTime": 7,
+      "sourceStartTime": 2,
+      "targetPosition": 2,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "development, medium motion",
+      "sourceEndTime": 13,
+      "sourceStartTime": 7,
+      "targetPosition": 7,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "development, medium motion",
+      "sourceEndTime": 19,
+      "sourceStartTime": 13,
+      "targetPosition": 13,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "development, medium motion",
+      "sourceEndTime": 25,
+      "sourceStartTime": 19,
+      "targetPosition": 19,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "development, medium motion",
+      "sourceEndTime": 31,
+      "sourceStartTime": 25,
+      "targetPosition": 25,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "effectSpecs": [
+        {
+          "duration": 0.3,
+          "intensity": 0.8,
+          "params": {
+            "amount": "20"
+          },
+          "rationale": "impact hit on the payoff beat",
+          "startOffset": 0,
+          "type": "chromatic-aberration"
+        },
+        {
+          "duration": 0.5,
+          "intensity": 1,
+          "params": {
+            "radius": "20",
+            "intensity": "1.5"
+          },
+          "rationale": "visual emphasis on the peak action",
+          "startOffset": 0,
+          "type": "glow"
+        }
+      ],
+      "rationale": "payoff, speed ramp, medium motion",
+      "sourceEndTime": 37,
+      "sourceStartTime": 31,
+      "targetPosition": 31,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "payoff, medium motion",
+      "sourceEndTime": 41,
+      "sourceStartTime": 37,
+      "targetPosition": 37,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "pull-back",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "landing, medium motion",
+      "sourceEndTime": 45,
+      "sourceStartTime": 41,
+      "targetPosition": 41,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "duration": 2.5,
+      "content": "MILES MORALES",
+      "fontSize": 72,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "title card for the hook",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "slide-right",
+      "duration": 2,
+      "content": "ACTION",
+      "fontSize": 48,
+      "position": {
+        "x": 0.8,
+        "y": 0.7
+      },
+      "rationale": "callout during development",
+      "startTime": 15,
+      "style": "callout"
+    },
+    {
+      "animation": "shake",
+      "duration": 3,
+      "content": "ULTIMATE",
+      "fontSize": 64,
+      "position": {
+        "x": 0.5,
+        "y": 0.3
+      },
+      "rationale": "emphasis on the payoff moment",
+      "startTime": 31,
+      "style": "callout"
+    },
+    {
+      "animation": "fade",
+      "duration": 3,
+      "content": "GAMEPLAY HIGHLIGHTS",
+      "fontSize": 32,
+      "position": {
+        "x": 0.5,
+        "y": 0.85
+      },
+      "rationale": "final landing text",
+      "startTime": 42,
+      "style": "subtitle"
+    }
+  ],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 1,
+      "duration": 0.4,
+      "rationale": "transition into setup",
+      "type": "whipPan"
+    },
+    {
+      "afterSegmentIndex": 6,
+      "duration": 0.3,
+      "rationale": "transition into payoff",
+      "type": "glitch"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Using the source audio as a rhythmic bed for the gameplay montage.",
+      "sourceVideoId": "video-1",
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 0.5,
+      "rationale": "Impact sound for the payoff moment.",
+      "sourceStartTime": 31,
+      "type": "sfx"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "game-highlight",
+    "pacing": "medium",
+    "rationale": "A high-energy montage of Miles Morales gameplay, building from a hook into a rhythmic development and a high-impact payoff.",
+    "targetDuration": 45,
+    "targetPlatform": "social"
+  }
+}

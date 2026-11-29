@@ -215,13 +215,10 @@ describe("plan_edit rendered-review repair cleanup", () => {
       projectId: "repair-cleanup-regression",
       // Scripted director sub-calls, in order:
       // 1: initial plan (1 segment → black rendered frames → repair gate).
-      // 2: the pre-commit style/density review pass (one bounded revision);
-      //    it returns the identical plan, which passes validation unchanged.
-      // 3: the rendered-repair plan (2 segments) whose SECOND clip/add fails —
+      // 2: the rendered-repair plan (2 segments) whose SECOND clip/add fails —
       //    the first repair artifact is already on the timeline by then.
       llmScript: [
         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-repair", twoSegmentPlan())] },
       ],
       failClipAddAt: 3,
@@ -241,9 +238,8 @@ describe("plan_edit rendered-review repair cleanup", () => {
     expect((data.renderedRepairNote as string) ?? "").toContain("injected repair failure");
     expect(data.quality && (data.quality as { repairApplied?: boolean }).repairApplied).toBe(false);
 
-    // Exactly three LLM calls: plan + bounded density revision + ONE rendered
-    // repair — never a second repair loop.
-    expect(harness.llmCalls).toHaveLength(3);
+    // Exactly two LLM calls: plan + ONE rendered repair — never a second loop.
+    expect(harness.llmCalls).toHaveLength(2);
 
     // Timeline: the FIRST plan's only clip, untouched. The repair's
     // successfully-materialized artifact must have been compensated away
@@ -273,7 +269,6 @@ describe("plan_edit rendered-review repair cleanup", () => {
       projectId: "repair-cleanup-empty",
       llmScript: [
         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
         // The rendered-repair call returns no EditPlan at all.
         { text: "no plan this time", stopReason: "end_turn", toolUses: [] },
       ],
@@ -291,7 +286,7 @@ describe("plan_edit rendered-review repair cleanup", () => {
       "director returned no EditPlan for the rendered repair",
     );
     expect(videoTrackClips(harness)).toHaveLength(1);
-    expect(harness.llmCalls).toHaveLength(3);
+    expect(harness.llmCalls).toHaveLength(2);
   });
 });
 
@@ -300,12 +295,11 @@ describe("plan_edit one-repair limit", () => {
     installPixelShim();
     const harness = makeHost({
       projectId: "repair-once-success",
-      // The rendered repair (call 3) succeeds and replaces the first plan. The
-      // re-render still comes back all-black (score 0.35 < 0.6) but NO fourth
+      // The rendered repair (call 2) succeeds and replaces the first plan. The
+      // re-render still comes back all-black (score 0.35 < 0.6) but NO third
       // LLM call / repair loop is allowed.
       llmScript: [
         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-repair", twoSegmentPlan())] },
       ],
     });
@@ -318,13 +312,16 @@ describe("plan_edit one-repair limit", () => {
 
     expect(result.ok, result.error?.message ?? result.summary).toBe(true);
     const data = directorData(result);
-    expect(harness.llmCalls).toHaveLength(3);
+    expect(harness.llmCalls).toHaveLength(2);
     expect(data.quality && (data.quality as { repairApplied?: boolean }).repairApplied).toBe(true);
     expect(result.summary as string).toContain("automated rendered repair applied");
 
     // The repaired plan is what committed; its artifacts replaced the first.
+    // It fixes the rendered defect without adding creative treatments.
     const editPlan = data.editPlan as EditPlan;
     expect(editPlan.segments).toHaveLength(2);
+    expect(editPlan.effects).toEqual([]);
+    expect(editPlan.textElements).toEqual([]);
     expect(videoTrackClips(harness)).toHaveLength(2);
 
     // Review data carries the honesty labels and the measured score.
@@ -342,7 +339,6 @@ describe("plan_edit one-repair limit", () => {
       projectId: "repair-once-failure",
       llmScript: [
         { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-1", oneSegmentPlan())] },
-        { text: "", stopReason: "tool_use", toolUses: [planToolUse("density-rev", oneSegmentPlan())] },
         { text: "nothing to say", stopReason: "end_turn", toolUses: [] },
       ],
     });
@@ -360,6 +356,6 @@ describe("plan_edit one-repair limit", () => {
     expect(quality.score).toBeCloseTo(0.35, 2);
     expect(quality.sampleCap).toBe(8);
     expect(quality.sampleTimes).toHaveLength(2);
-    expect(harness.llmCalls).toHaveLength(3);
+    expect(harness.llmCalls).toHaveLength(2);
   });
 });

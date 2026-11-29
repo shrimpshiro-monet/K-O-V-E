@@ -1,0 +1,79 @@
+{
+  "settings": {
+    "format": "mp4",
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": 30,
+    "bitrate": 12000,
+    "bitrateMode": "vbr",
+    "quality": 85,
+    "keyframeInterval": 2,
+    "audioSettings": {
+      "format": "aac",
+      "sampleRate": 48000,
+      "bitDepth": 16,
+      "bitrate": 192,
+      "channels": 2
+    }
+  },
+  "duration": 33437,
+  "framesRendered": 1350,
+  "fileSize": 73029332,
+  "sha256": "3a88741651c5965be679bffb221baf78c4b5c2030d0531171cd01d7fd69082c6",
+  "probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "iso5",
+      "minor_version": "512",
+      "compatible_brands": "iso5iso6mp41",
+      "creation_time": "2026-11-29T12:58:08.000000Z",
+      "title": "multi-03",
+      "date": "2026-11-29"
+    },
+    "streamTags": [
+      {
+        "creation_time": "2026-11-29T12:58:08.000000Z",
+        "language": "und",
+        "handler_name": "MediabunnyVideoHandler"
+      },
+      {
+        "creation_time": "2026-11-29T12:58:08.000000Z",
+        "language": "und",
+        "handler_name": "MediabunnySoundHandler"
+      }
+    ]
+  },
+  "review_probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

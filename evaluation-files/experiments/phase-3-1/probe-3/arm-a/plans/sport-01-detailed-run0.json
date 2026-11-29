@@ -1,0 +1,188 @@
+{
+  "segments": [
+    {
+      "rationale": "Make 3: Wide shot of the gather to build anticipation.",
+      "sourceEndTime": 10,
+      "sourceStartTime": 5,
+      "targetPosition": 0,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 3: Tight shot of the release and swish.",
+      "sourceEndTime": 15,
+      "sourceStartTime": 10,
+      "targetPosition": 5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 3: Reaction shot to close the entry.",
+      "sourceEndTime": 19,
+      "sourceStartTime": 15,
+      "targetPosition": 10,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Make 2: Wide shot of the gather.",
+      "sourceEndTime": 29,
+      "sourceStartTime": 25,
+      "targetPosition": 14,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 2: Tight shot of the release.",
+      "sourceEndTime": 32,
+      "sourceStartTime": 29,
+      "targetPosition": 18,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 2: Tight shot of the swish.",
+      "sourceEndTime": 35,
+      "sourceStartTime": 32,
+      "targetPosition": 21,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 2: Reaction shot.",
+      "sourceEndTime": 39,
+      "sourceStartTime": 35,
+      "targetPosition": 24,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Make 1: Wide shot of the gather for the top make.",
+      "sourceEndTime": 48,
+      "sourceStartTime": 45,
+      "targetPosition": 28,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 1: Tight release.",
+      "sourceEndTime": 50,
+      "sourceStartTime": 48,
+      "targetPosition": 31,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 1: Tight swish.",
+      "sourceEndTime": 52,
+      "sourceStartTime": 50,
+      "targetPosition": 33,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 1: Extreme close-up of the net for maximum impact.",
+      "sourceEndTime": 54,
+      "sourceStartTime": 52,
+      "targetPosition": 35,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 1: Long reaction shot to let the moment breathe.",
+      "sourceEndTime": 62,
+      "sourceStartTime": 54,
+      "targetPosition": 37,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "3",
+      "duration": 2,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Burned-in number card for Rank 3.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "2",
+      "duration": 2,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Burned-in number card for Rank 2.",
+      "startTime": 14.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "1",
+      "duration": 2,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Burned-in number card for Rank 1.",
+      "startTime": 28.5,
+      "style": "title"
+    }
+  ],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "rationale": "Preserving natural crowd audio as requested.",
+      "sourceVideoId": "video-1",
+      "type": "music"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "sports",
+    "pacing": "medium",
+    "rationale": "A 45-second top-3 countdown of Steph Curry's best makes, using a 3-2-1 structure with increasing shot density and natural crowd audio.",
+    "targetDuration": 45,
+    "targetPlatform": "tiktok"
+  }
+}

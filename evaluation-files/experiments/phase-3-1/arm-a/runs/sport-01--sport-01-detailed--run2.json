@@ -1,0 +1,317 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "37bbc67711f7e19fe105cf3dcb4699e80ac928e8",
+  "run": 2,
+  "case_id": "sport-01",
+  "prompt_id": "sport-01-detailed",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [
+      {
+        "rationale": "gather for make 3, setup",
+        "sourceEndTime": 8,
+        "sourceStartTime": 5,
+        "targetPosition": 0,
+        "trackIndex": 0,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "release and swish for make 3, payoff",
+        "sourceEndTime": 12,
+        "sourceStartTime": 8,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 3
+            },
+            {
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "speed": 0.5,
+              "time": 2
+            },
+            {
+              "speed": 1,
+              "time": 4
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "targetPosition": 3,
+        "effects": []
+      },
+      {
+        "rationale": "reaction to make 3, landing",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "sourceEndTime": 19,
+        "sourceStartTime": 12,
+        "targetPosition": 7,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "gather for make 2, setup",
+        "sourceEndTime": 28,
+        "sourceStartTime": 25,
+        "targetPosition": 14,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "release and swish for make 2, payoff",
+        "sourceEndTime": 32,
+        "sourceStartTime": 28,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 3
+            },
+            {
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "speed": 0.5,
+              "time": 2
+            },
+            {
+              "speed": 1,
+              "time": 4
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "targetPosition": 17,
+        "effects": []
+      },
+      {
+        "rationale": "reaction to make 2, landing",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "sourceEndTime": 39,
+        "sourceStartTime": 32,
+        "targetPosition": 21,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "gather for make 1, setup",
+        "sourceEndTime": 48,
+        "sourceStartTime": 45,
+        "targetPosition": 28,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "release and swish for make 1, payoff",
+        "sourceEndTime": 53,
+        "sourceStartTime": 48,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 3
+            },
+            {
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "speed": 0.5,
+              "time": 2
+            },
+            {
+              "speed": 1,
+              "time": 4
+            },
+            {
+              "speed": 1,
+              "time": 5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "targetPosition": 31,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "reaction to make 1, landing",
+        "sourceEndTime": 62,
+        "sourceStartTime": 53,
+        "targetPosition": 36,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "content": "3",
+        "duration": 2.5,
+        "fontSize": 150,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "burned-in number card for make 3",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "pop",
+        "content": "2",
+        "duration": 2.5,
+        "fontSize": 150,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "burned-in number card for make 2",
+        "startTime": 14.5,
+        "style": "title"
+      },
+      {
+        "animation": "pop",
+        "content": "1",
+        "duration": 2.5,
+        "fontSize": 150,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "burned-in number card for make 1",
+        "startTime": 28.5,
+        "style": "title"
+      }
+    ],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "sports",
+      "pacing": "medium",
+      "rationale": "Top 3 countdown of Steph Curry makes with natural audio and hard cuts. Each make is broken into a setup, payoff, and reaction to meet density requirements and provide a professional rhythm.",
+      "targetDuration": 45,
+      "targetPlatform": "tiktok"
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 9,
+    "shotsPerMinute": 12,
+    "medianShotDuration": 4,
+    "shortestShotDuration": 3,
+    "longestShotDuration": 9,
+    "shotLengthContrast": 3,
+    "treatedShotRatio": 0.6666666666666666,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 1,
+    "speedRampCount": 3,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 6,
+    "cameraMoveRatio": 0.6666666666666666,
+    "distinctCameraMoves": 2,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 0,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      3.333333333333333,
+      2.6666666666666665,
+      2
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0.6666666666666666,
+  "text_count": 3,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

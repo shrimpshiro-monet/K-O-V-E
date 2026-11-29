@@ -1,0 +1,307 @@
+{
+  "segments": [
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "High-energy shot of a basket, hook to grab attention immediately.",
+      "sourceEndTime": 1.5,
+      "sourceStartTime": 0,
+      "targetPosition": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Reaction shot, following the hook to establish energy.",
+      "sourceEndTime": 3,
+      "sourceStartTime": 1.5,
+      "targetPosition": 1.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Clean shot of Curry, setup to orient the viewer.",
+      "sourceEndTime": 6,
+      "sourceStartTime": 3,
+      "targetPosition": 3,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Establishing shot of the court/player, setup.",
+      "sourceEndTime": 9,
+      "sourceStartTime": 6,
+      "targetPosition": 6,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Mid-range shot of Curry, setup.",
+      "sourceEndTime": 12,
+      "sourceStartTime": 9,
+      "targetPosition": 9,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Action shot, transition into development.",
+      "sourceEndTime": 15,
+      "sourceStartTime": 12,
+      "targetPosition": 12,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Dribbling shot, development to build rhythm.",
+      "sourceEndTime": 18,
+      "sourceStartTime": 15,
+      "targetPosition": 15,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Movement shot, development.",
+      "sourceEndTime": 21,
+      "sourceStartTime": 18,
+      "targetPosition": 18,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Shot of Curry looking focused, development.",
+      "sourceEndTime": 24,
+      "sourceStartTime": 21,
+      "targetPosition": 21,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Shot of a shot being taken, development leading to payoff.",
+      "sourceEndTime": 27,
+      "sourceStartTime": 24,
+      "targetPosition": 24,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [],
+      "rationale": "The big shot, speed ramp to emphasize the release and flight.",
+      "sourceEndTime": 31,
+      "sourceStartTime": 27,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.5,
+            "time": 1
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 2
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 27,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Fast cut, payoff sequence.",
+      "sourceEndTime": 31.5,
+      "sourceStartTime": 30,
+      "targetPosition": 31,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Fast cut, payoff sequence.",
+      "sourceEndTime": 33,
+      "sourceStartTime": 31.5,
+      "targetPosition": 32.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Fast cut, payoff sequence.",
+      "sourceEndTime": 34.5,
+      "sourceStartTime": 33,
+      "targetPosition": 34,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Fast cut, payoff sequence.",
+      "sourceEndTime": 37,
+      "sourceStartTime": 34.5,
+      "targetPosition": 35.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Iconic shot of Curry, landing to let the moment breathe.",
+      "sourceEndTime": 44,
+      "sourceStartTime": 37,
+      "targetPosition": 38,
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "content": "STEPH CURRY",
+      "duration": 3,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Title card to identify the subject.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "slide-up",
+      "animationInSec": 0.3,
+      "content": "THE CHEF",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "rationale": "Nickname callout during development.",
+      "startTime": 16,
+      "style": "callout"
+    },
+    {
+      "animation": "glitch",
+      "animationInSec": 0.1,
+      "content": "UNSTOPPABLE",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Hype text during the payoff.",
+      "startTime": 28,
+      "style": "callout"
+    },
+    {
+      "animation": "fade",
+      "animationInSec": 1,
+      "content": "LEGEND",
+      "duration": 3,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Final title for the landing.",
+      "startTime": 41,
+      "style": "title"
+    }
+  ],
+  "effects": [
+    {
+      "duration": 0.3,
+      "params": {
+        "amount": 10,
+        "angle": 0,
+        "distance": 20
+      },
+      "rationale": "Visual punch on the fast-paced payoff shots.",
+      "startOffset": 0,
+      "targetSegmentIndex": 11,
+      "type": "chromatic-aberration"
+    },
+    {
+      "duration": 0.3,
+      "params": {
+        "amount": 10,
+        "angle": 0,
+        "distance": 20
+      },
+      "rationale": "Visual punch on the fast-paced payoff shots.",
+      "startOffset": 0,
+      "targetSegmentIndex": 12,
+      "type": "chromatic-aberration"
+    },
+    {
+      "duration": 0.3,
+      "params": {
+        "amount": 10,
+        "angle": 0,
+        "distance": 20
+      },
+      "rationale": "Visual punch on the fast-paced payoff shots.",
+      "startOffset": 0,
+      "targetSegmentIndex": 13,
+      "type": "chromatic-aberration"
+    },
+    {
+      "duration": 0.3,
+      "params": {
+        "amount": 10,
+        "angle": 0,
+        "distance": 20
+      },
+      "rationale": "Visual punch on the fast-paced payoff shots.",
+      "startOffset": 0,
+      "targetSegmentIndex": 14,
+      "type": "chromatic-aberration"
+    }
+  ],
+  "transitions": [
+    {
+      "afterSegmentIndex": 5,
+      "duration": 0.4,
+      "rationale": "Chapter transition from setup to development.",
+      "type": "whipPan"
+    },
+    {
+      "afterSegmentIndex": 9,
+      "duration": 0.5,
+      "rationale": "Transition into the high-intensity payoff.",
+      "type": "zoom"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Using the video's own audio as the energetic music bed for the montage.",
+      "sourceVideoId": "video-1",
+      "startTime": 0,
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact sound on the start of the payoff sequence.",
+      "sourceStartTime": 27,
+      "type": "sfx"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "sports-montage",
+    "pacing": "medium",
+    "rationale": "A high-energy sports montage of Steph Curry, building from clean setup shots to a rapid-fire payoff sequence, concluding with a legendary landing.",
+    "targetDuration": 45,
+    "targetPlatform": "social-media"
+  }
+}

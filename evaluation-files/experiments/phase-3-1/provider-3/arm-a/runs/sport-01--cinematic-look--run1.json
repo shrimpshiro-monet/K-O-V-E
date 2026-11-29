@@ -1,0 +1,604 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 1,
+  "case_id": "sport-01",
+  "prompt_id": "cinematic-look",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Hook: intense focus on Curry.",
+        "sourceEndTime": 4.5,
+        "sourceStartTime": 0,
+        "sourceVideoId": "video-1",
+        "targetPosition": 0,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Setup: establishing the court.",
+        "sourceEndTime": 8.2,
+        "sourceStartTime": 4.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 4.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Curry preparing shot.",
+        "sourceEndTime": 12.5,
+        "sourceStartTime": 8.2,
+        "sourceVideoId": "video-1",
+        "targetPosition": 8.2,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Payoff: explosive shot release.",
+        "sourceEndTime": 15,
+        "sourceStartTime": 12.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 12.5,
+        "trackIndex": 0,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 0.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "breathe",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Reaction: crowd/celebration.",
+        "sourceEndTime": 18.5,
+        "sourceStartTime": 15,
+        "sourceVideoId": "video-1",
+        "targetPosition": 15,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Development: mid-game action.",
+        "sourceEndTime": 24,
+        "sourceStartTime": 18.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 18.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Development: close-up intensity.",
+        "sourceEndTime": 28.5,
+        "sourceStartTime": 24,
+        "sourceVideoId": "video-1",
+        "targetPosition": 24,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "snap-zoom",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Payoff: high-speed drive.",
+        "sourceEndTime": 32,
+        "sourceStartTime": 28.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 28.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: smooth transition.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 32,
+        "sourceVideoId": "video-1",
+        "targetPosition": 32,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Climax: massive three-pointer.",
+        "sourceEndTime": 42,
+        "sourceStartTime": 38,
+        "sourceVideoId": "video-1",
+        "targetPosition": 38,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Landing: final celebratory shot.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 42,
+        "sourceVideoId": "video-1",
+        "targetPosition": 42,
+        "trackIndex": 0,
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "fade",
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "rationale": "Title card introduction.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "pop",
+        "content": "UNSTOPPABLE",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Emphasis on peak action.",
+        "startTime": 38,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "brightness": 1.1,
+          "contrast": 1.2,
+          "saturation": 1.1
+        },
+        "rationale": "Unified cinematic color grade.",
+        "targetSegmentIndex": 0,
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 0,
+        "duration": 0.4,
+        "rationale": "Smooth cinematic transition.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 3,
+        "duration": 0.3,
+        "rationale": "Impactful transition on payoff.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 7,
+        "duration": 0.3,
+        "rationale": "Energy shift transition.",
+        "type": "zoom"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Cinematic orchestral bed for sports highlight.",
+        "sourceVideoId": "video-1",
+        "type": "music",
+        "volume": 0.7
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "Cinematic sports edit with high-impact moments.",
+      "targetDuration": 45,
+      "targetPlatform": "social"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Hook: intense focus on Curry.",
+        "sourceEndTime": 4.5,
+        "sourceStartTime": 0,
+        "sourceVideoId": "video-1",
+        "targetPosition": 0,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Setup: establishing the court.",
+        "sourceEndTime": 8.2,
+        "sourceStartTime": 4.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 4.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Curry preparing shot.",
+        "sourceEndTime": 12.5,
+        "sourceStartTime": 8.2,
+        "sourceVideoId": "video-1",
+        "targetPosition": 8.2,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Payoff: explosive shot release.",
+        "sourceEndTime": 15,
+        "sourceStartTime": 12.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 12.5,
+        "trackIndex": 0,
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 0.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "breathe",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Reaction: crowd/celebration.",
+        "sourceEndTime": 18.5,
+        "sourceStartTime": 15,
+        "sourceVideoId": "video-1",
+        "targetPosition": 15,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Development: mid-game action.",
+        "sourceEndTime": 24,
+        "sourceStartTime": 18.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 18.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Development: close-up intensity.",
+        "sourceEndTime": 28.5,
+        "sourceStartTime": 24,
+        "sourceVideoId": "video-1",
+        "targetPosition": 24,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "snap-zoom",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Payoff: high-speed drive.",
+        "sourceEndTime": 32,
+        "sourceStartTime": 28.5,
+        "sourceVideoId": "video-1",
+        "targetPosition": 28.5,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: smooth transition.",
+        "sourceEndTime": 38,
+        "sourceStartTime": 32,
+        "sourceVideoId": "video-1",
+        "targetPosition": 32,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Climax: massive three-pointer.",
+        "sourceEndTime": 42,
+        "sourceStartTime": 38,
+        "sourceVideoId": "video-1",
+        "targetPosition": 38,
+        "trackIndex": 0,
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Landing: final celebratory shot.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 42,
+        "sourceVideoId": "video-1",
+        "targetPosition": 42,
+        "trackIndex": 0,
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "fade",
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.15
+        },
+        "rationale": "Title card introduction.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "pop",
+        "content": "UNSTOPPABLE",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Emphasis on peak action.",
+        "startTime": 38,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "brightness": 1.1,
+          "contrast": 1.2,
+          "saturation": 1.1
+        },
+        "rationale": "Unified cinematic color grade.",
+        "targetSegmentIndex": 0,
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 0,
+        "duration": 0.4,
+        "rationale": "Smooth cinematic transition.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 3,
+        "duration": 0.3,
+        "rationale": "Impactful transition on payoff.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 7,
+        "duration": 0.3,
+        "rationale": "Energy shift transition.",
+        "type": "zoom"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Cinematic orchestral bed for sports highlight.",
+        "sourceVideoId": "video-1",
+        "type": "music",
+        "volume": 0.7
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "Cinematic sports edit with high-impact moments.",
+      "targetDuration": 45,
+      "targetPlatform": "social"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 11,
+    "shotsPerMinute": 14.666666666666666,
+    "medianShotDuration": 4,
+    "shortestShotDuration": 2.5,
+    "longestShotDuration": 6,
+    "shotLengthContrast": 2.4,
+    "treatedShotRatio": 1,
+    "effectHits": 1,
+    "effectHitsPerMinute": 1.3333333333333333,
+    "distinctEffectTypes": 1,
+    "transitionCount": 3,
+    "distinctTransitionTypes": 3,
+    "textCount": 2,
+    "textsPerMinute": 2.6666666666666665,
+    "distinctTextAnimations": 2,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 11,
+    "cameraMoveRatio": 1,
+    "distinctCameraMoves": 8,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      4,
+      2.6666666666666665,
+      2.6666666666666665
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 1,
+  "grade_effect_count": 1,
+  "camera_move_ratio": 1,
+  "text_count": 2,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}

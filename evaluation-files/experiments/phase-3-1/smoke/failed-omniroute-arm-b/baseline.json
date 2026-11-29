@@ -1,0 +1,204 @@
+{
+  "generatedAt": "2026-11-28T15:41:16.347Z",
+  "model": "auto/coding",
+  "gateSemanticsVersion": 2,
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "runsPerCombo": 1,
+  "cases": 1,
+  "total": 1,
+  "passed": 0,
+  "status": "aborted",
+  "abortReason": "stopped after 1/1 case-runs (1 infra failures)",
+  "quotaExcluded": 0,
+  "infraExcluded": 1,
+  "gateRates": {
+    "planValidates": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "materializes": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "noClipOverlaps": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "noTimelineGaps": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "meetsTransitionMinimum": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "cameraMoveDensityOk": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "noConsecutiveIdenticalAccents": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "durationWithinTolerance": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    },
+    "allGates": {
+      "mean": 0,
+      "min": 0,
+      "max": 0,
+      "stdev": 0,
+      "perRun": [
+        0
+      ],
+      "validPerRun": [
+        0
+      ]
+    }
+  },
+  "spread": {
+    "all_pass": 0,
+    "all_fail": 0,
+    "mixed": 0,
+    "incomplete": 1,
+    "byCombination": [
+      {
+        "id": "sport-01/sport-01-detailed",
+        "outcome": "incomplete",
+        "validRuns": 0,
+        "expectedRuns": 1
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "sport-01/sport-01-detailed",
+      "run": 0,
+      "projectId": "sport-01",
+      "promptId": "sport-01-detailed",
+      "promptType": "detailed",
+      "ok": false,
+      "toolCode": "TOOL_ERROR",
+      "quotaExhausted": false,
+      "infraFailure": true,
+      "gates": {
+        "planValidates": false,
+        "materializes": false,
+        "noClipOverlaps": true,
+        "noTimelineGaps": false,
+        "meetsTransitionMinimum": true,
+        "cameraMoveDensityOk": false,
+        "noConsecutiveIdenticalAccents": true,
+        "durationWithinTolerance": false
+      },
+      "gateResults": {
+        "noTimelineGaps": {
+          "passed": false,
+          "reason": "No primary video/image track with placed footage was materialized."
+        },
+        "meetsTransitionMinimum": {
+          "passed": true,
+          "reason": "The prompt explicitly requests hard cuts/no transitions; the minimum is waived (found 0 materialized transition(s))."
+        },
+        "cameraMoveDensityOk": {
+          "passed": false,
+          "reason": "No primary footage clips are available for the camera-move density check."
+        },
+        "noConsecutiveIdenticalAccents": {
+          "passed": true,
+          "reason": "Fewer than two adjacent cuts exist; no repeated back-to-back accent can occur."
+        },
+        "durationWithinTolerance": {
+          "passed": false,
+          "reason": "The EditPlan does not declare a positive metadata.targetDuration in seconds."
+        }
+      },
+      "failures": [
+        "plan_edit failed [TOOL_ERROR]: fetch failed",
+        "no_timeline_gaps: No primary video/image track with placed footage was materialized.",
+        "camera_move_density_ok: No primary footage clips are available for the camera-move density check.",
+        "duration_within_tolerance: The EditPlan does not declare a positive metadata.targetDuration in seconds."
+      ],
+      "warnings": [],
+      "stats": {
+        "durationMs": 14221,
+        "clipCount": 0,
+        "transitionCount": 0,
+        "effectCount": 0,
+        "audioCount": 0,
+        "textCount": 0,
+        "planScore": null,
+        "timelineDuration": 0
+      },
+      "quality": null
+    }
+  ]
+}

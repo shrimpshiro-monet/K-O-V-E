@@ -1,0 +1,60 @@
+{
+  "sport-01": [
+    {
+      "path": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+      "sha256": "3910c4d66eb584244a7b76cee21f902e35ba02568aedd37cf4c4493763419705"
+    },
+    {
+      "path": "Steph Curry IGNITES For 56 PTS In Orlando | February 27, 2025.mp4",
+      "sha256": "fc0de1462010f39f3840051acf099007e1fd16e956c4eb1adbe4939beac5d122"
+    }
+  ],
+  "game-01": [
+    {
+      "path": "milesmorales.mp4.mp4",
+      "sha256": "9259fb1907f7f01465cf0d785ced6209df08e2d4098a785386592fb7401df60f"
+    },
+    {
+      "path": "audio/Timeless (w_ adlibs).mp3",
+      "sha256": "4ac24df6600f1d2686efa0ca68d79ca93972b131a7c948a0a9dc6dd55fdad59a"
+    },
+    {
+      "path": "reference videos (priority, needs to look LIKE or BETTER than)/SPIDERMAN (IMPORTANT).MP4",
+      "sha256": "07ea3556bb5c8e2cdb1a9a93a606cfad8dc7e35244e65f563177cd5381752e36"
+    }
+  ],
+  "pod-01": [
+    {
+      "path": "podcast #1.mp4",
+      "sha256": "ad9aedbddfb7003357b90613e70fe39ec610412463e9a83bb72eee5fceb59b0e"
+    },
+    {
+      "path": "audio/21 Savage - a lot ft. J. Cole.mp3",
+      "sha256": "c736aed65364f2a986efd8cc12145bb791cb877c858a7c19b770af3266ebb254"
+    }
+  ],
+  "stream-01": [
+    {
+      "path": "MikeRoss.mp4",
+      "sha256": "33db3bba9b9f92b656389fb485a0a924e37e823f33cbf74bc2d0d6f56e2ab3af"
+    }
+  ],
+  "multi-03": [
+    {
+      "path": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+      "sha256": "3910c4d66eb584244a7b76cee21f902e35ba02568aedd37cf4c4493763419705"
+    },
+    {
+      "path": "milesmorales.mp4.mp4",
+      "sha256": "9259fb1907f7f01465cf0d785ced6209df08e2d4098a785386592fb7401df60f"
+    },
+    {
+      "path": "audio/Outfit (with 21 Savage).mp3",
+      "sha256": "837aa5c5edd8c2d2ce70fb4b636df0c0dff0d869586b539cfbd705f903df47c7"
+    },
+    {
+      "path": "reference videos (priority, needs to look LIKE or BETTER than)/SPIDERMAN (IMPORTANT).MP4",
+      "sha256": "07ea3556bb5c8e2cdb1a9a93a606cfad8dc7e35244e65f563177cd5381752e36"
+    }
+  ]
+}

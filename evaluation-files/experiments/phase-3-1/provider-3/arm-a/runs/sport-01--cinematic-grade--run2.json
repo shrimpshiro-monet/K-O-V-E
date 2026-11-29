@@ -1,0 +1,838 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 2,
+  "case_id": "sport-01",
+  "prompt_id": "cinematic-grade",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "rationale": "Hook: Immediate action of a shot release.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Hook: Close up on the ball going through the net.",
+        "sourceEndTime": 3.5,
+        "sourceStartTime": 2,
+        "targetPosition": 1.5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Setup: Establishing Curry on the court.",
+        "sourceEndTime": 8,
+        "sourceStartTime": 5,
+        "targetPosition": 3,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Dribbling movement.",
+        "sourceEndTime": 11,
+        "sourceStartTime": 9,
+        "targetPosition": 6,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Step back move.",
+        "sourceEndTime": 14,
+        "sourceStartTime": 12,
+        "targetPosition": 9,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Shot preparation.",
+        "sourceEndTime": 17,
+        "sourceStartTime": 15,
+        "targetPosition": 12,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Development: Fast crossover.",
+        "sourceEndTime": 19,
+        "sourceStartTime": 18,
+        "targetPosition": 15,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "handheld",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Development: Intense dribbling.",
+        "sourceEndTime": 21,
+        "sourceStartTime": 20,
+        "targetPosition": 17,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Focus on the eyes/concentration.",
+        "sourceEndTime": 23,
+        "sourceStartTime": 22,
+        "targetPosition": 19,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Movement across the court.",
+        "sourceEndTime": 25,
+        "sourceStartTime": 24,
+        "targetPosition": 21,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Development: Preparing for the big shot.",
+        "sourceEndTime": 27,
+        "sourceStartTime": 26,
+        "targetPosition": 23,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-out",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Release of the shot.",
+        "sourceEndTime": 29,
+        "sourceStartTime": 28,
+        "targetPosition": 25,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Ball in flight.",
+        "sourceEndTime": 31,
+        "sourceStartTime": 30,
+        "targetPosition": 27,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Payoff: The big shot hits the net.",
+        "sourceEndTime": 33,
+        "sourceStartTime": 32,
+        "targetPosition": 29,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Payoff: Reaction to the shot.",
+        "sourceEndTime": 35,
+        "sourceStartTime": 34,
+        "targetPosition": 31,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "handheld",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Payoff: Celebration.",
+        "sourceEndTime": 37,
+        "sourceStartTime": 36,
+        "targetPosition": 33,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Landing: Crowd reaction.",
+        "sourceEndTime": 39,
+        "sourceStartTime": 38,
+        "targetPosition": 35,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Landing: Curry smiling.",
+        "sourceEndTime": 41,
+        "sourceStartTime": 40,
+        "targetPosition": 37,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "breathe",
+            "intensity": 0.2
+          }
+        ],
+        "rationale": "Landing: Final walk-off.",
+        "sourceEndTime": 43,
+        "sourceStartTime": 42,
+        "targetPosition": 39,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.1
+          }
+        ],
+        "rationale": "Landing: Final shot of the court.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 44,
+        "targetPosition": 41,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.1
+          }
+        ],
+        "rationale": "Landing: Fade to black.",
+        "sourceEndTime": 47,
+        "sourceStartTime": 46,
+        "targetPosition": 43,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Title card for the subject.",
+        "startTime": 1,
+        "style": "title"
+      },
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "content": "THE CHEF",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Nickname callout.",
+        "startTime": 15,
+        "style": "callout"
+      },
+      {
+        "animation": "scale",
+        "animationInSec": 0.5,
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Final thematic text.",
+        "startTime": 38,
+        "style": "title"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "contrast": 1.1,
+          "saturation": 1.1
+        },
+        "rationale": "Cinematic color grade to enhance colors and contrast.",
+        "targetSegmentIndex": 0,
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 5,
+        "duration": 0.4,
+        "rationale": "Transition between setup and development.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 12,
+        "duration": 0.5,
+        "rationale": "Transition into the payoff phase.",
+        "type": "zoom"
+      },
+      {
+        "afterSegmentIndex": 15,
+        "duration": 0.4,
+        "rationale": "Transition into the landing phase.",
+        "type": "crossfade"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source video's audio as the primary music and sound bed for a cohesive highlight reel.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot payoff.",
+        "sourceStartTime": 31,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "A cinematic highlight reel of Steph Curry with a specific color grade request, building energy through pacing and density.",
+      "targetDuration": 45,
+      "targetPlatform": "Social Media"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "rationale": "Hook: Immediate action of a shot release.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "rationale": "Hook: Close up on the ball going through the net.",
+        "sourceEndTime": 3.5,
+        "sourceStartTime": 2,
+        "targetPosition": 1.5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Setup: Establishing Curry on the court.",
+        "sourceEndTime": 8,
+        "sourceStartTime": 5,
+        "targetPosition": 3,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Dribbling movement.",
+        "sourceEndTime": 11,
+        "sourceStartTime": 9,
+        "targetPosition": 6,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Step back move.",
+        "sourceEndTime": 14,
+        "sourceStartTime": 12,
+        "targetPosition": 9,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Shot preparation.",
+        "sourceEndTime": 17,
+        "sourceStartTime": 15,
+        "targetPosition": 12,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Development: Fast crossover.",
+        "sourceEndTime": 19,
+        "sourceStartTime": 18,
+        "targetPosition": 15,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "handheld",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Development: Intense dribbling.",
+        "sourceEndTime": 21,
+        "sourceStartTime": 20,
+        "targetPosition": 17,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Focus on the eyes/concentration.",
+        "sourceEndTime": 23,
+        "sourceStartTime": 22,
+        "targetPosition": 19,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Movement across the court.",
+        "sourceEndTime": 25,
+        "sourceStartTime": 24,
+        "targetPosition": 21,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Development: Preparing for the big shot.",
+        "sourceEndTime": 27,
+        "sourceStartTime": 26,
+        "targetPosition": 23,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-out",
+            "intensity": 0.5
+          }
+        ],
+        "rationale": "Development: Release of the shot.",
+        "sourceEndTime": 29,
+        "sourceStartTime": 28,
+        "targetPosition": 25,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-left",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Development: Ball in flight.",
+        "sourceEndTime": 31,
+        "sourceStartTime": 30,
+        "targetPosition": 27,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "whip-shake",
+            "intensity": 0.7
+          }
+        ],
+        "rationale": "Payoff: The big shot hits the net.",
+        "sourceEndTime": 33,
+        "sourceStartTime": 32,
+        "targetPosition": 29,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Payoff: Reaction to the shot.",
+        "sourceEndTime": 35,
+        "sourceStartTime": 34,
+        "targetPosition": 31,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "handheld",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Payoff: Celebration.",
+        "sourceEndTime": 37,
+        "sourceStartTime": 36,
+        "targetPosition": 33,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "drift-right",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Landing: Crowd reaction.",
+        "sourceEndTime": 39,
+        "sourceStartTime": 38,
+        "targetPosition": 35,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Landing: Curry smiling.",
+        "sourceEndTime": 41,
+        "sourceStartTime": 40,
+        "targetPosition": 37,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "breathe",
+            "intensity": 0.2
+          }
+        ],
+        "rationale": "Landing: Final walk-off.",
+        "sourceEndTime": 43,
+        "sourceStartTime": 42,
+        "targetPosition": 39,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.1
+          }
+        ],
+        "rationale": "Landing: Final shot of the court.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 44,
+        "targetPosition": 41,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.1
+          }
+        ],
+        "rationale": "Landing: Fade to black.",
+        "sourceEndTime": 47,
+        "sourceStartTime": 46,
+        "targetPosition": 43,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "fade",
+        "animationInSec": 0.5,
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Title card for the subject.",
+        "startTime": 1,
+        "style": "title"
+      },
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "content": "THE CHEF",
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "Nickname callout.",
+        "startTime": 15,
+        "style": "callout"
+      },
+      {
+        "animation": "scale",
+        "animationInSec": 0.5,
+        "content": "UNSTOPPABLE",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "Final thematic text.",
+        "startTime": 38,
+        "style": "title"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "contrast": 1.1,
+          "saturation": 1.1
+        },
+        "rationale": "Cinematic color grade to enhance colors and contrast.",
+        "targetSegmentIndex": 0,
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 5,
+        "duration": 0.4,
+        "rationale": "Transition between setup and development.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 12,
+        "duration": 0.5,
+        "rationale": "Transition into the payoff phase.",
+        "type": "zoom"
+      },
+      {
+        "afterSegmentIndex": 15,
+        "duration": 0.4,
+        "rationale": "Transition into the landing phase.",
+        "type": "crossfade"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source video's audio as the primary music and sound bed for a cohesive highlight reel.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot payoff.",
+        "sourceStartTime": 31,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "A cinematic highlight reel of Steph Curry with a specific color grade request, building energy through pacing and density.",
+      "targetDuration": 45,
+      "targetPlatform": "Social Media"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 21,
+    "shotsPerMinute": 28,
+    "medianShotDuration": 1,
+    "shortestShotDuration": 1,
+    "longestShotDuration": 3,
+    "shotLengthContrast": 3,
+    "treatedShotRatio": 0.9523809523809523,
+    "effectHits": 1,
+    "effectHitsPerMinute": 1.3333333333333333,
+    "distinctEffectTypes": 1,
+    "transitionCount": 3,
+    "distinctTransitionTypes": 3,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 20,
+    "cameraMoveRatio": 0.9523809523809523,
+    "distinctCameraMoves": 8,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      4.666666666666666,
+      5.333333333333333,
+      5.333333333333333
+    ],
+    "escalation": "flat"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 1,
+  "grade_effect_count": 1,
+  "camera_move_ratio": 0.9523809523809523,
+  "text_count": 3,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}

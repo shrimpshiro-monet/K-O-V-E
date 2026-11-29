@@ -1,0 +1,426 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 0,
+  "case_id": "sport-01",
+  "prompt_id": "sport-01-detailed",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "rationale": "Intro shot of Curry to set the scene.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "targetDuration": 3,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Number 3 burned-in card.",
+        "sourceEndTime": 4,
+        "sourceStartTime": 3,
+        "targetPosition": 3,
+        "targetDuration": 1,
+        "sourceVideoId": "video-1",
+        "textElements": [
+          {
+            "animation": "pop",
+            "content": "#3",
+            "duration": 1,
+            "position": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "rationale": "Large number card for countdown.",
+            "startTime": 3,
+            "style": "title"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "rationale": "Clip 3: Gather to swish.",
+        "sourceEndTime": 13,
+        "sourceStartTime": 4,
+        "targetPosition": 4,
+        "targetDuration": 9,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Number 2 burned-in card.",
+        "sourceEndTime": 14,
+        "sourceStartTime": 13,
+        "targetPosition": 13,
+        "targetDuration": 1,
+        "sourceVideoId": "video-1",
+        "textElements": [
+          {
+            "animation": "pop",
+            "content": "#2",
+            "duration": 1,
+            "position": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "rationale": "Large number card for countdown.",
+            "startTime": 13,
+            "style": "title"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "rationale": "Clip 2: Gather to swish.",
+        "sourceEndTime": 24,
+        "sourceStartTime": 14,
+        "targetPosition": 14,
+        "targetDuration": 10,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Number 1 burned-in card.",
+        "sourceEndTime": 25,
+        "sourceStartTime": 24,
+        "targetPosition": 24,
+        "targetDuration": 1,
+        "sourceVideoId": "video-1",
+        "textElements": [
+          {
+            "animation": "pop",
+            "content": "#1",
+            "duration": 1,
+            "position": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "rationale": "Large number card for countdown.",
+            "startTime": 24,
+            "style": "title"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "rationale": "Clip 1: Gather to swish.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 25,
+        "targetPosition": 25,
+        "targetDuration": 20,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "fade",
+        "content": "Steph Curry Top 3 Makes",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "rationale": "Title overlay for context.",
+        "startTime": 0.5,
+        "style": "title"
+      }
+    ],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "rationale": "Preserving natural crowd audio as requested.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "Top-3 countdown of Steph Curry makes.",
+      "targetDuration": 45,
+      "targetPlatform": "TikTok"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "rationale": "Intro shot of Curry to set the scene.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "targetDuration": 3,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Number 3 burned-in card.",
+        "sourceEndTime": 4,
+        "sourceStartTime": 3,
+        "targetPosition": 3,
+        "targetDuration": 1,
+        "sourceVideoId": "video-1",
+        "textElements": [
+          {
+            "animation": "pop",
+            "content": "#3",
+            "duration": 1,
+            "position": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "rationale": "Large number card for countdown.",
+            "startTime": 3,
+            "style": "title"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "rationale": "Clip 3: Gather to swish.",
+        "sourceEndTime": 13,
+        "sourceStartTime": 4,
+        "targetPosition": 4,
+        "targetDuration": 9,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Number 2 burned-in card.",
+        "sourceEndTime": 14,
+        "sourceStartTime": 13,
+        "targetPosition": 13,
+        "targetDuration": 1,
+        "sourceVideoId": "video-1",
+        "textElements": [
+          {
+            "animation": "pop",
+            "content": "#2",
+            "duration": 1,
+            "position": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "rationale": "Large number card for countdown.",
+            "startTime": 13,
+            "style": "title"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "rationale": "Clip 2: Gather to swish.",
+        "sourceEndTime": 24,
+        "sourceStartTime": 14,
+        "targetPosition": 14,
+        "targetDuration": 10,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Number 1 burned-in card.",
+        "sourceEndTime": 25,
+        "sourceStartTime": 24,
+        "targetPosition": 24,
+        "targetDuration": 1,
+        "sourceVideoId": "video-1",
+        "textElements": [
+          {
+            "animation": "pop",
+            "content": "#1",
+            "duration": 1,
+            "position": {
+              "x": 0.5,
+              "y": 0.5
+            },
+            "rationale": "Large number card for countdown.",
+            "startTime": 24,
+            "style": "title"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "rationale": "Clip 1: Gather to swish.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 25,
+        "targetPosition": 25,
+        "targetDuration": 20,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "fade",
+        "content": "Steph Curry Top 3 Makes",
+        "duration": 3,
+        "position": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "rationale": "Title overlay for context.",
+        "startTime": 0.5,
+        "style": "title"
+      }
+    ],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "rationale": "Preserving natural crowd audio as requested.",
+        "sourceVideoId": "video-1",
+        "type": "music"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "Top-3 countdown of Steph Curry makes.",
+      "targetDuration": 45,
+      "targetPlatform": "TikTok"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 7,
+    "shotsPerMinute": 9.333333333333334,
+    "medianShotDuration": 3,
+    "shortestShotDuration": 1,
+    "longestShotDuration": 20,
+    "shotLengthContrast": 20,
+    "treatedShotRatio": 0,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 1,
+    "textsPerMinute": 1.3333333333333333,
+    "distinctTextAnimations": 1,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      0.6666666666666666,
+      0,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 1,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 36638,
+    "framesRendered": 1350,
+    "fileSize": 87856638,
+    "sha256": "4f3790d3466d8259ba1481a66b9012c2b815ecc5d374bae5df0405752057c490",
+    "probe": {
+      "durationSec": 45.077333,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T12:40:34.000000Z",
+        "title": "sport-01",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T12:40:34.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T12:40:34.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-detailed--run0.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-detailed--run0.review.mp4",
+  "review_sha256": "e5b55a17b162b9f9f8ab37d057ddad54c332578669e1385630066fdd0aedcf17",
+  "review_probe": {
+    "durationSec": 45.077333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

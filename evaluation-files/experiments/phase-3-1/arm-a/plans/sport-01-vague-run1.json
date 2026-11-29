@@ -1,0 +1,211 @@
+{
+  "segments": [
+    {
+      "rationale": "Hook: immediate shot release.",
+      "sourceEndTime": 6.5,
+      "sourceStartTime": 5,
+      "targetPosition": 0,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "Hook: quick follow-up swish.",
+      "sourceEndTime": 13.5,
+      "sourceStartTime": 12,
+      "targetPosition": 1.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Setup: Curry establishing presence.",
+      "sourceEndTime": 25,
+      "sourceStartTime": 20,
+      "targetPosition": 3,
+      "targetVideoId": "video-1",
+      "textElements": [
+        {
+          "animation": "pop",
+          "content": "STEPH CURRY",
+          "duration": 5,
+          "position": {
+            "x": 0.5,
+            "y": 0.2
+          },
+          "rationale": "Title introduction.",
+          "startTime": 0,
+          "style": "title"
+        }
+      ],
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Setup: smooth dribbling.",
+      "sourceEndTime": 31,
+      "sourceStartTime": 26,
+      "targetPosition": 8,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: driving to the hoop.",
+      "sourceEndTime": 37,
+      "sourceStartTime": 32,
+      "targetPosition": 13,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: layup attempt.",
+      "sourceEndTime": 43,
+      "sourceStartTime": 38,
+      "targetPosition": 18,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: reaction shot.",
+      "sourceEndTime": 48,
+      "sourceStartTime": 44,
+      "targetPosition": 23,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Intense Dev: quick crossover.",
+      "sourceEndTime": 51,
+      "sourceStartTime": 49,
+      "targetPosition": 27,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Intense Dev: quick movement.",
+      "sourceEndTime": 53,
+      "sourceStartTime": 51.5,
+      "targetPosition": 29,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Intense Dev: speed ramp into a highlight.",
+      "sourceEndTime": 56,
+      "sourceStartTime": 53.5,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.5,
+            "time": 0.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.5,
+            "time": 1.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 2
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 30.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Intense Dev: rapid cut.",
+      "sourceEndTime": 58,
+      "sourceStartTime": 56.5,
+      "targetPosition": 33.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Intense Dev: rapid cut.",
+      "sourceEndTime": 59.5,
+      "sourceStartTime": 58.5,
+      "targetPosition": 35,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Intense Dev: rapid cut.",
+      "sourceEndTime": 61,
+      "sourceStartTime": 60,
+      "targetPosition": 36.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Intense Dev: rapid cut.",
+      "sourceEndTime": 7,
+      "sourceStartTime": 0,
+      "targetPosition": 38,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 6,
+      "duration": 0.5,
+      "rationale": "Chapter change to intense phase.",
+      "type": "whipPan"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Driving hip-hop beat for hype energy.",
+      "sourceVideoId": "video-1",
+      "startTime": 0,
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 0.5,
+      "rationale": "Impact hit on the big shot.",
+      "sourceStartTime": 39.5,
+      "sourceVideoId": "video-1",
+      "startTime": 39.5,
+      "type": "sfx"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "sports",
+    "pacing": "fast",
+    "rationale": "A high-energy, punchy highlight reel of Steph Curry, building from clean shots to intense, fast-paced action and a climactic payoff.",
+    "targetDuration": 45,
+    "targetPlatform": "social"
+  }
+}

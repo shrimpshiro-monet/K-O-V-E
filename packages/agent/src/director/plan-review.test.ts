@@ -74,12 +74,86 @@ describe("edit plan review", () => {
     });
 
     expect(review.score).toBe(1);
-    // Style is a perfect match, but this fixture is two splices with one
-    // effect — the density gate is what stops that shape from shipping.
+    // Two splices with one effect: density is reported but never forces a
+    // revision — a sparse edit that matches the style target can ship.
     expect(review.density.score).toBeLessThan(0.6);
-    expect(review.needsRevision).toBe(true);
-    expect(review.revisionBrief).toContain("Density score");
+    expect(review.needsRevision).toBe(false);
+    expect(review.revisionBrief).not.toContain("Density score");
     expect(review.revisionBrief).not.toContain("cameraMoves");
+  });
+
+  it("accepts a well-timed edit with zero effects", () => {
+    const clean: EditPlan = {
+      ...plan,
+      segments: plan.segments.map((segment) => ({ ...segment, effects: [] })),
+    };
+    const review = reviewEditPlan(clean, {
+      id: "clean",
+      name: "Clean",
+      description: "Nothing needs decorating",
+      rules: {
+        pacing: "fast",
+        transitionPreference: ["hardCut"],
+        effectPalette: [],
+        textStyle: "minimal",
+        cutStyle: "hard",
+        musicRole: "background",
+      },
+      cutsPerMinuteTarget: [24, 45],
+    });
+
+    expect(review.profile.effectPalette).toEqual([]);
+    expect(review.score).toBe(1);
+    expect(review.needsRevision).toBe(false);
+    expect(review.revisionBrief).not.toContain("Density");
+  });
+
+  it("requests a revision for bad style even when the timeline is crowded with effects", () => {
+    const busy: EditPlan = {
+      ...plan,
+      segments: plan.segments.map((segment) => ({
+        ...segment,
+        effects: ["glow", "vignette", "chromatic-aberration", "grain", "sharpen"],
+      })),
+    };
+    const review = reviewEditPlan(busy, {
+      id: "soft",
+      name: "Soft",
+      description: "Slow, soft edit",
+      rules: {
+        pacing: "slow",
+        transitionPreference: ["crossfade"],
+        effectPalette: ["vignette"],
+        textStyle: "minimal",
+        cutStyle: "soft",
+        musicRole: "background",
+      },
+      cutsPerMinuteTarget: [5, 10],
+    });
+
+    expect(review.profile.effectPalette.length).toBeGreaterThanOrEqual(3);
+    expect(review.score).toBeLessThan(0.6);
+    expect(review.needsRevision).toBe(true);
+    expect(review.deviations.join(" ")).toContain("cutStyle");
+    expect(review.revisionBrief).toContain("Style match");
+    expect(review.revisionBrief).not.toContain("Density score");
+  });
+
+  it("detects a requested cinematic grade the plan never applies", () => {
+    const request = "Give this a cinematic grade";
+
+    const graded = reviewEditPlan({
+      ...plan,
+      segments: plan.segments.map((segment) => ({ ...segment, effects: ["colorGrade"] })),
+    }, undefined, undefined, undefined, request);
+    expect(graded.deviations.join(" ")).not.toContain("grade");
+    expect(graded.needsRevision).toBe(false);
+
+    const ungraded = reviewEditPlan(plan, undefined, undefined, undefined, request);
+    expect(ungraded.deviations.join(" ")).toContain("grade");
+    expect(ungraded.score).toBeLessThanOrEqual(0.5);
+    expect(ungraded.needsRevision).toBe(true);
+    expect(ungraded.revisionBrief).toContain("grade");
   });
 
   it("accepts a populated plan whose density matches its pacing", () => {

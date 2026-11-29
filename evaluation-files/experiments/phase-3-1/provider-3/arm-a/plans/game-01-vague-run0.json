@@ -1,0 +1,595 @@
+{
+  "segments": [
+    {
+      "cameraMoves": [
+        {
+          "move": "snap-zoom",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "Striking visual hook to grab attention immediately.",
+      "sourceEndTime": 11,
+      "sourceStartTime": 10,
+      "targetPosition": 0,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Establishing the character vibe.",
+      "sourceEndTime": 47.5,
+      "sourceStartTime": 46,
+      "targetPosition": 1,
+      "targetDuration": "1.5",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.2
+        }
+      ],
+      "rationale": "Contextual setup.",
+      "sourceEndTime": 104,
+      "sourceStartTime": 100,
+      "targetPosition": 2.5,
+      "targetDuration": "4",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Adding energy to the development.",
+      "sourceEndTime": 122,
+      "sourceStartTime": 120,
+      "targetPosition": 6.5,
+      "targetDuration": "2",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-left",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Visual variety in development.",
+      "sourceEndTime": 133,
+      "sourceStartTime": 130,
+      "targetPosition": 8.5,
+      "targetDuration": "3",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Increasing tension.",
+      "sourceEndTime": 142,
+      "sourceStartTime": 140,
+      "targetPosition": 11.5,
+      "targetDuration": "2",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Maintaining momentum.",
+      "sourceEndTime": 152,
+      "sourceStartTime": 150,
+      "targetPosition": 13.5,
+      "targetDuration": "2",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Building towards the peak.",
+      "sourceEndTime": 162,
+      "sourceStartTime": 160,
+      "targetPosition": 15.5,
+      "targetDuration": "2",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Rhythmic build.",
+      "sourceEndTime": 167,
+      "sourceStartTime": 165,
+      "targetPosition": 17.5,
+      "targetDuration": "2",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Final build before the ramp.",
+      "sourceEndTime": 172,
+      "sourceStartTime": 170,
+      "targetPosition": 19.5,
+      "targetDuration": "2",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "The core energy shift: a dramatic speed ramp into the climax.",
+      "sourceEndTime": 185,
+      "sourceStartTime": 181,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 1.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 2.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 4
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 21.5,
+      "targetDuration": "4",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "whip-shake",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "Rapid-fire climax hit.",
+      "sourceEndTime": 187,
+      "sourceStartTime": 186,
+      "targetPosition": 25.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 188,
+      "sourceStartTime": 187,
+      "targetPosition": 26.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 189,
+      "sourceStartTime": 188,
+      "targetPosition": 27.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 190,
+      "sourceStartTime": 189,
+      "targetPosition": 28.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 191,
+      "sourceStartTime": 190,
+      "targetPosition": 29.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 192,
+      "sourceStartTime": 191,
+      "targetPosition": 30.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 193,
+      "sourceStartTime": 192,
+      "targetPosition": 31.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 194,
+      "sourceStartTime": 193,
+      "targetPosition": 32.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 195,
+      "sourceStartTime": 194,
+      "targetPosition": 33.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 196,
+      "sourceStartTime": 195,
+      "targetPosition": 34.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 197,
+      "sourceStartTime": 196,
+      "targetPosition": 35.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 198,
+      "sourceStartTime": 197,
+      "targetPosition": 36.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 199,
+      "sourceStartTime": 198,
+      "targetPosition": 37.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 200,
+      "sourceStartTime": 199,
+      "targetPosition": 38.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 201,
+      "sourceStartTime": 200,
+      "targetPosition": 39.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 202,
+      "sourceStartTime": 201,
+      "targetPosition": 40.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 203,
+      "sourceStartTime": 202,
+      "targetPosition": 41.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 204,
+      "sourceStartTime": 203,
+      "targetPosition": 42.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Intense rhythmic cut.",
+      "sourceEndTime": 205,
+      "sourceStartTime": 204,
+      "targetPosition": 43.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "pull-back",
+          "intensity": 0.2
+        }
+      ],
+      "rationale": "Final landing shot to resolve the energy.",
+      "sourceEndTime": 205.5,
+      "sourceStartTime": 205,
+      "targetPosition": 44.5,
+      "targetDuration": "1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "animationInSec": 0.1,
+      "color": "#FFFFFF",
+      "content": "MILES MORALES",
+      "duration": 1.5,
+      "fontSize": 60,
+      "position": {
+        "x": 0.5,
+        "y": 0.2
+      },
+      "rationale": "Hook text.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "fade",
+      "animationInSec": 0.5,
+      "color": "#FFFFFF",
+      "content": "SPIDER-VERSE",
+      "duration": 2,
+      "fontSize": 40,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "rationale": "Contextual text.",
+      "startTime": 3,
+      "style": "subtitle"
+    },
+    {
+      "animation": "glitch",
+      "animationInSec": 0.1,
+      "color": "#FF0000",
+      "content": "GO HARD",
+      "duration": 1,
+      "fontSize": 80,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Hype text for the climax.",
+      "startTime": 30,
+      "style": "callout"
+    }
+  ],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 10,
+      "duration": 0.4,
+      "rationale": "Glitch transition into the high-energy climax.",
+      "type": "glitch"
+    },
+    {
+      "afterSegmentIndex": 12,
+      "duration": 0.3,
+      "rationale": "Whip pan to accelerate the rapid-fire cuts.",
+      "type": "whipPan"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Driving the energy of the edit.",
+      "sourceVideoId": "video-1",
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the hook.",
+      "sourceStartTime": 0,
+      "type": "sfx",
+      "volume": 1
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the ramp transition.",
+      "sourceStartTime": 21.5,
+      "type": "sfx",
+      "volume": 1
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the glitch transition.",
+      "sourceStartTime": 25.5,
+      "type": "sfx",
+      "volume": 1
+    },
+    {
+      "duration": 0.3,
+      "rationale": "Impact on the climax build.",
+      "sourceStartTime": 30,
+      "type": "sfx",
+      "volume": 1
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "Action/Hype",
+    "pacing": "fast",
+    "rationale": "A high-energy, rapid-fire edit designed to 'go hard' using speed ramps, heavy chromatic aberration, and dense rhythmic cutting.",
+    "targetDuration": 45,
+    "targetPlatform": "social"
+  }
+}

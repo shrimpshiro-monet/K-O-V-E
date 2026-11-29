@@ -1,0 +1,38 @@
+{
+  "gitCommit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "model": "auto/coding",
+  "provider": "omni",
+  "promptSet": [
+    "game-01/cinematic-grade",
+    "game-01/cinematic-look",
+    "game-01/game-01-detailed",
+    "game-01/game-01-genre",
+    "game-01/game-01-vague",
+    "multi-03/cinematic-grade",
+    "multi-03/cinematic-look",
+    "multi-03/multi-03-detailed",
+    "multi-03/multi-03-genre",
+    "multi-03/multi-03-vague",
+    "pod-01/cinematic-grade",
+    "pod-01/cinematic-look",
+    "pod-01/pod-01-detailed",
+    "pod-01/pod-01-genre",
+    "pod-01/pod-01-vague",
+    "sport-01/cinematic-grade",
+    "sport-01/cinematic-look",
+    "sport-01/sport-01-detailed",
+    "sport-01/sport-01-genre",
+    "sport-01/sport-01-vague",
+    "stream-01/cinematic-grade",
+    "stream-01/cinematic-look",
+    "stream-01/stream-01-detailed",
+    "stream-01/stream-01-genre",
+    "stream-01/stream-01-vague"
+  ],
+  "corpusHash": "a8b3d2dcee3bd4d823d2fae6a35c287065341c8752c8d1a783dad97c5155fb65",
+  "runsPerCombo": 3,
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  }
+}

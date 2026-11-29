@@ -1,0 +1,1268 @@
+diff --git a/packages/agent/src/eval/baseline.ts b/packages/agent/src/eval/baseline.ts
+index ff84cd8..778d652 100644
+--- a/packages/agent/src/eval/baseline.ts
++++ b/packages/agent/src/eval/baseline.ts
+@@ -1,6 +1,6 @@
+ import { execFileSync } from "node:child_process";
+-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+-import { dirname, extname, resolve } from "node:path";
++import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
++import { basename, dirname, extname, resolve } from "node:path";
+ import { fileURLToPath } from "node:url";
+ import type { Project, MediaItem } from "@kove-advanced/core/types/project";
+ import type { Track } from "@kove-advanced/core/types/timeline";
+@@ -9,6 +9,7 @@ import { validateEditPlan } from "@kove-advanced/creation-schema";
+ import { HeadlessHost } from "../headless-host";
+ import type { EditingHost } from "../host";
+ import { executeTool } from "../executor";
++import { createTurnContext, type PlanEditArtifacts } from "../turn-context";
+ import { makeClientFromSend, withRetry } from "../llm";
+ import type { LLMClient, LLMSend } from "../llm";
+ import {
+@@ -912,9 +913,28 @@ interface PlanEditData {
+   readonly effectCount?: number;
+   readonly transitionCount?: number;
+   readonly audioCount?: number;
+-  readonly planReview?: { score?: number };
++  readonly planReview?: {
++    readonly score?: number;
++    readonly deviations?: readonly string[];
++    readonly revisionApplied?: boolean;
++  };
++}
++
++/** Raw plans and review context for one case-run, before any report rollup. */
++export interface CaseArtifacts {
++  readonly caseId: string;
++  readonly run: number;
++  readonly firstPassPlan: EditPlan | null;
++  readonly finalPlan: EditPlan | null;
++  readonly revisionApplied: boolean;
++  readonly revisionReasons: readonly string[];
++  readonly toolOk: boolean;
++  readonly toolCode: string | null;
++  readonly materializes: boolean;
+ }
+ 
++export type CaseArtifactsCallback = (artifacts: CaseArtifacts) => void;
++
+ /**
+  * transitionCount is the materializer's own count of successful
+  * transition/add calls; transitionIds is diff-detected and silently 0
+@@ -945,6 +965,9 @@ export async function runBaselineCase(opts: {
+   readonly root?: string;
+   readonly run?: number;
+   readonly references?: readonly ReferenceFingerprint[];
++  readonly onArtifacts?: CaseArtifactsCallback;
++  /** Arm-specific mirror of the shared plan dump directory. */
++  readonly planCopyDir?: string;
+ }): Promise<BaselineCaseResult> {
+   const started = Date.now();
+   const id = `${opts.entry.id}/${opts.prompt.id}`;
+@@ -957,6 +980,10 @@ export async function runBaselineCase(opts: {
+   let toolOk = false;
+   let toolCode: string | null = null;
+   let data: PlanEditData | null = null;
++  const emitted: { artifacts: PlanEditArtifacts | null } = { artifacts: null };
++  const turnContext = createTurnContext(false, (artifacts) => {
++    emitted.artifacts = artifacts;
++  });
+   let planValidates = false;
+   let materializes = false;
+ 
+@@ -979,6 +1006,7 @@ export async function runBaselineCase(opts: {
+         ...(genre ? { genreId: genre.id } : {}),
+       },
+       host,
++      turnContext,
+     );
+ 
+     toolOk = result.ok;
+@@ -993,7 +1021,15 @@ export async function runBaselineCase(opts: {
+     // Dump the produced plan either way: the accepted editPlan on success, or
+     // the rejected plan the failure payload carries. Audits read these.
+     const producedPlan = data?.editPlan ?? data?.plan ?? null;
+-    if (producedPlan) dumpPlanJson(opts.entry.id, opts.prompt.id, run, producedPlan);
++    if (producedPlan) {
++      const dumped = dumpPlanJson(opts.entry.id, opts.prompt.id, run, producedPlan);
++      // The baseline dump directory is shared across arms. Mirror each dump
++      // into the arm's own folder before another arm can overwrite it.
++      if (dumped && opts.planCopyDir) {
++        mkdirSync(opts.planCopyDir, { recursive: true });
++        copyFileSync(dumped, resolve(opts.planCopyDir, basename(dumped)));
++      }
++    }
+ 
+     // Gate A — the produced plan validates against the segment map it was
+     // given (plan_edit itself only fails on error-severity issues, so
+@@ -1108,6 +1144,20 @@ export async function runBaselineCase(opts: {
+     const passed = Object.values(gates).every(Boolean) && toolOk;
+     if (!passed && failures.length === 0) failures.push("one or more hard gates failed");
+ 
++    // Plans are emitted after the gates so a harness can pair them with the
++    // authoritative materialization result for the same case-run.
++    opts.onArtifacts?.({
++      caseId: id,
++      run,
++      firstPassPlan: emitted.artifacts?.firstPassPlan ?? null,
++      finalPlan: emitted.artifacts?.finalPlan ?? data?.editPlan ?? data?.plan ?? null,
++      revisionApplied: emitted.artifacts?.revisionApplied ?? data?.planReview?.revisionApplied ?? false,
++      revisionReasons: emitted.artifacts?.revisionReasons ?? data?.planReview?.deviations ?? [],
++      toolOk,
++      toolCode,
++      materializes,
++    });
++
+     const failureText = failures.join("\n");
+     return {
+       id,
+@@ -1212,7 +1262,12 @@ export interface RunBaselineOptions {
+   readonly root?: string;
+   /** Directory of measured reference profiles (real-*.json). Default: evaluation-files/reference. */
+   readonly referenceDir?: string;
++  /** Override the corpus (used by paired experiments that select a subset). */
++  readonly corpus?: readonly EvalProject[];
+   readonly onCase?: (result: BaselineCaseResult) => void;
++  readonly onCaseArtifacts?: CaseArtifactsCallback;
++  /** Arm-specific mirror of the shared plan dump directory (paired runs). */
++  readonly planCopyDir?: string;
+   /**
+    * Merge the previous report at reportPath and skip measured case-runs.
+    * Quota and infra rows are dropped and re-run; reports from older gate
+@@ -1337,7 +1392,7 @@ export function summarizeBaseline(
+ /** Runs every corpus project × prompt combination and writes the report. */
+ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<BaselineSummary> {
+   const root = opts.root ?? CORPUS_DIR;
+-  const corpus = loadCorpus(opts.root ? resolve(opts.root, "projects.json") : CORPUS_PATH);
++  const corpus = opts.corpus ?? loadCorpus(opts.root ? resolve(opts.root, "projects.json") : CORPUS_PATH);
+   const missing = missingAssets(corpus, root);
+   if (missing.length > 0) {
+     throw new Error(`Corpus asset gate failed:\n${missing.join("\n")}`);
+@@ -1433,6 +1488,8 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
+       root,
+       run: item.run,
+       references,
++      onArtifacts: opts.onCaseArtifacts,
++      planCopyDir: opts.planCopyDir,
+     });
+     if (result.quotaExhausted) quotaHit = true;
+     // Durable journal: a mid-run crash (or harness timeout) keeps every row
+diff --git a/packages/agent/src/eval/phase-3-1-ab.test.ts b/packages/agent/src/eval/phase-3-1-ab.test.ts
+new file mode 100644
+index 0000000..9bab046
+--- /dev/null
++++ b/packages/agent/src/eval/phase-3-1-ab.test.ts
+@@ -0,0 +1,233 @@
++import { execFileSync } from "node:child_process";
++import { copyFileSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
++import { tmpdir } from "node:os";
++import { join } from "node:path";
++import { afterAll, describe, expect, it } from "vitest";
++import type { EditPlan } from "@kove-advanced/creation-schema";
++import { REPO_ROOT, type CaseArtifacts } from "./baseline";
++import { loadCorpus } from "./corpus";
++import {
++  DEFAULT_EXPERIMENT,
++  buildBlindReview,
++  buildComparisonReport,
++  buildExperimentCorpus,
++  checkResumeIdentity,
++  makeRunRecord,
++  recordPath,
++  runArm,
++  validateAssetHashes,
++  validateExperiment,
++  writeBlindReview,
++  writeComparisonReport,
++  writeManifest,
++  type ExperimentConfig,
++  type RunRecord,
++} from "./phase-3-1-ab";
++import type { EvalProject } from "./corpus";
++
++const tempRoots: string[] = [];
++function tempConfig(): ExperimentConfig {
++  const dir = mkdtempSync(join(tmpdir(), "kove-phase31-"));
++  tempRoots.push(dir);
++  return {
++    ...DEFAULT_EXPERIMENT,
++    corpusPath: join(REPO_ROOT, "evaluation-files", "projects.json"),
++    corpusRoot: join(REPO_ROOT, "evaluation-files"),
++    outputDir: dir,
++    runsPerCombo: 1,
++    arms: { A: { gitCommit: "aaaaaaa", worktree: "arm-a" }, B: { gitCommit: "bbbbbbb", worktree: "arm-b" } },
++  };
++}
++afterAll(() => {
++  for (const dir of tempRoots) {
++    // Temporary fixtures only; no repo files are touched by offline tests.
++    try { execFileSync("rm", ["-rf", dir]); } catch { /* best effort */ }
++  }
++});
++
++const basePlan: EditPlan = {
++  segments: [
++    { sourceVideoId: "video-1", sourceStartTime: 0, sourceEndTime: 2, targetPosition: 0, effects: [], rationale: "hook" },
++  ],
++  textElements: [],
++  effects: [],
++  transitions: [],
++  audioDecisions: [],
++  metadata: { targetDuration: 2, targetPlatform: "social", genre: "test", pacing: "fast", rationale: "fixture" },
++};
++
++function artifacts(overrides: Partial<CaseArtifacts> = {}): CaseArtifacts {
++  return {
++    caseId: "sport-01/detailed",
++    run: 0,
++    firstPassPlan: basePlan,
++    finalPlan: basePlan,
++    revisionApplied: false,
++    revisionReasons: [],
++    toolOk: true,
++    toolCode: null,
++    materializes: true,
++    ...overrides,
++  };
++}
++
++describe("phase 3.1 A/B fixture layer (offline)", () => {
++  it("selects the five cases and adds the cinematic-look variation", () => {
++    const config = tempConfig();
++    const corpus = buildExperimentCorpus(loadCorpus(config.corpusPath), config);
++    expect(corpus.map((entry) => entry.id)).toEqual(config.caseIds);
++    for (const entry of corpus) {
++      expect(entry.prompts.map((prompt) => prompt.id)).toEqual([
++        `${entry.id}-detailed`, `${entry.id}-vague`, `${entry.id}-genre`,
++        "cinematic-look", "cinematic-grade",
++      ]);
++      expect(entry.prompts[3]?.text).toBe("Give this edit a cinematic look.");
++      expect(entry.prompts[4]?.text).toBe(
++        "Apply a cinematic color grade with cool shadows and warm highlights.",
++      );
++    }
++  });
++
++  it("matches the recorded hashes of all five cases' assets", async () => {
++    const config = tempConfig();
++    copyFileSync(
++      join(REPO_ROOT, "evaluation-files", "experiments", "phase-3-1", "asset-hashes.json"),
++      join(config.outputDir, "asset-hashes.json"),
++    );
++    expect(await validateAssetHashes(config)).toEqual([]);
++  });
++
++  it("validates assets before any run and pins both arms", () => {
++    expect(validateExperiment(tempConfig())).toEqual([]);
++    const broken = tempConfig();
++    expect(validateExperiment({ ...broken, caseIds: ["does-not-exist"] })).toContain(
++      "Experiment case missing from corpus: does-not-exist",
++    );
++    expect(validateExperiment({ ...broken, arms: { A: { gitCommit: "", worktree: "" }, B: broken.arms.B } }))
++      .toContain("Arm A has no pinned gitCommit");
++  });
++
++  it("refuses to resume when the arm identity changed", () => {
++    const config = tempConfig();
++    const corpus = buildExperimentCorpus(loadCorpus(config.corpusPath), config);
++    mkdirSync(join(config.outputDir, "arm-a"), { recursive: true });
++    writeFileSync(join(config.outputDir, "arm-a", "campaign.json"), JSON.stringify({ gitCommit: "old-commit" }));
++    expect(() => checkResumeIdentity(config, "A", corpus)).toThrow(/gitCommit changed/);
++  });
++
++  it("keeps both plans and detects a missing requested grade", () => {
++    const config = tempConfig();
++    // Broad creative intent: no explicit grade requirement is inferred.
++    const broad = makeRunRecord(config, "B", artifacts(), "Give this edit a cinematic look.");
++    expect(broad.first_pass_style_score).toBe(1);
++
++    const graded = makeRunRecord(config, "B", artifacts(),
++      "Apply a cinematic color grade with cool shadows and warm highlights.");
++    expect(graded.first_pass_plan).toEqual(basePlan);
++    expect(graded.final_plan).toEqual(basePlan);
++    expect(graded.first_pass_style_score).toBeLessThanOrEqual(0.5);
++    expect(graded.sampling_config).toEqual({ temperature: 0, seed: 1234 });
++
++    const gradedPlan: EditPlan = {
++      ...basePlan,
++      effects: [{ type: "colorGrade", params: { contrast: 1.1 }, rationale: "look" }],
++    };
++    const withGrade = makeRunRecord(config, "B", artifacts({
++      firstPassPlan: gradedPlan,
++      finalPlan: gradedPlan,
++    }), "Apply a cinematic color grade with cool shadows and warm highlights.");
++    expect(withGrade.first_pass_style_score).toBe(1);
++    expect(withGrade.grade_effect_count).toBe(1);
++  });
++
++  it("pairs arms and builds an anonymized blind package", () => {
++    const config = tempConfig();
++    const promptId = "sport-01-detailed";
++    const aPath = recordPath(config, "A", "sport-01", promptId, 0);
++    mkdirSync(join(aPath, ".."), { recursive: true });
++    writeFileSync(aPath, `${JSON.stringify(makeRunRecord(config, "A", artifacts({ caseId: `sport-01/${promptId}` }), "test prompt"), null, 2)}\n`);
++    const bRecord: RunRecord = makeRunRecord(config, "B", artifacts({
++      caseId: `sport-01/${promptId}`, revisionApplied: true, revisionReasons: ["cutStyle mismatch"],
++    }), "test prompt");
++    const fakeRender = join(config.outputDir, "arm-b", "renders", "clip.mp4");
++    mkdirSync(join(fakeRender, ".."), { recursive: true });
++    writeFileSync(fakeRender, "not a real mp4");
++    const bPath = recordPath(config, "B", "sport-01", promptId, 0);
++    mkdirSync(join(bPath, ".."), { recursive: true });
++    writeFileSync(bPath, `${JSON.stringify({ ...bRecord, render_file: fakeRender }, null, 2)}\n`);
++
++    const report = buildComparisonReport(config);
++    expect(report.pairs).toHaveLength(1);
++    expect(report.unpaired).toMatchObject({ A: 1, B: 1, pairs: 1 });
++
++    const blind = buildBlindReview(config);
++    expect(blind.html).toContain("V-");
++    expect(blind.html).not.toContain('"arm": "B"');
++    expect(blind.mapping).toEqual([expect.objectContaining({ arm: "B", case_id: "sport-01" })]);
++    expect(blind.csv).toContain("overall_publishability");
++    expect(blind.html).not.toContain("arm-a");
++    expect(blind.html).not.toContain("arm-b");
++
++    writeBlindReview(config);
++    const again = buildBlindReview(config);
++    expect(again.mapping.map((entry) => entry.video_id)).toEqual(blind.mapping.map((entry) => entry.video_id));
++    writeManifest(config);
++    expect(validateExperiment(config)).toEqual([]);
++  });
++});
++
++// Live runs are opt-in and use the repo's existing KOVE_EVAL_* credentials.
++// Run one arm per worktree, then generate the report/blind package from the
++// finished run records. No credentials are written to any artifact.
++const LIVE = process.env.KOVE_EVAL_PHASE31 === "1";
++function liveConfig(): ExperimentConfig {
++  const commit = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
++  const aCommit = process.env.KOVE_EVAL_PHASE31_A_COMMIT ?? commit;
++  const bCommit = process.env.KOVE_EVAL_PHASE31_B_COMMIT ?? commit;
++  const corpusRoot = process.env.KOVE_EVAL_CORPUS_ROOT ?? DEFAULT_EXPERIMENT.corpusRoot;
++  return {
++    ...DEFAULT_EXPERIMENT,
++    corpusRoot,
++    corpusPath: join(corpusRoot, "projects.json"),
++    outputDir: process.env.KOVE_EVAL_PHASE31_OUT ?? DEFAULT_EXPERIMENT.outputDir,
++    arms: {
++      A: { gitCommit: aCommit, worktree: process.env.KOVE_EVAL_PHASE31_A_WORKTREE ?? "" },
++      B: { gitCommit: bCommit, worktree: process.env.KOVE_EVAL_PHASE31_B_WORKTREE ?? "" },
++    },
++    caseIds: process.env.KOVE_EVAL_PHASE31_CASES?.split(",").filter(Boolean) ?? DEFAULT_EXPERIMENT.caseIds,
++    runsPerCombo: Number(process.env.KOVE_EVAL_RUNS ?? 3),
++  };
++}
++
++/** Smoke selector: same frozen settings, one case/prompt instead of the full grid. */
++function liveCorpus(config: ExperimentConfig): EvalProject[] {
++  const corpus = buildExperimentCorpus(loadCorpus(config.corpusPath), config);
++  const only = process.env.KOVE_EVAL_PHASE31_PROMPT_IDS?.split(",").filter(Boolean);
++  if (!only) return corpus;
++  return corpus
++    .map((entry) => ({ ...entry, prompts: entry.prompts.filter((prompt) => only.includes(prompt.id)) }))
++    .filter((entry) => entry.prompts.length > 0);
++}
++
++describe.skipIf(!LIVE)("phase 3.1 A/B live arm", () => {
++  it("runs the selected arm with pinned sampling and saves first/final plans", async () => {
++    const arm = process.env.KOVE_EVAL_PHASE31_ARM === "A" ? "A" : "B";
++    const config = liveConfig();
++    const issues = validateExperiment(config);
++    if (issues.length > 0) throw new Error(`Experiment asset gate failed:\n${issues.join("\n")}`);
++    writeManifest(config);
++    const corpus = liveCorpus(config);
++    const summary = await runArm(config, arm, corpus);
++    expect(summary.results.length).toBeGreaterThan(0);
++  }, 1_800_000);
++});
++
++const FINALIZE = process.env.KOVE_EVAL_PHASE31_FINALIZE === "1";
++describe.skipIf(!FINALIZE)("phase 3.1 A/B finalize", () => {
++  it("writes the paired report and anonymized blind package", () => {
++    const config = liveConfig();
++    const report = writeComparisonReport(config);
++    writeBlindReview(config);
++    expect(report).toHaveProperty("pairs");
++  });
++});
+diff --git a/packages/agent/src/eval/phase-3-1-ab.ts b/packages/agent/src/eval/phase-3-1-ab.ts
+new file mode 100644
+index 0000000..160bf53
+--- /dev/null
++++ b/packages/agent/src/eval/phase-3-1-ab.ts
+@@ -0,0 +1,563 @@
++import { createHash, randomBytes, randomInt } from "node:crypto";
++import { copyFileSync, createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
++import { join } from "node:path";
++import {
++  isColorGradeType,
++  measureEditDensity,
++  type EditPlan,
++} from "@kove-advanced/creation-schema";
++import { reviewEditPlan } from "../director/plan-review";
++import {
++  PINNED_SAMPLING,
++  REPO_ROOT,
++  resolveEvalLLMConfig,
++  runBaseline,
++  type BaselineSummary,
++  type CaseArtifacts,
++} from "./baseline";
++import {
++  corpusAssets,
++  loadCorpus,
++  missingAssets,
++  resolveCorpusFile,
++  type EvalProject,
++  type EvalPrompt,
++} from "./corpus";
++
++export type Arm = "A" | "B";
++
++export interface ArmConfig {
++  /** Commit (or worktree checkout) that produced this arm's code. */
++  readonly gitCommit: string;
++  /** Path to the worktree, recorded for reproducibility (never a credential). */
++  readonly worktree: string;
++  /** Optional diff sha for an uncommitted candidate arm. */
++  readonly diffSha?: string;
++}
++
++export interface ExperimentConfig {
++  readonly experimentId: string;
++  readonly corpusPath: string;
++  readonly corpusRoot: string;
++  readonly outputDir: string;
++  readonly caseIds: readonly string[];
++  readonly promptIds: readonly string[];
++  /** Extra prompt applied to every selected case; kept separate from the corpus prompts. */
++  readonly extraPrompts: readonly EvalPrompt[];
++  readonly runsPerCombo: number;
++  readonly arms: Readonly<Record<Arm, ArmConfig>>;
++}
++
++export const DEFAULT_EXPERIMENT: ExperimentConfig = {
++  experimentId: "phase-3-1",
++  corpusPath: join(REPO_ROOT, "evaluation-files", "projects.json"),
++  corpusRoot: join(REPO_ROOT, "evaluation-files"),
++  outputDir: join(REPO_ROOT, "evaluation-files", "experiments", "phase-3-1"),
++  caseIds: ["sport-01", "game-01", "pod-01", "stream-01", "multi-03"],
++  promptIds: ["detailed", "vague", "genre"],
++  extraPrompts: [
++    { id: "cinematic-look", type: "detailed", text: "Give this edit a cinematic look." },
++    { id: "cinematic-grade", type: "detailed", text: "Apply a cinematic color grade with cool shadows and warm highlights." },
++  ],
++  runsPerCombo: 3,
++  arms: {
++    A: { gitCommit: "", worktree: "" },
++    B: { gitCommit: "", worktree: "" },
++  },
++};
++
++/** Select the experiment's cases and add the cinematic-look variation. */
++export function buildExperimentCorpus(
++  corpus: readonly EvalProject[],
++  config: ExperimentConfig,
++): EvalProject[] {
++  return config.caseIds.map((caseId) => {
++    const project = corpus.find((entry) => entry.id === caseId);
++    if (!project) throw new Error(`Experiment case missing from corpus: ${caseId}`);
++    const prompts = [
++      ...config.promptIds.map((suffix) => {
++        const prompt = project.prompts.find((candidate) =>
++          candidate.id === suffix || candidate.id.endsWith(`-${suffix}`));
++        if (!prompt) throw new Error(`Prompt missing: ${caseId}/${suffix}`);
++        return prompt;
++      }),
++      ...config.extraPrompts,
++    ];
++    const ids = prompts.map((prompt) => prompt.id);
++    if (new Set(ids).size !== ids.length) throw new Error(`Duplicate prompt id in ${caseId}`);
++    return { ...project, prompts };
++  });
++}
++
++/** Hard gate: run nothing until every referenced asset exists. */
++export function validateExperiment(config: ExperimentConfig): string[] {
++  const issues: string[] = [];
++  if (!existsSync(config.corpusPath)) issues.push(`Missing corpus: ${config.corpusPath}`);
++  if (config.caseIds.length === 0) issues.push("No cases selected");
++  if (config.runsPerCombo < 1) issues.push("runsPerCombo must be >= 1");
++  for (const arm of ["A", "B"] as const) {
++    if (!config.arms[arm].gitCommit) issues.push(`Arm ${arm} has no pinned gitCommit`);
++  }
++  if (issues.length > 0) return issues;
++
++  try {
++    const corpus = buildExperimentCorpus(loadCorpus(config.corpusPath), config);
++    issues.push(...missingAssets(corpus, config.corpusRoot));
++  } catch (error) {
++    issues.push(error instanceof Error ? error.message : String(error));
++  }
++  return issues;
++}
++
++/** Streaming SHA-256 so multi-hundred-MB corpus media never loads into memory. */
++async function sha256File(path: string): Promise<string> {
++  const hash = createHash("sha256");
++  for await (const chunk of createReadStream(path)) hash.update(chunk);
++  return hash.digest("hex");
++}
++
++/** Local asset gate: the five cases' media/music/reference must match recorded hashes. */
++export async function validateAssetHashes(config: ExperimentConfig): Promise<string[]> {
++  const recordedPath = join(config.outputDir, "asset-hashes.json");
++  if (!existsSync(recordedPath)) return [`Missing asset hash ledger: ${recordedPath}`];
++  const recorded = JSON.parse(readFileSync(recordedPath, "utf8")) as Record<string, readonly { path: string; sha256: string }[]>;
++  const issues: string[] = [];
++  for (const caseId of config.caseIds) {
++    const expected = recorded[caseId] ?? [];
++    if (expected.length === 0) issues.push(`No recorded asset hashes for ${caseId}`);
++    for (const asset of expected) {
++      const file = resolveCorpusFile(config.corpusRoot, asset.path);
++      if (!existsSync(file)) {
++        issues.push(`Missing asset ${caseId}: ${asset.path}`);
++        continue;
++      }
++      if ((await sha256File(file)) !== asset.sha256) {
++        issues.push(`Asset hash mismatch ${caseId}: ${asset.path}`);
++      }
++    }
++  }
++  return issues;
++}
++
++function identity(config: ExperimentConfig, arm: Arm, corpus: readonly EvalProject[]): Record<string, unknown> {
++  const { provider, model } = providerInfo();
++  return {
++    gitCommit: config.arms[arm].gitCommit,
++    model,
++    provider,
++    promptSet: corpus.flatMap((entry) => entry.prompts.map((prompt) => `${entry.id}/${prompt.id}`)).sort(),
++    corpusHash: createHash("sha256").update(JSON.stringify(corpus)).digest("hex"),
++    runsPerCombo: config.runsPerCombo,
++    sampling: PINNED_SAMPLING,
++  };
++}
++
++/** Resume must not mix commits, models, prompts, corpora or sampling configs. */
++export function checkResumeIdentity(
++  config: ExperimentConfig,
++  arm: Arm,
++  corpus: readonly EvalProject[],
++): void {
++  const file = join(armDir(config, arm), "campaign.json");
++  if (!existsSync(file)) return;
++  const prior = JSON.parse(readFileSync(file, "utf8")) as Record<string, unknown>;
++  const expected = identity(config, arm, corpus);
++  for (const [key, value] of Object.entries(expected)) {
++    if (JSON.stringify(prior[key]) !== JSON.stringify(value)) {
++      throw new Error(
++        `Refusing to resume arm ${arm}: ${key} changed. Archive ${file} and the arm's baseline report before starting a new campaign.`,
++      );
++    }
++  }
++}
++
++function providerInfo(): { provider: string; model: string } {
++  const config = resolveEvalLLMConfig();
++  if (!config) return { provider: "injected-client", model: "unknown" };
++  return { provider: config.kind, model: config.config.model };
++}
++
++function armDir(config: ExperimentConfig, arm: Arm): string {
++  return join(config.outputDir, `arm-${arm.toLowerCase()}`);
++}
++
++function runFileName(caseId: string, promptId: string, run: number): string {
++  const safe = (value: string): string => value.replace(/[^A-Za-z0-9._-]+/g, "_");
++  return `${safe(caseId)}--${safe(promptId)}--run${run}.json`;
++}
++
++export interface RunRecord {
++  readonly experiment_id: string;
++  readonly arm: Arm;
++  readonly git_commit: string;
++  readonly run: number;
++  readonly case_id: string;
++  readonly prompt_id: string;
++  readonly provider: string;
++  readonly model: string;
++  readonly sampling_config: typeof PINNED_SAMPLING;
++  readonly first_pass_plan: EditPlan | null;
++  readonly final_plan: EditPlan | null;
++  readonly first_pass_style_score: number;
++  readonly final_style_score: number;
++  readonly density_metrics: ReturnType<typeof measureEditDensity> | null;
++  readonly revision_triggered: boolean;
++  readonly revision_reason: readonly string[];
++  readonly effect_count: number;
++  readonly grade_effect_count: number;
++  readonly camera_move_ratio: number;
++  readonly text_count: number;
++  readonly sfx_count: number;
++  readonly materialization_result: { ok: boolean; gate: boolean; toolCode: string | null };
++  readonly export_result: unknown | null;
++  readonly render_file: string | null;
++  readonly review_file?: string | null;
++  readonly review_sha256?: string | null;
++  readonly review_probe?: unknown;
++}
++
++function planCounts(plan: EditPlan | null): Pick<RunRecord, "effect_count" | "grade_effect_count" | "camera_move_ratio" | "text_count" | "sfx_count"> {
++  if (!plan) {
++    return { effect_count: 0, grade_effect_count: 0, camera_move_ratio: 0, text_count: 0, sfx_count: 0 };
++  }
++  const effects = [
++    ...plan.effects.map((effect) => effect.type),
++    ...plan.segments.flatMap((segment) => [
++      ...segment.effects,
++      ...(segment.effectSpecs ?? []).map((spec) => spec.type),
++    ]),
++  ];
++  const moving = plan.segments.filter((segment) => (segment.cameraMoves?.length ?? 0) > 0).length;
++  return {
++    effect_count: effects.length,
++    grade_effect_count: effects.filter((type) => isColorGradeType(type)).length,
++    camera_move_ratio: plan.segments.length > 0 ? moving / plan.segments.length : 0,
++    text_count: plan.textElements.length,
++    sfx_count: plan.audioDecisions.filter((decision) => decision.type === "sfx").length,
++  };
++}
++
++// Evaluation-side grade-intent check. Kept in the harness so A and B run the
++// identical measurement code regardless of their creative review signatures.
++const GRADE_REQUEST = /\b(?:color[- ]?grad(?:e|ing)|cinematic (?:color|grade)|grade (?:this|it|the footage)|black and white|monochrome)\b/i;
++
++function harnessStyleScore(plan: EditPlan, promptText: string): number {
++  const base = reviewEditPlan(plan).score;
++  const hasGrade = plan.effects.some((effect) => isColorGradeType(effect.type))
++    || plan.segments.some((segment) =>
++      segment.effects.some((type) => isColorGradeType(type))
++      || (segment.effectSpecs ?? []).some((spec) => isColorGradeType(spec.type)));
++  return GRADE_REQUEST.test(promptText) && !hasGrade ? Math.min(base, 0.5) : base;
++}
++
++/** Build one run's evidence record. Style scores are diagnostics, not gates. */
++export function makeRunRecord(
++  config: ExperimentConfig,
++  arm: Arm,
++  artifacts: CaseArtifacts,
++  promptText: string,
++): RunRecord {
++  const { provider, model } = providerInfo();
++  const [caseId, promptId] = artifacts.caseId.split("/");
++  return {
++    experiment_id: config.experimentId,
++    arm,
++    git_commit: config.arms[arm].gitCommit,
++    run: artifacts.run,
++    case_id: caseId ?? "",
++    prompt_id: promptId ?? "",
++    provider,
++    model,
++    sampling_config: PINNED_SAMPLING,
++    first_pass_plan: artifacts.firstPassPlan,
++    final_plan: artifacts.finalPlan,
++    first_pass_style_score: artifacts.firstPassPlan ? harnessStyleScore(artifacts.firstPassPlan, promptText) : 0,
++    final_style_score: artifacts.finalPlan ? harnessStyleScore(artifacts.finalPlan, promptText) : 0,
++    density_metrics: artifacts.finalPlan
++      ? measureEditDensity(artifacts.finalPlan)
++      : artifacts.firstPassPlan
++        ? measureEditDensity(artifacts.firstPassPlan)
++        : null,
++    revision_triggered: artifacts.revisionApplied,
++    revision_reason: artifacts.revisionReasons,
++    ...planCounts(artifacts.finalPlan),
++    materialization_result: {
++      ok: artifacts.toolOk,
++      gate: artifacts.materializes,
++      toolCode: artifacts.toolCode,
++    },
++    export_result: null,
++    render_file: null,
++  };
++}
++
++/** Run one arm with the existing pinned baseline runner (resumable). */
++export async function runArm(
++  config: ExperimentConfig,
++  arm: Arm,
++  corpus: readonly EvalProject[],
++  onRecord?: (record: RunRecord) => void,
++): Promise<BaselineSummary> {
++  const armPath = armDir(config, arm);
++  mkdirSync(join(armPath, "runs"), { recursive: true });
++  mkdirSync(join(armPath, "renders"), { recursive: true });
++  mkdirSync(join(armPath, "plans"), { recursive: true });
++  const hashIssues = await validateAssetHashes(config);
++  if (hashIssues.length > 0) {
++    throw new Error(`Asset hash gate failed:\n${hashIssues.join("\n")}`);
++  }
++  checkResumeIdentity(config, arm, corpus);
++  writeFileSync(
++    join(armPath, "campaign.json"),
++    `${JSON.stringify(identity(config, arm, corpus), null, 2)}\n`,
++    "utf8",
++  );
++  const byPrompt = new Map(corpus.flatMap((entry) => entry.prompts.map((prompt) => [`${entry.id}/${prompt.id}`, prompt.text])));
++
++  return runBaseline({
++    corpus,
++    root: config.corpusRoot,
++    runsPerCombo: config.runsPerCombo,
++    reportPath: join(armPath, "baseline.json"),
++    planCopyDir: join(armPath, "plans"),
++    resume: true,
++    onCaseArtifacts: (artifacts) => {
++      const record = makeRunRecord(config, arm, artifacts, byPrompt.get(artifacts.caseId) ?? "");
++      writeFileSync(
++        join(armPath, "runs", runFileName(record.case_id, record.prompt_id, artifacts.run)),
++        `${JSON.stringify(record, null, 2)}\n`,
++        "utf8",
++      );
++      onRecord?.(record);
++    },
++  });
++}
++
++function readRecords(config: ExperimentConfig, arm: Arm): RunRecord[] {
++  const dir = join(armDir(config, arm), "runs");
++  if (!existsSync(dir)) return [];
++  return readdirSync(dir)
++    .filter((name) => name.endsWith(".json"))
++    .map((name) => JSON.parse(readFileSync(join(dir, name), "utf8")) as RunRecord);
++}
++
++/** Paired metrics only — no creative ranking. Human ratings live in the blind sheet. */
++export function buildComparisonReport(config: ExperimentConfig): Record<string, unknown> {
++  const a = readRecords(config, "A");
++  const b = readRecords(config, "B");
++  const pairKey = (record: RunRecord): string => `${record.case_id}/${record.prompt_id}|${record.run}`;
++  const byA = new Map(a.map((record) => [pairKey(record), record]));
++  const pairs = b.flatMap((candidate) => {
++    const match = byA.get(pairKey(candidate));
++    return match ? [{ A: match, B: candidate }] : [];
++  });
++  const mean = (values: readonly number[]): number =>
++    values.length > 0 ? Math.round((values.reduce((sum, value) => sum + value, 0) / values.length) * 1000) / 1000 : 0;
++  return {
++    experiment_id: config.experimentId,
++    note: "Diagnostics only. Structural metrics and style scores are not human preference.",
++    pairs: pairs.map((pair) => ({
++      case_id: pair.B.case_id,
++      prompt_id: pair.B.prompt_id,
++      run: pair.B.run,
++      A: {
++        first_style: pair.A.first_pass_style_score,
++        final_style: pair.A.final_style_score,
++        effects: pair.A.effect_count,
++        grade_effects: pair.A.grade_effect_count,
++        revision: pair.A.revision_triggered,
++        revision_reason: pair.A.revision_reason,
++      },
++      B: {
++        first_style: pair.B.first_pass_style_score,
++        final_style: pair.B.final_style_score,
++        effects: pair.B.effect_count,
++        grade_effects: pair.B.grade_effect_count,
++        revision: pair.B.revision_triggered,
++        revision_reason: pair.B.revision_reason,
++      },
++    })),
++    means: {
++      A: {
++        first_style: mean(pairs.map((pair) => pair.A.first_pass_style_score)),
++        effects: mean(pairs.map((pair) => pair.A.effect_count)),
++        revision_rate: mean(pairs.map((pair) => Number(pair.A.revision_triggered))),
++      },
++      B: {
++        first_style: mean(pairs.map((pair) => pair.B.first_pass_style_score)),
++        effects: mean(pairs.map((pair) => pair.B.effect_count)),
++        revision_rate: mean(pairs.map((pair) => Number(pair.B.revision_triggered))),
++      },
++    },
++    unpaired: { A: a.length, B: b.length, pairs: pairs.length },
++  };
++}
++
++const DIMENSIONS = [
++  "story",
++  "rhythm",
++  "visual_consistency",
++  "motion_effects",
++  "typography",
++  "sound",
++  "overall_publishability",
++] as const;
++
++interface BlindEntry {
++  readonly video_id: string;
++  readonly arm: Arm;
++  readonly case_id: string;
++  readonly prompt_id: string;
++  readonly run: number;
++  readonly render_file: string;
++}
++
++function armPairKey(record: RunRecord): string {
++  return `${record.case_id}/${record.prompt_id}|${record.run}`;
++}
++
++/**
++ * Anonymized review package. IDs are cryptographically random, assigned once
++ * per campaign, and stored only in the separate unblind key. A/B order is
++ * reshuffled per pair, and videos are copied to opaque filenames so no arm
++ * name leaks through a path.
++ */
++export function buildBlindReview(config: ExperimentConfig): {
++  html: string;
++  csv: string;
++  mapping: readonly BlindEntry[];
++} {
++  const reviewDir = join(config.outputDir, "blind-review");
++  const mediaDir = join(reviewDir, "media");
++  mkdirSync(mediaDir, { recursive: true });
++  const keyPath = join(reviewDir, "unblind-key.json");
++  const mapping: BlindEntry[] = existsSync(keyPath)
++    ? JSON.parse(readFileSync(keyPath, "utf8")) as BlindEntry[]
++    : [];
++  const byKey = new Map(mapping.map((entry) =>
++    [`${entry.arm}|${entry.case_id}|${entry.prompt_id}|${entry.run}`, entry]));
++  const used = new Set(mapping.map((entry) => entry.video_id));
++  const claim = (record: RunRecord): string => {
++    const key = `${record.arm}|${record.case_id}|${record.prompt_id}|${record.run}`;
++    const existing = byKey.get(key);
++    if (existing) return existing.video_id;
++    let id: string;
++    do { id = `V-${randomBytes(4).toString("hex").toUpperCase()}`; } while (used.has(id));
++    used.add(id);
++    const file = record.review_file ?? record.render_file;
++    if (!file) throw new Error(`Run ${key} has no rendered file`);
++    const entry: BlindEntry = {
++      video_id: id,
++      arm: record.arm,
++      case_id: record.case_id,
++      prompt_id: record.prompt_id,
++      run: record.run,
++      render_file: file,
++    };
++    mapping.push(entry);
++    byKey.set(key, entry);
++    return id;
++  };
++
++  const a = readRecords(config, "A");
++  const b = readRecords(config, "B");
++  const byA = new Map(a.map((record) => [armPairKey(record), record]));
++  const pairs = b.flatMap((candidate) => {
++    const match = byA.get(armPairKey(candidate));
++    return match ? [{ A: match, B: candidate }] : [];
++  });
++  const ordered = pairs.flatMap((pair) => randomInt(2) === 0 ? [pair.A, pair.B] : [pair.B, pair.A]);
++
++  const sections: string[] = [];
++  const ids: string[] = [];
++  for (const record of ordered) {
++    // Prefer the metadata-free copy; older records without one fall back to
++    // the original export.
++    const file = record.review_file ?? record.render_file;
++    if (!file || !existsSync(file)) continue;
++    const id = claim(record);
++    copyFileSync(file, join(mediaDir, `${id}.mp4`));
++    ids.push(id);
++    const questions = DIMENSIONS.map((dimension) =>
++      `<fieldset><legend>${dimension.replace(/_/g, " ")}</legend>` +
++      [1, 2, 3, 4, 5].map((score) =>
++        `<label><input type="radio" name="${id}-${dimension}" value="${score}"> ${score}</label>`,
++      ).join(" ") + "</fieldset>",
++    ).join("\n");
++    sections.push(
++      `<section><h2>${id}</h2><p>Anonymous export</p><video src="media/${id}.mp4" controls preload="metadata"></video>${questions}</section>`,
++    );
++  }
++  const choices = ids.map((id) => `<option value="${id}">${id}</option>`).join("");
++  const html = `<!doctype html>
++<html lang="en"><meta charset="utf-8"><title>${config.experimentId} blind review</title>
++<style>body{font:15px system-ui;max-width:60rem;margin:2rem auto}fieldset{border:0;margin:.5rem 0}video{width:480px;margin:1rem 2rem 1rem 0}section{border-top:1px solid #ccc;padding:1rem 0}button{padding:.6rem 1rem}textarea{display:block;width:100%}</style>
++<h1>Blind edit review — ${config.experimentId}</h1>
++<p>Score each anonymous export 1–5 on every dimension, then say which you would publish. Do not infer which system made it. Export your answers as JSON.</p>
++<label>Reviewer id <input id="participant"></label>
++<div id="videos">${sections.join("\n") || "<p>No rendered exports yet.</p>"}</div>
++<label>Which edit would you publish? <select id="publish-choice"><option value="">—</option>${choices}<option value="both">Both equally good</option><option value="neither">Neither</option><option value="undecided">Cannot decide</option></select></label>
++<label>Why <textarea id="why"></textarea></label>
++<script>
++const ids = ${JSON.stringify(ids)};
++const dims = ${JSON.stringify(DIMENSIONS)};
++function collect(){return {participant_id:document.querySelector('#participant').value||'anonymous',ratings:ids.map(id=>{const out={video_id:id};dims.forEach(d=>{const el=document.querySelector('input[name="'+id+'-'+d+'"]:checked');out[d]=el?Number(el.value):null});return out}),preferred_video:document.querySelector('#publish-choice')?.value||'',why:document.querySelector('#why')?.value||''}}
++function download(){const blob=new Blob([JSON.stringify(collect(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='blind-ratings.json';a.click()}
++</script>
++<button onclick="download()">Download ratings</button>
++`;
++  // Persist immediately: IDs are assigned once per campaign, not per render.
++  writeFileSync(keyPath, `${JSON.stringify(mapping, null, 2)}\n`, "utf8");
++  const csv = `participant_id,preferred_video,why,video_id,${DIMENSIONS.join(",")}\n`;
++  return { html, csv, mapping };
++}
++
++export function writeComparisonReport(config: ExperimentConfig): Record<string, unknown> {
++  const report = buildComparisonReport(config);
++  writeFileSync(join(config.outputDir, "comparison-report.json"), `${JSON.stringify(report, null, 2)}\n`, "utf8");
++  return report;
++}
++
++export function writeBlindReview(config: ExperimentConfig): void {
++  const reviewDir = join(config.outputDir, "blind-review");
++  mkdirSync(reviewDir, { recursive: true });
++  const { html, csv, mapping } = buildBlindReview(config);
++  writeFileSync(join(reviewDir, "review-sheet.html"), html, "utf8");
++  writeFileSync(join(reviewDir, "ratings-template.csv"), csv, "utf8");
++  writeFileSync(join(reviewDir, "unblind-key.json"), `${JSON.stringify(mapping, null, 2)}\n`, "utf8");
++}
++
++export function writeManifest(config: ExperimentConfig): void {
++  mkdirSync(config.outputDir, { recursive: true });
++  const { provider, model } = providerInfo();
++  const manifest = {
++    experiment_id: config.experimentId,
++    generated_at: new Date().toISOString(),
++    corpus: config.corpusPath,
++    corpus_root: config.corpusRoot,
++    cases: config.caseIds,
++    prompts: [...config.promptIds, ...config.extraPrompts.map((prompt) => prompt.id)],
++    runs_per_combo: config.runsPerCombo,
++    sampling_config: PINNED_SAMPLING,
++    provider,
++    model,
++    arms: config.arms,
++    credentials_in_report: false,
++  };
++  writeFileSync(join(config.outputDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`, "utf8");
++}
++
++export function loadRunRecord(path: string): RunRecord {
++  return JSON.parse(readFileSync(path, "utf8")) as RunRecord;
++}
++
++export function corpusPaths(config: ExperimentConfig): readonly string[] {
++  const corpus = loadCorpus(config.corpusPath);
++  return buildExperimentCorpus(corpus, config).flatMap(corpusAssets).map((asset) =>
++    resolveCorpusFile(config.corpusRoot, asset),
++  );
++}
++
++export function recordPath(config: ExperimentConfig, arm: Arm, caseId: string, promptId: string, run: number): string {
++  return join(armDir(config, arm), "runs", runFileName(caseId, promptId, run));
++}
+diff --git a/packages/agent/src/registry.ts b/packages/agent/src/registry.ts
+index d3ff63f..92820fe 100644
+--- a/packages/agent/src/registry.ts
++++ b/packages/agent/src/registry.ts
+@@ -35075,7 +35075,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
+           }));
+           const suppression = suppressOrphans(
+             cutInputs,
+-            refShotTimes.map((t) => ({ time_s: t })),
++            refShotTimes.map((_, i) => ({ time_s: i })),
+             onsetTimes,
+             0.4,
+           );
+@@ -35113,7 +35113,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
+ 
+         let insertionResolved: EditPlan;
+         // ---- Phase 4.5: cut insertion ----
+-        if (refShotTimes.length > 0 && matcherAssignments.length > 0) {
++        if (refShotTimes.length > 0) {
+           const insertion = insertReferenceCuts(
+             refShotTimes.map((_, i) => ({ time_s: i })),
+             matcherAssignments,
+@@ -35258,6 +35258,9 @@ The planning message also carries moment-zoom frames beneath the regular preview
+       // The brief combines both gates: a plan can match the genre palette and
+       // still be eight splices, and the revision pass is the one chance to fix
+       // that before it reaches the timeline.
++      // Snapshot for A/B evaluation: the plan the director produced before any
++      // internal revision, so first-pass quality can be measured separately.
++      const firstPassPlan = finalPlan;
+       let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
+       let revisionApplied = false;
+       if (planReview.needsRevision) {
+@@ -35591,6 +35594,15 @@ The planning message also carries moment-zoom frames beneath the regular preview
+             ? ` ${renderedRepairNote}.`
+             : "");
+ 
++      // Out-of-band evaluation hook: plans must not re-enter the outer LLM
++      // context through tool_result.data.
++      turnContext?.onPlanArtifacts?.({
++        firstPassPlan,
++        finalPlan,
++        revisionApplied,
++        revisionReasons: planReview.deviations,
++      });
++
+       const data = {
+         editPlan: finalPlan,
+         ...materialized,
+diff --git a/packages/agent/src/turn-context.ts b/packages/agent/src/turn-context.ts
+index 6a1374c..2e64f66 100644
+--- a/packages/agent/src/turn-context.ts
++++ b/packages/agent/src/turn-context.ts
+@@ -1,4 +1,4 @@
+-import type { SegmentMap } from "@kove-advanced/creation-schema";
++import type { EditPlan, SegmentMap } from "@kove-advanced/creation-schema";
+ 
+ /**
+  * Per-turn tool-execution context.
+@@ -57,7 +57,20 @@ export interface TrustedFootageAnalysis {
+   readonly images: readonly DirectorFrameImage[];
+ }
+ 
++/** Evaluation-only artifacts. Never serialized into a tool_result message. */
++export interface PlanEditArtifacts {
++  readonly firstPassPlan: EditPlan | null;
++  readonly finalPlan: EditPlan | null;
++  readonly revisionApplied: boolean;
++  readonly revisionReasons: readonly string[];
++}
++
+ export interface TurnToolContext {
++  /**
++   * Out-of-band sink for evaluation artifacts. Handlers emit here instead of
++   * returning plans in `data`, which would feed them back to the outer model.
++   */
++  onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void;
+   /**
+    * True when this turn is the start of a NEW footage edit on an empty
+    * timeline: `plan_edit` in such a turn may only plan from frame-backed
+@@ -73,8 +86,11 @@ export interface TurnToolContext {
+   analysis?: TrustedFootageAnalysis;
+ }
+ 
+-export function createTurnContext(footagePlanGate: boolean): TurnToolContext {
+-  return { footagePlanGate };
++export function createTurnContext(
++  footagePlanGate: boolean,
++  onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void,
++): TurnToolContext {
++  return { footagePlanGate, ...(onPlanArtifacts ? { onPlanArtifacts } : {}) };
+ }
+ 
+ /**
+diff --git a/packages/agent-runner/src/phase-3-1-export.test.ts b/packages/agent-runner/src/phase-3-1-export.test.ts
+new file mode 100644
+index 0000000..1d299f0
+--- /dev/null
++++ b/packages/agent-runner/src/phase-3-1-export.test.ts
+@@ -0,0 +1,173 @@
++import { execFileSync } from "node:child_process";
++import { createHash } from "node:crypto";
++import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
++import { dirname, join, resolve } from "node:path";
++import { describe, expect, it } from "vitest";
++import type { EditPlan } from "@kove-advanced/creation-schema";
++import { loadCorpus } from "@kove-advanced/agent/eval/corpus";
++import { createMirrorSnapshot, MirrorCompositor } from "./mirror-compositor";
++import { replayPlan } from "./wow-eval";
++
++const ROOT = resolve(new URL("../../../", import.meta.url).pathname);
++const ENABLED = process.env.KOVE_EVAL_PHASE31_EXPORT === "1";
++
++interface RunRecord {
++  readonly case_id: string;
++  readonly prompt_id: string;
++  readonly first_pass_plan?: EditPlan | null;
++  readonly final_plan?: EditPlan | null;
++  readonly export_result?: unknown;
++  readonly render_file?: string | null;
++  readonly review_file?: string | null;
++  readonly review_sha256?: string | null;
++  readonly review_probe?: unknown;
++}
++
++/** Settings mirror apps/web/src/services/agent/export-job-runner.ts exactly. */
++export function harnessExportSettings(project: { width: number; height: number; frameRate: number }) {
++  return {
++    format: "mp4" as const,
++    codec: "h264" as const,
++    width: project.width,
++    height: project.height,
++    frameRate: project.frameRate,
++    bitrate: 12000,
++    bitrateMode: "vbr" as const,
++    quality: 85,
++    keyframeInterval: 2,
++    audioSettings: { format: "aac" as const, sampleRate: 48000, bitDepth: 16, bitrate: 192, channels: 2 },
++  } as const;
++}
++
++function probeMp4(path: string): Record<string, unknown> {
++  const raw = execFileSync("ffprobe",
++    ["-v", "error", "-show_format", "-show_streams", "-of", "json", path],
++    { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
++  const parsed = JSON.parse(raw) as {
++    format?: { duration?: string; tags?: Record<string, unknown> };
++    streams?: readonly Record<string, unknown>[];
++  };
++  const video = parsed.streams?.find((stream) => stream.codec_type === "video") ?? {};
++  const audio = parsed.streams?.find((stream) => stream.codec_type === "audio") ?? {};
++  return {
++    durationSec: Number(parsed.format?.duration ?? 0),
++    width: video.width ?? null,
++    height: video.height ?? null,
++    frameRate: video.avg_frame_rate ?? null,
++    videoCodec: video.codec_name ?? null,
++    audioCodec: audio.codec_name ?? null,
++    sampleRate: audio.sample_rate ?? null,
++    channels: audio.channels ?? null,
++    tags: parsed.format?.tags ?? {},
++    streamTags: (parsed.streams ?? []).map((stream) => stream.tags ?? {}),
++  };
++}
++
++const PROBE_FIELDS = ["durationSec", "width", "height", "frameRate", "videoCodec", "audioCodec", "sampleRate", "channels"] as const;
++const IDENTIFYING_TAGS = /^(creation_time|title|comment|artist|album|author|copyright|description)$/i;
++
++/** Stream-copy review artifact with all identifying metadata stripped. */
++function makeReviewCopy(original: string, reviewPath: string): Record<string, unknown> {
++  execFileSync("ffmpeg", [
++    "-y", "-v", "error", "-i", original, "-map", "0", "-c", "copy",
++    "-map_metadata", "-1", "-fflags", "+bitexact", "-flags:a", "+bitexact", reviewPath,
++  ], { maxBuffer: 16 * 1024 * 1024 });
++  const probe = probeMp4(reviewPath);
++  const tags = [probe.tags as Record<string, unknown>, ...(probe.streamTags as readonly Record<string, unknown>[])];
++  for (const tagSet of tags) {
++    for (const key of Object.keys(tagSet)) {
++      if (IDENTIFYING_TAGS.test(key)) throw new Error(`Review copy still carries metadata tag: ${key}`);
++    }
++  }
++  return probe;
++}
++
++/**
++ * Browser ExportEngine stage for the A/B harness. Materialization alone does
++ * not produce a reviewable MP4; this replays the saved final plan and renders
++ * it with the same export path the app uses.
++ *
++ *   KOVE_EVAL_PHASE31_EXPORT=1 \
++ *   KOVE_EVAL_PHASE31_RECORD=<run-record.json> \
++ *   KOVE_EVAL_PHASE31_RENDER=<output.mp4> \
++ *   pnpm --filter @kove-advanced/agent-runner test:run src/phase-3-1-export.test.ts
++ */
++describe.skipIf(!ENABLED)("phase 3.1 export stage", () => {
++  it("exports a saved plan and patches the run record", async () => {
++    const recordPath = resolve(process.env.KOVE_EVAL_PHASE31_RECORD ?? "");
++    const renderPath = resolve(process.env.KOVE_EVAL_PHASE31_RENDER ?? "");
++    if (!recordPath || !renderPath) {
++      throw new Error("Set KOVE_EVAL_PHASE31_RECORD and KOVE_EVAL_PHASE31_RENDER");
++    }
++    const record = JSON.parse(readFileSync(recordPath, "utf8")) as RunRecord;
++    const plan = record.final_plan ?? record.first_pass_plan;
++    if (!plan) throw new Error(`Run record has no plan: ${recordPath}`);
++
++    const corpusPath = resolve(ROOT, process.env.KOVE_EVAL_CORPUS ?? "evaluation-files/projects.json");
++    const corpusRoot = resolve(ROOT, process.env.KOVE_EVAL_CORPUS_ROOT ?? "evaluation-files");
++    const corpus = loadCorpus(corpusPath);
++    const entry = corpus.find((candidate) => candidate.id === record.case_id);
++    const prompt = entry?.prompts.find((candidate) => candidate.id === record.prompt_id);
++    if (!entry || !prompt) throw new Error(`Unknown case/prompt: ${record.case_id}/${record.prompt_id}`);
++
++    const replayed = await replayPlan(entry, prompt, corpusRoot, plan);
++    for (const mediaPath of Object.values(replayed.mediaPaths)) {
++      if (!existsSync(mediaPath)) throw new Error(`Missing media for replay: ${mediaPath}`);
++    }
++
++    mkdirSync(dirname(renderPath), { recursive: true });
++    const snapshot = await createMirrorSnapshot(replayed.project, replayed.mediaPaths);
++    const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
++    let exportResult;
++    try {
++      const settings = harnessExportSettings(replayed.project.settings);
++      exportResult = {
++        settings,
++        ...await compositor.exportVideo(snapshot, renderPath, settings),
++        sha256: createHash("sha256").update(readFileSync(renderPath)).digest("hex"),
++        probe: probeMp4(renderPath),
++      };
++    } finally {
++      await compositor.close();
++    }
++
++    const reviewPath = renderPath.replace(/\.mp4$/i, ".review.mp4");
++    const reviewProbe = makeReviewCopy(renderPath, reviewPath);
++    const originalProbe = (exportResult as { probe: Record<string, unknown> }).probe;
++    for (const key of PROBE_FIELDS) {
++      if (originalProbe[key] !== reviewProbe[key]) {
++        throw new Error(`Sanitized review copy differs on ${key}: ${String(originalProbe[key])} vs ${String(reviewProbe[key])}`);
++      }
++    }
++    const patched = {
++      ...record,
++      export_result: exportResult,
++      render_file: renderPath,
++      review_file: reviewPath,
++      review_sha256: createHash("sha256").update(readFileSync(reviewPath)).digest("hex"),
++      review_probe: reviewProbe,
++    };
++    writeFileSync(recordPath, `${JSON.stringify(patched, null, 2)}\n`, "utf8");
++    writeFileSync(`${renderPath}.report.json`, `${JSON.stringify({ ...exportResult, review_probe: reviewProbe }, null, 2)}\n`, "utf8");
++    expect(existsSync(reviewPath)).toBe(true);
++  }, 600_000);
++});
++
++describe("phase 3.1 export parity (offline)", () => {
++  it("uses the same settings and backend as the application export path", () => {
++    const app = readFileSync(join(ROOT, "apps/web/src/services/agent/export-job-runner.ts"), "utf8");
++    for (const token of [
++      "bitrate: 12000", "bitrateMode: \"vbr\"", "quality: 85", "keyframeInterval: 2",
++      "sampleRate: 48000, bitDepth: 16, bitrate: 192, channels: 2",
++    ]) {
++      expect(app, token).toContain(token);
++    }
++    expect(harnessExportSettings({ width: 1920, height: 1080, frameRate: 30 })).toMatchObject({
++      format: "mp4", codec: "h264", width: 1920, height: 1080, frameRate: 30,
++      bitrate: 12000, bitrateMode: "vbr", quality: 85, keyframeInterval: 2,
++      audioSettings: { format: "aac", sampleRate: 48000, bitDepth: 16, bitrate: 192, channels: 2 },
++    });
++    const compositor = readFileSync(join(ROOT, "packages/agent-runner/src/mirror-browser.ts"), "utf8");
++    expect(compositor).toContain("new ExportEngine");
++  });
++});
+diff --git a/packages/agent-runner/src/wow-eval.ts b/packages/agent-runner/src/wow-eval.ts
+index ff74984..c0967dc 100644
+--- a/packages/agent-runner/src/wow-eval.ts
++++ b/packages/agent-runner/src/wow-eval.ts
+@@ -361,7 +361,7 @@ function safeCaseDirectory(outputDirectory: string, caseId: string, run: number)
+   return result;
+ }
+ 
+-async function replayPlan(
++export async function replayPlan(
+   entry: EvalProject,
+   prompt: EvalPrompt,
+   corpusDirectory: string,
+diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
+index c634fc6..7e06706 100644
+--- a/pnpm-workspace.yaml
++++ b/pnpm-workspace.yaml
+@@ -7,6 +7,10 @@ patchedDependencies:
+ onlyBuiltDependencies:
+   - electron
+ ignoredBuiltDependencies:
++  - "@ffprobe-installer/darwin-arm64"
++  - "@ffprobe-installer/darwin-x64"
++  - "@ffprobe-installer/linux-arm64"
++  - "@ffprobe-installer/linux-x64"
+   - core-js
+   - esbuild
+   - onnxruntime-node
+@@ -15,6 +19,10 @@ ignoredBuiltDependencies:
+   - tesseract.js
+   - workerd
+ allowBuilds:
++  "@ffprobe-installer/darwin-arm64": false
++  "@ffprobe-installer/darwin-x64": false
++  "@ffprobe-installer/linux-arm64": false
++  "@ffprobe-installer/linux-x64": false
+   core-js: false
+   electron: true
+   esbuild: false

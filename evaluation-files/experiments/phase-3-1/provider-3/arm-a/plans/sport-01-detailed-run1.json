@@ -1,0 +1,204 @@
+{
+  "segments": [
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Gather for make 3, establishing the shot, medium motion.",
+      "sourceEndTime": 10,
+      "sourceStartTime": 5,
+      "targetPosition": 0,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "rationale": "Release for make 3, building tension.",
+      "sourceEndTime": 13,
+      "sourceStartTime": 10,
+      "targetPosition": 5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "breathe",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Swish for make 3, payoff.",
+      "sourceEndTime": 19,
+      "sourceStartTime": 13,
+      "targetPosition": 8,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Gather for make 2, establishing the shot.",
+      "sourceEndTime": 30,
+      "sourceStartTime": 25,
+      "targetPosition": 14,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "rationale": "Release for make 2, building tension.",
+      "sourceEndTime": 33,
+      "sourceStartTime": 30,
+      "targetPosition": 19,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "breathe",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Swish for make 2, payoff.",
+      "sourceEndTime": 39,
+      "sourceStartTime": 33,
+      "targetPosition": 22,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Gather for make 1, establishing the shot.",
+      "sourceEndTime": 50,
+      "sourceStartTime": 45,
+      "targetPosition": 28,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "Release for make 1, building tension with a speed ramp to emphasize the release.",
+      "sourceEndTime": 52,
+      "sourceStartTime": 50,
+      "targetPosition": 33,
+      "targetVideoId": "video-1",
+      "speed": 0.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "breathe",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Swish for make 1, final payoff.",
+      "sourceEndTime": 60,
+      "sourceStartTime": 52,
+      "targetPosition": 37,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "3",
+      "duration": 2,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Burned-in number card for rank 3.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "2",
+      "duration": 2,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Burned-in number card for rank 2.",
+      "startTime": 14.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "1",
+      "duration": 2,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Burned-in number card for rank 1.",
+      "startTime": 28.5,
+      "style": "title"
+    }
+  ],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "rationale": "Preserving natural crowd audio as requested.",
+      "sourceVideoId": "video-1",
+      "type": "music"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "Sports Highlight",
+    "pacing": "medium",
+    "rationale": "A 45-second top-3 countdown of Steph Curry makes, following a 3-2-1 structure with emphasis on the gather, release, and swish.",
+    "targetDuration": 45,
+    "targetPlatform": "TikTok"
+  }
+}

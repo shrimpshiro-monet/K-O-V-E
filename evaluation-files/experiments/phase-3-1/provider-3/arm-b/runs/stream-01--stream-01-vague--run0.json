@@ -1,0 +1,512 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 0,
+  "case_id": "stream-01",
+  "prompt_id": "stream-01-vague",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 1,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "hook: immediate visual payoff showing the product reveal, strongest image in first frame, motionPeak high at start",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 1,
+        "sourceEndTime": 3.5,
+        "trackIndex": 0,
+        "targetPosition": 1,
+        "speed": 1,
+        "rationale": "setup: context shot showing the environment and positioning, establishes the scene before the action builds",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 3.5,
+        "sourceEndTime": 7,
+        "trackIndex": 0,
+        "targetPosition": 3.5,
+        "speed": 1,
+        "rationale": "development: building anticipation with medium shot, subject in motion toward camera, facePresenceRatio rising",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 7,
+        "sourceEndTime": 10,
+        "trackIndex": 0,
+        "targetPosition": 7,
+        "speed": 1,
+        "rationale": "payoff: the key moment of interaction, high motionPeak at 8.2s, clear action completion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 10,
+        "sourceEndTime": 14,
+        "trackIndex": 0,
+        "targetPosition": 10,
+        "speed": 1,
+        "rationale": "landing: reaction shot, subject's response to the interaction, facePresenceRatio high, emotional resolution",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 14,
+        "sourceEndTime": 18,
+        "trackIndex": 0,
+        "targetPosition": 14,
+        "speed": 1,
+        "rationale": "detail: close-up of hands/product, adds tactile information, medium motionPeak",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 18,
+        "sourceEndTime": 22,
+        "trackIndex": 0,
+        "targetPosition": 18,
+        "speed": 1,
+        "rationale": "build: wider shot showing full context, establishing scale and environment",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 22,
+        "sourceEndTime": 26,
+        "trackIndex": 0,
+        "targetPosition": 22,
+        "speed": 1,
+        "rationale": "climax: peak action moment, highest motionPeak in this section, clear progression",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 26,
+        "sourceEndTime": 30,
+        "trackIndex": 0,
+        "targetPosition": 26,
+        "speed": 1,
+        "rationale": "resolution: subject's satisfied reaction, facePresenceRatio high, emotional payoff",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 30,
+        "sourceEndTime": 35,
+        "trackIndex": 0,
+        "targetPosition": 30,
+        "speed": 1,
+        "rationale": "closing: final wide shot, product in context, clean ending with breathing room",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 35,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 35,
+        "speed": 1,
+        "rationale": "outro: final moment held for impact, subject's confident pose, clear landing before fade",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "THE MOMENT",
+        "style": "title",
+        "startTime": 0,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "fontFamily": "Arial",
+        "fontSize": 48,
+        "color": "#FFFFFF",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "rationale": "hook text that appears with the opening shot, reinforces the payoff moment"
+      },
+      {
+        "content": "watch the reveal",
+        "style": "callout",
+        "startTime": 1.5,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "fontFamily": "Arial",
+        "fontSize": 24,
+        "color": "#00FFFF",
+        "animation": "fade",
+        "animationInSec": 0.3,
+        "rationale": "subtle callout that appears during setup, guides viewer attention"
+      }
+    ],
+    "effects": [
+      {
+        "targetSegmentIndex": 0,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1.1,
+          "saturation": 1.05,
+          "brightness": 1
+        },
+        "rationale": "enhanced color grade for hook shot to make it pop visually"
+      },
+      {
+        "targetSegmentIndex": 7,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1.15,
+          "saturation": 1.1,
+          "brightness": 1
+        },
+        "rationale": "slightly enhanced grade for climax to emphasize peak action"
+      },
+      {
+        "targetSegmentIndex": 10,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1,
+          "saturation": 1,
+          "brightness": 0.95
+        },
+        "rationale": "gentle grade adjustment for outro to create calm resolution"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 4,
+        "type": "hardCut",
+        "duration": 0.3,
+        "rationale": "soft transition into landing shot, marks emotional shift"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "type": "crossfade",
+        "duration": 0.3,
+        "rationale": "gentle resolution transition, maintains flow into closing"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.7,
+        "rationale": "music bed from source video, provides consistent energy across the edit"
+      }
+    ],
+    "motionMoments": [
+      {
+        "move": "particle-burst-on-cut",
+        "segmentIndex": 7,
+        "atTime": 22,
+        "duration": 0.3,
+        "insertIntoEditor": true,
+        "rationale": "particle burst on climax cut, triggered by high motionPeak at 22.0s"
+      }
+    ],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "social",
+      "genre": "short-form",
+      "pacing": "medium",
+      "rationale": "45-second medium-paced edit designed to be cool and engaging, with clear hook, build, payoff, and landing structure"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 1,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "rationale": "hook: immediate visual payoff showing the product reveal, strongest image in first frame, motionPeak high at start",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 1,
+        "sourceEndTime": 3.5,
+        "trackIndex": 0,
+        "targetPosition": 1,
+        "speed": 1,
+        "rationale": "setup: context shot showing the environment and positioning, establishes the scene before the action builds",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 3.5,
+        "sourceEndTime": 7,
+        "trackIndex": 0,
+        "targetPosition": 3.5,
+        "speed": 1,
+        "rationale": "development: building anticipation with medium shot, subject in motion toward camera, facePresenceRatio rising",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 7,
+        "sourceEndTime": 10,
+        "trackIndex": 0,
+        "targetPosition": 7,
+        "speed": 1,
+        "rationale": "payoff: the key moment of interaction, high motionPeak at 8.2s, clear action completion",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 10,
+        "sourceEndTime": 14,
+        "trackIndex": 0,
+        "targetPosition": 10,
+        "speed": 1,
+        "rationale": "landing: reaction shot, subject's response to the interaction, facePresenceRatio high, emotional resolution",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 14,
+        "sourceEndTime": 18,
+        "trackIndex": 0,
+        "targetPosition": 14,
+        "speed": 1,
+        "rationale": "detail: close-up of hands/product, adds tactile information, medium motionPeak",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 18,
+        "sourceEndTime": 22,
+        "trackIndex": 0,
+        "targetPosition": 18,
+        "speed": 1,
+        "rationale": "build: wider shot showing full context, establishing scale and environment",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 22,
+        "sourceEndTime": 26,
+        "trackIndex": 0,
+        "targetPosition": 22,
+        "speed": 1,
+        "rationale": "climax: peak action moment, highest motionPeak in this section, clear progression",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 26,
+        "sourceEndTime": 30,
+        "trackIndex": 0,
+        "targetPosition": 26,
+        "speed": 1,
+        "rationale": "resolution: subject's satisfied reaction, facePresenceRatio high, emotional payoff",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 30,
+        "sourceEndTime": 35,
+        "trackIndex": 0,
+        "targetPosition": 30,
+        "speed": 1,
+        "rationale": "closing: final wide shot, product in context, clean ending with breathing room",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 35,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 35,
+        "speed": 1,
+        "rationale": "outro: final moment held for impact, subject's confident pose, clear landing before fade",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "THE MOMENT",
+        "style": "title",
+        "startTime": 0,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.1
+        },
+        "fontFamily": "Arial",
+        "fontSize": 48,
+        "color": "#FFFFFF",
+        "animation": "typewriter",
+        "animationInSec": 0.5,
+        "rationale": "hook text that appears with the opening shot, reinforces the payoff moment"
+      },
+      {
+        "content": "watch the reveal",
+        "style": "callout",
+        "startTime": 1.5,
+        "duration": 2,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "fontFamily": "Arial",
+        "fontSize": 24,
+        "color": "#00FFFF",
+        "animation": "fade",
+        "animationInSec": 0.3,
+        "rationale": "subtle callout that appears during setup, guides viewer attention"
+      }
+    ],
+    "effects": [
+      {
+        "targetSegmentIndex": 0,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1.1,
+          "saturation": 1.05,
+          "brightness": 1
+        },
+        "rationale": "enhanced color grade for hook shot to make it pop visually"
+      },
+      {
+        "targetSegmentIndex": 7,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1.15,
+          "saturation": 1.1,
+          "brightness": 1
+        },
+        "rationale": "slightly enhanced grade for climax to emphasize peak action"
+      },
+      {
+        "targetSegmentIndex": 10,
+        "type": "colorGrade",
+        "params": {
+          "contrast": 1,
+          "saturation": 1,
+          "brightness": 0.95
+        },
+        "rationale": "gentle grade adjustment for outro to create calm resolution"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 4,
+        "type": "hardCut",
+        "duration": 0.3,
+        "rationale": "soft transition into landing shot, marks emotional shift"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "type": "crossfade",
+        "duration": 0.3,
+        "rationale": "gentle resolution transition, maintains flow into closing"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "startTime": 0,
+        "duration": 45,
+        "volume": 0.7,
+        "rationale": "music bed from source video, provides consistent energy across the edit"
+      }
+    ],
+    "motionMoments": [
+      {
+        "move": "particle-burst-on-cut",
+        "segmentIndex": 7,
+        "atTime": 22,
+        "duration": 0.3,
+        "insertIntoEditor": true,
+        "rationale": "particle burst on climax cut, triggered by high motionPeak at 22.0s"
+      }
+    ],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "social",
+      "genre": "short-form",
+      "pacing": "medium",
+      "rationale": "45-second medium-paced edit designed to be cool and engaging, with clear hook, build, payoff, and landing structure"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 11,
+    "shotsPerMinute": 14.666666666666666,
+    "medianShotDuration": 4,
+    "shortestShotDuration": 1,
+    "longestShotDuration": 10,
+    "shotLengthContrast": 10,
+    "treatedShotRatio": 0,
+    "effectHits": 3,
+    "effectHitsPerMinute": 4,
+    "distinctEffectTypes": 1,
+    "transitionCount": 2,
+    "distinctTransitionTypes": 2,
+    "textCount": 2,
+    "textsPerMinute": 2.6666666666666665,
+    "distinctTextAnimations": 2,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 1,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      1.3333333333333333,
+      0,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 3,
+  "grade_effect_count": 3,
+  "camera_move_ratio": 0,
+  "text_count": 2,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}

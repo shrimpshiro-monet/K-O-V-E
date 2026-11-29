@@ -1,0 +1,324 @@
+{
+  "segments": [
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "The shot, establishing the first make.",
+      "sourceEndTime": 15,
+      "sourceStartTime": 5,
+      "targetPosition": 0,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "intensity": 1.5,
+            "radius": 20
+          },
+          "rationale": "Emphasis on the swish impact.",
+          "startOffset": 0,
+          "type": "glow"
+        },
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 15
+          },
+          "rationale": "Visual pop on the swish.",
+          "startOffset": 0,
+          "type": "chromatic-aberration"
+        }
+      ],
+      "rationale": "The swish, payoff of the first make.",
+      "sourceEndTime": 17.5,
+      "sourceStartTime": 15,
+      "targetPosition": 10,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.2
+        }
+      ],
+      "rationale": "Reaction to the first make.",
+      "sourceEndTime": 20,
+      "sourceStartTime": 17.5,
+      "targetPosition": 12.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "The shot, establishing the second make.",
+      "sourceEndTime": 35,
+      "sourceStartTime": 25,
+      "targetPosition": 15,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "intensity": 1.5,
+            "radius": 20
+          },
+          "rationale": "Emphasis on the swish impact.",
+          "startOffset": 0,
+          "type": "glow"
+        },
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 15
+          },
+          "rationale": "Visual pop on the swish.",
+          "startOffset": 0,
+          "type": "chromatic-aberration"
+        }
+      ],
+      "rationale": "The swish, payoff of the second make.",
+      "sourceEndTime": 37.5,
+      "sourceStartTime": 35,
+      "targetPosition": 25,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.2
+        }
+      ],
+      "rationale": "Reaction to the second make.",
+      "sourceEndTime": 40,
+      "sourceStartTime": 37.5,
+      "targetPosition": 27.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "The shot, establishing the final make.",
+      "sourceEndTime": 55,
+      "sourceStartTime": 45,
+      "targetPosition": 30,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "intensity": 1.5,
+            "radius": 20
+          },
+          "rationale": "Emphasis on the swish impact.",
+          "startOffset": 0,
+          "type": "glow"
+        },
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 15
+          },
+          "rationale": "Visual pop on the swish.",
+          "startOffset": 0,
+          "type": "chromatic-aberration"
+        }
+      ],
+      "rationale": "The swish, payoff of the final make.",
+      "sourceEndTime": 57.5,
+      "sourceStartTime": 55,
+      "targetPosition": 40,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.2
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 30,
+            "feather": 0.3,
+            "midpoint": 0.5
+          },
+          "rationale": "Adding density and focus to the final reaction.",
+          "startOffset": 0,
+          "type": "vignette"
+        }
+      ],
+      "rationale": "Close up of the net/reaction.",
+      "sourceEndTime": 58.5,
+      "sourceStartTime": 57.5,
+      "targetPosition": 42.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.2
+        }
+      ],
+      "effectSpecs": [
+        {
+          "duration": 1,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 30,
+            "feather": 0.3,
+            "midpoint": 0.5
+          },
+          "rationale": "Adding density and focus to the final reaction.",
+          "startOffset": 0,
+          "type": "vignette"
+        }
+      ],
+      "rationale": "Final reaction shot.",
+      "sourceEndTime": 60,
+      "sourceStartTime": 58.5,
+      "targetPosition": 43.5,
+      "targetVideoId": "video-1",
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "3",
+      "duration": 3,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Burned-in number card for the third place make.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "2",
+      "duration": 3,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Burned-in number card for the second place make.",
+      "startTime": 15.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "color": "#FFFFFF",
+      "content": "1",
+      "duration": 3,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Burned-in number card for the first place make.",
+      "startTime": 30.5,
+      "style": "title"
+    }
+  ],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Preserving natural crowd audio and game sounds as requested.",
+      "sourceVideoId": "video-1",
+      "type": "music"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "Sports Highlight",
+    "pacing": "medium",
+    "rationale": "A 45-second countdown of Steph Curry's top 3 makes, using hard cuts and natural audio to maintain intensity.",
+    "targetDuration": 45,
+    "targetPlatform": "TikTok"
+  }
+}

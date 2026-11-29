@@ -1,68 +1,48 @@
 {
   "segments": [
     {
-      "cameraMoves": [
-        {
-          "move": "drift-right",
-          "intensity": 0.5
-        }
-      ],
-      "rationale": "establishing build, setup for clutch, motionPeak .45",
-      "sourceEndTime": 121,
-      "sourceStartTime": 118,
+      "rationale": "Hook: immediate action, motionPeak at 10.2s.",
+      "sourceEndTime": 11.5,
+      "sourceStartTime": 10,
       "targetPosition": 0,
+      "duration": 1.5,
       "sourceVideoId": "video-1",
-      "speed": 1,
       "effects": []
     },
     {
-      "cameraMoves": [
-        {
-          "move": "slow-push",
-          "intensity": 0.3
-        }
-      ],
-      "rationale": "tension build, approaching impact, motionPeak .55",
-      "sourceEndTime": 123.5,
-      "sourceStartTime": 121,
+      "rationale": "Setup: establishing the engagement.",
+      "sourceEndTime": 13,
+      "sourceStartTime": 11.5,
+      "targetPosition": 1.5,
+      "duration": 1.5,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Development: increasing tension.",
+      "sourceEndTime": 15,
+      "sourceStartTime": 13,
       "targetPosition": 3,
+      "duration": 2,
       "sourceVideoId": "video-1",
-      "speed": 1,
       "effects": []
     },
     {
-      "cameraMoves": [
-        {
-          "move": "whip-shake",
-          "intensity": 0.8
-        }
-      ],
-      "rationale": "the hit, climax of action, motionPeak .92 beat@124.0",
-      "sourceEndTime": 124.5,
-      "sourceStartTime": 123.5,
-      "targetPosition": 5.5,
+      "rationale": "Development: approaching the target.",
+      "sourceEndTime": 17,
+      "sourceStartTime": 15,
+      "targetPosition": 5,
+      "duration": 2,
       "sourceVideoId": "video-1",
-      "speed": 1,
-      "speedRamp": {
-        "keyframes": [
-          {
-            "easing": "ease-in-out",
-            "speed": 1,
-            "time": 0
-          },
-          {
-            "easing": "ease-in-out",
-            "speed": 2,
-            "time": 0.5
-          },
-          {
-            "easing": "ease-in-out",
-            "speed": 1,
-            "time": 1
-          }
-        ],
-        "pitchCorrection": true
-      },
+      "effects": []
+    },
+    {
+      "rationale": "Development: the final approach.",
+      "sourceEndTime": 19,
+      "sourceStartTime": 17,
+      "targetPosition": 7,
+      "duration": 2,
+      "sourceVideoId": "video-1",
       "effects": []
     },
     {
@@ -72,113 +52,67 @@
           "intensity": 0.8
         }
       ],
-      "rationale": "the kill, payoff, motionPeak .95 beat@124.5",
-      "sourceEndTime": 125.5,
-      "sourceStartTime": 124.5,
-      "targetPosition": 6.5,
-      "sourceVideoId": "video-1",
-      "speed": 1,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
+      "effectSpecs": [
         {
-          "move": "breathe",
-          "intensity": 0.4
+          "duration": 0.4,
+          "easing": "ease-in-out",
+          "intensity": 1,
+          "params": {
+            "amount": 25
+          },
+          "rationale": "Impact hit on the kill.",
+          "startOffset": 0.5,
+          "type": "chromatic-aberration"
         }
       ],
-      "rationale": "immediate reaction, release of tension, motionPeak .30",
-      "sourceEndTime": 127,
-      "sourceStartTime": 125.5,
-      "targetPosition": 7.5,
-      "sourceVideoId": "video-1",
-      "speed": 1,
-      "effects": []
-    },
-    {
-      "cameraMoves": [
-        {
-          "move": "wobble",
-          "intensity": 0.5
-        }
-      ],
-      "rationale": "secondary reaction, rhythmic variation, motionPeak .25",
-      "sourceEndTime": 128,
-      "sourceStartTime": 127,
+      "rationale": "The Kill: high motionPeak at 20.0s, punch-in and chromatic aberration.",
+      "sourceEndTime": 21,
+      "sourceStartTime": 19,
       "targetPosition": 9,
+      "duration": 2,
       "sourceVideoId": "video-1",
-      "speed": 1,
       "effects": []
     },
     {
       "cameraMoves": [
         {
-          "move": "pull-back",
-          "intensity": 0.6
+          "move": "slow-push",
+          "intensity": 0.3
         }
       ],
-      "rationale": "final landing, holding the victory, motionPeak .10",
-      "sourceEndTime": 133,
-      "sourceStartTime": 128,
-      "targetPosition": 10,
+      "rationale": "Payoff: holding the result and reaction.",
+      "sourceEndTime": 25,
+      "sourceStartTime": 21,
+      "targetPosition": 11,
+      "duration": 4,
       "sourceVideoId": "video-1",
-      "speed": 1,
       "effects": []
     }
   ],
   "textElements": [],
-  "effects": [
-    {
-      "params": {
-        "amount": 20
-      },
-      "rationale": "Impact hit on the strike.",
-      "targetSegmentIndex": 2,
-      "type": "chromatic-aberration"
-    },
-    {
-      "params": {
-        "intensity": 1.5,
-        "radius": 15
-      },
-      "rationale": "Visual punch on the kill.",
-      "targetSegmentIndex": 3,
-      "type": "glow"
-    },
-    {
-      "params": {
-        "amount": 30
-      },
-      "rationale": "Subtle focus on the final victory hold.",
-      "targetSegmentIndex": 6,
-      "type": "vignette"
-    }
-  ],
+  "effects": [],
   "transitions": [],
   "audioDecisions": [
     {
       "duration": 15,
-      "rationale": "Main music bed for the TikTok.",
+      "rationale": "Main music bed.",
       "sourceVideoId": "audio/Timeless (w_ adlibs).mp3",
-      "startTime": 0,
       "type": "music",
       "volume": 0.7
     },
     {
-      "duration": 1,
-      "rationale": "Highlighting the kill sound effect.",
-      "sourceStartTime": 124.5,
+      "duration": 15,
+      "rationale": "Preserving in-game audio and SFX.",
       "sourceVideoId": "video-1",
-      "startTime": 6.5,
       "type": "sfx",
       "volume": 1
     }
   ],
   "motionMoments": [],
   "metadata": {
-    "genre": "Gaming/Clutch",
+    "genre": "gaming",
     "pacing": "medium",
-    "rationale": "A high-intensity 15s TikTok focusing on a single clutch moment, cold-opening on the action and holding the payoff.",
+    "rationale": "15s clutch moment edit, cutting on the beat with no transitions or text.",
     "targetDuration": 15,
     "targetPlatform": "TikTok"
   }

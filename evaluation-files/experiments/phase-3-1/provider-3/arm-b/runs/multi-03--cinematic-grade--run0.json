@@ -1,0 +1,144 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 0,
+  "case_id": "multi-03",
+  "prompt_id": "cinematic-grade",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "effects": [
+          "colorGrade"
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.1,
+              "saturation": 1,
+              "brightness": 0.95
+            },
+            "rationale": "Cinematic color grade with cool shadows (reduced brightness) and warm highlights (increased contrast) for a filmic look"
+          }
+        ],
+        "rationale": "Full Curry highlight reel with cinematic cool-warm grade"
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "tiktok",
+      "genre": "sports",
+      "pacing": "medium",
+      "rationale": "45s sports highlight with cinematic color grade - cool shadows and warm highlights for filmic aesthetic"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-2",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "effects": [
+          "colorGrade"
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.1,
+              "saturation": 1,
+              "brightness": 0.95
+            },
+            "rationale": "Cinematic color grade with cool shadows (reduced brightness) and warm highlights (increased contrast) for a filmic look"
+          }
+        ],
+        "rationale": "Full Curry highlight reel with cinematic cool-warm grade"
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 45,
+      "targetPlatform": "tiktok",
+      "genre": "sports",
+      "pacing": "medium",
+      "rationale": "45s sports highlight with cinematic color grade - cool shadows and warm highlights for filmic aesthetic"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 1,
+    "shotsPerMinute": 1.3333333333333333,
+    "medianShotDuration": 45,
+    "shortestShotDuration": 45,
+    "longestShotDuration": 45,
+    "shotLengthContrast": 1,
+    "treatedShotRatio": 1,
+    "effectHits": 2,
+    "effectHitsPerMinute": 2.6666666666666665,
+    "distinctEffectTypes": 1,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 0,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      1.3333333333333333,
+      0,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 2,
+  "grade_effect_count": 2,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}

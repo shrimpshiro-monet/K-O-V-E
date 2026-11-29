@@ -1,0 +1,500 @@
+{
+  "segments": [
+    {
+      "cameraMoves": [
+        {
+          "move": "snap-zoom",
+          "intensity": 0.9
+        }
+      ],
+      "rationale": "Aggressive hook to grab attention, snap-zoom on motion start.",
+      "sourceEndTime": 1,
+      "sourceStartTime": 0,
+      "sourceVideoId": "video-1",
+      "targetPosition": 0,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "rationale": "Fast follow-up to establish energy, punch-in on subject.",
+      "sourceEndTime": 2.5,
+      "sourceStartTime": 1,
+      "sourceVideoId": "video-1",
+      "targetPosition": 1,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Establishing shot to orient, drift-right on stable b-roll.",
+      "sourceEndTime": 5,
+      "sourceStartTime": 2.5,
+      "sourceVideoId": "video-1",
+      "targetPosition": 2.5,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Smooth setup shot to build tension, slow-push on subject.",
+      "sourceEndTime": 8,
+      "sourceStartTime": 5,
+      "sourceVideoId": "video-1",
+      "targetPosition": 5,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "handheld",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Adding raw energy to the setup, handheld on medium motion.",
+      "sourceEndTime": 11,
+      "sourceStartTime": 8,
+      "sourceVideoId": "video-1",
+      "targetPosition": 8,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "rationale": "Transitioning into development with a punchy scale change.",
+      "sourceEndTime": 14,
+      "sourceStartTime": 11,
+      "sourceVideoId": "video-1",
+      "targetPosition": 11,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "whip-shake",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "High energy cut, whip-shake on motion peak.",
+      "sourceEndTime": 16,
+      "sourceStartTime": 14,
+      "sourceVideoId": "video-1",
+      "targetPosition": 14,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-out",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "Rhythmic variation, punch-out to reveal context.",
+      "sourceEndTime": 18,
+      "sourceStartTime": 16,
+      "sourceVideoId": "video-1",
+      "targetPosition": 16,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-left",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Maintaining momentum with a lateral drift.",
+      "sourceEndTime": 20,
+      "sourceStartTime": 18,
+      "sourceVideoId": "video-1",
+      "targetPosition": 18,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "rationale": "Increasing intensity, punch-in on subject.",
+      "sourceEndTime": 22,
+      "sourceStartTime": 20,
+      "sourceVideoId": "video-1",
+      "targetPosition": 20,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "whip-shake",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "Aggressive beat, whip-shake on motion peak.",
+      "sourceEndTime": 24,
+      "sourceStartTime": 22,
+      "sourceVideoId": "video-1",
+      "targetPosition": 22,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-out",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "Rhythmic bounce, punch-out on resolution.",
+      "sourceEndTime": 26,
+      "sourceStartTime": 24,
+      "sourceVideoId": "video-1",
+      "targetPosition": 24,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Brief breather before the climax, drift-right.",
+      "sourceEndTime": 28,
+      "sourceStartTime": 26,
+      "sourceVideoId": "video-1",
+      "targetPosition": 26,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "rationale": "Final build shot, punch-in for emphasis.",
+      "sourceEndTime": 30,
+      "sourceStartTime": 28,
+      "sourceVideoId": "video-1",
+      "targetPosition": 28,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "rationale": "Climax entry, speed ramp into the peak, glitch-blocks signature effect.",
+      "sourceEndTime": 31.5,
+      "sourceStartTime": 30,
+      "sourceVideoId": "video-1",
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 0.75
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 1.1
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 1.5
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "speed": 1,
+      "targetPosition": 30,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "rationale": "High-intensity payoff, speed-lines signature effect.",
+      "sourceEndTime": 33,
+      "sourceStartTime": 31.5,
+      "sourceVideoId": "video-1",
+      "targetPosition": 31.5,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "rationale": "Visual peak, prism signature effect on motion peak.",
+      "sourceEndTime": 34.5,
+      "sourceStartTime": 33,
+      "sourceVideoId": "video-1",
+      "targetPosition": 33,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "whip-shake",
+          "intensity": 0.8
+        }
+      ],
+      "rationale": "Rapid-fire climax, whip-shake on impact.",
+      "sourceEndTime": 36,
+      "sourceStartTime": 34.5,
+      "sourceVideoId": "video-1",
+      "targetPosition": 34.5,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.7
+        }
+      ],
+      "rationale": "Intense rhythmic cut, punch-in.",
+      "sourceEndTime": 37.5,
+      "sourceStartTime": 36,
+      "sourceVideoId": "video-1",
+      "targetPosition": 36,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-out",
+          "intensity": 0.6
+        }
+      ],
+      "rationale": "Rhythmic bounce, punch-out.",
+      "sourceEndTime": 39,
+      "sourceStartTime": 37.5,
+      "sourceVideoId": "video-1",
+      "targetPosition": 37.5,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "snap-zoom",
+          "intensity": 0.9
+        }
+      ],
+      "rationale": "Final explosive hit, snap-zoom on peak.",
+      "sourceEndTime": 40.5,
+      "sourceStartTime": 39,
+      "sourceVideoId": "video-1",
+      "targetPosition": 39,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "rationale": "Glitch transition to resolve the chaos.",
+      "sourceEndTime": 42,
+      "sourceStartTime": 40.5,
+      "sourceVideoId": "video-1",
+      "targetPosition": 40.5,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Landing, hold the final image with a slow-push.",
+      "sourceEndTime": 45,
+      "sourceStartTime": 42,
+      "sourceVideoId": "video-1",
+      "targetPosition": 42,
+      "trackIndex": 0,
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "glitch",
+      "animationInSec": 0.2,
+      "content": "MILES MORALES",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.15
+      },
+      "rationale": "Hook title, glitch animation for energy.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.1,
+      "content": "GO HARD",
+      "duration": 1.5,
+      "position": {
+        "x": 0.5,
+        "y": 0.8
+      },
+      "rationale": "Emphasis text on the build.",
+      "startTime": 28,
+      "style": "callout"
+    },
+    {
+      "animation": "scale",
+      "animationInSec": 0.3,
+      "content": "SPIDER-VERSE",
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "rationale": "Climax title, scale animation for impact.",
+      "startTime": 33,
+      "style": "title"
+    }
+  ],
+  "effects": [
+    {
+      "duration": "1.5",
+      "params": {
+        "amount": "20",
+        "intensity": "1"
+      },
+      "rationale": "Chromatic aberration on the glitch-block shot.",
+      "startOffset": "0",
+      "targetSegmentIndex": 14,
+      "type": "chromatic-aberration"
+    },
+    {
+      "duration": "1.5",
+      "params": {
+        "intensity": "1.5",
+        "radius": "15"
+      },
+      "rationale": "Glow on the speed-lines shot.",
+      "startOffset": "0",
+      "targetSegmentIndex": 15,
+      "type": "glow"
+    },
+    {
+      "duration": "1.5",
+      "params": {
+        "angle": "45",
+        "mix": "0.8",
+        "amount": "30"
+      },
+      "rationale": "Prism effect on the peak shot.",
+      "startOffset": "0",
+      "targetSegmentIndex": 16,
+      "type": "prism"
+    },
+    {
+      "params": {
+        "brightness": "1.2",
+        "contrast": "1.2"
+      },
+      "rationale": "High contrast grade for the climax.",
+      "targetSegmentIndex": 17,
+      "type": "colorGrade"
+    }
+  ],
+  "transitions": [
+    {
+      "afterSegmentIndex": 14,
+      "duration": 0.3,
+      "rationale": "Glitch transition into the climax.",
+      "type": "glitch"
+    },
+    {
+      "afterSegmentIndex": 21,
+      "duration": 0.4,
+      "rationale": "Whip pan to resolve the high-energy sequence.",
+      "type": "whipPan"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "High-energy electronic track to drive the 'go hard' request.",
+      "sourceVideoId": "video-1",
+      "type": "music",
+      "volume": 0.7
+    },
+    {
+      "duration": 0.5,
+      "rationale": "Impact on the opening snap-zoom.",
+      "sourceStartTime": 0,
+      "sourceVideoId": "video-1",
+      "startTime": 0,
+      "type": "sfx"
+    },
+    {
+      "duration": 0.5,
+      "rationale": "Impact on the glitch-block transition.",
+      "sourceStartTime": 30,
+      "sourceVideoId": "video-1",
+      "startTime": 30,
+      "type": "sfx"
+    },
+    {
+      "duration": 0.5,
+      "rationale": "Impact on the speed-line reveal.",
+      "sourceStartTime": 31.5,
+      "sourceVideoId": "video-1",
+      "startTime": 31.5,
+      "type": "sfx"
+    },
+    {
+      "duration": 0.5,
+      "rationale": "Impact on the final snap-zoom.",
+      "sourceStartTime": 39,
+      "sourceVideoId": "video-1",
+      "startTime": 39,
+      "type": "sfx"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "Action/Montage",
+    "pacing": "fast",
+    "rationale": "A high-octane, rhythmic montage designed to fulfill the 'make it go hard' request through aggressive cuts, signature effects, and increasing density.",
+    "targetDuration": 45,
+    "targetPlatform": "social_media_9_16"
+  }
+}

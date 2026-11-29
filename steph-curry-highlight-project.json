@@ -1,0 +1,558 @@
+{
+  "version": "1.2.0",
+  "project": {
+    "id": "steph-curry-highlight-edit",
+    "name": "Steph Curry \u2014 Highlight Edit",
+    "createdAt": 1795864200000,
+    "modifiedAt": 1795864200000,
+    "settings": {
+      "width": 576,
+      "height": 576,
+      "frameRate": 30,
+      "sampleRate": 48000,
+      "channels": 2
+    },
+    "mediaLibrary": {
+      "items": [
+        {
+          "id": "curry-reference",
+          "name": "steph curry.MP4",
+          "type": "video",
+          "fileHandle": null,
+          "blob": null,
+          "metadata": {
+            "duration": 19.152485819152485,
+            "width": 576,
+            "height": 576,
+            "frameRate": 29.97,
+            "codec": "h264",
+            "sampleRate": 44100,
+            "channels": 2,
+            "fileSize": 1154530,
+            "hasVideo": true,
+            "hasAudio": true,
+            "isPlaceholder": false
+          },
+          "thumbnailUrl": null,
+          "waveformData": null
+        },
+        {
+          "id": "curry-highlights",
+          "name": "High Quality Steph Curry Clips for Edits! (2024-25)_stage2_edit.mp4",
+          "type": "video",
+          "fileHandle": null,
+          "blob": null,
+          "metadata": {
+            "duration": 29.966666666666665,
+            "width": 1920,
+            "height": 1080,
+            "frameRate": 29.766407119021135,
+            "codec": "h264",
+            "sampleRate": 44100,
+            "channels": 2,
+            "fileSize": 34859811,
+            "hasVideo": true,
+            "hasAudio": true,
+            "isPlaceholder": false
+          },
+          "thumbnailUrl": null,
+          "waveformData": null
+        }
+      ]
+    },
+    "timeline": {
+      "tracks": [
+        {
+          "id": "text-track-0",
+          "type": "text",
+          "name": "Titles",
+          "clips": [],
+          "transitions": [],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "video-curry-main",
+          "type": "video",
+          "name": "Steph Curry Highlights",
+          "clips": [
+            {
+              "id": "curry-shot-1",
+              "mediaId": "curry-highlights",
+              "trackId": "video-curry-main",
+              "startTime": 0.0,
+              "duration": 2.0,
+              "inPoint": 2.7,
+              "outPoint": 4.7,
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "effects": [
+                {
+                  "id": "curry-shot-1-contrast",
+                  "type": "contrast",
+                  "params": {
+                    "value": 1.15
+                  },
+                  "enabled": true
+                },
+                {
+                  "id": "curry-shot-1-saturation",
+                  "type": "saturation",
+                  "params": {
+                    "value": 1.08
+                  },
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "id": "curry-shot-2",
+              "mediaId": "curry-highlights",
+              "trackId": "video-curry-main",
+              "startTime": 2.0,
+              "duration": 2.0,
+              "inPoint": 5.6,
+              "outPoint": 7.6,
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "effects": [
+                {
+                  "id": "curry-shot-2-contrast",
+                  "type": "contrast",
+                  "params": {
+                    "value": 1.15
+                  },
+                  "enabled": true
+                },
+                {
+                  "id": "curry-shot-2-saturation",
+                  "type": "saturation",
+                  "params": {
+                    "value": 1.08
+                  },
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "id": "curry-shot-3",
+              "mediaId": "curry-highlights",
+              "trackId": "video-curry-main",
+              "startTime": 4.0,
+              "duration": 2.0,
+              "inPoint": 18.2,
+              "outPoint": 20.2,
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "effects": [
+                {
+                  "id": "curry-shot-3-contrast",
+                  "type": "contrast",
+                  "params": {
+                    "value": 1.15
+                  },
+                  "enabled": true
+                },
+                {
+                  "id": "curry-shot-3-saturation",
+                  "type": "saturation",
+                  "params": {
+                    "value": 1.08
+                  },
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "id": "curry-shot-4",
+              "mediaId": "curry-highlights",
+              "trackId": "video-curry-main",
+              "startTime": 6.0,
+              "duration": 2.0,
+              "inPoint": 20.3,
+              "outPoint": 22.3,
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "effects": [
+                {
+                  "id": "curry-shot-4-contrast",
+                  "type": "contrast",
+                  "params": {
+                    "value": 1.15
+                  },
+                  "enabled": true
+                },
+                {
+                  "id": "curry-shot-4-saturation",
+                  "type": "saturation",
+                  "params": {
+                    "value": 1.08
+                  },
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "id": "curry-shot-5",
+              "mediaId": "curry-highlights",
+              "trackId": "video-curry-main",
+              "startTime": 8.0,
+              "duration": 2.0,
+              "inPoint": 25.1,
+              "outPoint": 27.1,
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "effects": [
+                {
+                  "id": "curry-shot-5-contrast",
+                  "type": "contrast",
+                  "params": {
+                    "value": 1.15
+                  },
+                  "enabled": true
+                },
+                {
+                  "id": "curry-shot-5-saturation",
+                  "type": "saturation",
+                  "params": {
+                    "value": 1.08
+                  },
+                  "enabled": true
+                }
+              ]
+            },
+            {
+              "id": "curry-shot-6",
+              "mediaId": "curry-highlights",
+              "trackId": "video-curry-main",
+              "startTime": 10.0,
+              "duration": 1.5,
+              "inPoint": 27.2,
+              "outPoint": 28.7,
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "effects": [
+                {
+                  "id": "curry-shot-6-contrast",
+                  "type": "contrast",
+                  "params": {
+                    "value": 1.15
+                  },
+                  "enabled": true
+                },
+                {
+                  "id": "curry-shot-6-saturation",
+                  "type": "saturation",
+                  "params": {
+                    "value": 1.08
+                  },
+                  "enabled": true
+                }
+              ]
+            }
+          ],
+          "transitions": [
+            {
+              "id": "curry-transition-1",
+              "clipAId": "curry-shot-1",
+              "clipBId": "curry-shot-2",
+              "type": "hardCut",
+              "duration": 0.18,
+              "params": {},
+              "rationale": "hardCut transition to emphasize the highlight beat"
+            },
+            {
+              "id": "curry-transition-2",
+              "clipAId": "curry-shot-2",
+              "clipBId": "curry-shot-3",
+              "type": "crossZoom",
+              "duration": 0.18,
+              "params": {},
+              "rationale": "crossZoom transition to emphasize the highlight beat"
+            },
+            {
+              "id": "curry-transition-3",
+              "clipAId": "curry-shot-3",
+              "clipBId": "curry-shot-4",
+              "type": "hardCut",
+              "duration": 0.18,
+              "params": {},
+              "rationale": "hardCut transition to emphasize the highlight beat"
+            },
+            {
+              "id": "curry-transition-4",
+              "clipAId": "curry-shot-4",
+              "clipBId": "curry-shot-5",
+              "type": "glitch",
+              "duration": 0.18,
+              "params": {},
+              "rationale": "glitch transition to emphasize the highlight beat"
+            },
+            {
+              "id": "curry-transition-5",
+              "clipAId": "curry-shot-5",
+              "clipBId": "curry-shot-6",
+              "type": "impactShake",
+              "duration": 0.18,
+              "params": {},
+              "rationale": "impactShake transition to emphasize the highlight beat"
+            }
+          ],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "video-overlay-2",
+          "type": "video",
+          "name": "Overlay",
+          "clips": [],
+          "transitions": [],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "audio-track-1",
+          "type": "audio",
+          "name": "Audio",
+          "clips": [],
+          "transitions": []
+        }
+      ],
+      "subtitles": [],
+      "duration": 11.5,
+      "markers": []
+    },
+    "textClips": [
+      {
+        "id": "title-steph",
+        "trackId": "text-track-0",
+        "startTime": 0.15,
+        "duration": 2.25,
+        "text": "STEPH\nCURRY",
+        "style": {
+          "fontFamily": "Georgia",
+          "fontSize": 54,
+          "fontWeight": 800,
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111111",
+          "strokeWidth": 3,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1.05,
+          "letterSpacing": 3
+        },
+        "transform": {
+          "position": {
+            "x": 0.5,
+            "y": 0.18
+          },
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "rotation": 0,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "opacity": 1
+        },
+        "animation": {
+          "preset": "none",
+          "params": {}
+        },
+        "keyframes": [],
+        "effects": []
+      },
+      {
+        "id": "caption-chef",
+        "trackId": "text-track-0",
+        "startTime": 3.0,
+        "duration": 2.0,
+        "text": "THE CHEF IS COOKING",
+        "style": {
+          "fontFamily": "Arial",
+          "fontSize": 27,
+          "fontWeight": 800,
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111111",
+          "strokeWidth": 2,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1.05,
+          "letterSpacing": 1
+        },
+        "transform": {
+          "position": {
+            "x": 0.5,
+            "y": 0.84
+          },
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "rotation": 0,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "opacity": 1
+        },
+        "animation": {
+          "preset": "none",
+          "params": {}
+        },
+        "keyframes": [],
+        "effects": []
+      },
+      {
+        "id": "end-tag",
+        "trackId": "text-track-0",
+        "startTime": 10.0,
+        "duration": 1.5,
+        "text": "30",
+        "style": {
+          "fontFamily": "Georgia",
+          "fontSize": 66,
+          "fontWeight": 800,
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111111",
+          "strokeWidth": 3,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1.05,
+          "letterSpacing": 3
+        },
+        "transform": {
+          "position": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "rotation": 0,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "opacity": 1
+        },
+        "animation": {
+          "preset": "none",
+          "params": {}
+        },
+        "keyframes": [],
+        "effects": []
+      }
+    ],
+    "directorPlanState": {
+      "revision": 0,
+      "commit": null,
+      "lastReplay": null
+    },
+    "motionCompositions": [],
+    "motionInstances": [],
+    "generatedShaders": []
+  }
+}

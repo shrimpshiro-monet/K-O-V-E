@@ -1,0 +1,212 @@
+{
+  "segments": [
+    {
+      "rationale": "Make 3: The gather/setup. Text '3' introduces the countdown.",
+      "sourceEndTime": 10,
+      "sourceStartTime": 5,
+      "targetPosition": 0,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 3: The release and swish.",
+      "sourceEndTime": 15,
+      "sourceStartTime": 10,
+      "targetPosition": 5,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 3: Reaction and crowd response.",
+      "sourceEndTime": 20,
+      "sourceStartTime": 15,
+      "targetPosition": 10,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 2: The gather/setup. Text '2' introduces the second entry.",
+      "sourceEndTime": 35,
+      "sourceStartTime": 30,
+      "targetPosition": 15,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 2: The release and swish.",
+      "sourceEndTime": 40,
+      "sourceStartTime": 35,
+      "targetPosition": 20,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 2: Reaction and crowd response.",
+      "sourceEndTime": 45,
+      "sourceStartTime": 40,
+      "targetPosition": 25,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 1: The gather/setup. Text '1' introduces the final, most spectacular make.",
+      "sourceEndTime": 58,
+      "sourceStartTime": 55,
+      "targetPosition": 30,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.5
+        }
+      ],
+      "rationale": "Make 1: The release and swish. Speed ramp and chromatic aberration emphasize the peak action.",
+      "sourceEndTime": 61,
+      "sourceStartTime": 58,
+      "targetPosition": 33,
+      "trackIndex": 0,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.4,
+            "time": 0.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 1.5
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "breathe",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "Make 1: Immediate reaction to the swish.",
+      "sourceEndTime": 63,
+      "sourceStartTime": 61,
+      "targetPosition": 36,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 1: Continued reaction.",
+      "sourceEndTime": 66,
+      "sourceStartTime": 63,
+      "targetPosition": 38,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    },
+    {
+      "rationale": "Make 1: Final landing and crowd celebration.",
+      "sourceEndTime": 70,
+      "sourceStartTime": 66,
+      "targetPosition": 41,
+      "trackIndex": 0,
+      "sourceVideoId": "video-1",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "content": "3",
+      "duration": 3,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.3
+      },
+      "rationale": "Burned-in number card for the third place entry.",
+      "startTime": 0.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "content": "2",
+      "duration": 3,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.3
+      },
+      "rationale": "Burned-in number card for the second place entry.",
+      "startTime": 15.5,
+      "style": "title"
+    },
+    {
+      "animation": "pop",
+      "animationInSec": 0.2,
+      "content": "1",
+      "duration": 3,
+      "fontSize": 120,
+      "position": {
+        "x": 0.5,
+        "y": 0.3
+      },
+      "rationale": "Burned-in number card for the first place entry.",
+      "startTime": 30.5,
+      "style": "title"
+    }
+  ],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 2,
+      "duration": 0.25,
+      "rationale": "Hard cut between Make 3 and Make 2 as requested.",
+      "type": "hardCut"
+    },
+    {
+      "afterSegmentIndex": 5,
+      "duration": 0.25,
+      "rationale": "Hard cut between Make 2 and Make 1 as requested.",
+      "type": "crossfade"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "duration": 45,
+      "rationale": "Using natural crowd audio from the source video as the primary audio bed, as requested.",
+      "sourceVideoId": "video-1",
+      "startTime": 0,
+      "type": "music",
+      "volume": 0.8
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "Sports Highlight",
+    "pacing": "medium",
+    "rationale": "A 45-second countdown of Steph Curry's top makes, using rhythmic splits to meet density requirements while maintaining the requested 'gather-to-swish' flow.",
+    "targetDuration": 45,
+    "targetPlatform": "TikTok"
+  }
+}

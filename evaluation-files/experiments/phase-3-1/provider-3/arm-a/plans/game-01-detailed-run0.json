@@ -1,0 +1,84 @@
+{
+  "segments": [
+    {
+      "rationale": "Cold-open on the start of the clutch, source 120.0s.",
+      "sourceEndTime": 121.5,
+      "sourceStartTime": 120,
+      "sourceVideoId": "video-1",
+      "targetPosition": 0,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "Intense engagement with a speed ramp to emphasize the action, source 121.5s.",
+      "sourceEndTime": 125.5,
+      "sourceStartTime": 121.5,
+      "sourceVideoId": "video-1",
+      "speedRamp": {
+        "keyframes": [
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 0
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 0.5,
+            "time": 1.5
+          },
+          {
+            "easing": "ease-in-out",
+            "speed": 1,
+            "time": 2.5
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "targetPosition": 1.5,
+      "trackIndex": 0,
+      "effects": []
+    },
+    {
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.4
+        }
+      ],
+      "rationale": "The payoff and landing, holding the kill with a slow push and visual accents, source 125.5s.",
+      "sourceEndTime": 135,
+      "sourceStartTime": 125.5,
+      "sourceVideoId": "video-1",
+      "targetPosition": 5.5,
+      "trackIndex": 0,
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "duration": 15,
+      "rationale": "Music bed for the edit, volume lowered to allow in-game audio to be heard.",
+      "sourceVideoId": "audio/Timeless (w_ adlibs).mp3",
+      "startTime": 0,
+      "type": "music",
+      "volume": 0.7
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "genre": "gaming",
+    "pacing": "fast",
+    "rationale": "A high-energy TikTok edit focused on a single clutch moment, using speed ramps and visual accents to emphasize the payoff.",
+    "targetDuration": 15,
+    "targetPlatform": "tiktok"
+  }
+}

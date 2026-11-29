@@ -1,0 +1,114 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 1,
+  "case_id": "sport-01",
+  "prompt_id": "cinematic-grade",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": null,
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 45,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "speed": 1,
+        "effectSpecs": [
+          {
+            "type": "tonal",
+            "params": {
+              "shadows": -0.35,
+              "midtones": 0.05,
+              "highlights": 0.3
+            },
+            "intensity": 1,
+            "startOffset": 0,
+            "duration": 72.8,
+            "easing": "linear",
+            "rationale": "Cinematic color grade: cool shadows (blue-teal lift) and warm highlights (orange-gold lift) for a modern film look across the full Steph Curry montage."
+          }
+        ],
+        "rationale": "Full source clip receives a unified cinematic grade — cool shadows for depth, warm highlights for skin-tone warmth and golden-hour feel.",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "silence",
+        "rationale": "No audio bed requested; color grade is visual-only."
+      }
+    ],
+    "captionTemplate": {},
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 72.8,
+      "targetPlatform": "general",
+      "genre": "sports-highlight",
+      "pacing": "medium",
+      "rationale": "Single-segment plan applying a cinematic tonal grade (cool shadows, warm highlights) to the full 72.8s Steph Curry footage. No cuts, transitions, or text — pure color treatment."
+    }
+  },
+  "first_pass_style_score": 0,
+  "final_style_score": 0.5,
+  "density_metrics": {
+    "targetDuration": 72.8,
+    "shotCount": 1,
+    "shotsPerMinute": 0.8241758241758241,
+    "medianShotDuration": 45,
+    "shortestShotDuration": 45,
+    "longestShotDuration": 45,
+    "shotLengthContrast": 1,
+    "treatedShotRatio": 1,
+    "effectHits": 1,
+    "effectHitsPerMinute": 0.8241758241758241,
+    "distinctEffectTypes": 1,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 0,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      0.4120879120879121,
+      0,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 1,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": false,
+    "gate": false,
+    "toolCode": "INVALID_EDIT_PLAN"
+  },
+  "export_result": null,
+  "render_file": null
+}

@@ -1,0 +1,67 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "speed": 1,
+      "effects": [
+        "colorGrade"
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.1,
+            "saturation": 1.05,
+            "brightness": 1
+          },
+          "rationale": "Subtle clip-grade for cohesive moody tone across the edit"
+        }
+      ],
+      "rationale": "Full source footage as single continuous shot, medium pacing allows for selective trimming and treatment"
+    }
+  ],
+  "textElements": [
+    {
+      "content": "Mike Ross",
+      "style": "title",
+      "startTime": 0.2,
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.1
+      },
+      "fontFamily": "Arial",
+      "fontSize": 48,
+      "color": "#FFFFFF",
+      "animation": "typewriter",
+      "animationInSec": 0.5,
+      "rationale": "Hook text appears immediately to establish subject, typewriter animation adds energy"
+    }
+  ],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0.7,
+      "rationale": "Use source audio as music bed, volume lowered to allow for potential voiceover or effects"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "social",
+    "genre": "vlog",
+    "pacing": "medium",
+    "rationale": "45s medium pacing social edit with hook, development, and landing structure"
+  }
+}

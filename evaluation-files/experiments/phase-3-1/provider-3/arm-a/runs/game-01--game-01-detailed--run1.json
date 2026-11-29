@@ -1,0 +1,286 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 1,
+  "case_id": "game-01",
+  "prompt_id": "game-01-detailed",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "rationale": "Cold open on the start of the clutch.",
+        "sourceEndTime": 105,
+        "sourceStartTime": 100,
+        "targetPosition": 0,
+        "targetDuration": 5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 0.5,
+            "easing": "ease-in-out",
+            "intensity": 1,
+            "params": {
+              "amount": 20
+            },
+            "rationale": "Visual hit on the kill.",
+            "startOffset": 1.5,
+            "type": "chromatic-aberration"
+          }
+        ],
+        "rationale": "The kill with impact effects.",
+        "sourceEndTime": 110,
+        "sourceStartTime": 105,
+        "targetPosition": 5,
+        "targetDuration": 5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Hold the payoff and reaction.",
+        "sourceEndTime": 115,
+        "sourceStartTime": 110,
+        "targetPosition": 10,
+        "targetDuration": 5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "duration": 15,
+        "rationale": "Music bed for the edit.",
+        "sourceVideoId": "audio/Timeless (w_ adlibs).mp3",
+        "type": "music",
+        "volume": 0.7
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "gaming",
+      "pacing": "medium",
+      "rationale": "15s TikTok of a clutch moment.",
+      "targetDuration": 15,
+      "targetPlatform": "tiktok"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "rationale": "Cold open on the start of the clutch.",
+        "sourceEndTime": 105,
+        "sourceStartTime": 100,
+        "targetPosition": 0,
+        "targetDuration": 5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.8
+          }
+        ],
+        "effectSpecs": [
+          {
+            "duration": 0.5,
+            "easing": "ease-in-out",
+            "intensity": 1,
+            "params": {
+              "amount": 20
+            },
+            "rationale": "Visual hit on the kill.",
+            "startOffset": 1.5,
+            "type": "chromatic-aberration"
+          }
+        ],
+        "rationale": "The kill with impact effects.",
+        "sourceEndTime": 110,
+        "sourceStartTime": 105,
+        "targetPosition": 5,
+        "targetDuration": 5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Hold the payoff and reaction.",
+        "sourceEndTime": 115,
+        "sourceStartTime": 110,
+        "targetPosition": 10,
+        "targetDuration": 5,
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "duration": 15,
+        "rationale": "Music bed for the edit.",
+        "sourceVideoId": "audio/Timeless (w_ adlibs).mp3",
+        "type": "music",
+        "volume": 0.7
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "gaming",
+      "pacing": "medium",
+      "rationale": "15s TikTok of a clutch moment.",
+      "targetDuration": 15,
+      "targetPlatform": "tiktok"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 15,
+    "shotCount": 3,
+    "shotsPerMinute": 12,
+    "medianShotDuration": 5,
+    "shortestShotDuration": 5,
+    "longestShotDuration": 5,
+    "shotLengthContrast": 1,
+    "treatedShotRatio": 0.3333333333333333,
+    "effectHits": 1,
+    "effectHitsPerMinute": 4,
+    "distinctEffectTypes": 1,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 1,
+    "cameraMoveRatio": 0.3333333333333333,
+    "distinctCameraMoves": 1,
+    "layoutVariety": 0,
+    "sfxHits": 0,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      0,
+      4,
+      0
+    ],
+    "escalation": "flat"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 1,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0.3333333333333333,
+  "text_count": 0,
+  "sfx_count": 0,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 21589,
+    "framesRendered": 450,
+    "fileSize": 21006601,
+    "sha256": "4dced79a34fc504dc58fa306043d239d3f6ab34eb8658662664abf7165e95786",
+    "probe": {
+      "durationSec": 15.082667,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T12:31:50.000000Z",
+        "title": "game-01",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T12:31:50.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T12:31:50.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/game-01--game-01-detailed--run1.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/game-01--game-01-detailed--run1.review.mp4",
+  "review_sha256": "a2d1f829e471937e465199daaa28d9161a5180e491e0371a39ed2d347c15a638",
+  "review_probe": {
+    "durationSec": 15.082667,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

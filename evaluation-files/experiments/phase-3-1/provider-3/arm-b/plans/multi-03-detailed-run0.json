@@ -1,0 +1,228 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 0,
+      "sourceEndTime": 1,
+      "targetPosition": 0,
+      "duration": 1,
+      "rationale": "Cold open: most ridiculous Curry moment, hook established.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 15,
+      "sourceEndTime": 20,
+      "targetPosition": 1,
+      "duration": 5,
+      "rationale": "First Curry highlight, builds hype with crowd energy.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 35,
+      "sourceEndTime": 40,
+      "targetPosition": 6,
+      "duration": 5,
+      "rationale": "Second Curry highlight, escalating with better shot.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 45,
+      "sourceEndTime": 50,
+      "targetPosition": 11,
+      "duration": 5,
+      "rationale": "Gameplay transition, escalation to Miles Morales.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 60,
+      "sourceEndTime": 65,
+      "targetPosition": 16,
+      "duration": 5,
+      "rationale": "Third highlight, peak action before countdown.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 70,
+      "sourceEndTime": 75,
+      "targetPosition": 21,
+      "duration": 5,
+      "rationale": "Countdown 3, visual punch with impact effect.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 80,
+      "sourceEndTime": 85,
+      "targetPosition": 26,
+      "duration": 5,
+      "rationale": "Countdown 2, maintaining energy with crowd audio.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 90,
+      "sourceEndTime": 95,
+      "targetPosition": 31,
+      "duration": 5,
+      "rationale": "Countdown 1, building to final button.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 95,
+      "sourceEndTime": 100,
+      "targetPosition": 36,
+      "duration": 5,
+      "rationale": "Final hard button, audio drops for dramatic end.",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "content": "3",
+      "startTime": 21,
+      "duration": 1,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "style": "title",
+      "fontSize": 120,
+      "color": "#FF0000",
+      "animation": "pop",
+      "rationale": "Countdown 3 burned in center screen."
+    },
+    {
+      "content": "2",
+      "startTime": 26,
+      "duration": 1,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "style": "title",
+      "fontSize": 120,
+      "color": "#FF0000",
+      "animation": "pop",
+      "rationale": "Countdown 2 burned in center screen."
+    },
+    {
+      "content": "1",
+      "startTime": 31,
+      "duration": 1,
+      "position": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "style": "title",
+      "fontSize": 120,
+      "color": "#FF0000",
+      "animation": "pop",
+      "rationale": "Countdown 1 burned in center screen."
+    }
+  ],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 3,
+      "type": "crossfade",
+      "duration": 0.3,
+      "rationale": "Crossfade into gameplay escalation."
+    }
+  ],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "audio/Outfit (with 21 Savage).mp3",
+      "sourceStartTime": 0,
+      "sourceEndTime": 45,
+      "startTime": 0,
+      "duration": 45,
+      "volume": 0.7,
+      "rationale": "Music bed synced to beat grid for entire edit."
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 15,
+      "sourceEndTime": 15.1,
+      "startTime": 1,
+      "duration": 0.1,
+      "volume": 0.8,
+      "rationale": "Impact hit on first Curry highlight."
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 35,
+      "sourceEndTime": 35.1,
+      "startTime": 6,
+      "duration": 0.1,
+      "volume": 0.8,
+      "rationale": "Impact hit on second Curry highlight."
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 45,
+      "sourceEndTime": 45.1,
+      "startTime": 11,
+      "duration": 0.1,
+      "volume": 0.8,
+      "rationale": "Impact hit on gameplay transition."
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 60,
+      "sourceEndTime": 60.1,
+      "startTime": 16,
+      "duration": 0.1,
+      "volume": 0.8,
+      "rationale": "Impact hit on third highlight."
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 70,
+      "sourceEndTime": 70.1,
+      "startTime": 21,
+      "duration": 0.1,
+      "volume": 0.8,
+      "rationale": "Impact hit on countdown 3."
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 80,
+      "sourceEndTime": 80.1,
+      "startTime": 26,
+      "duration": 0.1,
+      "volume": 0.8,
+      "rationale": "Impact hit on countdown 2."
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-2",
+      "sourceStartTime": 90,
+      "sourceEndTime": 90.1,
+      "startTime": 31,
+      "duration": 0.1,
+      "volume": 0.8,
+      "rationale": "Impact hit on countdown 1."
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 45,
+    "targetPlatform": "instagram-reels",
+    "genre": "sports-hype",
+    "pacing": "medium",
+    "rationale": "45s Instagram Reels with hype build and countdown."
+  }
+}

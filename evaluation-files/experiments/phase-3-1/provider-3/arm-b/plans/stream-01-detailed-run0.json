@@ -1,0 +1,77 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 42.5,
+      "sourceEndTime": 47.8,
+      "trackIndex": 0,
+      "targetPosition": 0,
+      "duration": 5.3,
+      "rationale": "dry one-liner delivery with flat reaction, anti-climax moment, silence after punchline",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 40,
+      "sourceEndTime": 42.5,
+      "trackIndex": 0,
+      "targetPosition": 5.3,
+      "duration": 2.5,
+      "rationale": "setup shot establishing context before the punchline, 2.5s of build",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 47.8,
+      "sourceEndTime": 50.3,
+      "trackIndex": 0,
+      "targetPosition": 7.8,
+      "duration": 2.5,
+      "rationale": "extended silence after the line lands, letting the deadpan reaction breathe",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 50.3,
+      "sourceEndTime": 52.8,
+      "trackIndex": 0,
+      "targetPosition": 10.3,
+      "duration": 2.5,
+      "rationale": "room tone continuation, natural decay of the moment",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 52.8,
+      "sourceEndTime": 55,
+      "trackIndex": 0,
+      "targetPosition": 12.8,
+      "duration": 2.2,
+      "rationale": "final hold on the aftermath, letting the silence settle",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 40,
+      "sourceEndTime": 55.3,
+      "startTime": 0,
+      "duration": 15,
+      "volume": 1,
+      "rationale": "preserve original mic and room audio exactly as recorded"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 15,
+    "targetPlatform": "twitch",
+    "genre": "clip",
+    "pacing": "medium",
+    "rationale": "15-second Twitch clip of the driest, most deadpan moment with hard cuts only, no captions, no music, no zoom, no effects"
+  }
+}

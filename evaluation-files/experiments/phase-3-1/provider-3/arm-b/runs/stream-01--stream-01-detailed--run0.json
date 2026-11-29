@@ -1,0 +1,300 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "B",
+  "git_commit": "4153bd2b860842b5b5556928ee9b8f5d8e5f5cda",
+  "run": 0,
+  "case_id": "stream-01",
+  "prompt_id": "stream-01-detailed",
+  "provider": "omni",
+  "model": "auto/coding",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 42.5,
+        "sourceEndTime": 47.8,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "duration": 5.3,
+        "rationale": "dry one-liner delivery with flat reaction, anti-climax moment, silence after punchline",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 40,
+        "sourceEndTime": 42.5,
+        "trackIndex": 0,
+        "targetPosition": 5.3,
+        "duration": 2.5,
+        "rationale": "setup shot establishing context before the punchline, 2.5s of build",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 47.8,
+        "sourceEndTime": 50.3,
+        "trackIndex": 0,
+        "targetPosition": 7.8,
+        "duration": 2.5,
+        "rationale": "extended silence after the line lands, letting the deadpan reaction breathe",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 50.3,
+        "sourceEndTime": 52.8,
+        "trackIndex": 0,
+        "targetPosition": 10.3,
+        "duration": 2.5,
+        "rationale": "room tone continuation, natural decay of the moment",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 52.8,
+        "sourceEndTime": 55,
+        "trackIndex": 0,
+        "targetPosition": 12.8,
+        "duration": 2.2,
+        "rationale": "final hold on the aftermath, letting the silence settle",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 40,
+        "sourceEndTime": 55.3,
+        "startTime": 0,
+        "duration": 15,
+        "volume": 1,
+        "rationale": "preserve original mic and room audio exactly as recorded"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 15,
+      "targetPlatform": "twitch",
+      "genre": "clip",
+      "pacing": "medium",
+      "rationale": "15-second Twitch clip of the driest, most deadpan moment with hard cuts only, no captions, no music, no zoom, no effects"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 42.5,
+        "sourceEndTime": 47.8,
+        "trackIndex": 0,
+        "targetPosition": 0,
+        "duration": 5.3,
+        "rationale": "dry one-liner delivery with flat reaction, anti-climax moment, silence after punchline",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 40,
+        "sourceEndTime": 42.5,
+        "trackIndex": 0,
+        "targetPosition": 5.3,
+        "duration": 2.5,
+        "rationale": "setup shot establishing context before the punchline, 2.5s of build",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 47.8,
+        "sourceEndTime": 50.3,
+        "trackIndex": 0,
+        "targetPosition": 7.8,
+        "duration": 2.5,
+        "rationale": "extended silence after the line lands, letting the deadpan reaction breathe",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 50.3,
+        "sourceEndTime": 52.8,
+        "trackIndex": 0,
+        "targetPosition": 10.3,
+        "duration": 2.5,
+        "rationale": "room tone continuation, natural decay of the moment",
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 52.8,
+        "sourceEndTime": 55,
+        "trackIndex": 0,
+        "targetPosition": 12.8,
+        "duration": 2.2,
+        "rationale": "final hold on the aftermath, letting the silence settle",
+        "effects": []
+      }
+    ],
+    "textElements": [],
+    "effects": [],
+    "transitions": [],
+    "audioDecisions": [
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 40,
+        "sourceEndTime": 55.3,
+        "startTime": 0,
+        "duration": 15,
+        "volume": 1,
+        "rationale": "preserve original mic and room audio exactly as recorded"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 15,
+      "targetPlatform": "twitch",
+      "genre": "clip",
+      "pacing": "medium",
+      "rationale": "15-second Twitch clip of the driest, most deadpan moment with hard cuts only, no captions, no music, no zoom, no effects"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 15,
+    "shotCount": 5,
+    "shotsPerMinute": 20,
+    "medianShotDuration": 2.5,
+    "shortestShotDuration": 2.200000000000003,
+    "longestShotDuration": 5.299999999999997,
+    "shotLengthContrast": 2.4090909090909047,
+    "treatedShotRatio": 0,
+    "effectHits": 0,
+    "effectHitsPerMinute": 0,
+    "distinctEffectTypes": 0,
+    "transitionCount": 0,
+    "distinctTransitionTypes": 0,
+    "textCount": 0,
+    "textsPerMinute": 0,
+    "distinctTextAnimations": 0,
+    "speedRampCount": 0,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 0,
+    "cameraMoveRatio": 0,
+    "distinctCameraMoves": 0,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 1,
+    "motionMomentCount": 0,
+    "hookShots": 1,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      2,
+      0,
+      0
+    ],
+    "escalation": "falling"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 0,
+  "grade_effect_count": 0,
+  "camera_move_ratio": 0,
+  "text_count": 0,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": {
+    "settings": {
+      "format": "mp4",
+      "codec": "h264",
+      "width": 1920,
+      "height": 1080,
+      "frameRate": 30,
+      "bitrate": 12000,
+      "bitrateMode": "vbr",
+      "quality": 85,
+      "keyframeInterval": 2,
+      "audioSettings": {
+        "format": "aac",
+        "sampleRate": 48000,
+        "bitDepth": 16,
+        "bitrate": 192,
+        "channels": 2
+      }
+    },
+    "duration": 13151,
+    "framesRendered": 451,
+    "fileSize": 26632297,
+    "sha256": "ae7517c469a947d0c4a612680991951c5aa79033fc9b2fec69c538db14828a12",
+    "probe": {
+      "durationSec": 15.082667,
+      "width": 1920,
+      "height": 1080,
+      "frameRate": "30/1",
+      "videoCodec": "h264",
+      "audioCodec": "aac",
+      "sampleRate": "48000",
+      "channels": 2,
+      "tags": {
+        "major_brand": "iso5",
+        "minor_version": "512",
+        "compatible_brands": "iso5iso6mp41",
+        "creation_time": "2026-11-29T13:02:34.000000Z",
+        "title": "stream-01",
+        "date": "2026-11-29"
+      },
+      "streamTags": [
+        {
+          "creation_time": "2026-11-29T13:02:34.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnyVideoHandler"
+        },
+        {
+          "creation_time": "2026-11-29T13:02:34.000000Z",
+          "language": "und",
+          "handler_name": "MediabunnySoundHandler"
+        }
+      ]
+    }
+  },
+  "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-detailed--run0.mp4",
+  "review_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-detailed--run0.review.mp4",
+  "review_sha256": "b69281e50a25f0b573deca0264cf267ef255229ec4325ef8f55bacd4bf95c47f",
+  "review_probe": {
+    "durationSec": 15.082667,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  }
+}

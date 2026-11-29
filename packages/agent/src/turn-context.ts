@@ -1,4 +1,4 @@
-import type { SegmentMap } from "@kove-advanced/creation-schema";
+import type { EditPlan, SegmentMap } from "@kove-advanced/creation-schema";
 
 /**
  * Per-turn tool-execution context.
@@ -57,7 +57,20 @@ export interface TrustedFootageAnalysis {
   readonly images: readonly DirectorFrameImage[];
 }
 
+/** Evaluation-only artifacts. Never serialized into a tool_result message. */
+export interface PlanEditArtifacts {
+  readonly firstPassPlan: EditPlan | null;
+  readonly finalPlan: EditPlan | null;
+  readonly revisionApplied: boolean;
+  readonly revisionReasons: readonly string[];
+}
+
 export interface TurnToolContext {
+  /**
+   * Out-of-band sink for evaluation artifacts. Handlers emit here instead of
+   * returning plans in `data`, which would feed them back to the outer model.
+   */
+  onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void;
   /**
    * True when this turn is the start of a NEW footage edit on an empty
    * timeline: `plan_edit` in such a turn may only plan from frame-backed
@@ -73,8 +86,11 @@ export interface TurnToolContext {
   analysis?: TrustedFootageAnalysis;
 }
 
-export function createTurnContext(footagePlanGate: boolean): TurnToolContext {
-  return { footagePlanGate };
+export function createTurnContext(
+  footagePlanGate: boolean,
+  onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void,
+): TurnToolContext {
+  return { footagePlanGate, ...(onPlanArtifacts ? { onPlanArtifacts } : {}) };
 }
 
 /**

@@ -1,0 +1,630 @@
+{
+  "experiment_id": "phase-3-1",
+  "arm": "A",
+  "git_commit": "99de6da11b9d8f73e81091f2c7f474dfad1c9779",
+  "run": 1,
+  "case_id": "sport-01",
+  "prompt_id": "cinematic-grade",
+  "provider": "workers",
+  "model": "@cf/google/gemma-4-26b-a4b-it",
+  "sampling_config": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "first_pass_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Hook: immediate high-motion shot to grab attention, punch-in for emphasis, motionPeak signal.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "wobble",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Hook: secondary action shot to establish energy, wobble for playful rhythm.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 1.5,
+        "targetPosition": 1.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Setup: smooth dribbling to orient the viewer, slow-push for intentionality.",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "sourceEndTime": 7,
+        "sourceStartTime": 3,
+        "targetPosition": 3,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: increasing pace with a series of quick dribbling moves.",
+        "sourceEndTime": 10,
+        "sourceStartTime": 7,
+        "targetPosition": 7,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: tight coverage of footwork, adding variety in scale.",
+        "sourceEndTime": 13,
+        "sourceStartTime": 10,
+        "targetPosition": 10,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: mid-range shot attempt, building tension.",
+        "sourceEndTime": 16,
+        "sourceStartTime": 13,
+        "targetPosition": 13,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: fast crossover, motionPeak signal.",
+        "sourceEndTime": 19,
+        "sourceStartTime": 16,
+        "targetPosition": 16,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: driving to the hoop, increasing intensity.",
+        "sourceEndTime": 22,
+        "sourceStartTime": 19,
+        "targetPosition": 19,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: quick release shot, building towards the payoff.",
+        "sourceEndTime": 25,
+        "sourceStartTime": 22,
+        "targetPosition": 22,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: defensive pressure, adding conflict.",
+        "sourceEndTime": 28,
+        "sourceStartTime": 25,
+        "targetPosition": 25,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: rapid movement, preparing for the climax.",
+        "sourceEndTime": 32,
+        "sourceStartTime": 28,
+        "targetPosition": 28,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Payoff: the big shot, using a speed ramp to emphasize the release, motionPeak signal.",
+        "sourceEndTime": 36,
+        "sourceStartTime": 32,
+        "targetPosition": 32,
+        "targetVideoId": "video-1",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 0.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Reaction: immediate celebration, high energy.",
+        "sourceEndTime": 40,
+        "sourceStartTime": 36,
+        "targetPosition": 36,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Landing: slow pull-back on a final celebratory shot to resolve the edit.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 40,
+        "targetPosition": 40,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "color": "#FFFFFF",
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "fontSize": 72,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Main title card for the highlight reel.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "slide-right",
+        "animationInSec": 0.3,
+        "color": "#FFD700",
+        "content": "ELITE",
+        "duration": 2,
+        "fontSize": 48,
+        "position": {
+          "x": 0.8,
+          "y": 0.7
+        },
+        "rationale": "Callout to emphasize skill during development.",
+        "startTime": 15,
+        "style": "callout"
+      },
+      {
+        "animation": "shake",
+        "animationInSec": 0.1,
+        "color": "#FFFFFF",
+        "content": "CLUTCH",
+        "duration": 2,
+        "fontSize": 60,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "High-impact text on the payoff moment.",
+        "startTime": 32,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "contrast": "1.1",
+          "saturation": "1.1",
+          "brightness": "1.0"
+        },
+        "rationale": "Base cinematic color grade applied to the entire edit.",
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "duration": 0.5,
+        "rationale": "Smooth transition from hook to setup.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 5,
+        "duration": 0.4,
+        "rationale": "Energetic transition to mark the shift in development intensity.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 10,
+        "duration": 0.5,
+        "rationale": "Impactful transition into the payoff.",
+        "type": "zoom"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source audio as a cinematic bed for the highlight reel.",
+        "sourceVideoId": "video-1",
+        "startTime": 0,
+        "type": "music",
+        "volume": 0.7
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot payoff.",
+        "sourceStartTime": 32,
+        "startTime": 32,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "A cinematic highlight reel of Steph Curry, using a cool/warm color grade and building energy through rhythmic cuts and speed ramps.",
+      "targetDuration": 45,
+      "targetPlatform": "Social Media"
+    }
+  },
+  "final_plan": {
+    "segments": [
+      {
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "rationale": "Hook: immediate high-motion shot to grab attention, punch-in for emphasis, motionPeak signal.",
+        "sourceEndTime": 1.5,
+        "sourceStartTime": 0,
+        "targetPosition": 0,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "wobble",
+            "intensity": 0.4
+          }
+        ],
+        "rationale": "Hook: secondary action shot to establish energy, wobble for playful rhythm.",
+        "sourceEndTime": 3,
+        "sourceStartTime": 1.5,
+        "targetPosition": 1.5,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Setup: smooth dribbling to orient the viewer, slow-push for intentionality.",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "sourceEndTime": 7,
+        "sourceStartTime": 3,
+        "targetPosition": 3,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: increasing pace with a series of quick dribbling moves.",
+        "sourceEndTime": 10,
+        "sourceStartTime": 7,
+        "targetPosition": 7,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: tight coverage of footwork, adding variety in scale.",
+        "sourceEndTime": 13,
+        "sourceStartTime": 10,
+        "targetPosition": 10,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: mid-range shot attempt, building tension.",
+        "sourceEndTime": 16,
+        "sourceStartTime": 13,
+        "targetPosition": 13,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: fast crossover, motionPeak signal.",
+        "sourceEndTime": 19,
+        "sourceStartTime": 16,
+        "targetPosition": 16,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: driving to the hoop, increasing intensity.",
+        "sourceEndTime": 22,
+        "sourceStartTime": 19,
+        "targetPosition": 19,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: quick release shot, building towards the payoff.",
+        "sourceEndTime": 25,
+        "sourceStartTime": 22,
+        "targetPosition": 22,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: defensive pressure, adding conflict.",
+        "sourceEndTime": 28,
+        "sourceStartTime": 25,
+        "targetPosition": 25,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Development: rapid movement, preparing for the climax.",
+        "sourceEndTime": 32,
+        "sourceStartTime": 28,
+        "targetPosition": 28,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Payoff: the big shot, using a speed ramp to emphasize the release, motionPeak signal.",
+        "sourceEndTime": 36,
+        "sourceStartTime": 32,
+        "targetPosition": 32,
+        "targetVideoId": "video-1",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 0
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 0.5
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 0.5,
+              "time": 1
+            },
+            {
+              "easing": "ease-in-out",
+              "speed": 1,
+              "time": 1.5
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "rationale": "Reaction: immediate celebration, high energy.",
+        "sourceEndTime": 40,
+        "sourceStartTime": 36,
+        "targetPosition": 36,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      },
+      {
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.3
+          }
+        ],
+        "rationale": "Landing: slow pull-back on a final celebratory shot to resolve the edit.",
+        "sourceEndTime": 45,
+        "sourceStartTime": 40,
+        "targetPosition": 40,
+        "targetVideoId": "video-1",
+        "sourceVideoId": "video-1",
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "animation": "pop",
+        "animationInSec": 0.2,
+        "color": "#FFFFFF",
+        "content": "STEPH CURRY",
+        "duration": 3,
+        "fontSize": 72,
+        "position": {
+          "x": 0.5,
+          "y": 0.2
+        },
+        "rationale": "Main title card for the highlight reel.",
+        "startTime": 0.5,
+        "style": "title"
+      },
+      {
+        "animation": "slide-right",
+        "animationInSec": 0.3,
+        "color": "#FFD700",
+        "content": "ELITE",
+        "duration": 2,
+        "fontSize": 48,
+        "position": {
+          "x": 0.8,
+          "y": 0.7
+        },
+        "rationale": "Callout to emphasize skill during development.",
+        "startTime": 15,
+        "style": "callout"
+      },
+      {
+        "animation": "shake",
+        "animationInSec": 0.1,
+        "color": "#FFFFFF",
+        "content": "CLUTCH",
+        "duration": 2,
+        "fontSize": 60,
+        "position": {
+          "x": 0.5,
+          "y": 0.8
+        },
+        "rationale": "High-impact text on the payoff moment.",
+        "startTime": 32,
+        "style": "callout"
+      }
+    ],
+    "effects": [
+      {
+        "params": {
+          "contrast": "1.1",
+          "saturation": "1.1",
+          "brightness": "1.0"
+        },
+        "rationale": "Base cinematic color grade applied to the entire edit.",
+        "type": "colorGrade"
+      }
+    ],
+    "transitions": [
+      {
+        "afterSegmentIndex": 2,
+        "duration": 0.5,
+        "rationale": "Smooth transition from hook to setup.",
+        "type": "crossfade"
+      },
+      {
+        "afterSegmentIndex": 5,
+        "duration": 0.4,
+        "rationale": "Energetic transition to mark the shift in development intensity.",
+        "type": "whipPan"
+      },
+      {
+        "afterSegmentIndex": 10,
+        "duration": 0.5,
+        "rationale": "Impactful transition into the payoff.",
+        "type": "zoom"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "duration": 45,
+        "rationale": "Using the source audio as a cinematic bed for the highlight reel.",
+        "sourceVideoId": "video-1",
+        "startTime": 0,
+        "type": "music",
+        "volume": 0.7
+      },
+      {
+        "duration": 0.5,
+        "rationale": "Impact sound on the big shot payoff.",
+        "sourceStartTime": 32,
+        "startTime": 32,
+        "type": "sfx"
+      }
+    ],
+    "motionMoments": [],
+    "metadata": {
+      "genre": "Sports Highlight",
+      "pacing": "medium",
+      "rationale": "A cinematic highlight reel of Steph Curry, using a cool/warm color grade and building energy through rhythmic cuts and speed ramps.",
+      "targetDuration": 45,
+      "targetPlatform": "Social Media"
+    }
+  },
+  "first_pass_style_score": 1,
+  "final_style_score": 1,
+  "density_metrics": {
+    "targetDuration": 45,
+    "shotCount": 14,
+    "shotsPerMinute": 18.666666666666668,
+    "medianShotDuration": 3,
+    "shortestShotDuration": 1.5,
+    "longestShotDuration": 5,
+    "shotLengthContrast": 3.3333333333333335,
+    "treatedShotRatio": 0.35714285714285715,
+    "effectHits": 1,
+    "effectHitsPerMinute": 1.3333333333333333,
+    "distinctEffectTypes": 1,
+    "transitionCount": 3,
+    "distinctTransitionTypes": 3,
+    "textCount": 3,
+    "textsPerMinute": 4,
+    "distinctTextAnimations": 3,
+    "speedRampCount": 1,
+    "freezeFrameCount": 0,
+    "cameraMoveCount": 4,
+    "cameraMoveRatio": 0.2857142857142857,
+    "distinctCameraMoves": 4,
+    "layoutVariety": 0,
+    "sfxHits": 1,
+    "audioLayers": 2,
+    "motionMomentCount": 0,
+    "hookShots": 2,
+    "hookWindow": 2,
+    "onBeatCutRatio": null,
+    "phaseIntensity": [
+      2.6666666666666665,
+      0.6666666666666666,
+      2.6666666666666665
+    ],
+    "escalation": "flat"
+  },
+  "revision_triggered": false,
+  "revision_reason": [],
+  "effect_count": 1,
+  "grade_effect_count": 1,
+  "camera_move_ratio": 0.2857142857142857,
+  "text_count": 3,
+  "sfx_count": 1,
+  "materialization_result": {
+    "ok": true,
+    "gate": true,
+    "toolCode": null
+  },
+  "export_result": null,
+  "render_file": null
+}
