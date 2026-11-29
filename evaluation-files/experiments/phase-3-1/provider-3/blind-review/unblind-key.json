@@ -1,0 +1,178 @@
+[
+  {
+    "video_id": "V-3BEE8E63",
+    "arm": "A",
+    "case_id": "game-01",
+    "prompt_id": "game-01-detailed",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/game-01--game-01-detailed--run0.review.mp4"
+  },
+  {
+    "video_id": "V-ABE6942B",
+    "arm": "A",
+    "case_id": "game-01",
+    "prompt_id": "game-01-detailed",
+    "run": 1,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/game-01--game-01-detailed--run1.review.mp4"
+  },
+  {
+    "video_id": "V-7E147890",
+    "arm": "A",
+    "case_id": "game-01",
+    "prompt_id": "game-01-detailed",
+    "run": 2,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/game-01--game-01-detailed--run2.review.mp4"
+  },
+  {
+    "video_id": "V-3500BE72",
+    "arm": "A",
+    "case_id": "game-01",
+    "prompt_id": "game-01-genre",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/game-01--game-01-genre--run0.review.mp4"
+  },
+  {
+    "video_id": "V-707ADB34",
+    "arm": "A",
+    "case_id": "game-01",
+    "prompt_id": "game-01-vague",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/game-01--game-01-vague--run0.review.mp4"
+  },
+  {
+    "video_id": "V-9D5EBC2D",
+    "arm": "B",
+    "case_id": "multi-03",
+    "prompt_id": "multi-03-detailed",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/multi-03--multi-03-detailed--run0.review.mp4"
+  },
+  {
+    "video_id": "V-C69EEBE4",
+    "arm": "B",
+    "case_id": "multi-03",
+    "prompt_id": "multi-03-genre",
+    "run": 2,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/multi-03--multi-03-genre--run2.review.mp4"
+  },
+  {
+    "video_id": "V-BD5FF0D9",
+    "arm": "B",
+    "case_id": "multi-03",
+    "prompt_id": "multi-03-vague",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/multi-03--multi-03-vague--run0.review.mp4"
+  },
+  {
+    "video_id": "V-D712E433",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-detailed",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-detailed--run0.review.mp4"
+  },
+  {
+    "video_id": "V-89FC7A8F",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-detailed",
+    "run": 1,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-detailed--run1.review.mp4"
+  },
+  {
+    "video_id": "V-875FEA32",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-genre",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-genre--run0.review.mp4"
+  },
+  {
+    "video_id": "V-27C4F476",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-genre",
+    "run": 1,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-genre--run1.review.mp4"
+  },
+  {
+    "video_id": "V-3D75CBF5",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-genre",
+    "run": 2,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-genre--run2.review.mp4"
+  },
+  {
+    "video_id": "V-578E5908",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-vague",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-vague--run0.review.mp4"
+  },
+  {
+    "video_id": "V-325429E8",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-vague",
+    "run": 1,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/sport-01--sport-01-vague--run1.review.mp4"
+  },
+  {
+    "video_id": "V-A42AC6EE",
+    "arm": "B",
+    "case_id": "stream-01",
+    "prompt_id": "stream-01-detailed",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-detailed--run0.review.mp4"
+  },
+  {
+    "video_id": "V-B94B416A",
+    "arm": "A",
+    "case_id": "stream-01",
+    "prompt_id": "stream-01-detailed",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-a/renders/stream-01--stream-01-detailed--run0.review.mp4"
+  },
+  {
+    "video_id": "V-59C815D6",
+    "arm": "B",
+    "case_id": "stream-01",
+    "prompt_id": "stream-01-detailed",
+    "run": 2,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-detailed--run2.review.mp4"
+  },
+  {
+    "video_id": "V-51E172E6",
+    "arm": "B",
+    "case_id": "stream-01",
+    "prompt_id": "stream-01-genre",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-genre--run0.review.mp4"
+  },
+  {
+    "video_id": "V-0CF901BD",
+    "arm": "B",
+    "case_id": "stream-01",
+    "prompt_id": "stream-01-genre",
+    "run": 1,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-genre--run1.review.mp4"
+  },
+  {
+    "video_id": "V-A301F66A",
+    "arm": "B",
+    "case_id": "stream-01",
+    "prompt_id": "stream-01-genre",
+    "run": 2,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-genre--run2.review.mp4"
+  },
+  {
+    "video_id": "V-3627EBC1",
+    "arm": "B",
+    "case_id": "stream-01",
+    "prompt_id": "stream-01-vague",
+    "run": 1,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/provider-3/arm-b/renders/stream-01--stream-01-vague--run1.review.mp4"
+  }
+]

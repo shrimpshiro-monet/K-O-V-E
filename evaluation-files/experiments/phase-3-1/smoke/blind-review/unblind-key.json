@@ -1,0 +1,18 @@
+[
+  {
+    "video_id": "V-1F1BCE65",
+    "arm": "B",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-detailed",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/smoke/arm-b/renders/sport-01--sport-01-detailed--run0.review.mp4"
+  },
+  {
+    "video_id": "V-A0EFB984",
+    "arm": "A",
+    "case_id": "sport-01",
+    "prompt_id": "sport-01-detailed",
+    "run": 0,
+    "render_file": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/phase-3-1/smoke/arm-a/renders/sport-01--sport-01-detailed--run0.review.mp4"
+  }
+]
