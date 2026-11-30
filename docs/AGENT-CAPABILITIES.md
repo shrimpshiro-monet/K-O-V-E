@@ -842,6 +842,21 @@ Available subagents:
       "category": "entrance"
     },
     {
+      "id": "stacked-slam",
+      "name": "Stacked Slam",
+      "category": "entrance"
+    },
+    {
+      "id": "vertical-headline",
+      "name": "Vertical Headline",
+      "category": "entrance"
+    },
+    {
+      "id": "scatter-settle",
+      "name": "Scatter Settle",
+      "category": "entrance"
+    },
+    {
       "id": "wave",
       "name": "Wave",
       "category": "continuous"
