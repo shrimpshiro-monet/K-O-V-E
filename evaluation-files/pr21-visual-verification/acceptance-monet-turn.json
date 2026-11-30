@@ -1,0 +1,12 @@
+{
+  "prompt": "Review this rough cut as a professional editor. Render actual frames from several points in the timeline so you can see the edit. Inspect them carefully and list every visual problem you can see. Focus on anything that would be hard to read or see on a phone screen. Fix the single most damaging problem using your normal editing tools. Render the same timestamps again afterwards to verify the fix improved the frames. Explain what you changed and whether it achieved the intended result. Do not stop until you have visually verified the result.",
+  "model": "openai/gpt-oss-120b",
+  "stoppedReason": "error",
+  "toolCalls": 0,
+  "toolNames": [],
+  "assistantText": "",
+  "errors": [
+    "LLMHttpError: groq 413: {\"error\":{\"message\":\"Request too large for model `openai/gpt-oss-120b` in organization `org_01m8phcg8kewarjbrn8hm3yngn` service tier `on_demand` on tokens per minute (TPM): Limit 8000, Requested 25737, please reduce your message size and try again. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}\n"
+  ],
+  "responses": []
+}

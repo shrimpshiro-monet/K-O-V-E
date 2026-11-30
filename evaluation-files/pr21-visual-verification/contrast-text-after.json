@@ -1,0 +1,39 @@
+[
+  {
+    "id": "title",
+    "trackId": "text",
+    "startTime": 1.5,
+    "duration": 4.5,
+    "text": "KOVE VISUAL CHECK",
+    "style": {
+      "fontFamily": "Inter",
+      "fontSize": 44,
+      "fontWeight": "bold",
+      "fontStyle": "normal",
+      "color": "#e8dcc0",
+      "strokeColor": "#e8dcc0",
+      "strokeWidth": 0,
+      "textAlign": "center",
+      "verticalAlign": "middle",
+      "lineHeight": 1.2,
+      "letterSpacing": 0
+    },
+    "transform": {
+      "position": {
+        "x": 0.5,
+        "y": 0.79
+      },
+      "scale": {
+        "x": 1,
+        "y": 1
+      },
+      "rotation": 0,
+      "anchor": {
+        "x": 0.5,
+        "y": 0.5
+      },
+      "opacity": 1
+    },
+    "keyframes": []
+  }
+]
