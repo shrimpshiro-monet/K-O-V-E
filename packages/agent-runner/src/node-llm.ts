@@ -84,7 +84,7 @@ export function makeNodeLLMSend(
 }
 
 export interface NodeLLMOptions {
-  readonly provider: LlmProvider;
+  readonly provider?: LlmProvider;
   /** Overrides the provider's configured/default model where one exists. */
   readonly model?: string;
   /** anthropic/openai only; gateway providers read their key from env/.dev.vars. */
@@ -95,6 +95,19 @@ export interface NodeLLMOptions {
   readonly onFallback?: (error: unknown) => void;
   /** Explicit `.dev.vars` root (tests); default walks up from the cwd. */
   readonly repoRoot?: string;
+}
+
+/** Valid provider names, shared between the env fallback and the CLI. */
+export const PROVIDERS: readonly LlmProvider[] = [
+  "auto",
+  "omni",
+  "cloudflare",
+  "anthropic",
+  "openai",
+];
+
+function isProvider(value: string | undefined): value is LlmProvider {
+  return typeof value === "string" && PROVIDERS.includes(value as LlmProvider);
 }
 
 /**
@@ -142,16 +155,24 @@ function makeGatewayClient(
 }
 
 export function makeNodeLLMClient(opts: NodeLLMOptions): LLMClient {
-  const provider = resolveLlmProvider(opts.provider);
+  const provider = resolveLlmProvider(
+    opts.provider ?? (isProvider(process.env.KOVE_LLM_PROVIDER)
+      ? process.env.KOVE_LLM_PROVIDER
+      : undefined) ?? "auto",
+    opts.repoRoot,
+  );
   if (provider === "omni" || provider === "cloudflare") {
     return makeGatewayClient(provider, opts);
   }
-  const apiKey = opts.apiKey ?? "";
+  const apiKey =
+    opts.apiKey ?? process.env.KOVE_LLM_API_KEY ?? "";
   if (!apiKey) {
     throw new Error(`Missing API key for provider '${provider}'`);
   }
   if (!opts.model) {
-    throw new Error(`Missing model for provider '${provider}' (pass --model).`);
+    throw new Error(
+      `Missing model for provider '${provider}' (pass --model or set KOVE_LLM_MODEL).`,
+    );
   }
   const send = withRetry(makeNodeLLMSend(provider, apiKey, opts.fetchFn));
   return makeClientFromSend({
