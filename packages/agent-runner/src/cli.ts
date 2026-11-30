@@ -15,7 +15,7 @@ interface CliArgs {
   chromium?: string;
 }
 
-const PROVIDERS: readonly LlmProvider[] = ["auto", "omni", "cloudflare", "anthropic", "openai"];
+const PROVIDERS: readonly LlmProvider[] = ["auto", "groq", "omni", "cloudflare", "anthropic", "openai"];
 
 function parseArgs(argv: string[]): CliArgs {
   const args: CliArgs = { provider: "auto", dryRun: false, media: [] };
@@ -82,12 +82,15 @@ function resolveApiKey(provider: LlmProvider): string {
     process.env.KOVE_ADVANCED_API_KEY ??
     (provider === "openai"
       ? process.env.OPENAI_API_KEY
-      : process.env.ANTHROPIC_API_KEY) ??
+      : provider === "groq"
+        ? process.env.GROQ_API_KEY
+        : process.env.ANTHROPIC_API_KEY) ??
     ""
   );
 }
 
 const DEFAULT_MODEL: Partial<Record<LlmProvider, string>> = {
+  groq: "openai/gpt-oss-120b",
   anthropic: "claude-sonnet-5",
   openai: "gpt-5.6-sol",
 };
@@ -100,7 +103,7 @@ Usage:
 Options:
   -p, --project <path>   Project JSON to edit (required)
   -m, --prompt  <text>   Natural-language editing instruction (required)
-      --provider <name>  auto | omni | cloudflare | anthropic | openai (default: auto)
+      --provider <name>  auto | groq | omni | cloudflare | anthropic | openai (default: auto)
       --model <id>       Model id (default: provider default / gateway pin)
   -o, --out <path>       Output path (default: edit in place)
       --dry-run          Plan without applying mutations
@@ -108,13 +111,14 @@ Options:
                          render real timeline frames to inspect (repeatable).
       --chromium <path>  Chromium executable for timeline frame rendering.
 
-Provider ladder (auto): OmniRoute gateway (.dev.vars/env) first, Cloudflare
-Workers AI second, direct anthropic/openai endpoints last. 'omni' keeps
-Workers as its secondary; 'cloudflare' | 'anthropic' | 'openai' force a side.
+Provider ladder (auto): Groq (GROQ_API_KEY) first, OmniRoute gateway
+(.dev.vars/env) second, Cloudflare Workers AI third, direct anthropic/openai
+endpoints last. 'omni' keeps Workers as its secondary; 'groq' | 'omni' |
+'cloudflare' | 'anthropic' | 'openai' force a side.
 
 API keys (never stored): OMNIROUTE_KEY / CLOUDFLARE_API_TOKEN come from env or
-.dev.vars; anthropic/openai use KOVE_ADVANCED_API_KEY, ANTHROPIC_API_KEY, or
-OPENAI_API_KEY.`;
+.dev.vars; groq uses GROQ_API_KEY; anthropic/openai use KOVE_ADVANCED_API_KEY,
+ANTHROPIC_API_KEY, or OPENAI_API_KEY.`;
 
 async function main(): Promise<void> {
   const args = parseArgs(process.argv.slice(2));
@@ -134,11 +138,17 @@ async function main(): Promise<void> {
     process.exit(1);
   }
   const provider = resolveLlmProvider(args.provider);
-  const keyless = provider === "omni" || provider === "cloudflare";
+  const keyless = provider === "omni" || provider === "cloudflare" || provider === "groq";
   const apiKey = keyless ? "" : resolveApiKey(provider);
   if (!keyless && !apiKey) {
+    const keyEnv =
+      provider === "anthropic"
+        ? "ANTHROPIC_API_KEY"
+        : provider === "openai"
+          ? "OPENAI_API_KEY"
+          : "GROQ_API_KEY";
     process.stderr.write(
-      `No API key found. Set KOVE_ADVANCED_API_KEY (or ${provider === "anthropic" ? "ANTHROPIC_API_KEY" : "OPENAI_API_KEY"}).\n`,
+      `No API key found. Set KOVE_ADVANCED_API_KEY (or ${keyEnv}).\n`,
     );
     process.exit(1);
   }

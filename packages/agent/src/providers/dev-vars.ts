@@ -3,6 +3,11 @@ import { dirname, resolve } from "node:path";
 import type { OmniRouteConfig } from "./omniroute";
 import type { WorkersAIConfig } from "./workers-ai";
 
+export interface GroqConfig {
+  readonly baseUrl: string;
+  readonly apiKey: string;
+}
+
 /** Parses KEY=VALUE lines; quotes and comments are tolerated. */
 export function parseDevVars(text: string): Record<string, string> {
   const out: Record<string, string> = {};
@@ -84,4 +89,21 @@ export function loadWorkersAIConfig(
   const model = pick("CLOUDFLARE_AI_MODEL") || "@cf/google/gemma-4-26b-a4b-it";
   if (!accountId || !apiToken) return null;
   return { accountId, apiToken, model };
+}
+
+/**
+ * Credential precedence: `GROQ_API_KEY` env → `.dev.vars`.
+ * Base URL defaults to `https://api.groq.com/openai/v1` via `GROQ_BASE_URL`.
+ */
+export function loadGroqConfig(
+  repoRoot?: string,
+  envPrefix = "",
+): GroqConfig | null {
+  const vars = readDevVars(repoRoot);
+  const pick = (name: string): string =>
+    process.env[`${envPrefix}${name}`] || process.env[name] || vars[name] || "";
+  const apiKey = pick("GROQ_API_KEY");
+  if (!apiKey) return null;
+  const baseUrl = pick("GROQ_BASE_URL") || "https://api.groq.com/openai/v1";
+  return { baseUrl: baseUrl.replace(/\/+$/, ""), apiKey };
 }
