@@ -181,9 +181,17 @@ export function selectToolsForPrompt(
     if (tool.internal) return false;
     if (ALWAYS_AVAILABLE.has(tool.name) || prior.has(tool.name)) return true;
 
-    // Director mode: include all editing-relevant domains so the AI can
-    // author a complete edit with effects, transitions, text, audio, etc.
-    if (wantsDirector && DIRECTOR_DOMAINS.has(tool.domain)) return true;
+    // Director mode: include director domain tools whose domain matches
+    // the prompt's domain hints. This prevents sending 79+ director tools
+    // for a task that only needs a few; the model can always discover more
+    // via search_tools and run_tool (both always available).
+    // Reference workflows explicitly need mirror/reference tools regardless
+    // of domain match.
+    if (wantsDirector && DIRECTOR_DOMAINS.has(tool.domain)) {
+      if (promptDomains.has(tool.domain)) return true;
+      if (wantsReference && tool.domain === "ai") return true;
+      return false;
+    }
 
     // Motion-only: include motion domain tools (but not creation)
     if (!wantsMotion && !wantsCreation) return tool.domain !== "motion";
