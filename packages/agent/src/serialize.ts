@@ -62,6 +62,9 @@ export interface ClipView {
   readonly speed: number;
   readonly hasEffects: boolean;
   readonly hasColorGrading: boolean;
+  /** Set on text/shape/svg/sticker overlays so an id can be routed to update_text_clip etc. */
+  readonly overlayKind?: "text" | "shape" | "svg" | "sticker";
+  readonly text?: string;
 }
 
 export interface ClipFilter {
@@ -94,8 +97,27 @@ interface RawTrack {
   clips: RawClip[];
 }
 
+interface RawOverlay {
+  id: string;
+  trackId: string;
+  startTime: number;
+  duration: number;
+  effects?: unknown[];
+  text?: string;
+}
+
 function tracks(project: Project): RawTrack[] {
   return project.timeline.tracks as unknown as RawTrack[];
+}
+
+function overlays(project: Project): Array<{ kind: NonNullable<ClipView["overlayKind"]>; clips: readonly RawOverlay[] }> {
+  const p = project as unknown as Record<string, readonly RawOverlay[] | undefined>;
+  return [
+    { kind: "text", clips: p.textClips ?? [] },
+    { kind: "shape", clips: p.shapeClips ?? [] },
+    { kind: "svg", clips: p.svgClips ?? [] },
+    { kind: "sticker", clips: p.stickerClips ?? [] },
+  ];
 }
 
 function overlayCount(project: Project): number {
@@ -167,27 +189,52 @@ export function listTracks(project: Project): TrackView[] {
 export function listClips(project: Project, filter: ClipFilter = {}): ClipView[] {
   const result: ClipView[] = [];
   const ts = tracks(project);
+  const inRange = (startSec: number, duration: number): boolean => {
+    const endSec = startSec + duration;
+    if (filter.fromSec !== undefined && endSec < filter.fromSec) return false;
+    if (filter.toSec !== undefined && startSec > filter.toSec) return false;
+    return true;
+  };
   for (let trackIndex = 0; trackIndex < ts.length; trackIndex++) {
     if (filter.trackIndex !== undefined && filter.trackIndex !== trackIndex) {
       continue;
     }
     const track = ts[trackIndex];
     for (const clip of track.clips) {
-      const startSec = clip.startTime;
-      const endSec = clip.startTime + clip.duration;
-      if (filter.fromSec !== undefined && endSec < filter.fromSec) continue;
-      if (filter.toSec !== undefined && startSec > filter.toSec) continue;
+      if (!inRange(clip.startTime, clip.duration)) continue;
       result.push({
         id: clip.id,
         trackIndex,
         trackType: track.type,
-        startSec,
-        endSec,
+        startSec: clip.startTime,
+        endSec: clip.startTime + clip.duration,
         durationSec: clip.duration,
         mediaId: clip.mediaId,
         speed: clip.speed ?? 1,
         hasEffects: (clip.effects?.length ?? 0) > 0,
         hasColorGrading: clip.colorGrading != null,
+      });
+    }
+  }
+  // Overlays live outside timeline.tracks, so list them too or an agent can
+  // report a text defect and then has no id to hand to update_text_clip.
+  for (const { kind, clips } of overlays(project)) {
+    for (const clip of clips) {
+      const trackIndex = ts.findIndex((track) => track.id === clip.trackId);
+      if (filter.trackIndex !== undefined && filter.trackIndex !== trackIndex) continue;
+      if (!inRange(clip.startTime, clip.duration)) continue;
+      result.push({
+        id: clip.id,
+        trackIndex,
+        trackType: trackIndex >= 0 ? ts[trackIndex]!.type : kind,
+        startSec: clip.startTime,
+        endSec: clip.startTime + clip.duration,
+        durationSec: clip.duration,
+        speed: 1,
+        hasEffects: (clip.effects?.length ?? 0) > 0,
+        hasColorGrading: false,
+        overlayKind: kind,
+        ...(kind === "text" ? { text: clip.text } : {}),
       });
     }
   }
@@ -208,6 +255,18 @@ export function getClipDetail(
     const clip = ts[trackIndex].clips.find((c) => c.id === clipId);
     if (clip) {
       return { ...clip, trackIndex, trackType: ts[trackIndex].type };
+    }
+  }
+  for (const { kind, clips } of overlays(project)) {
+    const clip = clips.find((c) => c.id === clipId);
+    if (clip) {
+      const trackIndex = ts.findIndex((track) => track.id === clip.trackId);
+      return {
+        ...clip,
+        trackIndex,
+        trackType: trackIndex >= 0 ? ts[trackIndex]!.type : kind,
+        overlayKind: kind,
+      };
     }
   }
   return undefined;

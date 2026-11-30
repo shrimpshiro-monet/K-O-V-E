@@ -12303,7 +12303,7 @@ const TOOLS: RegisteredTool[] = [
   readTool(
     "list_clips",
     "List clips",
-    "Compact clip list. Optional filters: trackIndex, fromSec, toSec; paginate huge timelines with offset/limit.",
+    "Compact clip and overlay list (timeline clips plus text/shape/svg/sticker overlays; overlays carry overlayKind and text). Optional filters: trackIndex, fromSec, toSec; paginate huge timelines with offset/limit.",
     obj({ trackIndex: num, fromSec: num, toSec: num, offset: num, limit: num }),
     (a, h) => listClips(h.getProject(), a as ClipFilter),
   ),

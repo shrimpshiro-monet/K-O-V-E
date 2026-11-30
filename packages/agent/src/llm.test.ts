@@ -73,6 +73,35 @@ describe("OpenAI normalization", () => {
     expect(body.max_tokens).toBeUndefined();
   });
 
+  it("re-attaches tool-result images as a user image part (tool messages are text-only)", () => {
+    const messages: LoopMessage[] = [
+      ...convo.slice(0, 2),
+      {
+        role: "tool",
+        results: [{
+          toolUseId: "tu1",
+          isError: false,
+          content: [
+            { type: "text", text: '{"ok":true}' },
+            { type: "image", source: { type: "base64", media_type: "image/png", data: "iVBORw0KGgo=" } },
+          ],
+        }],
+      },
+    ];
+    const body = buildOpenAIBody({ messages, tools: [] }, "gpt", 1024) as {
+      messages: Array<{ role: string; content: unknown }>;
+    };
+    const tool = body.messages.find((m) => m.role === "tool");
+    expect(tool?.content).toBe('{"ok":true}');
+    const withImage = body.messages.find(
+      (m) => m.role === "user" && JSON.stringify(m.content).includes("image_url"),
+    );
+    expect(withImage).toBeDefined();
+    expect(JSON.stringify(withImage?.content)).toContain(
+      "data:image/png;base64,iVBORw0KGgo=",
+    );
+  });
+
   it("parses tool_calls with JSON arguments", () => {
     const parsed = parseOpenAIResponse({
       choices: [

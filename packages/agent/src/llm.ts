@@ -372,6 +372,7 @@ export function buildOpenAIBody(
           : {}),
       });
     } else {
+      const images: LoopUserBlock[] = [];
       for (const r of m.results) {
         const content =
           typeof r.content === "string"
@@ -381,6 +382,31 @@ export function buildOpenAIBody(
                   block.type === "text",
               )?.text ?? "");
         messages.push({ role: "tool", tool_call_id: r.toolUseId, content });
+        if (typeof r.content !== "string") {
+          for (const block of r.content) {
+            if (block.type === "image") {
+              // OpenAI tool messages are text-only; the image is re-attached
+              // below as a user message so the model actually receives it.
+              images.push({
+                type: "image",
+                mediaType: block.source.media_type,
+                base64: block.source.data,
+              });
+            }
+          }
+        }
+      }
+      if (images.length > 0) {
+        messages.push({
+          role: "user",
+          content: openAiUserContent([
+            {
+              type: "text",
+              text: "The tool result above includes the attached image(s). Inspect them before deciding the next step.",
+            },
+            ...images,
+          ]),
+        });
       }
     }
   }

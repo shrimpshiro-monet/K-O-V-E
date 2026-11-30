@@ -1,4 +1,5 @@
 import { VideoEngine } from "@kove-advanced/core/video/video-engine";
+import { getSpeedEngine } from "@kove-advanced/core/video/speed-engine";
 import { ExportEngine } from "@kove-advanced/core/export/export-engine";
 import { titleEngine } from "@kove-advanced/core/text/title-engine";
 import type { VideoExportSettings } from "@kove-advanced/core/export/types";
@@ -40,6 +41,17 @@ async function loadSnapshot(snapshot: BrowserSnapshot): Promise<typeof loaded & 
   }));
   const project: Project = { ...file.project, mediaLibrary: { items } };
   titleEngine.loadTextClips(project.textClips ?? []);
+  // VideoEngine reads speed from the SpeedEngine singleton, not from clip.speed.
+  // The web app syncs it on every project action; without this, inspected and
+  // exported-by-mirror frames would ignore speed changes the real export honors.
+  const speedEngine = getSpeedEngine();
+  for (const track of project.timeline.tracks) {
+    for (const clip of track.clips) {
+      const sourceSpan = clip.outPoint - clip.inPoint;
+      speedEngine.setClipSpeed(clip.id, clip.speed ?? 1, sourceSpan);
+      speedEngine.setReverse(clip.id, clip.reversed ?? false, sourceSpan);
+    }
+  }
   const engine = new VideoEngine({ maxFrames: 1 });
   // Export semantics retry/abort failed effects instead of silently showing a
   // preview fallback that would look like a successfully measured candidate.

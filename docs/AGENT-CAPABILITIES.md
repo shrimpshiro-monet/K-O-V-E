@@ -11,7 +11,7 @@ The agent exposes **336 tools** spanning read/observe, project, track, clip, tra
 - **get_editor_state** (read-only) — Project settings, durations, and counts.
 - **list_media** (read-only) — Media library items (blob-free), including whether each video is source footage or a marked reference. Trust analysisRole and do not ask the user to identify files that are already tagged.
 - **list_tracks** (read-only) — All timeline tracks.
-- **list_clips** (read-only) — Compact clip list. Optional filters: trackIndex, fromSec, toSec; paginate huge timelines with offset/limit.
+- **list_clips** (read-only) — Compact clip and overlay list (timeline clips plus text/shape/svg/sticker overlays; overlays carry overlayKind and text). Optional filters: trackIndex, fromSec, toSec; paginate huge timelines with offset/limit.
 - **get_clip** (read-only) — Full detail for one clip by id.
 - **get_capabilities** (read-only) — Valid enums + parameter ranges, plus `host`: what this host can actually do (renderMotionFrame, renderTimelineFrame, renderMulticamPreview, exportVideo, checkpoints). Check `host` before relying on a rendering tool; a false flag means the tool will return UNSUPPORTED_HOST.
 - **get_creation_capabilities** (read-only) — Agent-native creation vocabulary, supported editable 3D object/material/environment kinds, and the preferred create/sync/preview/edit workflow.
