@@ -11,7 +11,7 @@ The agent exposes **336 tools** spanning read/observe, project, track, clip, tra
 - **get_editor_state** (read-only) — Project settings, durations, and counts.
 - **list_media** (read-only) — Media library items (blob-free), including whether each video is source footage or a marked reference. Trust analysisRole and do not ask the user to identify files that are already tagged.
 - **list_tracks** (read-only) — All timeline tracks.
-- **list_clips** (read-only) — Compact clip list. Optional filters: trackIndex, fromSec, toSec; paginate huge timelines with offset/limit.
+- **list_clips** (read-only) — Compact clip and overlay list (timeline clips plus text/shape/svg/sticker overlays; overlays carry overlayKind and text). Optional filters: trackIndex, fromSec, toSec; paginate huge timelines with offset/limit.
 - **get_clip** (read-only) — Full detail for one clip by id.
 - **get_capabilities** (read-only) — Valid enums + parameter ranges, plus `host`: what this host can actually do (renderMotionFrame, renderTimelineFrame, renderMulticamPreview, exportVideo, checkpoints). Check `host` before relying on a rendering tool; a false flag means the tool will return UNSUPPORTED_HOST.
 - **get_creation_capabilities** (read-only) — Agent-native creation vocabulary, supported editable 3D object/material/environment kinds, and the preferred create/sync/preview/edit workflow.
@@ -410,6 +410,7 @@ Available subagents:
 - stylist (can edit): Look work: color grading and video effects. Edits the timeline.
 - words (can edit): Titles, text clips and subtitles. Edits the timeline.
 - reviewer (read-only): Checks the timeline against a brief and reports what does not match. Read-only.
+- perception (read-only): Inspects rendered timeline frames for visual defects. Read-only.
 
 ## history
 - **create_checkpoint** — Mark the current project state so you can return to it with restore_checkpoint. Cheap (stores no copy of the project). Create one before any risky or multi-step change, then verify the result and restore if it is worse. Returns {checkpoint:{id,label,createdAt,revision,undoDepth}}.
@@ -839,6 +840,21 @@ Available subagents:
     {
       "id": "cascade",
       "name": "Cascade",
+      "category": "entrance"
+    },
+    {
+      "id": "stacked-slam",
+      "name": "Stacked Slam",
+      "category": "entrance"
+    },
+    {
+      "id": "vertical-headline",
+      "name": "Vertical Headline",
+      "category": "entrance"
+    },
+    {
+      "id": "scatter-settle",
+      "name": "Scatter Settle",
       "category": "entrance"
     },
     {

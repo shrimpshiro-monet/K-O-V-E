@@ -90,7 +90,9 @@ export interface HostFeatures {
   readonly mirrorFrames?: boolean;
   readonly lpipsMirrorFrames?: boolean;
   readonly renderMotionFrame: boolean;
-  /** Render a single composited frame of the main timeline (render_timeline_frame). Not implemented on any host yet. */
+  /** Render a single composited frame of the main timeline (render_timeline_frame).
+   * True when the host has a real compositor wired (web RenderBridge, or a headless
+   * Chromium VideoEngine runner); false means the tool returns UNSUPPORTED_HOST. */
   readonly renderTimelineFrame: boolean;
   /** Render a multicam preview frame (preview_frame). */
   readonly renderMulticamPreview: boolean;

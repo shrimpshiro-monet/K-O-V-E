@@ -7,6 +7,7 @@ import { createServer, type ViteDevServer } from "vite";
 import type { Project } from "@kove-advanced/core/types/project";
 import type { VideoExportSettings } from "@kove-advanced/core/export/types";
 import type { GrayImage } from "@kove-advanced/agent/director/mirror/ssim";
+import type { TimelineFrame, TimelineFrameRequest } from "@kove-advanced/agent/host";
 import { serializeProjectSnapshot } from "./project-io";
 
 export interface MirrorSnapshot {
@@ -143,6 +144,48 @@ export class MirrorCompositor {
         throw new Error(`Compositor did not return a checked ${width}x${height} luma buffer`);
       }
       return { width, height, data: Uint8Array.from(data) };
+    });
+    this.queue = task.catch(() => {});
+    return task;
+  }
+
+  /**
+   * Render one full-color composited timeline frame for visual inspection by
+   * the director. Delegates to the browser page's `koveMirrorRenderColor`,
+   * which composites through the core VideoEngine in export mode and encodes
+   * to a PNG/JPEG data URL. Same queue + snapshot semantics as `sample`, so a
+   * single Chromium page serves both the luma critic and visual review.
+   */
+  renderTimelineFrame(
+    snapshot: MirrorSnapshot,
+    request: TimelineFrameRequest,
+  ): Promise<TimelineFrame | { readonly code: "unsupported_host"; readonly error: string }> {
+    const task = this.queue.then(async () => {
+      const page = await this.start();
+      this.active = snapshot;
+      const data = await page.evaluate(async ({ json, hash, mediaIds, time, maxDimension, format }) => {
+        const render = (window as Window & {
+          koveMirrorRenderColor?: (
+            s: { json: string; hash: string; mediaIds: readonly string[] },
+            t: number,
+            maxDimension: number,
+            format: "png" | "jpeg",
+          ) => Promise<{ dataUrl: string; mimeType: string; width: number; height: number }>;
+        }).koveMirrorRenderColor;
+        if (!render) throw new Error("Mirror browser color renderer was not loaded");
+        return render({ json, hash, mediaIds }, time, maxDimension, format);
+      }, { json: snapshot.json, hash: snapshot.hash, mediaIds: snapshot.mediaIds, time: request.time, maxDimension: request.maxDimension, format: request.format });
+      if (!data || typeof data.dataUrl !== "string" || !data.dataUrl.startsWith(`data:${data.mimeType};base64,`)
+        || !Number.isInteger(data.width) || data.width < 1 || !Number.isInteger(data.height) || data.height < 1) {
+        throw new Error("Mirror color renderer returned a malformed frame");
+      }
+      return {
+        dataUrl: data.dataUrl,
+        mimeType: data.mimeType === "image/jpeg" ? "image/jpeg" : "image/png",
+        width: data.width,
+        height: data.height,
+        renderer: "chromium/videoengine",
+      } satisfies TimelineFrame;
     });
     this.queue = task.catch(() => {});
     return task;

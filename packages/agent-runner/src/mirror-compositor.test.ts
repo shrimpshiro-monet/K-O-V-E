@@ -1,5 +1,5 @@
 import { mkdtemp, rm } from "node:fs/promises";
-import { existsSync } from "node:fs";
+import { existsSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
@@ -40,6 +40,15 @@ function projectForImage(): Project {
 function runFfmpeg(args: string[]): void {
   const result = spawnSync(ffmpeg, ["-hide_banner", "-loglevel", "error", "-y", ...args], { encoding: "utf8" });
   if (result.status !== 0) throw new Error(`FFmpeg fixture generation failed: ${result.stderr || result.error}`);
+}
+
+/** Write a `data:image/...;base64,...` data URL to a real image file on disk,
+ * so a rendered frame can be visually inspected outside the test runner. */
+function writeDataUrl(dataUrl: string, path: string): number {
+  const base64 = dataUrl.split(",")[1] ?? "";
+  const bytes = Buffer.from(base64, "base64");
+  writeFileSync(path, bytes);
+  return bytes.length;
 }
 
 describe("Mirror Chromium VideoEngine compositor trial", () => {
@@ -138,6 +147,129 @@ describe("Mirror Chromium VideoEngine compositor trial", () => {
       await rm(dir, { recursive: true, force: true });
     }
   }, 90_000);
+
+  it.skipIf(ffmpegAbsent || chromiumAbsent)(
+    `renders a full-color timeline frame for visual inspection${skipReason}`,
+    async () => {
+      const dir = await mkdtemp(path.join(tmpdir(), "kove-mirror-color-"));
+      const image = path.join(dir, "image.png");
+      const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
+      try {
+        runFfmpeg(["-f", "lavfi", "-i", "color=c=0x2468ac:s=64x64:d=1", "-frames:v", "1", image]);
+        const original = projectForImage();
+        const snapshot = await createMirrorSnapshot(original, { image });
+
+        // JPEG at a downscaled maxDimension: the agent's render_timeline_frame shape.
+        const jpeg = await compositor.renderTimelineFrame(snapshot, { time: 0.5, maxDimension: 48, format: "jpeg" });
+        expect("dataUrl" in jpeg).toBe(true);
+        if ("dataUrl" in jpeg) {
+          expect(jpeg.mimeType).toBe("image/jpeg");
+          expect(jpeg.dataUrl.startsWith("data:image/jpeg;base64,")).toBe(true);
+          expect(jpeg.width).toBeGreaterThan(0);
+          expect(jpeg.height).toBeGreaterThan(0);
+          expect(jpeg.renderer).toBe("chromium/videoengine");
+          // Longest edge capped at maxDimension, aspect preserved (64x64 → 48x48).
+          expect(Math.max(jpeg.width, jpeg.height)).toBeLessThanOrEqual(48);
+        }
+
+        // PNG at native resolution cap: full-fidelity path.
+        const png = await compositor.renderTimelineFrame(snapshot, { time: 0.25, maxDimension: 64, format: "png" });
+        expect("dataUrl" in png).toBe(true);
+        if ("dataUrl" in png) {
+          expect(png.mimeType).toBe("image/png");
+          expect(png.dataUrl.startsWith("data:image/png;base64,")).toBe(true);
+        }
+
+        // The injected runner exposes the same capability to a HeadlessHost.
+        const runner = createCompositorMirrorFrameRunner({ referencePath: image, getProject: () => original,
+          mediaPaths: { image }, ffmpegPath: ffmpeg, chromiumExecutablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+        try {
+          const viaRunner = await runner.renderTimelineFrame({ time: 0.5, maxDimension: 48, format: "jpeg" });
+          expect("dataUrl" in viaRunner).toBe(true);
+          if ("dataUrl" in viaRunner) expect(viaRunner.mimeType).toBe("image/jpeg");
+        } finally {
+          await runner.close();
+        }
+      } finally {
+        await compositor.close();
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+    90_000,
+  );
+
+  it.skipIf(ffmpegAbsent || chromiumAbsent)(
+    `exercises the full render → inspect → revise loop with real frames on disk${skipReason}`,
+    async () => {
+      const dir = await mkdtemp(path.join(tmpdir(), "kove-mirror-exercise-"));
+      const image = path.join(dir, "image.png");
+      const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
+      try {
+        // A colorful source so frames are non-trivial to inspect.
+        runFfmpeg(["-f", "lavfi", "-i", "testsrc2=s=64x64:d=1", "-frames:v", "1", image]);
+        const base = projectForImage();
+
+        // 1. Create a timeline: image clip + a text overlay (a layered composition).
+        const textTrack = {
+          id: "text-track", name: "Text", type: "text" as const, clips: [], transitions: [],
+          locked: false, hidden: false, muted: false, solo: false,
+        };
+        const textClip: TextClip = {
+          id: "title", trackId: textTrack.id, startTime: 0, duration: 1, text: "KOVE",
+          style: { ...DEFAULT_TEXT_STYLE, fontSize: 14, color: "#ffffff" },
+          transform: DEFAULT_TEXT_TRANSFORM, keyframes: [],
+        };
+        const project: Project = {
+          ...base,
+          textClips: [textClip],
+          timeline: { ...base.timeline, tracks: [textTrack, ...base.timeline.tracks] },
+        };
+        const snapshot = await createMirrorSnapshot(project, { image });
+
+        // 2. Request frames at multiple timestamps, including a layered composition.
+        const times = [0.1, 0.5, 0.9];
+        const written: { time: number; bytes: number; path: string }[] = [];
+        for (const time of times) {
+          const frame = await compositor.renderTimelineFrame(snapshot, { time, maxDimension: 96, format: "jpeg" });
+          expect("dataUrl" in frame).toBe(true);
+          if (!("dataUrl" in frame)) continue;
+          const out = path.join(dir, `frame-${time}.jpg`);
+          const bytes = writeDataUrl(frame.dataUrl, out);
+          expect(bytes).toBeGreaterThan(0);
+          expect(existsSync(out)).toBe(true);
+          written.push({ time, bytes, path: out });
+        }
+        expect(written).toHaveLength(times.length);
+
+        // 3. Identify a naturally occurring visual issue: the text overlay is
+        //    white-on-light testsrc, so it is low-contrast. Render a revision
+        //    that adds a dark stroke to make it legible, and confirm the frame
+        //    actually changes (the revision is visible in real pixels).
+        const revisedTextClip: TextClip = {
+          ...textClip,
+          style: { ...textClip.style, strokeColor: "#000000", strokeWidth: 2 },
+        };
+        const revisedProject: Project = {
+          ...project,
+          textClips: [revisedTextClip],
+        };
+        const revisedSnapshot = await createMirrorSnapshot(revisedProject, { image });
+        const before = await compositor.renderTimelineFrame(snapshot, { time: 0.5, maxDimension: 96, format: "jpeg" });
+        const after = await compositor.renderTimelineFrame(revisedSnapshot, { time: 0.5, maxDimension: 96, format: "jpeg" });
+        expect("dataUrl" in before && "dataUrl" in after).toBe(true);
+        if ("dataUrl" in before && "dataUrl" in after) {
+          // The stroke changes the encoded bytes — the revision is real, not a no-op.
+          expect(before.dataUrl).not.toBe(after.dataUrl);
+          writeDataUrl(after.dataUrl, path.join(dir, "frame-revised-0.5.jpg"));
+        }
+        console.info("Visual verification exercise wrote frames", written.map((w) => w.path));
+      } finally {
+        await compositor.close();
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+    120_000,
+  );
 
   it.skipIf(ffmpegAbsent || chromiumAbsent)(
     `exports an actual MP4 through the browser's K.O.V.E. ExportEngine${skipReason}`,
