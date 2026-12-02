@@ -12,7 +12,7 @@
  */
 
 import type { EditingHost } from "@kove-advanced/agent/host";
-import type { LLMClient, LLMResponse, LLMTurnInput, LoopMessage, LoopToolResult } from "@kove-advanced/agent/llm";
+import type { LLMClient, LLMResponse, LLMTurnInput, LoopMessage, LoopToolResult, LlmProviderName } from "@kove-advanced/agent/llm";
 import type { Project } from "@kove-advanced/core/types/project";
 import { buildSystemPrompt } from "@kove-advanced/agent/system-prompt";
 import { buildHierarchicalDirectorPrompt } from "@kove-advanced/agent/director/hierarchical";
@@ -68,9 +68,33 @@ export interface HierarchicalTurnResult {
   readonly projectAfterJson: string;
   readonly llmCalls: Array<{
     readonly step: number;
-    readonly error: string | null;
+    readonly inputTokens: number;
     readonly outputTokens: number;
+    readonly error: string | null;
   }>;
+  readonly contextBreakdown: {
+    readonly systemPromptChars: number;
+    readonly toolSchemasChars: number;
+    readonly userPromptChars: number;
+    readonly step1HistoryChars: number;
+    readonly step1InputTokens: number;
+    readonly step2InputTokens: number;
+  };
+}
+
+/** Extract text content from a LoopMessage for context size measurement. */
+function messageText(message: LoopMessage): string {
+  if (message.role === "assistant") return message.content ?? "";
+  if (message.role === "tool") {
+    return message.results
+      .map((r) =>
+        typeof r.content === "string" ? r.content : JSON.stringify(r.content)
+      )
+      .join("\n");
+  }
+  return typeof message.content === "string"
+    ? message.content
+    : JSON.stringify(message.content);
 }
 
 /** Wraps an LLM client to capture every request/response for evidence. */
@@ -79,6 +103,8 @@ class CapturingLLMClient implements LLMClient {
     readonly input: unknown;
     readonly response: LLMResponse | null;
     readonly error: string | null;
+    readonly inputTokens: number;
+    readonly outputTokens: number;
   }> = [];
 
   constructor(private readonly inner: LLMClient) {}
@@ -86,13 +112,21 @@ class CapturingLLMClient implements LLMClient {
   async complete(input: LLMTurnInput): Promise<LLMResponse> {
     try {
       const response = await this.inner.complete(input);
-      this.calls.push({ input, response, error: null });
+      this.calls.push({
+        input,
+        response,
+        error: null,
+        inputTokens: response.usage?.inputTokens ?? 0,
+        outputTokens: response.usage?.outputTokens ?? 0,
+      });
       return response;
     } catch (error) {
       this.calls.push({
         input,
         response: null,
         error: error instanceof Error ? error.message : String(error),
+        inputTokens: 0,
+        outputTokens: 0,
       });
       throw error;
     }
@@ -163,6 +197,17 @@ export async function runHierarchicalTurn(
   // ---- Capture project state before ----
   const projectBeforeJson = JSON.stringify(project);
 
+  // ---- Build LLM client with capture ----
+  const inner =
+    userLlm ??
+    makeNodeLLMClient({
+      provider,
+      model,
+      apiKey,
+      maxTokens: limits?.maxTokens,
+    });
+  const llm = new CapturingLLMClient(inner);
+
   // ---- Build host with mirror for rendering ----
   let hostRef: HeadlessHost | undefined;
   const runner = mirror
@@ -173,6 +218,7 @@ export async function runHierarchicalTurn(
     : undefined;
   const host: HeadlessHost = new HeadlessHost(project, {
     timelineFrameRunner: runner?.renderTimelineFrame,
+    llm: { client: inner, provider: provider as LlmProviderName },
   });
   hostRef = host;
 
@@ -186,19 +232,19 @@ export async function runHierarchicalTurn(
     }
   }
 
-  // ---- Build LLM client with capture ----
-  const inner =
-    userLlm ??
-    makeNodeLLMClient({
-      provider,
-      model,
-      apiKey,
-      maxTokens: limits?.maxTokens,
-    });
-  const llm = new CapturingLLMClient(inner);
-
   // ---- Select tools ----
-  const selectedToolNames = selectToolsForPrompt(prompt, { maxTools });
+  // Director delegates frame inspection to perception subagent, so it does
+  // not need render_timeline_frame directly. This keeps base64 image data
+  // out of the Director's conversation history.
+  // delegate_tasks is always included so the Director can delegate specialist
+  // work regardless of maxTools cap.
+  const directorExcludedTools = new Set(["render_timeline_frame"]);
+  let selectedToolNames = selectToolsForPrompt(prompt, { maxTools }).filter(
+    (name) => !directorExcludedTools.has(name),
+  );
+  if (!selectedToolNames.includes("delegate_tasks")) {
+    selectedToolNames = [...selectedToolNames, "delegate_tasks"];
+  }
   const tools =
     provider === "anthropic"
       ? toAnthropicTools(selectedToolNames)
@@ -207,6 +253,9 @@ export async function runHierarchicalTurn(
   // ---- Build Director system prompt with delegation ----
   const basePrompt = buildSystemPrompt(host, selectedToolNames);
   const system = buildHierarchicalDirectorPrompt(basePrompt);
+  const systemPromptChars = system.length;
+  const toolSchemasChars = JSON.stringify(tools).length;
+  const userPromptChars = prompt.length;
 
   // ---- Run the Director turn ----
   const result = await runTurn({
@@ -326,7 +375,15 @@ export async function runHierarchicalTurn(
   // ---- Capture project state after ----
   const projectAfterJson = JSON.stringify(host.getProject());
 
-  // ---- Build final assessment ----
+  // Extract per-call input tokens from captured LLM calls
+  const step1InputTokens = llm.calls.length > 0 ? llm.calls[0].inputTokens : 0;
+  const step2InputTokens = llm.calls.length > 1 ? llm.calls[1].inputTokens : 0;
+
+  // Estimate step 1 history chars (assistant message + tool result)
+  let step1HistoryChars = 0;
+  for (const message of result.messages.slice(0, 2)) {
+    step1HistoryChars += messageText(message).length;
+  }
 
   // ---- Build final assessment ----
   const assistantMessages = result.messages.filter(
@@ -350,8 +407,17 @@ export async function runHierarchicalTurn(
     projectAfterJson,
     llmCalls: llm.calls.map((c, index) => ({
       step: index + 1,
+      inputTokens: c.inputTokens,
+      outputTokens: c.outputTokens,
       error: c.error,
-      outputTokens: c.response?.usage?.outputTokens ?? 0,
     })),
+    contextBreakdown: {
+      systemPromptChars,
+      toolSchemasChars,
+      userPromptChars,
+      step1HistoryChars,
+      step1InputTokens,
+      step2InputTokens,
+    },
   };
 }

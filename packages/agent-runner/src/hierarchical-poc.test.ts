@@ -138,6 +138,7 @@ describe("PR21 Hierarchical POC: Director delegates to perception + editorial", 
       assessment: result.assessment,
       usage: result.usage,
       llmCalls: result.llmCalls,
+      contextBreakdown: result.contextBreakdown,
       projectBeforeJson: result.projectBeforeJson,
       projectAfterJson: result.projectAfterJson,
       elapsedMs,
@@ -149,6 +150,7 @@ describe("PR21 Hierarchical POC: Director delegates to perception + editorial", 
     console.info("[hierarchical] delegations:", JSON.stringify(result.delegations, null, 2).slice(0, 2000));
     console.info("[hierarchical] revisions:", JSON.stringify(result.revisions, null, 2).slice(0, 2000));
     console.info("[hierarchical] assessment:\n", result.assessment?.slice(0, 4000));
+    console.info("[hierarchical] contextBreakdown:", JSON.stringify(result.contextBreakdown, null, 2));
 
     // --- AFTER: render frames at same timestamps ---
     const afterRunner = createCompositorMirrorFrameRunner({

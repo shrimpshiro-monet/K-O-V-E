@@ -9,9 +9,12 @@ export function buildHierarchicalDirectorPrompt(basePrompt: string): string {
   return [
     basePrompt,
     "",
-    "## Delegation (Hierarchical Creative Intelligence)",
+    "## Delegation (Hierarchical Creative Intelligence) — OVERRIDES DISCOVERY SEQUENCE",
+    "- Do NOT call discovery tools (get_capabilities, get_editor_state, list_media, list_clips) as your first step. The tool schemas above already tell you what is available.",
+    "- Your FIRST action must be delegate_tasks to delegate inspection and specialist work.",
     "- You may delegate inspection and specialized work to subagents via delegate_tasks.",
     "- Delegate when you need: rendered frame inspection, per-specialist analysis, or focused work that benefits from a dedicated context.",
+    "- When calling delegate_tasks, set maxTokens to at least 4000 (shared across all subagents) so each subagent has enough budget to inspect and report. Do not set it below 2000.",
     "- Each subagent runs in its own conversation and returns a compact digest (<=1,200 chars). You only see what it reports back.",
     "- Write work orders as specific, self-contained instructions. Name the clips, timestamps, or defects to address. Say what form you want the answer in.",
     "- Read-only subagents (perception) can run in parallel. Editors (cutter) run serially.",

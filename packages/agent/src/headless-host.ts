@@ -11,6 +11,7 @@ import type { Project } from "@kove-advanced/core/types/project";
 import { HistoryLedger, fingerprintProject } from "./checkpoints";
 import type { HistoryBackend } from "./checkpoints";
 import type { AudioSamples, EditingHost, HostFeatures, JobKind, JobResult, JobRunner, OverlayRef, TextOverlayOptions, TimelineFrame, TimelineFrameRequest, TxnHandle } from "./host";
+import type { LLMClient, LlmProviderName } from "./llm";
 
 export interface HeadlessHostOptions {
   readonly history?: ActionHistory;
@@ -37,6 +38,8 @@ export interface HeadlessHostOptions {
     command: string,
     args: readonly string[],
   ) => Promise<{ readonly stdout: string; readonly stderr: string; readonly exitCode: number }>;
+  /** LLM client for delegate_tasks subagents. Without it, delegate_tasks reports NO_MODEL. */
+  readonly llm?: { client: LLMClient; provider: LlmProviderName };
 }
 
 /**
@@ -54,6 +57,7 @@ export class HeadlessHost implements EditingHost {
   private readonly audioSource?: HeadlessHostOptions["audioSource"];
   private readonly timelineFrameRunner?: HeadlessHostOptions["timelineFrameRunner"];
   private readonly measureRunner?: HeadlessHostOptions["measureRunner"];
+  readonly llm?: { client: LLMClient; provider: LlmProviderName };
   private txnCounter = 0;
   private readonly txnSnapshots = new Map<string, Project>();
   private readonly ledger: HistoryLedger;
@@ -69,6 +73,7 @@ export class HeadlessHost implements EditingHost {
     this.audioSource = options.audioSource;
     this.timelineFrameRunner = options.timelineFrameRunner;
     this.measureRunner = options.measureRunner;
+    this.llm = options.llm;
     this.ledger = new HistoryLedger(this.historyBackend());
     this.historyControl = this.ledger;
   }
