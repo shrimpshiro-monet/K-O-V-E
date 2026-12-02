@@ -28,6 +28,9 @@ export const ALWAYS_AVAILABLE = new Set([
   "restore_checkpoint",
   "undo",
   "redo",
+  // Delegation: the Director may fan out inspection/correction work to
+  // specialist subagents instead of doing everything in its own context.
+  "delegate_tasks",
 ]);
 
 const MOTION_TERMS = /\b(motion|composition|layer|keyframe|animate|animation|after effects|lower third|title card|kinetic|lottie|svg|figma|particle|shader|mask|matte|precomp|camera|render frame)\b/i;

@@ -410,6 +410,7 @@ Available subagents:
 - stylist (can edit): Look work: color grading and video effects. Edits the timeline.
 - words (can edit): Titles, text clips and subtitles. Edits the timeline.
 - reviewer (read-only): Checks the timeline against a brief and reports what does not match. Read-only.
+- perception (read-only): Inspects rendered timeline frames for visual defects. Read-only.
 
 ## history
 - **create_checkpoint** — Mark the current project state so you can return to it with restore_checkpoint. Cheap (stores no copy of the project). Create one before any risky or multi-step change, then verify the result and restore if it is worse. Returns {checkpoint:{id,label,createdAt,revision,undoDepth}}.

@@ -1,0 +1,242 @@
+{
+  "id": "c60e4c11-2699-4fe6-8425-34fa6fc2c888",
+  "name": "Monet legibility review",
+  "createdAt": 1796214697796,
+  "modifiedAt": 1796214697796,
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "frameRate": 30,
+    "sampleRate": 48000,
+    "channels": 2
+  },
+  "mediaLibrary": {
+    "items": [
+      {
+        "id": "curry",
+        "name": "steph curry",
+        "type": "video",
+        "blob": null,
+        "fileHandle": null,
+        "thumbnailUrl": null,
+        "waveformData": null,
+        "metadata": {
+          "width": 576,
+          "height": 576,
+          "duration": 19.158,
+          "frameRate": 29.97,
+          "codec": "h264",
+          "sampleRate": 48000,
+          "channels": 2,
+          "fileSize": 0
+        }
+      },
+      {
+        "id": "tyler",
+        "name": "tyler the creator",
+        "type": "video",
+        "blob": null,
+        "fileHandle": null,
+        "thumbnailUrl": null,
+        "waveformData": null,
+        "metadata": {
+          "width": 800,
+          "height": 576,
+          "duration": 55.706,
+          "frameRate": 24,
+          "codec": "h264",
+          "sampleRate": 48000,
+          "channels": 2,
+          "fileSize": 0
+        }
+      }
+    ]
+  },
+  "timeline": {
+    "tracks": [
+      {
+        "id": "text",
+        "name": "Text",
+        "type": "text",
+        "clips": [],
+        "transitions": [],
+        "locked": false,
+        "hidden": false,
+        "muted": false,
+        "solo": false
+      },
+      {
+        "id": "overlay",
+        "name": "Overlay",
+        "type": "video",
+        "clips": [
+          {
+            "id": "pip",
+            "mediaId": "tyler",
+            "trackId": "overlay",
+            "startTime": 1,
+            "duration": 3,
+            "inPoint": 20,
+            "outPoint": 23,
+            "effects": [
+              {
+                "id": "fx",
+                "type": "brightness",
+                "params": {
+                  "value": 25
+                },
+                "enabled": true
+              }
+            ],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 285,
+                "y": -140
+              },
+              "scale": {
+                "x": 0.34,
+                "y": 0.34
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1
+            },
+            "volume": 0,
+            "keyframes": []
+          }
+        ],
+        "transitions": [],
+        "locked": false,
+        "hidden": false,
+        "muted": false,
+        "solo": false
+      },
+      {
+        "id": "v1",
+        "name": "V1",
+        "type": "video",
+        "clips": [
+          {
+            "id": "a",
+            "mediaId": "curry",
+            "trackId": "v1",
+            "startTime": 0,
+            "duration": 5,
+            "inPoint": 0,
+            "outPoint": 5,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1
+            },
+            "volume": 1,
+            "keyframes": []
+          },
+          {
+            "id": "b",
+            "mediaId": "tyler",
+            "trackId": "v1",
+            "startTime": 5,
+            "duration": 5,
+            "inPoint": 2,
+            "outPoint": 12,
+            "speed": 2,
+            "effects": [],
+            "audioEffects": [],
+            "transform": {
+              "position": {
+                "x": 0,
+                "y": 0
+              },
+              "scale": {
+                "x": 1,
+                "y": 1
+              },
+              "rotation": 0,
+              "anchor": {
+                "x": 0.5,
+                "y": 0.5
+              },
+              "opacity": 1
+            },
+            "volume": 1,
+            "keyframes": []
+          }
+        ],
+        "transitions": [
+          {
+            "id": "xfade",
+            "clipAId": "a",
+            "clipBId": "b",
+            "type": "crossfade",
+            "duration": 1,
+            "params": {}
+          }
+        ],
+        "locked": false,
+        "hidden": false,
+        "muted": false,
+        "solo": false
+      }
+    ],
+    "subtitles": [],
+    "duration": 10,
+    "markers": []
+  },
+  "textClips": [
+    {
+      "id": "title",
+      "trackId": "text",
+      "startTime": 1.5,
+      "duration": 4.5,
+      "text": "KOVE VISUAL CHECK",
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 44,
+        "fontWeight": "bold",
+        "fontStyle": "normal",
+        "color": "#e8dcc0",
+        "strokeColor": "#e8dcc0",
+        "strokeWidth": 0,
+        "textAlign": "center",
+        "verticalAlign": "middle",
+        "lineHeight": 1.2,
+        "letterSpacing": 0
+      },
+      "transform": {
+        "position": {
+          "x": 0.5,
+          "y": 0.79
+        },
+        "scale": {
+          "x": 1,
+          "y": 1
+        },
+        "rotation": 0,
+        "anchor": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "opacity": 1
+      },
+      "keyframes": []
+    }
+  ]
+}

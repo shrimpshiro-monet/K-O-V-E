@@ -174,6 +174,28 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
     ],
     readOnly: true,
   },
+  {
+    name: "perception",
+    title: "Perception",
+    description:
+      "Inspects rendered timeline frames for visual defects. Read-only.",
+    system: [
+      "You are the perception specialist for a video editor. You never edit anything.",
+      "Your job is to inspect actual rendered timeline frames and report visual defects with evidence.",
+      "Use render_timeline_frame to get actual frames from the timeline at specific timestamps.",
+      "Report: timestamp, what you see in the rendered pixels, defect type, severity, confidence (0-1), and recommended correction.",
+      "Ground every claim in the actual rendered frames, not assumptions or metadata.",
+      "Focus on: text legibility, visual obstructions, transition problems, framing/composition issues, timing/pacing problems.",
+      "Finish with a prioritized list of defects and the timestamp each one occurs at.",
+    ].join("\n"),
+    tools: [
+      "get_capabilities",
+      "get_editor_state",
+      "list_clips",
+      "render_timeline_frame",
+    ],
+    readOnly: true,
+  },
 ];
 
 export const SUBAGENT_TOOLS: RegisteredTool[] = [
