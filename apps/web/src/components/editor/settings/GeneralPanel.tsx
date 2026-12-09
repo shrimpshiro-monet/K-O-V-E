@@ -11,6 +11,7 @@ import { useProjectStore } from "../../../stores/project-store";
 import { useThemeStore } from "../../../stores/theme-store";
 import { useAmbientBackdropStore } from "../../../stores/backdrop-store";
 import { EDITING_FRAME_RATE_OPTIONS } from "../editing-frame-rate";
+import { ProviderStatusPanel } from "./ProviderStatusPanel";
 
 const ASPECT_PRESETS: Array<{ label: string; width: number; height: number }> = [
   { label: "16:9 Landscape (1080p)", width: 1920, height: 1080 },
@@ -492,6 +493,8 @@ export const GeneralPanel: React.FC = () => {
               </Text>
             </div>
           )}
+
+          <ProviderStatusPanel />
 
           <div className="flex items-center justify-between">
             <div>

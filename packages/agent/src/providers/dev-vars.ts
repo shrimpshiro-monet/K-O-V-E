@@ -107,3 +107,29 @@ export function loadGroqConfig(
   const baseUrl = pick("GROQ_BASE_URL") || "https://api.groq.com/openai/v1";
   return { baseUrl: baseUrl.replace(/\/+$/, ""), apiKey };
 }
+
+export interface NvidiaNimConfig {
+  readonly baseUrl: string;
+  readonly apiKey: string;
+  readonly model: string;
+}
+
+/**
+ * Credential precedence: `NVIDIA_NIM_*` env → `.dev.vars`. The base URL is
+ * configurable because NIM also runs self-hosted behind the same API.
+ */
+export function loadNvidiaNimConfig(
+  repoRoot?: string,
+  envPrefix = "",
+): NvidiaNimConfig | null {
+  const vars = readDevVars(repoRoot);
+  const pick = (name: string): string =>
+    process.env[`${envPrefix}${name}`] || process.env[name] || vars[name] || "";
+  const apiKey = pick("NVIDIA_NIM_API_KEY");
+  if (!apiKey) return null;
+  return {
+    baseUrl: (pick("NVIDIA_NIM_BASE_URL") || "https://integrate.api.nvidia.com/v1").replace(/\/+$/, ""),
+    apiKey,
+    model: pick("NVIDIA_NIM_MODEL") || "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  };
+}

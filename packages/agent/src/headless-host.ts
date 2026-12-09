@@ -58,6 +58,8 @@ export class HeadlessHost implements EditingHost {
   private readonly timelineFrameRunner?: HeadlessHostOptions["timelineFrameRunner"];
   private readonly measureRunner?: HeadlessHostOptions["measureRunner"];
   readonly llm?: { client: LLMClient; provider: LlmProviderName };
+  /** Per-specialist routing; set by hosts that own a provider registry. */
+  resolveAgentClient?: EditingHost["resolveAgentClient"];
   private txnCounter = 0;
   private readonly txnSnapshots = new Map<string, Project>();
   private readonly ledger: HistoryLedger;

@@ -11,7 +11,24 @@ import type {
   MulticamTranscriptSegment,
 } from "@kove-advanced/core";
 import type { LLMClient, LlmProviderName, LoopMessage } from "./llm";
+import type { CapabilityKey } from "./providers/registry";
 import type { SegmentMap } from "@kove-advanced/creation-schema";
+
+/**
+ * Resolved model for a specialist subagent. `requires` is what the subagent's
+ * role cannot do without; the resolver must return a model that satisfies it.
+ */
+export interface AgentModelBinding {
+  readonly client: LLMClient;
+  readonly formatTools: (names: readonly string[]) => unknown[];
+  readonly provider?: string;
+  readonly model?: string;
+}
+
+export interface AgentModelRequest {
+  readonly name: string;
+  readonly requires?: readonly CapabilityKey[];
+}
 
 export interface AIInputImagePreview {
   readonly timestamp: number;
@@ -673,6 +690,12 @@ export interface EditingHost {
   multicam?: MulticamHostBridge;
   /** LLM client for nested director calls (e.g. plan_edit). Set by chat-store before runTurn. */
   llm?: { client: LLMClient; provider: LlmProviderName };
+  /**
+   * Per-specialist model resolution for `delegate_tasks`. Optional: hosts
+   * without a provider registry omit it and every subagent inherits `llm`.
+   * Implementations must only return a model that satisfies `requires`.
+   */
+  resolveAgentClient?(request: AgentModelRequest): AgentModelBinding | undefined;
   /** Volatile, renderer-local trace for the "What Monet sees" inspector. */
   reportAIInputTrace?(update: AIInputTraceUpdate): void;
   /** Throws when no project is open (guard for mutating tools). */

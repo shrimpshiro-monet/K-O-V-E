@@ -61,7 +61,7 @@ describe("TextAnimationSection previews", () => {
 
     expect(
       screen.getAllByTestId("text-animation-preset-preview"),
-    ).toHaveLength(24);
+    ).toHaveLength(27);
     fireEvent.click(
       screen.getByRole("button", { name: "Preview and apply Rise" }),
     );

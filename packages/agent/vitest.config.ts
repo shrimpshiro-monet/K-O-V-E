@@ -6,6 +6,8 @@ export default defineConfig({
     globals: true,
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.spec.ts"],
+    // Live suites make paid network calls; they run only via their own config.
+    exclude: ["**/node_modules/**", "src/providers/live/**"],
   },
   resolve: {
     alias: {

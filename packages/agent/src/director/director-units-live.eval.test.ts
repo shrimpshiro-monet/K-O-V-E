@@ -24,7 +24,10 @@ import { makeProjectWithClip } from "../test-fixtures";
  * Optional KOVE_EVAL_CLOUDFLARE_AI_MODEL / CLOUDFLARE_AI_MODEL overrides the
  * default Workers AI model. Token and account id must match (else 403).
  *
- * Run: pnpm --filter @kove-advanced/agent exec vitest run src/director/director-units-live.eval.test.ts
+ * Run: KOVE_LIVE_DIRECTOR_EVAL=1 pnpm --filter @kove-advanced/agent exec vitest run src/director/director-units-live.eval.test.ts
+ *
+ * Opt-in on purpose: the normal suite must stay green without spending
+ * credentials or depending on a provider's daily quota.
  */
 
 const PROMPTS = [
@@ -55,7 +58,9 @@ function quotaExhausted(message: string): boolean {
   );
 }
 
-describe.skipIf(!config)("director emits grade params in renderer units (live Workers AI)", () => {
+describe.skipIf(
+  !config || process.env.KOVE_LIVE_DIRECTOR_EVAL !== "1",
+)("director emits grade params in renderer units (live Workers AI)", () => {
   // Plain `it` (not `it.each`) so the test context — and ctx.skip() for the
   // quota case — is available; vitest 1.6 doesn't pass context to each-callbacks.
   PROMPTS.forEach((prompt, index) => {

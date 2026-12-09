@@ -65,7 +65,7 @@ export class MirrorCompositor {
     const root = typeof __dirname !== "undefined"
       ? resolve(__dirname, "../src")
       : fileURLToPath(new URL(".", import.meta.url));
-    this.server = await createServer({ root, configFile: false, server: { host: "127.0.0.1", port: 0, strictPort: false }, logLevel: "error" });
+    this.server = await createServer({ root, configFile: false, server: { host: "127.0.0.1", port: 0, strictPort: false, watch: null }, logLevel: "error" });
     try {
       await this.server.listen();
       const address = this.server.httpServer?.address();

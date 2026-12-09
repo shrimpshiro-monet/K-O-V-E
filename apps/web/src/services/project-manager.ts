@@ -26,6 +26,8 @@ interface WindowWithFilePicker extends Window {
   ) => Promise<FileSystemFileHandle[]>;
 }
 
+type PermissionState = "granted" | "denied" | "prompt";
+
 interface FileHandleWithPermissions extends FileSystemFileHandle {
   queryPermission?: (options: { mode: "read" | "readwrite" }) => Promise<PermissionState>;
   requestPermission?: (options: { mode: "read" | "readwrite" }) => Promise<PermissionState>;

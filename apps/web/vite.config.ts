@@ -36,6 +36,7 @@ function cloudflareDevVarsPlugin() {
           (injectOmni &&
             (key.startsWith("OMNIROUTE_") ||
               key.startsWith("NVIDIA_NIM_") ||
+              key.startsWith("GROQ_") ||
               key.startsWith("AGENT_FALLBACK_")));
         if (injectable) {
           const viteKey = `VITE_${key}`;
