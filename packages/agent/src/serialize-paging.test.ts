@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { listClips } from "./serialize";
+import { getClipDetail, listClips } from "./serialize";
 import type { Project } from "@kove-advanced/core/types/project";
 
 function projectWithClips(n: number): Project {
@@ -62,5 +62,61 @@ describe("listClips pagination", () => {
 
   it("clamps offset past the end to an empty page", () => {
     expect(listClips(projectWithClips(3), { offset: 10, limit: 5 })).toHaveLength(0);
+  });
+});
+
+describe("overlay discovery", () => {
+  const withText = (): Project => {
+    const project = projectWithClips(1);
+    return {
+      ...project,
+      textClips: [
+        {
+          id: "title",
+          trackId: "text",
+          startTime: 0.5,
+          duration: 2,
+          text: "KOVE",
+        },
+      ],
+      timeline: {
+        ...project.timeline,
+        tracks: [
+          ...project.timeline.tracks,
+          {
+            id: "text",
+            type: "text",
+            name: "Text",
+            clips: [],
+            transitions: [],
+            locked: false,
+            hidden: false,
+            muted: false,
+            solo: false,
+          },
+        ],
+      },
+    } as unknown as Project;
+  };
+
+  it("lists text overlays with their id and content so they can be edited", () => {
+    const clips = listClips(withText());
+    expect(clips.find((clip) => clip.id === "title")).toMatchObject({
+      trackIndex: 1,
+      trackType: "text",
+      overlayKind: "text",
+      text: "KOVE",
+      startSec: 0.5,
+      endSec: 2.5,
+    });
+  });
+
+  it("returns full text overlay detail from get_clip", () => {
+    expect(getClipDetail(withText(), "title")).toMatchObject({
+      id: "title",
+      text: "KOVE",
+      trackType: "text",
+      overlayKind: "text",
+    });
   });
 });

@@ -46,8 +46,8 @@ describe("ProjectManager desktop fs", () => {
       write,
       close,
     }) as unknown as FileSystemWritableFileStream);
-    const queryPermission = vi.fn(async () => "prompt" as PermissionState);
-    const requestPermission = vi.fn(async () => "granted" as PermissionState);
+    const queryPermission = vi.fn(async () => "prompt");
+    const requestPermission = vi.fn(async () => "granted");
     const handle = {
       createWritable,
       queryPermission,

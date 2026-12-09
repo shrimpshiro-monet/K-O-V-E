@@ -20,7 +20,10 @@
     "clean": "pnpm -r clean",
     "claude:help": "cat scripts/claude-review.md",
     "issues": "gh issue list --label needs-claude-review",
-    "prs": "gh pr list --label needs-claude-review"
+    "prs": "gh pr list --label needs-claude-review",
+    "test:live:providers": "pnpm --filter @kove-advanced/agent test:live:providers",
+    "test:e2e:live": "pnpm --filter @kove-advanced/agent-runner test:e2e:live",
+    "test:live:all": "pnpm test:live:providers && pnpm test:e2e:live"
   },
   "keywords": [
     "video-editor",

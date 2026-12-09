@@ -19,7 +19,8 @@
     "test": "vitest",
     "test:run": "vitest run",
     "typecheck": "tsc --noEmit",
-    "gen:docs": "KOVE_WRITE_DOCS=1 vitest run src/gen-docs.test.ts"
+    "gen:docs": "KOVE_WRITE_DOCS=1 vitest run src/gen-docs.test.ts",
+    "test:live:providers": "vitest run --config vitest.live.config.ts"
   },
   "devDependencies": {
     "typescript": "^5.4.5",

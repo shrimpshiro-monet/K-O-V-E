@@ -61,6 +61,22 @@ vi.mock("@kove-advanced/agent", async () => {
     parseReferenceIntent: intent.parseReferenceIntent,
     referenceIntentDirective: intent.referenceIntentDirective,
     makeFallbackLadder: h.makeFallbackLadder,
+    makeAgentModelResolver: () => undefined,
+    providerIdForBaseUrl: () => undefined,
+    getProvider: (id: string) => ({
+      id,
+      label: id,
+      protocol: "openai",
+      auth: "bearer",
+      models: [],
+      retry: { retries: 0 },
+      timeoutMs: 1_000,
+    }),
+    routeAgent: () => ({
+      alternates: [],
+      rejected: [],
+      error: "routing is exercised in provider-routing.test.ts",
+    }),
   };
 });
 

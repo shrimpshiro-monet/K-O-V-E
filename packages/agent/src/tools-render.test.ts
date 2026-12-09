@@ -106,3 +106,46 @@ describe("render_timeline_frame", () => {
     expect(spy).not.toHaveBeenCalled();
   });
 });
+
+describe("render_timeline_frame — headless host pathway", () => {
+  it("a HeadlessHost with a timelineFrameRunner reports the capability and returns the image", async () => {
+    const calls: TimelineFrameRequest[] = [];
+    const host = new HeadlessHost(makeProjectWithClip(), {
+      timelineFrameRunner: async (request) => {
+        calls.push(request);
+        const isJpeg = request.format === "jpeg";
+        const mimeType = isJpeg ? "image/jpeg" : "image/png";
+        const dataUrl = isJpeg ? "data:image/jpeg;base64,/9j/4AA=" : PNG;
+        return { dataUrl, mimeType, width: 768, height: 432, renderer: "chromium/videoengine" };
+      },
+    });
+    // Capability is honestly advertised through the injected runner.
+    expect(host.features()?.renderTimelineFrame).toBe(true);
+    const caps = await executeTool("get_capabilities", {}, host);
+    expect((caps.data as { host: { renderTimelineFrame: boolean } }).host.renderTimelineFrame).toBe(true);
+
+    const r = await executeTool("render_timeline_frame", { time: 2.5, maxDimension: 512, format: "jpeg" }, host);
+    expect(r.ok).toBe(true);
+    expect(calls).toEqual([{ time: 2.5, maxDimension: 512, format: "jpeg" }]);
+    expect(r.image).toEqual({ dataUrl: "data:image/jpeg;base64,/9j/4AA=", mimeType: "image/jpeg" });
+    expect(r.data).toMatchObject({ time: 2.5, width: 768, height: 432, renderer: "chromium/videoengine" });
+  });
+
+  it("the base HeadlessHost without a runner still reports false and refuses (backwards compatible)", async () => {
+    const host = new HeadlessHost(makeProjectWithClip());
+    expect(host.features()?.renderTimelineFrame).toBe(false);
+    const r = await executeTool("render_timeline_frame", { time: 1 }, host);
+    expect(r.ok).toBe(false);
+    expect(r.error?.code).toBe("UNSUPPORTED_HOST");
+  });
+
+  it("a runner that answers unsupported_host at call time is surfaced, not masked", async () => {
+    const host = new HeadlessHost(makeProjectWithClip(), {
+      timelineFrameRunner: async () => ({ code: "unsupported_host" as const, error: "compositor down" }),
+    });
+    const r = await executeTool("render_timeline_frame", { time: 1 }, host);
+    expect(r.ok).toBe(false);
+    expect(r.error?.code).toBe("UNSUPPORTED_HOST");
+    expect(r.error?.message).toMatch(/compositor down/);
+  });
+});

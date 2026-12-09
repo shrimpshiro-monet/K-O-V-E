@@ -10,7 +10,8 @@ import type { Action, ActionResult } from "@kove-advanced/core/types/actions";
 import type { Project } from "@kove-advanced/core/types/project";
 import { HistoryLedger, fingerprintProject } from "./checkpoints";
 import type { HistoryBackend } from "./checkpoints";
-import type { AudioSamples, EditingHost, HostFeatures, JobKind, JobResult, JobRunner, OverlayRef, TextOverlayOptions, TxnHandle } from "./host";
+import type { AudioSamples, EditingHost, HostFeatures, JobKind, JobResult, JobRunner, OverlayRef, TextOverlayOptions, TimelineFrame, TimelineFrameRequest, TxnHandle } from "./host";
+import type { LLMClient, LlmProviderName } from "./llm";
 
 export interface HeadlessHostOptions {
   readonly history?: ActionHistory;
@@ -22,6 +23,14 @@ export interface HeadlessHostOptions {
   /** Supplies decoded audio for analysis tools (measure_loudness). Without it they report UNSUPPORTED_HOST. */
   readonly audioSource?: (mediaId: string, audioTrackIndex: number) => Promise<AudioSamples | null>;
   /**
+   * Renders full-color composited timeline frames (render_timeline_frame) through a
+   * real compositor (e.g. the Chromium VideoEngine mirror harness). Without it the
+   * host reports `features().renderTimelineFrame === false` and the tool returns
+   * UNSUPPORTED_HOST — it never fabricates a stand-in image. Mirrors the
+   * `mirrorFrameRunner` injection pattern: the host owns no compositor of its own.
+   */
+  readonly timelineFrameRunner?: NonNullable<EditingHost["renderTimelineFrame"]>;
+  /**
    * Command runner for measure_export QC. Defaults to spawning ffmpeg/ffprobe
    * via node:child_process; tests inject recorded output instead.
    */
@@ -29,6 +38,8 @@ export interface HeadlessHostOptions {
     command: string,
     args: readonly string[],
   ) => Promise<{ readonly stdout: string; readonly stderr: string; readonly exitCode: number }>;
+  /** LLM client for delegate_tasks subagents. Without it, delegate_tasks reports NO_MODEL. */
+  readonly llm?: { client: LLMClient; provider: LlmProviderName };
 }
 
 /**
@@ -44,7 +55,11 @@ export class HeadlessHost implements EditingHost {
   private readonly mirrorFrameRunner?: HeadlessHostOptions["mirrorFrameRunner"];
   private readonly lpipsRunner?: HeadlessHostOptions["lpipsRunner"];
   private readonly audioSource?: HeadlessHostOptions["audioSource"];
+  private readonly timelineFrameRunner?: HeadlessHostOptions["timelineFrameRunner"];
   private readonly measureRunner?: HeadlessHostOptions["measureRunner"];
+  readonly llm?: { client: LLMClient; provider: LlmProviderName };
+  /** Per-specialist routing; set by hosts that own a provider registry. */
+  resolveAgentClient?: EditingHost["resolveAgentClient"];
   private txnCounter = 0;
   private readonly txnSnapshots = new Map<string, Project>();
   private readonly ledger: HistoryLedger;
@@ -58,7 +73,9 @@ export class HeadlessHost implements EditingHost {
     this.mirrorFrameRunner = options.mirrorFrameRunner;
     this.lpipsRunner = options.lpipsRunner;
     this.audioSource = options.audioSource;
+    this.timelineFrameRunner = options.timelineFrameRunner;
     this.measureRunner = options.measureRunner;
+    this.llm = options.llm;
     this.ledger = new HistoryLedger(this.historyBackend());
     this.historyControl = this.ledger;
   }
@@ -69,7 +86,7 @@ export class HeadlessHost implements EditingHost {
       mirrorFrames: this.mirrorFrameRunner !== undefined,
       lpipsMirrorFrames: this.lpipsRunner !== undefined,
       renderMotionFrame: hasRunner,
-      renderTimelineFrame: false,
+      renderTimelineFrame: this.timelineFrameRunner !== undefined,
       renderMulticamPreview: false,
       exportVideo: hasRunner,
       checkpoints: true,
@@ -92,6 +109,25 @@ export class HeadlessHost implements EditingHost {
   async lpipsMirrorFrames(reference: Parameters<NonNullable<EditingHost["lpipsMirrorFrames"]>>[0], candidate: Parameters<NonNullable<EditingHost["lpipsMirrorFrames"]>>[1]) {
     if (!this.lpipsRunner) throw new Error("LPIPS model is not configured");
     return this.lpipsRunner(reference, candidate);
+  }
+
+  /**
+   * Render one composited timeline frame through the injected runner. When no
+   * runner is configured the host reports the capability as false (see
+   * `features()`) and the tool layer returns UNSUPPORTED_HOST without calling
+   * this method; if it is called without a runner we still fail honestly rather
+   * than returning a placeholder image, per the host contract.
+   */
+  async renderTimelineFrame(
+    request: TimelineFrameRequest,
+  ): Promise<TimelineFrame | { readonly code: "unsupported_host"; readonly error: string }> {
+    if (!this.timelineFrameRunner) {
+      return {
+        code: "unsupported_host",
+        error: "No timeline frame compositor is configured for this headless host.",
+      };
+    }
+    return this.timelineFrameRunner(request);
   }
 
   loadAudioSamples(mediaId: string, audioTrackIndex = 0): Promise<AudioSamples | null> {

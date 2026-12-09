@@ -1,4 +1,5 @@
 import { VideoEngine } from "@kove-advanced/core/video/video-engine";
+import { getSpeedEngine } from "@kove-advanced/core/video/speed-engine";
 import { ExportEngine } from "@kove-advanced/core/export/export-engine";
 import { titleEngine } from "@kove-advanced/core/text/title-engine";
 import type { VideoExportSettings } from "@kove-advanced/core/export/types";
@@ -40,6 +41,17 @@ async function loadSnapshot(snapshot: BrowserSnapshot): Promise<typeof loaded & 
   }));
   const project: Project = { ...file.project, mediaLibrary: { items } };
   titleEngine.loadTextClips(project.textClips ?? []);
+  // VideoEngine reads speed from the SpeedEngine singleton, not from clip.speed.
+  // The web app syncs it on every project action; without this, inspected and
+  // exported-by-mirror frames would ignore speed changes the real export honors.
+  const speedEngine = getSpeedEngine();
+  for (const track of project.timeline.tracks) {
+    for (const clip of track.clips) {
+      const sourceSpan = clip.outPoint - clip.inPoint;
+      speedEngine.setClipSpeed(clip.id, clip.speed ?? 1, sourceSpan);
+      speedEngine.setReverse(clip.id, clip.reversed ?? false, sourceSpan);
+    }
+  }
   const engine = new VideoEngine({ maxFrames: 1 });
   // Export semantics retry/abort failed effects instead of silently showing a
   // preview fallback that would look like a successfully measured candidate.
@@ -49,17 +61,17 @@ async function loadSnapshot(snapshot: BrowserSnapshot): Promise<typeof loaded & 
   return loaded;
 }
 
-async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64, height = 64): Promise<number[]> {
-  if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error("Invalid mirror sample time");
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 512 || height > 512) {
-    throw new Error("Invalid mirror sample size");
-  }
-  const { project, engine } = await loadSnapshot(snapshot);
-  const key = `${snapshot.hash}:${timeSeconds}:${width}x${height}`;
-  const cached = frames.get(key);
-  if (cached) return cached;
-  // VideoEngine's preview path intentionally skips an undecodable clip. A
-  // critic must instead fail, not quietly compare a fabricated black canvas.
+/** VideoEngine's preview path intentionally skips an undecodable clip. A
+ * critic must instead fail, not quietly compare a fabricated black canvas.
+ * Shared by the luma sampler and the full-color frame renderer so both fail
+ * identically on missing/corrupt media. */
+async function ensureDecodable(
+  project: Project,
+  engine: VideoEngine,
+  timeSeconds: number,
+  width: number,
+  height: number,
+): Promise<void> {
   for (const track of project.timeline.tracks) for (const clip of track.clips) {
     if (track.hidden || timeSeconds < clip.startTime || timeSeconds >= clip.startTime + clip.duration) continue;
     const item = project.mediaLibrary.items.find((media) => media.id === clip.mediaId);
@@ -71,6 +83,18 @@ async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64
     if (!probe) throw new Error(`Cannot decode snapshot video ${item.id}`);
     probe.close();
   }
+}
+
+async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64, height = 64): Promise<number[]> {
+  if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error("Invalid mirror sample time");
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 512 || height > 512) {
+    throw new Error("Invalid mirror sample size");
+  }
+  const { project, engine } = await loadSnapshot(snapshot);
+  const key = `${snapshot.hash}:${timeSeconds}:${width}x${height}`;
+  const cached = frames.get(key);
+  if (cached) return cached;
+  await ensureDecodable(project, engine, timeSeconds, width, height);
   const frame = await engine.renderFrame(project, timeSeconds, width, height);
   try {
     const canvas = new OffscreenCanvas(width, height);
@@ -86,6 +110,55 @@ async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64
     }
     frames.set(key, luma);
     return luma;
+  } finally {
+    frame.image.close();
+  }
+}
+
+/**
+ * Render one composited timeline frame in full color for visual inspection.
+ * Renders at the project's native resolution (matching the export pipeline,
+ * which runs with `engine.exportMode = true`), then downscales to `maxDimension`
+ * preserving aspect ratio and encodes to PNG/JPEG. Returns the agent's
+ * `TimelineFrame` payload shape. This is the color counterpart to the luma
+ * `render` above: same decode-fail-loudly guarantee, full-fidelity pixels.
+ */
+async function renderColor(
+  snapshot: BrowserSnapshot,
+  timeSeconds: number,
+  maxDimension: number,
+  format: "png" | "jpeg",
+): Promise<{ dataUrl: string; mimeType: string; width: number; height: number }> {
+  if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error("Invalid mirror sample time");
+  if (!Number.isSafeInteger(maxDimension) || maxDimension < 1 || maxDimension > 4096) {
+    throw new Error("Invalid mirror frame max dimension");
+  }
+  if (format !== "png" && format !== "jpeg") throw new Error("Invalid mirror frame format");
+  const { project, engine } = await loadSnapshot(snapshot);
+  await ensureDecodable(project, engine, timeSeconds, project.settings.width, project.settings.height);
+  // Native resolution: the export pipeline composites here, so a frame drawn
+  // at native and downscaled matches what the final video actually shows.
+  const frame = await engine.renderFrame(project, timeSeconds);
+  try {
+    const longest = Math.max(frame.width, frame.height);
+    const scale = longest > 0 ? Math.min(1, maxDimension / longest) : 1;
+    const width = Math.max(1, Math.round(frame.width * scale));
+    const height = Math.max(1, Math.round(frame.height * scale));
+    // A document canvas (not OffscreenCanvas) exposes toDataURL for encoding.
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("No 2D canvas available to encode compositor pixels");
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(frame.image, 0, 0, width, height);
+    const mimeType = format === "jpeg" ? "image/jpeg" : "image/png";
+    const dataUrl = canvas.toDataURL(mimeType);
+    if (!dataUrl.startsWith(`data:${mimeType};base64,`)) {
+      throw new Error("Mirror color render produced no data URL");
+    }
+    return { dataUrl, mimeType, width, height };
   } finally {
     frame.image.close();
   }
@@ -181,6 +254,7 @@ async function exportTimeline(
 
 interface MirrorWindow extends Window {
   koveMirrorRender?: typeof render;
+  koveMirrorRenderColor?: typeof renderColor;
   koveMirrorExport?: typeof exportTimeline;
   __koveWriteExportChunk?: (position: number, base64: string) => Promise<void>;
   __koveTruncateExport?: (size: number) => Promise<void>;
@@ -190,4 +264,5 @@ interface MirrorWindow extends Window {
 }
 const mirrorWindow = window as MirrorWindow;
 mirrorWindow.koveMirrorRender = render;
+mirrorWindow.koveMirrorRenderColor = renderColor;
 mirrorWindow.koveMirrorExport = exportTimeline;

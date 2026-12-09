@@ -27,9 +27,19 @@
 import { runTurn, type StopReason } from "./loop";
 import type { EditingHost } from "./host";
 import type { LLMClient, LLMUsage } from "./llm";
+import type { CapabilityKey } from "./providers/registry";
 
 /** Turns a tool allowlist into provider-formatted tool defs. */
 export type ToolFormatter = (names: readonly string[]) => unknown[];
+
+/** Which model a specialist was assigned, and the client that talks to it. */
+export interface SubagentModelBinding {
+  readonly client: LLMClient;
+  readonly formatTools: ToolFormatter;
+  /** Reported in telemetry, e.g. "groq" / "openai/gpt-oss-120b". */
+  readonly provider?: string;
+  readonly model?: string;
+}
 
 export interface SubagentSpec {
   /** Stable id the orchestrator passes in `delegate_tasks`. */
@@ -42,6 +52,12 @@ export interface SubagentSpec {
   readonly system: string;
   /** Tool allowlist. Anything not listed is unreachable from the subagent. */
   readonly tools: readonly string[];
+  /**
+   * Capabilities this specialist cannot work without. The router must not
+   * assign it a model lacking any of these; "vision" here is what stops a
+   * rendered-frame critic being handed a text-only model.
+   */
+  readonly requires?: readonly CapabilityKey[];
   /**
    * True when the subagent only reads. Read-only subagents are safe to run
    * alongside each other, so they are the ones that actually go parallel.
@@ -77,14 +93,27 @@ export interface SubagentOutcome {
   readonly toolCalls: number;
   readonly stoppedReason: SubagentStopReason;
   readonly usage: LLMUsage;
+  /** Which provider/model actually ran this task (routing telemetry). */
+  readonly provider?: string;
+  readonly model?: string;
+  readonly latencyMs?: number;
   readonly error?: string;
 }
 
 export interface RunSubagentsOptions {
   readonly host: EditingHost;
+  /** Fallback client when no per-agent binding is resolved. */
   readonly llm: LLMClient;
   /** `toAnthropicTools` or `toOpenAITools`, depending on the provider. */
   readonly formatTools: ToolFormatter;
+  /**
+   * Resolve a provider/model for one specialist. Return undefined to use the
+   * shared client only when no capability registry exists. Callers that route
+   * by capability must return a binding whose model satisfies `spec.requires`,
+   * or throw with the reason — a throw fails that task explicitly instead of
+   * running a vision specialist on a text model.
+   */
+  readonly resolveModel?: (spec: SubagentSpec) => SubagentModelBinding | undefined;
   readonly specs: readonly SubagentSpec[];
   readonly tasks: readonly SubagentTask[];
   /**
@@ -92,6 +121,8 @@ export interface RunSubagentsOptions {
    * two writers holding transactions on one timeline is how you get torn edits.
    */
   readonly mode?: "auto" | "parallel" | "serial";
+  /** Max tasks in flight at once. Default 4. */
+  readonly maxConcurrency?: number;
   /** Total token ceiling shared across every subagent in this fan-out. */
   readonly budget?: { readonly maxTokens?: number };
   readonly onOutcome?: (outcome: SubagentOutcome) => void;
@@ -152,9 +183,27 @@ export async function runSubagents(
       return fail(task, "unknown_agent", `No subagent named "${task.agent}". Available: ${known}`);
     }
 
+    let binding: SubagentModelBinding | undefined;
+    try {
+      binding = options.resolveModel?.(spec);
+    } catch (error) {
+      return fail(task, "no_llm", message(error));
+    }
+    // A host with a provider registry must prove a model can do the job. Only
+    // hosts without one inherit the shared client (documented in host.ts).
+    if (options.resolveModel && !binding && spec.requires?.length) {
+      return fail(
+        task,
+        "no_llm",
+        `No model could be assigned to "${spec.name}" (needs ${spec.requires.join(" + ")}).`,
+      );
+    }
+    const client = binding?.client ?? llm;
+    const formatToolsForAgent = binding?.formatTools ?? formatTools;
+
     let toolDefs: unknown[];
     try {
-      toolDefs = formatTools(spec.tools);
+      toolDefs = formatToolsForAgent(spec.tools);
     } catch (error) {
       return fail(task, "no_tools", `Could not resolve tools: ${message(error)}`);
     }
@@ -162,10 +211,12 @@ export async function runSubagents(
       return fail(task, "no_tools", `Subagent "${spec.name}" has no usable tools.`);
     }
 
+    const startedAt = Date.now();
+    let turnError: string | undefined;
     try {
       const result = await runTurn({
         host,
-        llm,
+        llm: client,
         tools: toolDefs,
         system: spec.system,
         // The subagent's entire world: no parent history, no sibling traffic.
@@ -178,6 +229,9 @@ export async function runSubagents(
             : {}),
         },
         turnLabel: `subagent:${spec.name}`,
+        onEvent: (event) => {
+          if (event.type === "error") turnError = event.error.message;
+        },
       });
 
       const outcome: SubagentOutcome = {
@@ -188,11 +242,22 @@ export async function runSubagents(
         toolCalls: result.toolCalls,
         stoppedReason: result.stoppedReason,
         usage: result.usage,
+        latencyMs: Date.now() - startedAt,
+        ...(result.stoppedReason !== "end_turn" && turnError ? { error: turnError } : {}),
+        ...(binding?.provider ? { provider: binding.provider } : {}),
+        ...(binding?.model ? { model: binding.model } : {}),
       };
       onOutcome?.(outcome);
       return outcome;
     } catch (error) {
-      return fail(task, "error", message(error));
+      const latencyMs = Date.now() - startedAt;
+      const outcome = fail(task, "error", message(error));
+      return {
+        ...outcome,
+        latencyMs,
+        ...(binding?.provider ? { provider: binding.provider } : {}),
+        ...(binding?.model ? { model: binding.model } : {}),
+      };
     }
   };
 
@@ -207,11 +272,26 @@ export async function runSubagents(
     return results;
   }
 
-  return Promise.all(tasks.map(runOne));
+  // Bounded pool: a fan-out must not open one provider request per task.
+  const limit = Math.max(1, Math.min(options.maxConcurrency ?? 4, tasks.length));
+  const results = new Array<SubagentOutcome>(tasks.length);
+  let next = 0;
+  const workers = Array.from({ length: limit }, async () => {
+    for (;;) {
+      const index = next++;
+      if (index >= tasks.length) return;
+      results[index] = await runOne(tasks[index]!);
+    }
+  });
+  await Promise.all(workers);
+  return results;
 }
 
-const message = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+const message = (error: unknown): string => {
+  if (error instanceof Error) return error.message || error.name || "unknown error";
+  const text = String(error);
+  return text && text !== "[object Object]" ? text : JSON.stringify(error) ?? "unknown error";
+};
 
 /**
  * Collapses outcomes into the few hundred tokens the parent actually sees.
@@ -225,7 +305,11 @@ export function formatSubagentDigest(outcomes: readonly SubagentOutcome[]): stri
 
   const lines = outcomes.map((outcome, index) => {
     const status = outcome.ok ? "ok" : `FAILED (${outcome.stoppedReason})`;
-    const head = `${index + 1}. [${outcome.agent}] ${status} · ${outcome.toolCalls} tool call(s)`;
+    const ranBy =
+      outcome.provider || outcome.model
+        ? ` · ${[outcome.provider, outcome.model].filter(Boolean).join(":")}`
+        : "";
+    const head = `${index + 1}. [${outcome.agent}] ${status}${ranBy} · ${outcome.toolCalls} tool call(s)`;
     const body = outcome.ok
       ? outcome.text || "(no report)"
       : (outcome.error ?? outcome.text ?? "unknown error");
@@ -255,6 +339,10 @@ export function formatSubagentDigest(outcomes: readonly SubagentOutcome[]): stri
 /** One-line-per-agent catalogue for prompts and tool descriptions. */
 export function describeSubagents(specs: readonly SubagentSpec[]): string {
   return specs
-    .map((spec) => `- ${spec.name} (${spec.readOnly === true ? "read-only" : "can edit"}): ${spec.description}`)
+    .map((spec) => {
+      const caps = spec.requires?.length ? `, needs ${spec.requires.join("+")}` : "";
+      const access = spec.readOnly === true ? "read-only" : "can edit";
+      return `- ${spec.name} (${access}${caps}): ${spec.description}`;
+    })
     .join("\n");
 }
