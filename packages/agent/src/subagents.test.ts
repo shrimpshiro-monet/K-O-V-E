@@ -8,6 +8,7 @@ import {
 } from "./tools-subagents";
 import { formatSubagentDigest, runSubagents } from "./subagents";
 import { makeEmptyProject } from "./test-fixtures";
+import { AGENT_REQUIREMENTS } from "./providers/router";
 
 const endTurn = (text: string): LLMResponse => ({
   text,
@@ -46,6 +47,13 @@ describe("subagent registration", () => {
       expect(spec.system.length).toBeGreaterThan(80);
       expect(spec.tools.length).toBeGreaterThan(0);
       expect(spec.description.length).toBeGreaterThan(20);
+    }
+  });
+
+  it("has a capability requirement for every registered specialist", () => {
+    for (const spec of SUBAGENT_SPECS) {
+      expect(AGENT_REQUIREMENTS[spec.name], spec.name).toBeDefined();
+      expect(spec.requires?.length, spec.name).toBeGreaterThan(0);
     }
   });
 });

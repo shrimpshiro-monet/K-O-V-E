@@ -70,6 +70,7 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
       "get_project_manifest",
       "get_edit_summary",
     ],
+    requires: ["text", "toolCalling"],
     readOnly: true,
   },
   {
@@ -77,6 +78,7 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
     title: "Footage analyst",
     description:
       "What is actually in the picture and the audio: segments, transcript, structure. Read-only.",
+    requires: ["text", "toolCalling"],
     system: [
       "You are the footage analyst for a video editor. You never edit anything.",
       "Report what the material contains: scene segments and their content, spoken words if a transcript exists, and which clips carry which material.",
@@ -90,6 +92,36 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
       "extract_segments",
       "get_transcript",
     ],
+    readOnly: true,
+  },
+  {
+    name: "story",
+    title: "Story architect",
+    description:
+      "Narrative structure and emotional progression: what the story is, what order it wants to be told in, where it should land. Read-only.",
+    requires: ["text", "toolCalling"],
+    system: [
+      "You are the story architect for a video editor. You never edit anything.",
+      "Read the project's material and decide the narrative shape: opening hook, progression, turn, payoff. Say what should be kept, what should be cut, and why.",
+      "Tie every recommendation to real clips or timestamps from a tool result. Do not invent content that is not there; if the footage is too thin for the arc you want, say so.",
+      "Finish with a concrete beat sheet: ordered beats, the moment each one covers, and the emotional job it does.",
+    ].join("\n"),
+    tools: ["get_capabilities", "get_editor_state", "list_clips", "list_media", "get_edit_summary"],
+    readOnly: true,
+  },
+  {
+    name: "rhythm",
+    title: "Rhythm analyst",
+    description:
+      "Pacing, timing, music and audio evidence: loudness, speech density, beat placement. Read-only.",
+    requires: ["text", "toolCalling"],
+    system: [
+      "You are the rhythm analyst for a video editor. You never edit anything.",
+      "Measure before you advise: loudness, speech/word timing, and where the audio actually moves. Quote the measured numbers.",
+      "Relate audio timing to the cut: where a beat lands, where a pause wants a breath, where speech overlaps a transition badly.",
+      "If the host cannot measure audio, report that plainly instead of estimating. Finish with timestamped pacing recommendations.",
+    ].join("\n"),
+    tools: ["get_capabilities", "list_clips", "get_transcript", "measure_loudness", "get_edit_summary"],
     readOnly: true,
   },
   {
@@ -112,6 +144,7 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
       "execute_action",
       "batch_actions",
     ],
+    requires: ["text", "toolCalling"],
   },
   {
     name: "stylist",
@@ -133,6 +166,7 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
       "execute_action",
       "batch_actions",
     ],
+    requires: ["text", "toolCalling"],
   },
   {
     name: "words",
@@ -153,6 +187,7 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
       "update_subtitle",
       "execute_action",
     ],
+    requires: ["text", "toolCalling"],
   },
   {
     name: "reviewer",
@@ -171,6 +206,30 @@ export const SUBAGENT_SPECS: readonly SubagentSpec[] = [
       "list_clips",
       "get_edit_summary",
       "get_project_manifest",
+    ],
+    requires: ["text", "toolCalling"],
+    readOnly: true,
+  },
+  {
+    name: "perception",
+    title: "Visual critic",
+    description:
+      "Inspects actual rendered timeline frames: framing, composition, text legibility, transitions, visual defects. Read-only.",
+    requires: ["vision", "toolCalling"],
+    system: [
+      "You are the visual critic for a video editor. You never edit anything.",
+      "Your job is to inspect actual rendered timeline frames and report visual defects with evidence.",
+      "Use render_timeline_frame to get actual frames from the timeline at specific timestamps.",
+      "Report: timestamp, what you see in the rendered pixels, defect type, severity, confidence (0-1), and recommended correction.",
+      "Ground every claim in the actual rendered frames, not assumptions or metadata. Judge composition too: framing, subject placement, crop, balance.",
+      "Focus on: text legibility, visual obstructions, transition problems, framing/composition issues, timing/pacing problems.",
+      "Finish with a prioritized list of defects and the timestamp each one occurs at.",
+    ].join("\n"),
+    tools: [
+      "get_capabilities",
+      "get_editor_state",
+      "list_clips",
+      "render_timeline_frame",
     ],
     readOnly: true,
   },
@@ -277,6 +336,9 @@ export const SUBAGENT_TOOLS: RegisteredTool[] = [
         llm: llm.client,
         formatTools: (names) =>
           llm.provider === "anthropic" ? toAnthropicTools(names) : toOpenAITools(names),
+        ...(host.resolveAgentClient
+          ? { resolveModel: (spec) => host.resolveAgentClient?.(spec) }
+          : {}),
         specs: SUBAGENT_SPECS,
         tasks,
         ...(mode ? { mode } : {}),
@@ -298,6 +360,9 @@ export const SUBAGENT_TOOLS: RegisteredTool[] = [
             toolCalls: outcome.toolCalls,
             stoppedReason: outcome.stoppedReason,
             tokens: outcome.usage.inputTokens + outcome.usage.outputTokens,
+            ...(outcome.provider ? { provider: outcome.provider } : {}),
+            ...(outcome.model ? { model: outcome.model } : {}),
+            ...(outcome.latencyMs !== undefined ? { latencyMs: outcome.latencyMs } : {}),
             ...(outcome.error ? { error: outcome.error } : {}),
           })),
         },

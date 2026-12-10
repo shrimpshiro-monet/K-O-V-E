@@ -67,20 +67,26 @@ export function createFfmpegMirrorFrameRunner(options: {
 
 /** Use this runner for Mirror v2: reference samples stay FFmpeg rawvideo; each
  * timeline sample snapshots the host's latest post-action state and sends it to
- * VideoEngine in Chromium. Retains EditingHost.sampleMirrorFrame's contract. */
+ * VideoEngine in Chromium. Retains EditingHost.sampleMirrorFrame's contract.
+ * The same compositor also exposes renderTimelineFrame so the director can
+ * inspect full-color frames through its normal runtime. */
 export function createCompositorMirrorFrameRunner(options: {
   referencePath: string;
   getProject: () => Project;
   mediaPaths?: Readonly<Record<string, string>>;
   ffmpegPath?: string;
   chromiumExecutablePath?: string;
-}): { sample: NonNullable<EditingHost["sampleMirrorFrame"]>; close: () => Promise<void> } {
+}): { sample: NonNullable<EditingHost["sampleMirrorFrame"]>; renderTimelineFrame: NonNullable<EditingHost["renderTimelineFrame"]>; close: () => Promise<void> } {
   const compositor = new MirrorCompositor(options.chromiumExecutablePath);
   return {
     sample: async ({ kind, frame, fps }) => {
       if (kind === "reference") return decodeMirrorFrame(options.referencePath, frame, options.ffmpegPath);
       const snapshot = await createMirrorSnapshot(options.getProject(), options.mediaPaths);
       return compositor.sample(snapshot, frame * fps.den / fps.num);
+    },
+    renderTimelineFrame: async (request) => {
+      const snapshot = await createMirrorSnapshot(options.getProject(), options.mediaPaths);
+      return compositor.renderTimelineFrame(snapshot, request);
     },
     close: () => compositor.close(),
   };

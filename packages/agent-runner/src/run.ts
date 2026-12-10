@@ -125,7 +125,11 @@ export async function runHeadlessEdit(
     ...opts.mirror,
     getProject: (): Project => host.getProject(),
   });
-  const host: HeadlessHost = new HeadlessHost(opts.project, { jobRunner: opts.jobRunner, mirrorFrameRunner: mirror?.sample });
+  const host: HeadlessHost = new HeadlessHost(opts.project, {
+    jobRunner: opts.jobRunner,
+    mirrorFrameRunner: mirror?.sample,
+    timelineFrameRunner: mirror?.renderTimelineFrame,
+  });
   try {
     // Resolve `auto` up front: the tool format must match the side the
     // ladder actually picked (anthropic vs OpenAI schemas).

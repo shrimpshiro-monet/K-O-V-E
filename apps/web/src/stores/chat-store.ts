@@ -9,7 +9,10 @@ import {
   parseReferenceIntent,
   referenceIntentDirective,
   isDirectorRequest,
+  makeAgentModelResolver,
   makeFallbackLadder,
+  providerIdForBaseUrl,
+  type AgentEndpoint,
   type LadderLeg,
 } from "@kove-advanced/agent";
 import type {
@@ -274,6 +277,29 @@ export function resolveExtraFallbackProviders(): ExtraFallbackProvider[] {
     });
   }
   return providers;
+}
+
+/**
+ * Groq models for specialist routing, read from `GROQ_*` in `.dev.vars`
+ * (injected as `VITE_GROQ_*` for dev/desktop like NIM). Comma-separate
+ * `GROQ_MODEL` to offer several; each is routed only if the registry has
+ * verified that exact model for the capability the specialist needs.
+ */
+export function resolveGroqEndpoints(): Array<{
+  model: string;
+  apiKey: string;
+  baseUrl: string;
+}> {
+  const env = import.meta.env as unknown as Record<string, string | undefined>;
+  const apiKey = (env.VITE_GROQ_API_KEY ?? "").trim();
+  const models = (env.VITE_GROQ_MODEL ?? "")
+    .split(",")
+    .map((entry) => entry.trim())
+    .filter(Boolean);
+  if (!apiKey || models.length === 0) return [];
+  const baseUrl =
+    (env.VITE_GROQ_BASE_URL ?? "").trim() || "https://api.groq.com/openai/v1";
+  return models.map((model) => ({ model, apiKey, baseUrl }));
 }
 
 interface CloudflareFallbackAccount {
@@ -943,43 +969,43 @@ export const useChatStore = create<ChatState>((set, get) => ({
       provider === "cloudflare"
         ? resolveCloudflareFallbackAccounts(baseUrl, apiKey, model)
         : [];
+    const omniRouteClient = omniRoute
+      ? makeOmniRouteGatewayClient({ ...omniRoute, signal: controller.signal })
+      : null;
+    const cfFallbackClients = cfFallbackAccounts.map((account) => ({
+      account,
+      client: makeBYOKClient({
+        provider: "cloudflare" as const,
+        model: account.model,
+        apiKey: account.token,
+        baseUrl: account.id,
+        cloudflareProxyPrefix: account.proxyPrefix,
+        cloudflareRetries: 0,
+        signal: controller.signal,
+      }),
+    }));
+    const extraClients = extraProviders.map((extra) => ({
+      extra,
+      client: makeBYOKClient({
+        provider: "openai-compatible" as const,
+        apiKey: extra.apiKey,
+        baseUrl: extra.baseUrl,
+        model: extra.model,
+        signal: controller.signal,
+      }),
+    }));
     const legs: LadderLeg[] = [];
-    if (omniRoute) {
-      legs.push({
-        name: "OmniRoute",
-        client: makeOmniRouteGatewayClient({ ...omniRoute, signal: controller.signal }),
-      });
+    if (omniRouteClient) {
+      legs.push({ name: "OmniRoute", client: omniRouteClient });
     }
     if (provider === "cloudflare") {
       legs.push({ name: "Cloudflare Workers AI", client: baseClient, input: reducedInput });
-      for (const account of cfFallbackAccounts) {
-        legs.push({
-          name: account.label,
-          client: makeBYOKClient({
-            provider: "cloudflare",
-            model: account.model,
-            apiKey: account.token,
-            baseUrl: account.id,
-            cloudflareProxyPrefix: account.proxyPrefix,
-            cloudflareRetries: 0,
-            signal: controller.signal,
-          }),
-          input: reducedInput,
-        });
+      for (const { account, client } of cfFallbackClients) {
+        legs.push({ name: account.label, client, input: reducedInput });
       }
       if (nimClient) legs.push({ name: "NVIDIA NIM", client: nimClient, input: reducedInput });
-      for (const extra of extraProviders) {
-        legs.push({
-          name: extra.label,
-          client: makeBYOKClient({
-            provider: "openai-compatible",
-            apiKey: extra.apiKey,
-            baseUrl: extra.baseUrl,
-            model: extra.model,
-            signal: controller.signal,
-          }),
-          input: reducedInput,
-        });
+      for (const { extra, client } of extraClients) {
+        legs.push({ name: extra.label, client, input: reducedInput });
       }
     } else {
       // A deliberately configured BYOK endpoint is the secondary leg behind
@@ -1042,6 +1068,48 @@ export const useChatStore = create<ChatState>((set, get) => ({
     // configured BYOK endpoint is Anthropic-compatible.
     const agentProvider = provider === "anthropic-compatible" && !omniRoute ? "anthropic" : "openai";
     host.llm = { client: llm, provider: agentProvider };
+    // Per-specialist routing: only models whose exact ids passed a live probe
+    // are eligible, so `perception` can never be handed a text-only model and a
+    // failed capability falls through to a real alternative or a clear error.
+    const agentEndpoints: AgentEndpoint[] = [
+      { providerId: providerIdForBaseUrl(baseUrl) ?? provider, model, client: baseClient },
+      ...cfFallbackClients.map(({ account, client }) => ({
+        providerId: "cloudflare" as const,
+        model: account.model,
+        client,
+      })),
+      ...(nimClient
+        ? [{
+            providerId: nimBaseUrlFromEnv
+              ? "nvidia-nim" as const
+              : providerIdForBaseUrl(nimBaseUrl) ?? "openai-compatible",
+            model: nimModel,
+            client: nimClient,
+          }]
+        : []),
+      ...(omniRouteClient && omniRoute
+        ? [{ providerId: "omniroute" as const, model: omniRoute.model, client: omniRouteClient }]
+        : []),
+      ...extraClients.map(({ extra, client }) => ({
+        providerId: providerIdForBaseUrl(extra.baseUrl) ?? ("openai-compatible" as const),
+        model: extra.model,
+        client,
+      })),
+      ...resolveGroqEndpoints().map((entry) => ({
+        providerId: "groq" as const,
+        model: entry.model,
+        client: makeBYOKClient({
+          provider: "openai-compatible" as const,
+          apiKey: entry.apiKey,
+          baseUrl: entry.baseUrl,
+          model: entry.model,
+          signal: controller.signal,
+        }),
+      })),
+    ];
+    const resolveAgentClient = makeAgentModelResolver({ endpoints: agentEndpoints });
+    if (resolveAgentClient) host.resolveAgentClient = resolveAgentClient;
+    else delete host.resolveAgentClient;
     const autoConfirm = useSettingsStore.getState().agentAutoConfirm;
     const dryRun = useSettingsStore.getState().agentDryRun;
 

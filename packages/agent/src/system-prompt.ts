@@ -1,6 +1,5 @@
 import type { EditingHost } from "./host";
 import { serializeEditorState } from "./serialize";
-import { toCapabilityDoc } from "./registry";
 import { listGenreIds } from "./director/genres";
 
 /** Tool names that indicate the user needs Motion Creator instructions. */
@@ -132,8 +131,6 @@ export function buildSystemPrompt(
   sections.push(
     "",
     `Current editor state: ${state}`,
-    "",
-    toCapabilityDoc(selectedToolNames),
   );
 
   // ---- Live UI context (optional; only interactive hosts provide it) ----
