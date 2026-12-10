@@ -160,7 +160,7 @@ export class MirrorCompositor {
           koveMirrorRenderColor?: (
             s: { json: string; hash: string; mediaIds: readonly string[] },
             t: number, max: number, f: "png" | "jpeg",
-          ) => Promise<{ dataUrl: string; mimeType: string; width: number; height: number; pixelDataBase64: string }>
+          ) => Promise<{ dataUrl: string; mimeType: "image/png" | "image/jpeg"; width: number; height: number; pixelDataBase64: string }>
         }).koveMirrorRenderColor;
         if (!render) throw new Error("Mirror browser color renderer was not loaded");
         return render({ json, hash, mediaIds }, time, maxDimension, format);
