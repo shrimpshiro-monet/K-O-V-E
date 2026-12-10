@@ -1,6 +1,7 @@
 import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
 import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { basename, dirname, extname, resolve } from "node:path";
+import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Project, MediaItem } from "@kove-advanced/core/types/project";
 import type { Track } from "@kove-advanced/core/types/timeline";
@@ -784,6 +785,14 @@ export function evaluateCraftGates(
   };
 }
 
+export type PlanIssue = ReturnType<typeof validateEditPlan>[number];
+
+/** Failure-only payload too large for the report body: written to a sidecar file. */
+export interface FailureArtifact {
+  readonly editPlan: EditPlan;
+  readonly issues: readonly PlanIssue[];
+}
+
 export interface BaselineCaseResult {
   readonly id: string;
   /** 0-based repeat index within the k-run sampling of this combination. */
@@ -826,6 +835,13 @@ export interface BaselineCaseResult {
    * (cut granularity, rhythm, craft). Informational — never part of ok/gates.
    */
   readonly quality?: QualityScore | null;
+  /** Plan + issues captured for a failed case. In-memory only: `serializeCaseResult`
+   * writes it to a sidecar file and strips it before the report is serialized.
+   */
+  readonly artifact?: FailureArtifact;
+  /** Sidecar filename for this row's failure payload, relative to the report file. */
+  readonly failureArtifact?: string;
+}
 }
 
 export interface GateRate {
@@ -846,6 +862,13 @@ export interface BaselineSummary {
   readonly gateSemanticsVersion: number;
   readonly sampling: SamplingPinning;
   readonly runsPerCombo: number;
+  /**
+   * sha256 of the corpus file bytes this run measured. Live runs happen
+   * against whatever corpus the checkout holds (clean-clone synthetic or a
+   * local real-media corpus), and two corpora may share project ids — a
+   * report that does not pin its corpus can be silently cross-attributed.
+   */
+  readonly corpusFingerprint: string;
   /** Distinct corpus combinations (independent of repeats). */
   readonly cases: number;
   /** Case-runs attempted (cases × runsPerCombo when complete, fewer when aborted). */
@@ -900,6 +923,66 @@ export function isInfraFailureMessage(text: string): boolean {
   if (isQuotaMessage(text)) return false;
   return /fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|socket hang up|stream idle|aborted|AbortError|omniroute 50[234]|cloudflare-ai 5\d\d|HTTP 408|\b408\b/i.test(
     text,
+);
+
+// ---------------------------------------------------------------------------
+// Duration fidelity — WARN level only. Never feeds planValidates/materializes/
+// noClipOverlaps/allGates, so v0 gate rates stay stitchable with new runs.
+// ---------------------------------------------------------------------------
+
+export interface DurationTarget {
+  /** First mention's hi end, in seconds. Null when the prompt names no duration. */
+  readonly target: number | null;
+  /** Every raw matched substring, in order — quoted verbatim in the warning. */
+  readonly mentions: readonly string[];
+}
+
+/**
+ * Reads the brief's target length: first mention decides, ranges take the hi end.
+ * "Cut a 45-second Short ... hit roughly one point every 12-15 seconds" → 45s.
+ */
+export function promptDurationTarget(promptText: string): DurationTarget {
+  const mentions: string[] = [];
+  let target: number | null = null;
+  const pattern =
+    /(\d+(?:\.\d+)?)(?:\s*(?:-|–|—|to|through)\s*(\d+(?:\.\d+)?))?\s*-?\s*(seconds?|secs?|s|minutes?|mins?)(?![a-z0-9])/gi;
+  for (const match of promptText.matchAll(pattern)) {
+    mentions.push(match[0]);
+    if (target !== null) continue;
+    const lo = Number(match[1]);
+    const hi = match[2] !== undefined ? Number(match[2]) : lo;
+    const unit = match[3].toLowerCase();
+    target = Math.max(lo, hi) * (unit.startsWith("min") ? 60 : 1);
+  }
+  return { target, mentions };
+}
+
+function formatSeconds(value: number): string {
+  return `${Math.round(value * 10) / 10}s`;
+}
+
+/**
+ * `[duration_fidelity]` entry for a produced timeline outside [0.25x, 2x] of
+ * the brief. Returns null when the prompt names no duration, when nothing was
+ * produced (timelineDuration 0 — failures[] already says so), or when the edit
+ * is in band: the channel exists to catch the passed row with an absurd length.
+ *
+ * Non-finite durations (NaN from an underspecified clip's startTime+duration,
+ * or Infinity) are never a fidelity signal — `NaN <= 0` is false, so the
+ * `<= 0` guard alone lets a NaN through and the warning prints "timeline NaNs".
+ */
+export function durationFidelityWarning(
+  promptText: string,
+  timelineDuration: number,
+): string | null {
+  if (!Number.isFinite(timelineDuration) || timelineDuration <= 0) return null;
+  const { target, mentions } = promptDurationTarget(promptText);
+  if (target === null) return null;
+  if (timelineDuration >= target * 0.25 && timelineDuration <= target * 2) return null;
+  return (
+    `[duration_fidelity] timeline ${formatSeconds(timelineDuration)} vs ~${formatSeconds(target)} brief ` +
+    `(mentions found: ${mentions.map(mention => `"${mention}"`).join(", ")})`
+  );
   );
 }
 
@@ -1144,6 +1227,24 @@ export async function runBaselineCase(opts: {
     const passed = Object.values(gates).every(Boolean) && toolOk;
     if (!passed && failures.length === 0) failures.push("one or more hard gates failed");
 
+    // Warn-level only — appended after the gates are computed so it can never
+    // feed planValidates / materializes / noClipOverlaps / allGates.
+    const durationWarning = durationFidelityWarning(opts.prompt.text, timelineDuration);
+    if (durationWarning) warnings.push(durationWarning);
+
+    // Failed cases keep their plan for a sidecar file. `editPlan` is
+    // non-enumerable on the plan_edit fail() payload (so the model's
+    // tool_result stays byte-identical) — direct property access is the read.
+    const artifact: FailureArtifact | undefined =
+      !toolOk && data?.editPlan && segmentMap
+        ? {
+            editPlan: data.editPlan,
+            issues:
+              (result.data as { issues?: readonly PlanIssue[] } | undefined)?.issues ??
+              validateEditPlan(data.editPlan, segmentMap),
+          }
+        : undefined;
+
     // Plans are emitted after the gates so a harness can pair them with the
     // authoritative materialization result for the same case-run.
     opts.onArtifacts?.({
@@ -1173,6 +1274,7 @@ export async function runBaselineCase(opts: {
       gateResults,
       failures,
       warnings,
+      ...(artifact ? { artifact } : {}),
       stats: {
         durationMs: Date.now() - started,
         clipCount,
@@ -1254,6 +1356,15 @@ export interface RunBaselineOptions {
   readonly client?: LLMClient;
   /** Cap the number of combinations (smoke runs). */
   readonly limit?: number;
+  /** Start index into the flattened corpus combinations (paired with limit for slices). */
+  readonly offset?: number;
+  /**
+   * Exact combination ids (`projectId/promptId`) to run; when non-empty this
+   * wins over offset/limit, and corpus order is preserved so report rows stay
+   * comparable across split runs. Lets mixed-k samplings target a stratified
+   * subset (e.g. k=3 on half the corpus, k=1 on the other half).
+   */
+  readonly includeIds?: readonly string[];
   /** Repeats per combination (k). Baseline runs use k >= 3 for spread. */
   readonly runsPerCombo?: number;
   readonly config?: WorkersAIConfig;
@@ -1276,6 +1387,31 @@ export interface RunBaselineOptions {
   readonly resume?: boolean;
 }
 
+/**
+ * Selects corpus combinations for a run. `includeIds` (exact
+ * `projectId/promptId` ids) wins when non-empty and preserves corpus order;
+ * otherwise the flattened combos are sliced with offset/limit. Unknown
+ * include ids fail fast here — before a single provider call is made.
+ */
+export function selectCombos(
+  all: readonly { entry: EvalProject; prompt: EvalPrompt }[],
+  opts: { offset?: number; limit?: number; includeIds?: readonly string[] },
+): { entry: EvalProject; prompt: EvalPrompt }[] {
+  const includeIds = (opts.includeIds ?? []).map(id => id.trim()).filter(id => id.length > 0);
+  if (includeIds.length > 0) {
+    const wanted = new Set(includeIds);
+    const present = new Set(all.map(c => `${c.entry.id}/${c.prompt.id}`));
+    const unknown = [...wanted].filter(id => !present.has(id));
+    if (unknown.length > 0) {
+      throw new Error(`Unknown corpus combos: ${unknown.sort().join(", ")}`);
+    }
+    return all.filter(c => wanted.has(`${c.entry.id}/${c.prompt.id}`));
+  }
+  const offset = Math.max(0, opts.offset ?? 0);
+  const limit = Math.max(1, opts.limit ?? Number.MAX_SAFE_INTEGER);
+  return all.slice(offset, offset + limit);
+}
+
 export interface SummarizeOptions {
   readonly model: string;
   readonly cases: number;
@@ -1286,6 +1422,12 @@ export interface SummarizeOptions {
   readonly abortReason?: string;
   readonly quotaExcluded: number;
   readonly infraExcluded: number;
+  readonly corpusFingerprint: string;
+}
+
+/** sha256 of the corpus file bytes — pins every report to the exact corpus it ran. */
+export function fingerprintCorpusFile(corpusFile: string): string {
+  return createHash("sha256").update(readFileSync(corpusFile)).digest("hex");
 }
 
 /**
@@ -1365,6 +1507,7 @@ export function summarizeBaseline(
     gateSemanticsVersion: BASELINE_GATE_SEMANTICS_VERSION,
     sampling: PINNED_SAMPLING,
     runsPerCombo: opts.runsPerCombo,
+    corpusFingerprint: opts.corpusFingerprint,
     cases: opts.cases,
     total: results.length,
     passed: valid.filter(r => r.ok).length,
@@ -1389,10 +1532,46 @@ export function summarizeBaseline(
   };
 }
 
-/** Runs every corpus project × prompt combination and writes the report. */
+/**
+ * Writes a failed case's payload to `<report>.failures/<combo>#run<N>.json` and
+ * returns the report row pointing at it. The plan never lands in the report
+ * body — only the sidecar filename does.
+ *
+ * Built from named fields, never `JSON.stringify(result.data)`: `editPlan` is
+ * non-enumerable on the plan_edit fail() payload, so a wholesale stringify of
+ * the data object would silently omit the plan from the artifact.
+ */
+export function serializeCaseResult(
+  result: BaselineCaseResult,
+  reportPath: string,
+): BaselineCaseResult {
+  const { artifact, ...row } = result;
+  if (!artifact || result.ok || result.quotaExhausted) return row;
+  const relative = `${basename(reportPath)}.failures/${result.id}#run${result.run}.json`;
+  const target = join(dirname(reportPath), relative);
+  mkdirSync(dirname(target), { recursive: true });
+  const payload = {
+    id: result.id,
+    run: result.run,
+    projectId: result.projectId,
+    promptId: result.promptId,
+    promptType: result.promptType,
+    toolCode: result.toolCode,
+    failures: result.failures,
+    warnings: result.warnings,
+    issues: artifact.issues,
+    editPlan: artifact.editPlan,
+  };
+  writeFileSync(target, `${JSON.stringify(payload, null, 2)}\n`, "utf8");
+  return { ...row, failureArtifact: relative };
+}
+
+/** Runs every selected corpus project × prompt combination and writes the report. */
 export async function runBaseline(opts: RunBaselineOptions = {}): Promise<BaselineSummary> {
   const root = opts.root ?? CORPUS_DIR;
-  const corpus = opts.corpus ?? loadCorpus(opts.root ? resolve(opts.root, "projects.json") : CORPUS_PATH);
+  const corpusFile = opts.root ? resolve(opts.root, "projects.json") : CORPUS_PATH;
+  const corpus = opts.corpus ?? loadCorpus(corpusFile);
+  const corpusFingerprint = fingerprintCorpusFile(corpusFile);
   const missing = missingAssets(corpus, root);
   if (missing.length > 0) {
     throw new Error(`Corpus asset gate failed:\n${missing.join("\n")}`);
@@ -1420,9 +1599,10 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
   const references = loadReferenceFingerprints(
     opts.referenceDir ?? resolve(root, "reference"),
   );
-  const combos = corpus
-    .flatMap(entry => entry.prompts.map(prompt => ({ entry, prompt })))
-    .slice(0, Math.max(1, opts.limit ?? Number.MAX_SAFE_INTEGER));
+  const combos = selectCombos(
+    corpus.flatMap(entry => entry.prompts.map(prompt => ({ entry, prompt }))),
+    { offset: opts.offset, limit: opts.limit, includeIds: opts.includeIds },
+  );
   const reportPath = opts.reportPath ?? DEFAULT_REPORT_PATH;
 
   let priorResults: BaselineCaseResult[] = [];
@@ -1510,11 +1690,15 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
   const expected = combos.length * runsPerCombo;
   const quotaExcluded = settled.filter(r => r.quotaExhausted).length;
   const infraExcluded = settled.filter(r => !r.quotaExhausted && r.infraFailure).length;
-  const summary = summarizeBaseline(settled, {
+  // Sidecars are written before summarizing, so report rows carry only the
+  // artifact filename — the plan itself never lands in the report body.
+  const rows = settled.map(result => serializeCaseResult(result, reportPath));
+  const summary = summarizeBaseline(rows, {
     model: llmConfig?.config.model ?? "injected-client",
     cases: combos.length,
     runsPerCombo,
     combinationIds: combos.map(combo => `${combo.entry.id}/${combo.prompt.id}`),
+    corpusFingerprint,
     status: settled.length === expected && quotaExcluded === 0 && infraExcluded === 0 ? "complete" : "aborted",
     ...(settled.length === expected && quotaExcluded === 0 && infraExcluded === 0
       ? {}
@@ -1528,6 +1712,7 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
         }),
     quotaExcluded,
     infraExcluded,
+    corpusFingerprint,
   });
 
   writeFileSync(reportPath, `${JSON.stringify(summary, null, 2)}\n`, "utf8");
