@@ -107,7 +107,7 @@ async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64
   } finally { frame.image.close(); }
 }
 
-async function renderColor(snapshot: BrowserSnapshot, timeSeconds: number, maxDimension: number, format: "png" | "jpeg"): Promise<{ dataUrl: string; mimeType: string; width: number; height: number; pixelDataBase64: string }> {
+async function renderColor(snapshot: BrowserSnapshot, timeSeconds: number, maxDimension: number, format: "png" | "jpeg"): Promise<{ dataUrl: string; mimeType: "image/png" | "image/jpeg"; width: number; height: number; pixelDataBase64: string }> {
   if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error("Invalid timeline render time");
   if (!Number.isSafeInteger(maxDimension) || maxDimension < 1 || maxDimension > 4096) throw new Error("Invalid timeline render maxDimension");
   if (format !== "png" && format !== "jpeg") throw new Error("Invalid timeline render format");
