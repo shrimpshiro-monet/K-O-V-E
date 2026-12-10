@@ -16,9 +16,9 @@ import type { DirectorFrameImage } from "../turn-context";
  * measurements feed `reviewRenderedDraft` from creation-schema. A host
  * without the capability yields NO data — never a synthetic score.
  *
- * Pixel decoding uses fetch + ImageBitmap + OffscreenCanvas: browser hosts.
- * In pure Node (tests, headless runs) decoding is unavailable and the
- * sampler reports nothing instead of failing loudly.
+ * Browser hosts decode the returned image data URL. Headless Chromium can
+ * also attach its rendered RGBA bytes, allowing the same pixel measurements
+ * to run in Node without browser-only image-decoding APIs.
  */
 
 /** Max rendered frames sampled per review pass (same budget class as extract previews). */
