@@ -214,6 +214,27 @@ describe("sampleRenderedDraft measures real pixels", () => {
     expect(review.issues.some((issue) => issue.includes("black or empty"))).toBe(true);
   });
 
+  it("measures transferred headless RGBA pixels without decoding the image URL", async () => {
+    const pixels = frameBuffer(noiseValue);
+    const pixelDataBase64 = btoa(String.fromCharCode(...pixels));
+    const host = {
+      features: () => ({ renderTimelineFrame: true }) as unknown as HostFeatures,
+      renderTimelineFrame: async (): Promise<TimelineFrame> => ({
+        // This intentionally is not decodable: the raw RGBA payload must be sufficient.
+        dataUrl: "not-decodable-in-node",
+        mimeType: "image/jpeg",
+        width: W,
+        height: H,
+        renderer: "chromium/videoengine",
+        pixelDataBase64,
+      }),
+    } as unknown as EditingHost;
+
+    const sampling = await sampleRenderedDraft(host, basePlan(2));
+    expect(sampling?.observations).toHaveLength(3);
+    expect(sampling?.observations.every((observation) => observation.sharpness > 0.9)).toBe(true);
+    expect(sampling?.observations.every((observation) => observation.subjectVisibility > 0.9)).toBe(true);
+  });
   it("healthy renders: sharp textured pixels, no issues, full score, honest method label", async () => {
     installPixelShim();
     const { host } = patternHost(() => ({ pattern: "noise" }));
