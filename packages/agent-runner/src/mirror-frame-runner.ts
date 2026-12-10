@@ -74,13 +74,34 @@ export function createCompositorMirrorFrameRunner(options: {
   mediaPaths?: Readonly<Record<string, string>>;
   ffmpegPath?: string;
   chromiumExecutablePath?: string;
-}): { sample: NonNullable<EditingHost["sampleMirrorFrame"]>; close: () => Promise<void> } {
+}): { sample: NonNullable<EditingHost["sampleMirrorFrame"]>; renderTimelineFrame: NonNullable<EditingHost["renderTimelineFrame"]>; close: () => Promise<void> } {
   const compositor = new MirrorCompositor(options.chromiumExecutablePath);
   return {
     sample: async ({ kind, frame, fps }) => {
       if (kind === "reference") return decodeMirrorFrame(options.referencePath, frame, options.ffmpegPath);
       const snapshot = await createMirrorSnapshot(options.getProject(), options.mediaPaths);
       return compositor.sample(snapshot, frame * fps.den / fps.num);
+    },
+    renderTimelineFrame: async (request) => {
+      const snapshot = await createMirrorSnapshot(options.getProject(), options.mediaPaths);
+      return compositor.renderTimelineFrame(snapshot, request);
+    },
+    close: () => compositor.close(),
+  };
+}
+
+/** Real Chromium timeline renderer for headless plan review when no reference
+ * video is attached. Missing local media is reported as an explicit render error. */
+export function createCompositorTimelineFrameRunner(options: {
+  getProject: () => Project;
+  mediaPaths?: Readonly<Record<string, string>>;
+  chromiumExecutablePath?: string;
+}): { renderTimelineFrame: NonNullable<EditingHost["renderTimelineFrame"]>; close: () => Promise<void> } {
+  const compositor = new MirrorCompositor(options.chromiumExecutablePath);
+  return {
+    renderTimelineFrame: async (request) => {
+      const snapshot = await createMirrorSnapshot(options.getProject(), options.mediaPaths);
+      return compositor.renderTimelineFrame(snapshot, request);
     },
     close: () => compositor.close(),
   };
