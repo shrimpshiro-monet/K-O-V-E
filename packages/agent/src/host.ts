@@ -90,7 +90,7 @@ export interface HostFeatures {
   readonly mirrorFrames?: boolean;
   readonly lpipsMirrorFrames?: boolean;
   readonly renderMotionFrame: boolean;
-  /** Render a single composited frame of the main timeline (render_timeline_frame). Not implemented on any host yet. */
+  /** Render a single composited frame of the main timeline (render_timeline_frame). */
   readonly renderTimelineFrame: boolean;
   /** Render a multicam preview frame (preview_frame). */
   readonly renderMulticamPreview: boolean;
@@ -376,6 +376,9 @@ export interface TimelineFrame {
   readonly height: number;
   /** Which compositor produced it (e.g. "webgpu", "canvas2d"), so callers know what fidelity to expect. */
   readonly renderer: string;
+  /** Optional raw RGBA pixels at width × height, base64 encoded. Headless renderers
+   * provide these so the agent can measure actual frames without browser canvas APIs. */
+  readonly pixelDataBase64?: string;
 }
 
 export interface TxnHandle {
