@@ -95,7 +95,7 @@ describe("Mirror Chromium VideoEngine compositor trial", () => {
     const image = path.join(dir, "image.png");
     const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
     try {
-      runFfmpeg(["-f", "lavfi", "-i", "color=c=0x2468ac:s=64x64:d=1", "-frames:v", "1", image]);
+      runFfmpeg(["-f", "lavfi", "-i", "testsrc2=s=64x64:d=1", "-frames:v", "1", image]);
       const base = projectForImage();
       const textTrack = {
         id: "text-track",
@@ -144,7 +144,7 @@ describe("Mirror Chromium VideoEngine compositor trial", () => {
     const image = path.join(dir, "image.png");
     const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
     try {
-      runFfmpeg(["-f", "lavfi", "-i", "color=c=0x2468ac:s=64x64:d=1", "-frames:v", "1", image]);
+      runFfmpeg(["-f", "lavfi", "-i", "testsrc2=s=64x64:d=1", "-frames:v", "1", image]);
       const project = projectForImage();
       const snapshot = await createMirrorSnapshot(project, { image });
       const frame = await compositor.renderTimelineFrame(snapshot, { time: 0.5, maxDimension: 48, format: "jpeg" });
@@ -169,7 +169,7 @@ describe("Mirror Chromium VideoEngine compositor trial", () => {
     const image = path.join(dir, "image.png");
     const { createCompositorTimelineFrameRunner } = await import("./mirror-frame-runner");
     try {
-      runFfmpeg(["-f", "lavfi", "-i", "color=c=0x2468ac:s=64x64:d=1", "-frames:v", "1", image]);
+      runFfmpeg(["-f", "lavfi", "-i", "testsrc2=s=64x64:d=1", "-frames:v", "1", image]);
       const project = projectForImage();
       const runner = createCompositorTimelineFrameRunner({ getProject: () => project, mediaPaths: { image }, chromiumExecutablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
       try {
