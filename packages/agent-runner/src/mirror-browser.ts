@@ -1,4 +1,5 @@
 import { VideoEngine } from "@kove-advanced/core/video/video-engine";
+import { getSpeedEngine } from "@kove-advanced/core/video/speed-engine";
 import { ExportEngine } from "@kove-advanced/core/export/export-engine";
 import { titleEngine } from "@kove-advanced/core/text/title-engine";
 import type { VideoExportSettings } from "@kove-advanced/core/export/types";
@@ -40,6 +41,23 @@ async function loadSnapshot(snapshot: BrowserSnapshot): Promise<typeof loaded & 
   }));
   const project: Project = { ...file.project, mediaLibrary: { items } };
   titleEngine.loadTextClips(project.textClips ?? []);
+  // VideoEngine reads retiming from SpeedEngine, not clip.speed directly.
+  // Rebuild the same state the web editor syncs after loading a project.
+  const speedEngine = getSpeedEngine();
+  speedEngine.clear();
+  for (const track of project.timeline.tracks) {
+    for (const clip of track.clips) {
+      const sourceSpan = clip.outPoint - clip.inPoint;
+      speedEngine.setClipSpeed(clip.id, clip.speed ?? 1, sourceSpan);
+      speedEngine.setReverse(clip.id, clip.reversed ?? false, sourceSpan);
+      for (const keyframe of clip.speedKeyframes ?? []) {
+        speedEngine.addSpeedKeyframe(clip.id, keyframe.time, keyframe.speed, keyframe.easing);
+      }
+      for (const freeze of clip.freezeFrames ?? []) {
+        speedEngine.createFreezeFrame(clip.id, freeze.sourceTime, freeze.startTime, freeze.duration);
+      }
+    }
+  }
   const engine = new VideoEngine({ maxFrames: 1 });
   // Export semantics retry/abort failed effects instead of silently showing a
   // preview fallback that would look like a successfully measured candidate.
@@ -49,28 +67,29 @@ async function loadSnapshot(snapshot: BrowserSnapshot): Promise<typeof loaded & 
   return loaded;
 }
 
-async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64, height = 64): Promise<number[]> {
-  if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error("Invalid mirror sample time");
-  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 512 || height > 512) {
-    throw new Error("Invalid mirror sample size");
-  }
-  const { project, engine } = await loadSnapshot(snapshot);
-  const key = `${snapshot.hash}:${timeSeconds}:${width}x${height}`;
-  const cached = frames.get(key);
-  if (cached) return cached;
-  // VideoEngine's preview path intentionally skips an undecodable clip. A
-  // critic must instead fail, not quietly compare a fabricated black canvas.
+async function ensureDecodable(project: Project, engine: VideoEngine, timeSeconds: number, width: number, height: number): Promise<void> {
+  const speedEngine = getSpeedEngine();
   for (const track of project.timeline.tracks) for (const clip of track.clips) {
     if (track.hidden || timeSeconds < clip.startTime || timeSeconds >= clip.startTime + clip.duration) continue;
     const item = project.mediaLibrary.items.find((media) => media.id === clip.mediaId);
     if (item?.type !== "video" || !item.blob) continue;
-    const sourceTime = clip.inPoint + (timeSeconds - clip.startTime) * (clip.speed ?? 1);
-    let probe = typeof VideoDecoder === "undefined" ? null :
-      await engine.decodeFrameWithMediaBunny(item.blob, sourceTime, width, height, item.id);
+    const localTime = timeSeconds - clip.startTime;
+    const sourceTime = clip.inPoint + speedEngine.getSourceTimeAtPlaybackTime(clip.id, localTime);
+    let probe = typeof VideoDecoder === "undefined" ? null : await engine.decodeFrameWithMediaBunny(item.blob, sourceTime, width, height, item.id);
     if (!probe) probe = await engine.decodeFrameWithVideoElement(item.id, item.blob, sourceTime, width, height);
     if (!probe) throw new Error(`Cannot decode snapshot video ${item.id}`);
     probe.close();
   }
+}
+
+async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64, height = 64): Promise<number[]> {
+  if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error("Invalid mirror sample time");
+  if (!Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1 || width > 512 || height > 512) throw new Error("Invalid mirror sample size");
+  const { project, engine } = await loadSnapshot(snapshot);
+  const key = `${snapshot.hash}:${timeSeconds}:${width}x${height}`;
+  const cached = frames.get(key);
+  if (cached) return cached;
+  await ensureDecodable(project, engine, timeSeconds, width, height);
   const frame = await engine.renderFrame(project, timeSeconds, width, height);
   try {
     const canvas = new OffscreenCanvas(width, height);
@@ -81,16 +100,39 @@ async function render(snapshot: BrowserSnapshot, timeSeconds: number, width = 64
     const luma = new Array<number>(width * height);
     for (let i = 0; i < luma.length; i++) {
       const offset = 4 * i;
-      // BT.601 full-range RGB->Y; FFmpeg's raw gray output uses the same luma scale.
       luma[i] = Math.round(0.299 * rgba[offset]! + 0.587 * rgba[offset + 1]! + 0.114 * rgba[offset + 2]!);
     }
     frames.set(key, luma);
     return luma;
-  } finally {
-    frame.image.close();
-  }
+  } finally { frame.image.close(); }
 }
 
+async function renderColor(snapshot: BrowserSnapshot, timeSeconds: number, maxDimension: number, format: "png" | "jpeg"): Promise<{ dataUrl: string; mimeType: string; width: number; height: number; pixelDataBase64: string }> {
+  if (!Number.isFinite(timeSeconds) || timeSeconds < 0) throw new Error("Invalid timeline render time");
+  if (!Number.isSafeInteger(maxDimension) || maxDimension < 1 || maxDimension > 4096) throw new Error("Invalid timeline render maxDimension");
+  if (format !== "png" && format !== "jpeg") throw new Error("Invalid timeline render format");
+  const { project, engine } = await loadSnapshot(snapshot);
+  await ensureDecodable(project, engine, timeSeconds, project.settings.width, project.settings.height);
+  const frame = await engine.renderFrame(project, timeSeconds);
+  try {
+    const longest = Math.max(frame.width, frame.height);
+    const scale = longest > 0 ? Math.min(1, maxDimension / longest) : 1;
+    const width = Math.max(1, Math.round(frame.width * scale));
+    const height = Math.max(1, Math.round(frame.height * scale));
+    const canvas = document.createElement("canvas");
+    canvas.width = width; canvas.height = height;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) throw new Error("No 2D canvas available to encode compositor pixels");
+    ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(frame.image, 0, 0, width, height);
+    const rgba = ctx.getImageData(0, 0, width, height).data;
+    const pixelDataBase64 = bytesToBase64(new Uint8Array(rgba.buffer, rgba.byteOffset, rgba.byteLength));
+    const mimeType = format === "jpeg" ? "image/jpeg" : "image/png";
+    const dataUrl = canvas.toDataURL(mimeType);
+    if (!dataUrl.startsWith(`data:${mimeType};base64,`)) throw new Error("Timeline compositor returned no image data");
+    return { dataUrl, mimeType, width, height, pixelDataBase64 };
+  } finally { frame.image.close(); }
+}
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
   const chunkSize = 0x8000;
@@ -181,6 +223,7 @@ async function exportTimeline(
 
 interface MirrorWindow extends Window {
   koveMirrorRender?: typeof render;
+  koveMirrorRenderColor?: typeof renderColor;
   koveMirrorExport?: typeof exportTimeline;
   __koveWriteExportChunk?: (position: number, base64: string) => Promise<void>;
   __koveTruncateExport?: (size: number) => Promise<void>;
@@ -190,4 +233,5 @@ interface MirrorWindow extends Window {
 }
 const mirrorWindow = window as MirrorWindow;
 mirrorWindow.koveMirrorRender = render;
+mirrorWindow.koveMirrorRenderColor = renderColor;
 mirrorWindow.koveMirrorExport = exportTimeline;
