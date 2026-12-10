@@ -7,6 +7,7 @@ import { createServer, type ViteDevServer } from "vite";
 import type { Project } from "@kove-advanced/core/types/project";
 import type { VideoExportSettings } from "@kove-advanced/core/export/types";
 import type { GrayImage } from "@kove-advanced/agent/director/mirror/ssim";
+import type { TimelineFrame, TimelineFrameRequest } from "@kove-advanced/agent/host";
 import { serializeProjectSnapshot } from "./project-io";
 
 export interface MirrorSnapshot {
@@ -148,6 +149,37 @@ export class MirrorCompositor {
     return task;
   }
 
+  /** Render one full-color timeline frame for the director’s bounded visual review.
+   * RGBA pixels accompany the image so Node can measure the exact rendered frame. */
+  renderTimelineFrame(snapshot: MirrorSnapshot, request: TimelineFrameRequest): Promise<TimelineFrame | { readonly code: "unsupported_host"; readonly error: string }> {
+    const task = this.queue.then(async () => {
+      const page = await this.start();
+      this.active = snapshot;
+      const data = await page.evaluate(async ({ json, hash, mediaIds, time, maxDimension, format }) => {
+        const render = (window as Window & {
+          koveMirrorRenderColor?: (
+            s: { json: string; hash: string; mediaIds: readonly string[] },
+            t: number, max: number, f: "png" | "jpeg",
+          ) => Promise<{ dataUrl: string; mimeType: "image/png" | "image/jpeg"; width: number; height: number; pixelDataBase64: string }>
+        }).koveMirrorRenderColor;
+        if (!render) throw new Error("Mirror browser color renderer was not loaded");
+        return render({ json, hash, mediaIds }, time, maxDimension, format);
+      }, { json: snapshot.json, hash: snapshot.hash, mediaIds: snapshot.mediaIds, time: request.time, maxDimension: request.maxDimension, format: request.format });
+      if (!data) throw new Error("Mirror color renderer returned no frame");
+      const expectedMime = request.format === "jpeg" ? "image/jpeg" : "image/png";
+      if (data.mimeType !== expectedMime || !data.dataUrl.startsWith(`data:${expectedMime};base64,`)
+        || !Number.isSafeInteger(data.width) || data.width < 1
+        || !Number.isSafeInteger(data.height) || data.height < 1
+        || typeof data.pixelDataBase64 !== "string") {
+        throw new Error("Mirror color renderer returned a malformed frame");
+      }
+      const rgba = Buffer.from(data.pixelDataBase64, "base64");
+      if (rgba.length !== data.width * data.height * 4) throw new Error("Mirror color renderer returned malformed RGBA pixels");
+      return { ...data, renderer: "chromium/videoengine" } satisfies TimelineFrame;
+    });
+    this.queue = task.catch(() => {});
+    return task;
+  }
   exportVideo(
     snapshot: MirrorSnapshot,
     outputPath: string,

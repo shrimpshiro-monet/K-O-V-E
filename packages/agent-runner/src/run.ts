@@ -19,7 +19,7 @@ import type { Project } from "@kove-advanced/core/types/project";
 import { fitProfileToFootage } from "@kove-advanced/core/mirror/fit-profile-to-footage";
 import { makeNodeLLMClient, resolveLlmProvider, type LlmProvider } from "./node-llm";
 import { loadProjectFile, saveProjectFile } from "./project-io";
-import { createCompositorMirrorFrameRunner } from "./mirror-frame-runner";
+import { createCompositorMirrorFrameRunner, createCompositorTimelineFrameRunner } from "./mirror-frame-runner";
 
 export interface HeadlessEditOptions {
   readonly project: Project;
@@ -43,6 +43,11 @@ export interface HeadlessEditOptions {
     referencePath: string;
     mediaPaths?: Readonly<Record<string, string>>;
     ffmpegPath?: string;
+    chromiumExecutablePath?: string;
+  };
+  /** Opt in to real Chromium timeline-frame feedback without requiring a reference video. */
+  readonly renderFeedback?: {
+    mediaPaths?: Readonly<Record<string, string>>;
     chromiumExecutablePath?: string;
   };
 }
@@ -125,7 +130,17 @@ export async function runHeadlessEdit(
     ...opts.mirror,
     getProject: (): Project => host.getProject(),
   });
-  const host: HeadlessHost = new HeadlessHost(opts.project, { jobRunner: opts.jobRunner, mirrorFrameRunner: mirror?.sample });
+  const visualRenderer = !opts.mirror && opts.renderFeedback
+    ? createCompositorTimelineFrameRunner({
+        ...opts.renderFeedback,
+        getProject: (): Project => host.getProject(),
+      })
+    : undefined;
+  const host: HeadlessHost = new HeadlessHost(opts.project, {
+    jobRunner: opts.jobRunner,
+    mirrorFrameRunner: mirror?.sample,
+    timelineFrameRunner: mirror?.renderTimelineFrame ?? visualRenderer?.renderTimelineFrame,
+  });
   try {
     // Resolve `auto` up front: the tool format must match the side the
     // ladder actually picked (anthropic vs OpenAI schemas).
@@ -163,6 +178,7 @@ export async function runHeadlessEdit(
     return { project: host.getProject(), result };
   } finally {
     await mirror?.close();
+    await visualRenderer?.close();
   }
 }
 

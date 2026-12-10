@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import process from "node:process";
+import { resolve as resolvePath } from "node:path";
 import { runHeadlessEditFile } from "./run";
 import { resolveLlmProvider, type LlmProvider } from "./node-llm";
 
@@ -11,12 +12,14 @@ interface CliArgs {
   model?: string;
   out?: string;
   dryRun: boolean;
+  renderFeedback: boolean;
+  mediaPaths: Record<string, string>;
 }
 
 const PROVIDERS: readonly LlmProvider[] = ["auto", "omni", "cloudflare", "anthropic", "openai"];
 
 function parseArgs(argv: string[]): CliArgs {
-  const args: CliArgs = { provider: "auto", dryRun: false };
+  const args: CliArgs = { provider: "auto", dryRun: false, renderFeedback: false, mediaPaths: {} };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     const next = (): string => argv[++i] ?? "";
@@ -48,6 +51,25 @@ function parseArgs(argv: string[]): CliArgs {
       case "--dry-run":
         args.dryRun = true;
         break;
+      case "--render-feedback":
+        args.renderFeedback = true;
+        break;
+      case "--media": {
+        const mapping = next();
+        const separator = mapping.indexOf("=");
+        if (separator <= 0 || separator === mapping.length - 1) {
+          args.providerError = "Invalid --media mapping. Use --media <mediaId>=<path>.";
+        } else {
+          const mediaId = mapping.slice(0, separator).trim();
+          const mediaPath = mapping.slice(separator + 1).trim();
+          if (!mediaId || !mediaPath) {
+            args.providerError = "Invalid --media mapping. Use --media <mediaId>=<path>.";
+          } else {
+            args.mediaPaths[mediaId] = resolvePath(mediaPath);
+          }
+        }
+        break;
+      }
       default:
         break;
     }
@@ -82,6 +104,8 @@ Options:
       --model <id>       Model id (default: provider default / gateway pin)
   -o, --out <path>       Output path (default: edit in place)
       --dry-run          Plan without applying mutations
+      --render-feedback  Render actual timeline frames and review the draft (requires Chromium)
+      --media <id>=<path> Bind a project media id to a local file; repeat for each source asset
 
 Provider ladder (auto): OmniRoute gateway (.dev.vars/env) first, Cloudflare
 Workers AI second, direct anthropic/openai endpoints last. 'omni' keeps
@@ -126,6 +150,7 @@ async function main(): Promise<void> {
       outPath: args.out,
       dryRun: args.dryRun,
       onFallback: log,
+      ...(args.renderFeedback ? { renderFeedback: { mediaPaths: args.mediaPaths } } : {}),
     });
     const usage = `${result.usage.inputTokens} in / ${result.usage.outputTokens} out tokens`;
     process.stdout.write(

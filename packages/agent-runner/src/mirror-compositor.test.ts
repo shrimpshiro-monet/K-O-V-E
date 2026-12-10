@@ -95,7 +95,7 @@ describe("Mirror Chromium VideoEngine compositor trial", () => {
     const image = path.join(dir, "image.png");
     const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
     try {
-      runFfmpeg(["-f", "lavfi", "-i", "color=c=0x2468ac:s=64x64:d=1", "-frames:v", "1", image]);
+      runFfmpeg(["-f", "lavfi", "-i", "testsrc2=s=64x64:d=1", "-frames:v", "1", image]);
       const base = projectForImage();
       const textTrack = {
         id: "text-track",
@@ -139,6 +139,53 @@ describe("Mirror Chromium VideoEngine compositor trial", () => {
     }
   }, 90_000);
 
+  it.skipIf(ffmpegAbsent || chromiumAbsent)(`renders an inspectable color frame with measured RGBA pixels${skipReason}`, async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "kove-mirror-color-"));
+    const image = path.join(dir, "image.png");
+    const compositor = new MirrorCompositor(process.env.CHROMIUM_EXECUTABLE_PATH);
+    try {
+      runFfmpeg(["-f", "lavfi", "-i", "testsrc2=s=64x64:d=1", "-frames:v", "1", image]);
+      const project = projectForImage();
+      const snapshot = await createMirrorSnapshot(project, { image });
+      const frame = await compositor.renderTimelineFrame(snapshot, { time: 0.5, maxDimension: 48, format: "jpeg" });
+      expect("dataUrl" in frame).toBe(true);
+      if (!("dataUrl" in frame)) return;
+      expect(frame.mimeType).toBe("image/jpeg");
+      expect(frame.renderer).toBe("chromium/videoengine");
+      expect(Math.max(frame.width, frame.height)).toBeLessThanOrEqual(48);
+      expect(frame.dataUrl.startsWith("data:image/jpeg;base64,")).toBe(true);
+      expect(typeof frame.pixelDataBase64).toBe("string");
+      const rgba = Buffer.from(frame.pixelDataBase64!, "base64");
+      expect(rgba.length).toBe(frame.width * frame.height * 4);
+      expect(new Set(rgba).size).toBeGreaterThan(8);
+    } finally {
+      await compositor.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
+
+  it.skipIf(ffmpegAbsent || chromiumAbsent)(`renders a non-reference headless draft through the optional feedback runner${skipReason}`, async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "kove-mirror-runner-"));
+    const image = path.join(dir, "image.png");
+    const { createCompositorTimelineFrameRunner } = await import("./mirror-frame-runner");
+    try {
+      runFfmpeg(["-f", "lavfi", "-i", "testsrc2=s=64x64:d=1", "-frames:v", "1", image]);
+      const project = projectForImage();
+      const runner = createCompositorTimelineFrameRunner({ getProject: () => project, mediaPaths: { image }, chromiumExecutablePath: process.env.CHROMIUM_EXECUTABLE_PATH });
+      try {
+        const frame = await runner.renderTimelineFrame({ time: 0.5, maxDimension: 48, format: "png" });
+        expect("dataUrl" in frame).toBe(true);
+        if (!("dataUrl" in frame)) return;
+        expect(frame.mimeType).toBe("image/png");
+        expect(frame.renderer).toBe("chromium/videoengine");
+        expect(Buffer.from(frame.pixelDataBase64!, "base64").length).toBe(frame.width * frame.height * 4);
+      } finally {
+        await runner.close();
+      }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  }, 90_000);
   it.skipIf(ffmpegAbsent || chromiumAbsent)(
     `exports an actual MP4 through the browser's K.O.V.E. ExportEngine${skipReason}`,
     async () => {

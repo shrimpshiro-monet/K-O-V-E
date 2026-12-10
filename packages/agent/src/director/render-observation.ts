@@ -16,9 +16,9 @@ import type { DirectorFrameImage } from "../turn-context";
  * measurements feed `reviewRenderedDraft` from creation-schema. A host
  * without the capability yields NO data — never a synthetic score.
  *
- * Pixel decoding uses fetch + ImageBitmap + OffscreenCanvas: browser hosts.
- * In pure Node (tests, headless runs) decoding is unavailable and the
- * sampler reports nothing instead of failing loudly.
+ * Browser hosts decode the returned image data URL. Headless Chromium can
+ * also attach its rendered RGBA bytes, allowing the same pixel measurements
+ * to run in Node without browser-only image-decoding APIs.
  */
 
 /** Max rendered frames sampled per review pass (same budget class as extract previews). */
@@ -298,11 +298,29 @@ export function measureFramePixels(
  * environment cannot decode images (Node) — the caller then simply reports
  * fewer/no observations instead of inventing metrics.
  */
+function decodePixelDataBase64(encoded: string, width: number, height: number): { pixels: Uint8ClampedArray; width: number; height: number } | undefined {
+  if (typeof atob !== "function" || !Number.isSafeInteger(width) || !Number.isSafeInteger(height) || width < 1 || height < 1) return undefined;
+  try {
+    const binary = atob(encoded);
+    if (binary.length !== width * height * 4) return undefined;
+    const pixels = new Uint8ClampedArray(binary.length);
+    for (let index = 0; index < binary.length; index += 1) pixels[index] = binary.charCodeAt(index);
+    return { pixels, width, height };
+  } catch {
+    return undefined;
+  }
+}
+
 async function measureRenderedFrame(
-  dataUrl: string,
+  frame: TimelineFrame,
   overlayPosition: { x: number; y: number } | undefined,
 ): Promise<Omit<RenderedFrameObservation, "timestamp"> | undefined> {
-  const framebuffer = await decodeFramebuffer(dataUrl);
+  // Headless Chromium can transfer checked RGBA pixels. That avoids assuming
+  // Node implements createImageBitmap/OffscreenCanvas just to decode a frame
+  // it has already rendered. Browser hosts retain the data-URL fallback.
+  const raw = frame.pixelDataBase64 ? decodePixelDataBase64(frame.pixelDataBase64, frame.width, frame.height) : undefined;
+  if (raw) return measureFramePixels(raw.pixels, raw.width, raw.height, overlayPosition);
+  const framebuffer = await decodeFramebuffer(frame.dataUrl);
   if (!framebuffer) return undefined;
   return measureFramePixels(framebuffer.pixels, framebuffer.width, framebuffer.height, overlayPosition);
 }
@@ -340,7 +358,7 @@ export async function sampleRenderedDraft(
       continue;
     }
     if (!("dataUrl" in frame)) continue;
-    const measured = await measureRenderedFrame(frame.dataUrl, activeTextAt(plan, time));
+    const measured = await measureRenderedFrame(frame, activeTextAt(plan, time));
     if (!measured) continue;
     frames.push({
       videoId: "rendered-timeline",
