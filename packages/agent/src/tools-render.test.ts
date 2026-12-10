@@ -98,6 +98,23 @@ describe("render_timeline_frame", () => {
     }
   });
 
+  it("HeadlessHost advertises and delegates an injected timeline compositor", async () => {
+    const calls: TimelineFrameRequest[] = [];
+    const host = new HeadlessHost(makeProjectWithClip(), {
+      timelineFrameRunner: async (request) => {
+        calls.push(request);
+        return { dataUrl: PNG, mimeType: "image/png", width: 768, height: 432, renderer: "test-compositor" };
+      },
+    });
+    expect(host.features().renderTimelineFrame).toBe(true);
+    const caps = await executeTool("get_capabilities", {}, host);
+    expect((caps.data as { host: { renderTimelineFrame: boolean } }).host.renderTimelineFrame).toBe(true);
+    const result = await executeTool("render_timeline_frame", { time: 1 }, host);
+    expect(result.ok).toBe(true);
+    expect(calls).toEqual([{ time: 1, maxDimension: 768, format: "png" }]);
+    expect(result.image).toEqual({ dataUrl: PNG, mimeType: "image/png" });
+  });
+
   it("a flag of false wins even if the method exists", async () => {
     const spy = vi.fn();
     class Lying extends HeadlessHost { async renderTimelineFrame() { spy(); return good()(); } }
