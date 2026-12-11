@@ -165,6 +165,8 @@ describe("plan intent", () => {
     "Keep Curry's dialogue.",
     "Retain the crowd ambience.",
     "Keep the sound from the footage.",
+    "Don't remove the original audio.",
+    "Do not mute the music.",
   ])("treats %j as a request for audible sound", (prompt) => {
     // A silence-only plan cannot satisfy an explicit source-audio instruction.
     expect(reviewPlanIntent(undecidedPlan, prompt).required.audioIntent).toBe(true);

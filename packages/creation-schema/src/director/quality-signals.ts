@@ -204,6 +204,14 @@ const AUDIO_SUBJECT = [
 /** An explicit request for audible sound. */
 const AUDIBLE_REQUEST = new RegExp(`\\b(?:${AUDIO_SUBJECT})\\b`, "i");
 
+/** "Don't remove the audio" is a double negative: the removal verb is what is
+ *  negated, so the brief asks to keep that sound. Rewrite such phrases to the
+ *  bare subject before negative stripping, so they read as a request. */
+const NEGATED_REMOVAL = new RegExp(
+  `\\b(?:don'?t|do not|doesn'?t|never|not)\\s+(?:[\\w'’.\\-]+\\s+){0,2}(?:remove|drop|cut|mute|kill|strip|lose|omit|exclude)\\s+(?:[\\w'’.\\-]+\\s+){0,3}(${AUDIO_SUBJECT})\\b`,
+  "gi",
+);
+
 /** Negated mentions do not ask for sound: "make it silent, no music" is a
  *  silence brief, while "silent intro, music drop at the reveal" still is not.
  *  shortcut: negation covers one verb and up to three words before the subject
@@ -219,7 +227,9 @@ const TEXT_MOTION_REQUEST = /\b(?:animated (?:text|titles?|captions?|type|typogr
 
 export function reviewPlanIntent(plan: EditPlan, prompt?: string): PlanIntentReview {
   const request = prompt?.trim() ?? "";
-  const audibleRequest = request.replace(NEGATED_AUDIO, " ");
+  const audibleRequest = request
+    .replace(NEGATED_REMOVAL, "$1")
+    .replace(NEGATED_AUDIO, " ");
   const audibleRequired = request.length > 0 && AUDIBLE_REQUEST.test(audibleRequest);
   const textMotionRequired = request.length > 0 && TEXT_MOTION_REQUEST.test(request);
   const issues: string[] = [];
