@@ -167,14 +167,52 @@ export interface PlanIntentReview {
   readonly passing: boolean;
 }
 
-/** An explicit request for audible sound. Deliberately not "audio"/"sound":
- *  those appear in negations ("no sound") and would defeat a silence brief. */
-const AUDIBLE_REQUEST = /\b(?:music|soundtrack|song|sfx|sound effects?|beat drop|music drop|needle drop|voice-?over)\b/i;
+/**
+ * Nouns that name a sound, not a general impression. Bare "sound" is only a
+ * subject when qualified ("the sound", "sound from the footage"), so "make it
+ * sound good" asks for a judgement, not for audio.
+ */
+const AUDIO_SUBJECT = [
+  "music",
+  "soundtracks?",
+  "songs?",
+  "sfx",
+  "sound effects?",
+  "beat drops?",
+  "music drops?",
+  "needle drops?",
+  "voice-?overs?",
+  "dialogue",
+  "dialog",
+  "speech",
+  "narration",
+  "vocals?",
+  "ambien(?:ce|t)",
+  "room tone",
+  "nat sound",
+  "natural sound",
+  "production sound",
+  "location sound",
+  "original (?:audio|sound)",
+  "source audio",
+  "diegetic (?:audio|sound)",
+  "(?:the|its|their|his|her|our|this|that|original|raw|live) sound",
+  "sound from (?:the )?(?:footage|videos?|clips?|sources?|scenes?)",
+  "audio",
+].join("|");
+
+/** An explicit request for audible sound. */
+const AUDIBLE_REQUEST = new RegExp(`\\b(?:${AUDIO_SUBJECT})\\b`, "i");
+
 /** Negated mentions do not ask for sound: "make it silent, no music" is a
  *  silence brief, while "silent intro, music drop at the reveal" still is not.
- *  shortcut: only simple "no/without <word> music" negations are stripped;
- *  a clause like "avoid music except the chorus" still reads as a request. */
-const NEGATED_AUDIO = /\b(?:no|without|zero|sans|don't (?:use|add)|do not (?:use|add))\s+(?:\w+\s+){0,2}(?:music|soundtrack|song|sfx|sound effects?)\b/gi;
+ *  shortcut: negation covers one verb and up to three words before the subject
+ *  ("don't keep Curry's dialogue"); a clause like "avoid music except the
+ *  chorus" or "not just music but dialogue" is still read as a request. */
+const NEGATED_AUDIO = new RegExp(
+  `\\b(?:no|not|without|zero|sans|never|remove|drop|cut|mute|kill|strip|lose|omit|exclude|avoid|skip|don'?t|do not|doesn'?t)\\s+(?:[\\w'’.\\-]+\\s+){0,3}(?:${AUDIO_SUBJECT})\\b`,
+  "gi",
+);
 /** A rationale that just repeats the decision type explains nothing. */
 const BARE_SILENCE_RATIONALE = /^(?:silence|silent|no audio|no sound|none|n\/a)\.?$/i;
 const TEXT_MOTION_REQUEST = /\b(?:animated (?:text|titles?|captions?|type|typography)|text animation|kinetic (?:type|typography|text)|type[- ]?on|motion (?:text|typography))\b/i;

@@ -195,7 +195,7 @@ An effect hit, speed ramp, transition or signature effect must be triggered by o
 - type "music" or "sfx" places a clip from sourceVideoId, which is mandatory. Prefer an uploaded audio file; use a video's own audio only if there is no audio file.
 - type "source" keeps the footage's own audio and is declarative only: sourceVideoId names the video it comes from. Do not also place it as music/sfx.
 - type "silence" is deliberate and needs a substantive rationale (why silence serves the edit), not just the word "silence".
-- A brief that names music, a song, SFX or sound effects still requires that audible decision even if it also mentions a silent section: use silence for that section and sound for the rest.
+- A brief that names sound — music, a song, SFX, dialogue, ambience, or the footage's own audio — requires an audible decision even if it also mentions a silent section: use silence for that section and sound for the rest. A negated mention ("no music", "without dialogue") is not a request.
 - Music covers the whole edit, volume about 0.6-0.8, lower under dialogue.
 - SFX only on real impacts: big cuts, hits, reveals, text punches. Tie each to its trigger time. Not every cut needs one.
 - Preserve source dialogue when it matters.

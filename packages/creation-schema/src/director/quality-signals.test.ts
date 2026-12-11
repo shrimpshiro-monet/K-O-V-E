@@ -160,6 +160,33 @@ describe("plan intent", () => {
     expect(intent.issues.join(" ")).toContain("sourceVideoId");
   });
 
+  it.each([
+    "Preserve the original audio.",
+    "Keep Curry's dialogue.",
+    "Retain the crowd ambience.",
+    "Keep the sound from the footage.",
+  ])("treats %j as a request for audible sound", (prompt) => {
+    // A silence-only plan cannot satisfy an explicit source-audio instruction.
+    expect(reviewPlanIntent(undecidedPlan, prompt).required.audioIntent).toBe(true);
+    const silenceOnly = reviewPlanIntent({ ...undecidedPlan, audioDecisions: [silenceDecision] }, prompt);
+    expect(silenceOnly.passing).toBe(false);
+    expect(silenceOnly.issues.join(" ")).toContain("asks for sound");
+  });
+
+  it.each([
+    "Remove the original audio.",
+    "Don't keep Curry's dialogue.",
+    "Drop the crowd ambience.",
+    "Mute the sound from the footage.",
+  ])("treats %j as no request for audible sound", (prompt) => {
+    expect(reviewPlanIntent(undecidedPlan, prompt).required.audioIntent).toBe(false);
+    expect(reviewPlanIntent({ ...undecidedPlan, audioDecisions: [silenceDecision] }, prompt).passing).toBe(true);
+  });
+
+  it("does not read a quality judgement as a request for sound", () => {
+    expect(reviewPlanIntent(undecidedPlan, "make it sound good").required.audioIntent).toBe(false);
+  });
+
   it("requires animated text only when the brief asks for it", () => {
     const textElement = {
       content: "STEPH",
