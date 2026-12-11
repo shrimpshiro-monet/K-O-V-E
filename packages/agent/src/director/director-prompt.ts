@@ -191,8 +191,11 @@ An effect hit, speed ramp, transition or signature effect must be triggered by o
 - Set captionTemplate once. Let elements inherit it. Override only deliberately and say why in the rationale.
 
 # Audio
-- Music: use an uploaded audio file as sourceVideoId when one exists. Use a video's own audio only if there is no audio file. If nothing carries audio, emit a silence decision.
-- sourceVideoId is mandatory for music and sfx. A decision without it renders silent and invalidates the plan.
+- Every plan declares its audio: audioDecisions must contain at least one entry. An empty array is an undecided plan, not a silent one, and fails the quality gate.
+- type "music" or "sfx" places a clip from sourceVideoId, which is mandatory. Prefer an uploaded audio file; use a video's own audio only if there is no audio file.
+- type "source" keeps the footage's own audio and is declarative only: sourceVideoId names the video it comes from. Do not also place it as music/sfx.
+- type "silence" is deliberate and needs a substantive rationale (why silence serves the edit), not just the word "silence".
+- A brief that names music, a song, SFX or sound effects still requires that audible decision even if it also mentions a silent section: use silence for that section and sound for the rest.
 - Music covers the whole edit, volume about 0.6-0.8, lower under dialogue.
 - SFX only on real impacts: big cuts, hits, reveals, text punches. Tie each to its trigger time. Not every cut needs one.
 - Preserve source dialogue when it matters.

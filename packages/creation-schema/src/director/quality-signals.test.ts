@@ -71,7 +71,7 @@ describe("quality signals", () => {
   });
 });
 
-const silentPlan: EditPlan = {
+const undecidedPlan: EditPlan = {
   segments: [{ sourceVideoId: "video-1", sourceStartTime: 0, sourceEndTime: 2, targetPosition: 0, effects: [], rationale: "shot" }],
   textElements: [],
   effects: [],
@@ -80,32 +80,80 @@ const silentPlan: EditPlan = {
   metadata: { targetDuration: 2, targetPlatform: "social", genre: "highlight-reel", pacing: "fast", rationale: "test" },
 };
 
+const silenceDecision = {
+  type: "silence" as const,
+  startTime: 0,
+  duration: 2,
+  rationale: "only the crowd is audible and it is unusable",
+};
+const musicDecision = {
+  type: "music" as const,
+  sourceVideoId: "music-1",
+  startTime: 0,
+  duration: 2,
+  rationale: "beat bed",
+};
+
 describe("plan intent", () => {
-  it("does not require audio when the brief says nothing about sound", () => {
-    const intent = reviewPlanIntent(silentPlan);
-    expect(intent.required.audioIntent).toBe(false);
-    expect(intent.passing).toBe(true);
-  });
-
-  it("fails a plan that declares no audio for a brief that did not ask for silence", () => {
-    const intent = reviewPlanIntent(silentPlan, "make a 15s Steph Curry highlight");
-    expect(intent.required.audioIntent).toBe(true);
+  it("fails a plan that never declares an audio decision, even with no brief", () => {
+    const intent = reviewPlanIntent(undecidedPlan);
     expect(intent.passing).toBe(false);
-    expect(intent.issues.join(" ")).toContain("declares no audio");
+    expect(intent.required.audioIntent).toBe(false); // the brief asked for nothing
+    expect(intent.issues.join(" ")).toContain("declares no audio decision");
   });
 
-  it("accepts an explicitly silent edit when the brief asks for silence", () => {
+  it("accepts intentional silence with a meaningful rationale", () => {
     const intent = reviewPlanIntent(
-      { ...silentPlan, audioDecisions: [{ type: "silence", startTime: 0, duration: 2, rationale: "silent treatment" }] },
+      { ...undecidedPlan, audioDecisions: [silenceDecision] },
       "make it silent, no music",
     );
     expect(intent.required.audioIntent).toBe(false);
     expect(intent.passing).toBe(true);
   });
 
-  it("fails a music decision that names no source, because it renders silent", () => {
+  it("rejects a silence decision whose rationale is just the word", () => {
+    const intent = reviewPlanIntent({
+      ...undecidedPlan,
+      audioDecisions: [{ ...silenceDecision, rationale: "silence" }],
+    });
+    expect(intent.passing).toBe(false);
+    expect(intent.issues.join(" ")).toContain("no meaningful rationale");
+  });
+
+  it("does not let a silence word anywhere in the brief switch audio validation off", () => {
+    const prompt = "silent intro, music drop at the reveal";
+    expect(reviewPlanIntent(undecidedPlan, prompt).required.audioIntent).toBe(true);
+    const silenceOnly = reviewPlanIntent({ ...undecidedPlan, audioDecisions: [silenceDecision] }, prompt);
+    expect(silenceOnly.passing).toBe(false);
+    expect(silenceOnly.issues.join(" ")).toContain("asks for sound");
+  });
+
+  it("accepts a mixed silent intro and music drop", () => {
     const intent = reviewPlanIntent(
-      { ...silentPlan, audioDecisions: [{ type: "music", startTime: 0, duration: 2, rationale: "bed" }] },
+      {
+        ...undecidedPlan,
+        audioDecisions: [silenceDecision, { ...musicDecision, startTime: 0.5, duration: 1.5 }],
+      },
+      "silent intro, music drop at the reveal",
+    );
+    expect(intent.passing).toBe(true);
+    expect(intent.required.audioIntent).toBe(true);
+  });
+
+  it("accepts source audio as an explicit decision without placing a clip", () => {
+    const intent = reviewPlanIntent(
+      {
+        ...undecidedPlan,
+        audioDecisions: [{ type: "source", sourceVideoId: "video-1", startTime: 0, duration: 2, rationale: "keep the room tone" }],
+      },
+      "preserve the atmosphere",
+    );
+    expect(intent.passing).toBe(true);
+  });
+
+  it("fails an audible decision that names no source, because it renders silent", () => {
+    const intent = reviewPlanIntent(
+      { ...undecidedPlan, audioDecisions: [{ ...musicDecision, sourceVideoId: undefined }] },
       "make a highlight",
     );
     expect(intent.passing).toBe(false);
@@ -121,8 +169,8 @@ describe("plan intent", () => {
       rationale: "title",
     };
     const withText: EditPlan = {
-      ...silentPlan,
-      audioDecisions: [{ type: "music", sourceVideoId: "music-1", startTime: 0, duration: 2, rationale: "bed" }],
+      ...undecidedPlan,
+      audioDecisions: [musicDecision],
       textElements: [textElement],
     };
     expect(reviewPlanIntent(withText, "make a highlight").passing).toBe(true);

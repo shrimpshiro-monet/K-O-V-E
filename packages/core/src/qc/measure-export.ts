@@ -70,10 +70,13 @@ export interface QcVerdicts {
   /** Container duration within the drift tolerance of the expected value. */
   readonly durationOk: boolean | null;
   /**
-   * Something audible is in the file. `false` means the decoded audio is at or
-   * below the silence floor — the export has an audio stream that carries
-   * nothing (the "-91 dB mean, all zero samples" case). `null` when loudness
-   * could not be measured at all.
+   * Meaningful audio is in the file, judged by INTEGRATED loudness (EBU R128)
+   * alone. `false` means the decoded audio is at or below the silence floor —
+   * the export has an audio stream that carries nothing (the "-91 dB mean,
+   * all zero samples" case), or only an isolated transient (a click whose
+   * integrated loudness stays near -inf while its true peak is loud).
+   * `null` when integrated loudness could not be measured. This is not an RMS
+   * measurement.
    */
   readonly audioPresent: boolean | null;
   /** No black/silence/freeze events found. */
@@ -371,14 +374,15 @@ export function assembleMeasureReport(input: {
   const durationOk =
     driftSec === null ? null : Math.abs(driftSec) <= targets.driftToleranceSec;
 
-  // Below this the samples are inaudible in practice; -91 dB is digital
-  // silence. A quiet intro or a fade never gets near it.
+  // Integrated loudness only. Below this the samples are inaudible in
+  // practice; -91 dB is digital silence, and a quiet intro or a fade never
+  // gets near it. True peak does NOT count: one loud click has an integrated
+  // loudness near -inf and is not meaningful audio.
   const AUDIBLE_FLOOR = -60;
   const audioPresent =
-    loudness.integrated === null && loudness.truePeak === null
+    loudness.integrated === null
       ? null
-      : (loudness.integrated ?? Number.NEGATIVE_INFINITY) > AUDIBLE_FLOOR
-        || (loudness.truePeak ?? Number.NEGATIVE_INFINITY) > AUDIBLE_FLOOR;
+      : loudness.integrated > AUDIBLE_FLOOR;
 
   return {
     path: input.path,

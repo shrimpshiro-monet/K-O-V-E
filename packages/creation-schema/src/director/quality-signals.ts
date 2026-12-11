@@ -151,11 +151,12 @@ export function reviewRenderedDraft(
 }
 
 // ---- Plan intent ------------------------------------------------------------
-// A plan is structurally valid without ever saying what it sounds like. These
-// checks read the user's brief for the two intent-sensitive decisions (sound,
-// text motion) and fail a plan that contradicts the request. When the brief is
-// silent on a dimension, it is not required and cannot gate — static
-// typography and an intentionally silent cut are both valid choices.
+// Every plan must DECLARE what it sounds like: music, source audio, SFX, or an
+// intentional silence with a reason. An empty `audioDecisions` is an undecided
+// edit, not a silent one. A brief that explicitly names an audible element
+// (music, SFX, …) additionally requires an audible decision; silence words
+// elsewhere never switch audio validation off, so "silent intro, music drop at
+// the reveal" still requires the music.
 
 export type PlanIntentDimension = "audioIntent" | "textMotionIntent";
 
@@ -166,33 +167,57 @@ export interface PlanIntentReview {
   readonly passing: boolean;
 }
 
-const SILENCE_REQUEST = /\b(?:no (?:music|audio|sound|soundtrack|sfx)|without (?:music|audio|sound|soundtrack)|silent|silence|muted|sans music)\b/i;
+/** An explicit request for audible sound. Deliberately not "audio"/"sound":
+ *  those appear in negations ("no sound") and would defeat a silence brief. */
+const AUDIBLE_REQUEST = /\b(?:music|soundtrack|song|sfx|sound effects?|beat drop|music drop|needle drop|voice-?over)\b/i;
+/** Negated mentions do not ask for sound: "make it silent, no music" is a
+ *  silence brief, while "silent intro, music drop at the reveal" still is not.
+ *  shortcut: only simple "no/without <word> music" negations are stripped;
+ *  a clause like "avoid music except the chorus" still reads as a request. */
+const NEGATED_AUDIO = /\b(?:no|without|zero|sans|don't (?:use|add)|do not (?:use|add))\s+(?:\w+\s+){0,2}(?:music|soundtrack|song|sfx|sound effects?)\b/gi;
+/** A rationale that just repeats the decision type explains nothing. */
+const BARE_SILENCE_RATIONALE = /^(?:silence|silent|no audio|no sound|none|n\/a)\.?$/i;
 const TEXT_MOTION_REQUEST = /\b(?:animated (?:text|titles?|captions?|type|typography)|text animation|kinetic (?:type|typography|text)|type[- ]?on|motion (?:text|typography))\b/i;
 
 export function reviewPlanIntent(plan: EditPlan, prompt?: string): PlanIntentReview {
   const request = prompt?.trim() ?? "";
-  const audioRequired = request.length > 0 && !SILENCE_REQUEST.test(request);
+  const audibleRequest = request.replace(NEGATED_AUDIO, " ");
+  const audibleRequired = request.length > 0 && AUDIBLE_REQUEST.test(audibleRequest);
   const textMotionRequired = request.length > 0 && TEXT_MOTION_REQUEST.test(request);
   const issues: string[] = [];
 
-  const audible = plan.audioDecisions.filter((decision) => decision.type !== "silence");
+  const decisions = plan.audioDecisions;
+  const audible = decisions.filter((decision) => decision.type !== "silence");
   let audioIntent = 1;
-  if (audioRequired) {
-    if (audible.length === 0) {
+  if (decisions.length === 0) {
+    audioIntent = 0;
+    issues.push(
+      "The plan declares no audio decision at all — no music, no source audio, no SFX and no intentional silence. Declare the sound, or state that the edit is deliberately silent and why.",
+    );
+  } else {
+    const sourceless = audible.filter((decision) => !decision.sourceVideoId);
+    if (sourceless.length > 0) {
       audioIntent = 0;
       issues.push(
-        plan.audioDecisions.length === 0
-          ? "The plan declares no audio at all — no music, no source audio and no intentional silence. Declare the sound, or state that the edit is deliberately silent."
-          : "The plan declares only silence although the brief does not ask for a silent edit.",
+        `${sourceless.length} audible audio decision(s) name no sourceVideoId, so they render silent.`,
       );
-    } else {
-      const sourceless = audible.filter((decision) => !decision.sourceVideoId);
-      if (sourceless.length > 0) {
-        audioIntent = 0;
-        issues.push(
-          `${sourceless.length} audio decision(s) name no sourceVideoId, so they render silent.`,
-        );
-      }
+    }
+    const unexplainedSilence = decisions.filter((decision) => {
+      if (decision.type !== "silence") return false;
+      const rationale = typeof decision.rationale === "string" ? decision.rationale.trim() : "";
+      return rationale.length === 0 || BARE_SILENCE_RATIONALE.test(rationale);
+    });
+    if (unexplainedSilence.length > 0) {
+      audioIntent = 0;
+      issues.push(
+        `${unexplainedSilence.length} silence decision(s) have no meaningful rationale — say why the edit is silent.`,
+      );
+    }
+    if (audibleRequired && audible.length === 0) {
+      audioIntent = 0;
+      issues.push(
+        "The brief explicitly asks for sound but the plan declares only silence.",
+      );
     }
   }
 
@@ -214,7 +239,9 @@ export function reviewPlanIntent(plan: EditPlan, prompt?: string): PlanIntentRev
 
   return {
     dimensions: { audioIntent, textMotionIntent },
-    required: { audioIntent: audioRequired, textMotionIntent: textMotionRequired },
+    // Whether the BRIEF explicitly asked for the dimension. The audio decision
+    // contract gates even when this is false: it is always required.
+    required: { audioIntent: audibleRequired, textMotionIntent: textMotionRequired },
     issues,
     passing: audioIntent >= QUALITY_FLOORS.dimension && textMotionIntent >= QUALITY_FLOORS.dimension,
   };

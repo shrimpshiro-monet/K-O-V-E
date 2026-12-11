@@ -204,7 +204,13 @@ export interface PlannedTransition {
   readonly rationale: string;
 }
 
-export type AudioDecisionType = "music" | "sfx" | "silence";
+/**
+ * - `music` / `sfx`: placed on an audio track; `sourceVideoId` is required.
+ * - `source`: the footage's own audio, declarative only (the video clips
+ *   already render it, so materialization must not place it again).
+ * - `silence`: deliberate; the rationale must explain why.
+ */
+export type AudioDecisionType = "music" | "sfx" | "source" | "silence";
 
 export interface PlannedAudio {
   readonly type: AudioDecisionType;

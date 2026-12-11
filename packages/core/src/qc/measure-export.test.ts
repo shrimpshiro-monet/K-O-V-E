@@ -257,4 +257,23 @@ describe("measureExportFile (fixture runner)", () => {
     expect(report.verdicts.audioPresent).toBe(true);
     expect(summarizeMeasureReport(report)).not.toContain("audio: SILENT");
   });
+
+  it("does not count an isolated transient peak as present audio", () => {
+    // One loud click: true peak is hot, integrated loudness stays near -inf.
+    const report = assembleMeasureReport({
+      path: "transient.mp4",
+      loudness: { integrated: -68, lra: 2, truePeak: -3 },
+    });
+    expect(report.verdicts.audioPresent).toBe(false);
+    expect(report.verdicts.truePeakOk).toBe(true);
+    expect(summarizeMeasureReport(report)).toContain("audio: SILENT");
+  });
+
+  it("keeps audioPresent null when integrated loudness was not measured, even if the peak is known", () => {
+    const report = assembleMeasureReport({
+      path: "partial.mp4",
+      loudness: { integrated: null, lra: null, truePeak: -3 },
+    });
+    expect(report.verdicts.audioPresent).toBeNull();
+  });
 });

@@ -2978,7 +2978,9 @@ async function materializeEditPlan(
       });
   };
   for (const decision of plan.audioDecisions) {
-    if (decision.type === "silence") continue;
+    // Silence is deliberate; source audio rides on the video clips themselves
+    // (getAudioTracksAtTime), so placing it again would double it.
+    if (decision.type === "silence" || decision.type === "source") continue;
     if (!decision.sourceVideoId) {
       console.warn(`[plan_edit] skipping audio decision ${decision.type} — no sourceVideoId`);
       continue;
@@ -34393,7 +34395,7 @@ const TOOLS: RegisteredTool[] = [
         rationale: str,
       })},
       audioDecisions: { type: "array", items: obj({
-        type: { type: "string", enum: ["music", "sfx", "silence"] },
+        type: { type: "string", enum: ["music", "sfx", "source", "silence"] },
         sourceVideoId: str,
         sourceStartTime: num,
         sourceEndTime: num,
@@ -35266,7 +35268,13 @@ The planning message also carries moment-zoom frames beneath the regular preview
         renderedEvidence?.observations,
       );
       if (selfReview.needsRevision) {
-        const repairIssues = selfReview.issues.join("; ") || selfReview.gate.failing.join(", ");
+        // The variety advisory is never a gate failure, but the repair prompt
+        // is where it is actionable: a uniform draft being repaired for any
+        // other reason should also hear that all its shots share one look.
+        const repairIssues = [selfReview.issues.join("; "), planReview.varietyNote]
+          .filter(Boolean)
+          .join(" ")
+          || selfReview.gate.failing.join(", ");
         const preRepair = {
           plan: finalPlan,
           planReview,
@@ -35463,6 +35471,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           : "") +
         `. Style check: ${planReview.score.toFixed(2)} · density: ${planReview.density.score.toFixed(2)} (${planReview.density.summary}).` +
         ` Quality gate: ${selfReview.gate.ok ? "passed" : `FAILED — ${selfReview.gate.failing.join(", ")}`} (floors: overall ${selfReview.gate.floors.overall}, per dimension ${selfReview.gate.floors.dimension}).` +
+        (planReview.varietyNote ? ` Variety advisory (not a gate): ${planReview.varietyNote}` : "") +
         (renderedEvidence && renderedReview
           ? ` Rendered check: ${renderedReview.score.toFixed(2)} over ${renderedEvidence.sampleTimes.length} sampled instant(s) — heuristic pixel proxies (texture ≈ subject visibility, gradients ≈ text legibility, ≤${MAX_RENDER_SAMPLE_TIMES} instants), not semantic subject/OCR QA.`
           : ` Rendered check: unavailable (this host cannot render timeline frames for review).`) +
@@ -35505,6 +35514,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           execution: selfReview.execution,
           gate: selfReview.gate,
           variety: planReview.variety,
+          varietyNote: planReview.varietyNote,
           intent: planReview.intent,
         },
         quality: renderedEvidence && renderedReview
@@ -35564,7 +35574,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
     domain: "export",
     title: "Measure exported file (QC)",
     description:
-      "Run ffmpeg/ffprobe QC on an exported media FILE (path): integrated loudness + true peak (EBU R128), black-frame / silence / freeze detection, and container-duration drift vs expectedDurationSec. Returns parsed measurements plus verdicts against long-form targets (integrated −16 LUFS ±1 LU, true peak ≤ −1 dBTP); `verdicts.audioPresent === false` means the decoded audio is silent (an audio stream carrying nothing), never guess otherwise. Read-only. Requires ffmpeg/ffprobe on the host; returns UNSUPPORTED_HOST where they are missing (do not retry).",
+      "Run ffmpeg/ffprobe QC on an exported media FILE (path): integrated loudness + true peak (EBU R128), black-frame / silence / freeze detection, and container-duration drift vs expectedDurationSec. Returns parsed measurements plus verdicts against long-form targets (integrated −16 LUFS ±1 LU, true peak ≤ −1 dBTP); `verdicts.audioPresent === false` means integrated loudness is at/below −60 LUFS — decoded silence or only an isolated peak, not meaningful audio (it is not an RMS measurement). Never guess otherwise. Read-only. Requires ffmpeg/ffprobe on the host; returns UNSUPPORTED_HOST where they are missing (do not retry).",
     inputSchema: {
       type: "object",
       properties: {

@@ -53,9 +53,10 @@ export interface EditPlanReview extends StyleProfileComparison {
   /** Human/LLM-readable list of density problems, ordered by severity. */
   readonly revisionBrief: string;
   /**
-   * Whether the plan delivers what the brief asked for where the brief is
-   * explicit (sound, animated text). Dimensions the brief does not mention are
-   * not required and cannot gate.
+   * Whether the plan delivers what the brief explicitly asked for (sound,
+   * animated text). `required` reports the brief; the audio decision contract
+   * gates even when the brief said nothing, because an undeclared edit is
+   * undecided rather than deliberately silent.
    */
   readonly intent: PlanIntentReview;
   /**
@@ -65,6 +66,12 @@ export interface EditPlanReview extends StyleProfileComparison {
    * result instead of silently reading as variety.
    */
   readonly variety: PlanVariety;
+  /**
+   * Human-readable uniformity advisory, when the plan reads as uniform.
+   * Delivered to the director with the plan result even when every gate
+   * passes, and attached to the bounded repair prompt when one runs.
+   */
+  readonly varietyNote?: string;
 }
 
 export interface PlanVariety {
@@ -131,12 +138,12 @@ export function reviewMaterializedDraft(
   // Style already got its one bounded revision before commit
   // (`reviewEditPlan`); re-litigating it here would loop. This gate covers
   // what only the committed timeline can show: execution, intent, rendering.
+  // Dimensions only drop below 1 when the plan actually contradicts the
+  // contract, so no `required` guard here: an undeclared audio decision fails
+  // even when the brief said nothing about sound.
   const failing: string[] = [];
-  for (const dimension of Object.keys(styleReview.intent.required) as (keyof PlanIntentReview["required"])[]) {
-    if (
-      styleReview.intent.required[dimension]
-      && styleReview.intent.dimensions[dimension] < QUALITY_FLOORS.dimension
-    ) {
+  for (const dimension of Object.keys(styleReview.intent.dimensions) as (keyof PlanIntentReview["dimensions"])[]) {
+    if (styleReview.intent.dimensions[dimension] < QUALITY_FLOORS.dimension) {
       failing.push(`intent:${dimension}`);
     }
   }
@@ -160,10 +167,15 @@ export function reviewMaterializedDraft(
     score -= 0.1;
     failing.push("execution:text");
   }
-  // The plan asked for sound and the timeline got none: the export will be
-  // silent no matter how the frames score.
-  if (styleReview.intent.required.audioIntent && materialized.audioCount === 0) {
-    issues.push("The plan declares audible audio but no audio clip was placed on the timeline.");
+  // The plan asked for a placed audio clip and the timeline got none: the
+  // export will be silent no matter how the frames score. `source` decisions
+  // are declarative (video clips already carry their own audio) and `silence`
+  // is deliberate, so neither expects an audio-track clip.
+  const placedAudio = plan.audioDecisions.filter(
+    (decision) => decision.type === "music" || decision.type === "sfx",
+  );
+  if (placedAudio.length > 0 && materialized.audioCount === 0) {
+    issues.push("The plan declares placed audio but no audio clip was placed on the timeline.");
     failing.push("execution:audio");
   }
 
@@ -258,6 +270,7 @@ export function reviewEditPlan(
     revisionBrief,
     intent,
     variety,
+    varietyNote,
   };
 }
 
