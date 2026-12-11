@@ -89,9 +89,14 @@ export {
   scoreSportsMoment,
   snapTimeToBeat,
   reviewRenderedDraft,
+  reviewPlanIntent,
+  QUALITY_FLOORS,
   type SportsMomentEvent,
   type RenderedFrameObservation,
   type RenderedDraftReview,
+  type RenderedQualityDimension,
+  type PlanIntentReview,
+  type PlanIntentDimension,
 } from "./quality-signals";
 
 export {

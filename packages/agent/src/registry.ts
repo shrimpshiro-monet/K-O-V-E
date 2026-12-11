@@ -2978,7 +2978,9 @@ async function materializeEditPlan(
       });
   };
   for (const decision of plan.audioDecisions) {
-    if (decision.type === "silence") continue;
+    // Silence is deliberate; source audio rides on the video clips themselves
+    // (getAudioTracksAtTime), so placing it again would double it.
+    if (decision.type === "silence" || decision.type === "source") continue;
     if (!decision.sourceVideoId) {
       console.warn(`[plan_edit] skipping audio decision ${decision.type} — no sourceVideoId`);
       continue;
@@ -34393,7 +34395,7 @@ const TOOLS: RegisteredTool[] = [
         rationale: str,
       })},
       audioDecisions: { type: "array", items: obj({
-        type: { type: "string", enum: ["music", "sfx", "silence"] },
+        type: { type: "string", enum: ["music", "sfx", "source", "silence"] },
         sourceVideoId: str,
         sourceStartTime: num,
         sourceEndTime: num,
@@ -35078,7 +35080,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
       // The brief combines both gates: a plan can match the genre palette and
       // still be eight splices, and the revision pass is the one chance to fix
       // that before it reaches the timeline.
-      let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
+      let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
       let revisionApplied = false;
       if (planReview.needsRevision) {
         try {
@@ -35101,7 +35103,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
             if (revisedBlocking.length === 0) {
               finalPlan = revised.plan;
               finalPlanIssues = revised.issues;
-              planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
+              planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
               revisionApplied = true;
             }
           }
@@ -35228,15 +35230,16 @@ The planning message also carries moment-zoom frames beneath the regular preview
         cleanup = await removeOwnedEntities(host, previousCommit);
       }
 
-      // ---- Rendered-quality pass: LOOK at the committed draft instead of ----
-      // asserting about it. Renders sample instants of the LIVE timeline (the
-      // new plan is committed here), measures them, and runs the shared
-      // rendered review. One bounded automated repair: when the rendered
-      // score is below target, the director sees the broken frames and fixes
-      // the plan; the revised plan rematerializes and its artifacts REPLACE
-      // the first commit's. If any step of the repair fails, the partial
-      // repair artifacts are compensated away and the first commit stands —
-      // it is never left half-removed.
+      // ---- Quality gate: LOOK at the committed draft instead of asserting ----
+      // Renders sample instants of the LIVE timeline (the new plan is committed
+      // here), measures them, and runs the shared review. One bounded
+      // automated repair, triggered by NAMED gate failures rather than an
+      // averaged score: a silent plan and a black frame both used to score in
+      // the nineties and ship. The revised plan rematerializes and its
+      // artifacts REPLACE the first commit's; if it measures worse than the
+      // commit it replaced, the accepted plan is rebuilt and the repair removed,
+      // so the better revision survives. If any step fails, the partial repair
+      // artifacts are compensated away and the first commit stands.
       const materializedSummary = {
         clipIds: materialized.clipIds,
         textIds: materialized.textIds,
@@ -35264,45 +35267,65 @@ The planning message also carries moment-zoom frames beneath the regular preview
         planReview,
         renderedEvidence?.observations,
       );
-      if (
-        renderedEvidence &&
-        renderedReview &&
-        renderedReview.score < 0.6 &&
-        selfReview.needsRevision
-      ) {
-        const repairIssues = renderedReview.issues.join("; ");
+      if (selfReview.needsRevision) {
+        // The variety advisory is never a gate failure, but the repair prompt
+        // is where it is actionable: a uniform draft being repaired for any
+        // other reason should also hear that all its shots share one look.
+        const repairIssues = [selfReview.issues.join("; "), planReview.varietyNote]
+          .filter(Boolean)
+          .join(" ")
+          || selfReview.gate.failing.join(", ");
+        const preRepair = {
+          plan: finalPlan,
+          planReview,
+          issues: finalPlanIssues,
+          summary: { ...materializedSummary },
+          renderedEvidence,
+          renderedReview,
+          selfReview,
+        };
+        // Named snapshot of the accepted commit, so a worse repair can be
+        // reverted. Restore order matters: re-materialize the accepted plan
+        // FIRST, then remove the repair, so a failed restore leaves the repair
+        // standing instead of an empty timeline. (A history checkpoint would be
+        // cleaner but `createCheckpoint` seals the turn's undo group.)
         let repairedOwned: ReturnType<typeof newPlanOwned> | undefined;
         try {
-          // Assign to the OUTER variable: the catch below compensates the
-          // partial repair artifacts, which only works when it can see what
-          // materialization created so far. (Reintroducing `const
-          // repairedOwned = ...` here shadows it and silently skips cleanup.)
           // Assign to the OUTER variable: the catch below compensates the
           // partial repair artifacts, which only works when it can see what
           // materialization created so far. (Reintroducing `const
           // repairedOwned = ...` here shadowed it and silently skipped the
           // cleanup — see registry.rendered-repair.test.ts.)
           repairedOwned = newPlanOwned();
+          const gateSummary =
+            `Gate failures: ${selfReview.gate.failing.join(", ")}. ` +
+            `Style ${planReview.score.toFixed(2)}, density ${planReview.density.score.toFixed(2)}` +
+            (renderedReview
+              ? `, rendered ${renderedReview.score.toFixed(2)} over ${renderedEvidence?.sampleTimes.length ?? 0} sampled instant(s) (heuristic pixel proxies — texture ≈ subject visibility, gradients ≈ text legibility, not semantic QA).`
+              : ", no rendered frames available on this host.");
+          const repairInstruction =
+            "Fix the named failures and resubmit it COMPLETE via submit_edit_plan. " +
+            "Change the parts that fail — do not add effects, text, transitions or camera moves to satisfy a quota.";
+          const repairFrames = renderedEvidence?.frames ?? [];
+          const repairContent: LoopUserBlock[] = [
+            {
+              type: "text" as const,
+              text: `${gateSummary}\nIssues: ${repairIssues}\n` +
+                (renderedEvidence
+                  ? `Sample instants: ${renderedEvidence.sampleTimes.map((t) => `${t.toFixed(2)}s`).join(", ")}. The frames of the CURRENT committed draft are attached below, in order.`
+                  : "No frames are attached: this host cannot render timeline frames, so fix the structural failures above."),
+            },
+            ...repairFrames.map(
+              (frame): LoopUserBlock => ({
+                type: "image",
+                mediaType: "image/jpeg",
+                base64: dataUrlToBase64(frame.dataUrl),
+              }),
+            ),
+          ];
           const repairResponse = await requestPlan(
-            `${directorPrompt}\n\n## Rendered draft below target — one automated repair\nThe committed plan rendered and the sampled timeline frames failed the heuristic pixel review (score ${renderedReview.score.toFixed(2)}, target >= 0.6). These checks are pixel-level proxies (texture coverage for subject visibility, gradient contrast for text legibility), not semantic QA — treat flagged issues as hypotheses about real visual problems. Issues: ${repairIssues}. Fix the plan and resubmit it COMPLETE via submit_edit_plan.`,
-            [
-              {
-                role: "user",
-                content: [
-                  {
-                    type: "text" as const,
-                    text: `The rendered draft scored ${renderedReview.score.toFixed(2)} (target >= 0.6) under a heuristic pixel review (texture/gradient proxies, ≤8 sampled instants — not semantic QA). Issues: ${repairIssues}\nSample instants: ${renderedEvidence.sampleTimes.map((t) => `${t.toFixed(2)}s`).join(", ")}\nThe frames of the CURRENT committed draft are attached below, in order. Resubmit the complete corrected EditPlan via submit_edit_plan — adjust effects/overlays/placement rather than rewriting the whole edit, unless the frames are actually broken.`,
-                  },
-                  ...renderedEvidence.frames.map(
-                    (frame): LoopUserBlock => ({
-                      type: "image",
-                      mediaType: "image/jpeg",
-                      base64: dataUrlToBase64(frame.dataUrl),
-                    }),
-                  ),
-                ],
-              },
-            ],
+            `${directorPrompt}\n\n## Committed draft failed the quality gate — one automated repair\n${gateSummary} ${repairInstruction}`,
+            [{ role: "user", content: repairContent }],
           );
           const repairedCall = repairResponse.toolUses.find((t) => t.name === "submit_edit_plan");
           if (!repairedCall) {
@@ -35340,7 +35363,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           materializedSummary.audioCount = repairedMaterialized.audioCount;
           finalPlan = preparedRepaired.plan;
           finalPlanIssues = preparedRepaired.issues;
-          planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap);
+          planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
           renderedRepairApplied = true;
           renderedRepairNote = `automated rendered repair applied (replaced ${swap.removed} first-pass artifact(s))`;
           // One final look for the report (bounded: no further repair loop).
@@ -35360,6 +35383,51 @@ The planning message also carries moment-zoom frames beneath the regular preview
             planReview,
             renderedEvidence?.observations,
           );
+          // A repair that measures worse than the commit it replaced must not
+          // win by being newer. Rebuild the accepted plan, then remove the
+          // repair: same add-then-remove ordering as the forward swap, so a
+          // failed restore cannot leave the timeline empty.
+          if (!selfReview.gate.ok && selfReview.score < preRepair.selfReview.score) {
+            const worseNote =
+              `automated repair measured worse (${preRepair.selfReview.score.toFixed(2)} → ${selfReview.score.toFixed(2)}; gate: ${selfReview.gate.failing.join(", ") || "none"})`;
+            const restoreOwned = newPlanOwned();
+            let restored: Awaited<ReturnType<typeof materializeEditPlan>> | undefined;
+            try {
+              restored = await materializeEditPlan(
+                preRepair.plan,
+                resolvedMap,
+                host,
+                restoreOwned,
+              );
+            } catch (error) {
+              restored = undefined;
+              renderedRepairNote = `${worseNote}; the accepted plan could not be rebuilt (${
+                error instanceof Error ? error.message : String(error)
+              }), so the repair stands`;
+            }
+            if (restored) {
+              // `owned` is the repair's set at this point.
+              await removeOwnedEntities(host, {
+                revision: -1,
+                ownedClipIds: [...owned.clipIds, ...owned.audioClipIds],
+                ownedTextClipIds: owned.textIds,
+                ownedTransitionIds: owned.transitionIds,
+                ownedMotionInstanceIds: owned.motionInstanceIds,
+                ownedMotionCompositionIds: owned.motionCompositionIds,
+              }).catch(() => ({ removed: 0, warnings: [] as string[] }));
+              finalPlan = preRepair.plan;
+              planReview = preRepair.planReview;
+              finalPlanIssues = preRepair.issues;
+              Object.assign(materializedSummary, preRepair.summary);
+              owned = restoreOwned;
+              materialized = restored;
+              renderedEvidence = preRepair.renderedEvidence;
+              renderedReview = preRepair.renderedReview;
+              selfReview = preRepair.selfReview;
+              renderedRepairApplied = false;
+              renderedRepairNote = `${worseNote}; rolled back to the accepted revision`;
+            }
+          }
         } catch (repairError) {
           // Compensate any partial repair materialization so the first
           // commit stands alone.
@@ -35402,6 +35470,8 @@ The planning message also carries moment-zoom frames beneath the regular preview
           ? ` · placement relayed: ${placementRepairs.length} stacked shot(s) re-laid`
           : "") +
         `. Style check: ${planReview.score.toFixed(2)} · density: ${planReview.density.score.toFixed(2)} (${planReview.density.summary}).` +
+        ` Quality gate: ${selfReview.gate.ok ? "passed" : `FAILED — ${selfReview.gate.failing.join(", ")}`} (floors: overall ${selfReview.gate.floors.overall}, per dimension ${selfReview.gate.floors.dimension}).` +
+        (planReview.varietyNote ? ` Variety advisory (not a gate): ${planReview.varietyNote}` : "") +
         (renderedEvidence && renderedReview
           ? ` Rendered check: ${renderedReview.score.toFixed(2)} over ${renderedEvidence.sampleTimes.length} sampled instant(s) — heuristic pixel proxies (texture ≈ subject visibility, gradients ≈ text legibility, ≤${MAX_RENDER_SAMPLE_TIMES} instants), not semantic subject/OCR QA.`
           : ` Rendered check: unavailable (this host cannot render timeline frames for review).`) +
@@ -35442,11 +35512,18 @@ The planning message also carries moment-zoom frames beneath the regular preview
           lowConfidenceSegments: selfReview.lowConfidenceSegments,
           needsRevision: selfReview.needsRevision,
           execution: selfReview.execution,
+          gate: selfReview.gate,
+          variety: planReview.variety,
+          varietyNote: planReview.varietyNote,
+          intent: planReview.intent,
         },
         quality: renderedEvidence && renderedReview
           ? {
               status: "reviewed" as const,
               score: renderedReview.score,
+              dimensions: renderedReview.dimensions,
+              failing: renderedReview.failing,
+              gate: selfReview.gate,
               issues: renderedReview.issues,
               method: renderedReview.method,
               methodNote:
@@ -35458,6 +35535,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
             }
           : {
               status: "unavailable" as const,
+              gate: selfReview.gate,
               reason:
                 "This host cannot render timeline frames — no visual quality review was performed.",
             },
@@ -35496,7 +35574,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
     domain: "export",
     title: "Measure exported file (QC)",
     description:
-      "Run ffmpeg/ffprobe QC on an exported media FILE (path): integrated loudness + true peak (EBU R128), black-frame / silence / freeze detection, and container-duration drift vs expectedDurationSec. Returns parsed measurements plus verdicts against long-form targets (integrated −16 LUFS ±1 LU, true peak ≤ −1 dBTP). Read-only. Requires ffmpeg/ffprobe on the host; returns UNSUPPORTED_HOST where they are missing (do not retry).",
+      "Run ffmpeg/ffprobe QC on an exported media FILE (path): integrated loudness + true peak (EBU R128), black-frame / silence / freeze detection, and container-duration drift vs expectedDurationSec. Returns parsed measurements plus verdicts against long-form targets (integrated −16 LUFS ±1 LU, true peak ≤ −1 dBTP); `verdicts.audioPresent === false` means integrated loudness is at/below −60 LUFS — decoded silence or only an isolated peak, not meaningful audio (it is not an RMS measurement). Never guess otherwise. Read-only. Requires ffmpeg/ffprobe on the host; returns UNSUPPORTED_HOST where they are missing (do not retry).",
     inputSchema: {
       type: "object",
       properties: {

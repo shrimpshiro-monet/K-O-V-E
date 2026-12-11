@@ -72,6 +72,7 @@ describe("measure_export tool", () => {
         loudnessOk: boolean;
         truePeakOk: boolean;
         durationOk: boolean;
+        audioPresent: boolean | null;
         clean: boolean;
       };
     };
@@ -82,6 +83,7 @@ describe("measure_export tool", () => {
       loudnessOk: true,
       truePeakOk: true,
       durationOk: true,
+      audioPresent: true,
       clean: true,
     });
   });

@@ -137,8 +137,10 @@ function snapshotEdl(project: Project): string {
   });
 }
 
+/** Video clips only: count assertions below are about the committed edit, and
+ *  a plan's music bed is a separate track. */
 function timelineClips(project: Project): ReturnType<() => Project["timeline"]["tracks"][number]["clips"]> {
-  return project.timeline.tracks.flatMap((track) => track.clips);
+  return project.timeline.tracks.filter((track) => track.type !== "audio").flatMap((track) => track.clips);
 }
 
 /** A well-formed plan against the harness project (video_0 resolves to video-1). */
@@ -167,7 +169,11 @@ function validPlan(overrides: Partial<Record<string, unknown>> = {}): Record<str
     textElements: [],
     effects: [],
     transitions: [{ afterSegmentIndex: 0, type: "crossfade", duration: 0.25, rationale: "smooth cut" }],
-    audioDecisions: [],
+    // A complete plan declares its sound; an empty array now fails the gate
+    // after materialization and would trigger a repair these tests don't script.
+    audioDecisions: [
+      { type: "music", sourceVideoId: "audio-1", startTime: 0, duration: 8, volume: 0.7, rationale: "bed" },
+    ],
     metadata: {
       targetDuration: 8,
       targetPlatform: "social",
@@ -249,6 +255,49 @@ describe("plan_edit integrity", () => {
     expect(result.summary).not.toMatch(/Quality:\s*\d+%/);
     expect(timelineClips(h.project)).toHaveLength(2);
     expect(getDirectorPlanState(h.project).revision).toBe(1);
+  });
+
+  it("reports a uniform draft to the director as an advisory when every gate passes", async () => {
+    const uniform = validPlan({
+      segments: [
+        { sourceVideoId: "video_0", sourceStartTime: 0, sourceEndTime: 1.2, trackIndex: 0, targetPosition: 0, effectSpecs: [{ type: "contrast", params: { value: 1.05 }, intensity: 0.5, startOffset: 0.1, duration: 0.3, rationale: "same treatment" }, { type: "saturation", params: { value: 1.1 }, intensity: 0.5, startOffset: 0.5, duration: 0.3, rationale: "same treatment" }], rationale: "same grade" },
+        { sourceVideoId: "video_0", sourceStartTime: 1.2, sourceEndTime: 3, trackIndex: 0, targetPosition: 1.2, effectSpecs: [{ type: "contrast", params: { value: 1.05 }, intensity: 0.5, startOffset: 0.1, duration: 0.3, rationale: "same treatment" }, { type: "saturation", params: { value: 1.1 }, intensity: 0.5, startOffset: 0.5, duration: 0.3, rationale: "same treatment" }], rationale: "same grade" },
+        { sourceVideoId: "video_0", sourceStartTime: 3, sourceEndTime: 6, trackIndex: 0, targetPosition: 3, effectSpecs: [{ type: "contrast", params: { value: 1.05 }, intensity: 0.5, startOffset: 0.1, duration: 0.3, rationale: "same treatment" }, { type: "saturation", params: { value: 1.1 }, intensity: 0.5, startOffset: 0.5, duration: 0.3, rationale: "same treatment" }], rationale: "same grade" },
+        { sourceVideoId: "video_0", sourceStartTime: 6, sourceEndTime: 10, trackIndex: 0, targetPosition: 6, effectSpecs: [{ type: "contrast", params: { value: 1.05 }, intensity: 0.5, startOffset: 0.1, duration: 0.3, rationale: "same treatment" }, { type: "saturation", params: { value: 1.1 }, intensity: 0.5, startOffset: 0.5, duration: 0.3, rationale: "same treatment" }], rationale: "same grade" },
+      ],
+      textElements: [
+        { content: "SAME", style: "title", startTime: 0.3, duration: 2, animation: "pop", rationale: "title" },
+      ],
+      transitions: [
+        { afterSegmentIndex: 0, type: "crossfade", duration: 0.25, rationale: "beat" },
+        { afterSegmentIndex: 2, type: "crossfade", duration: 0.25, rationale: "beat" },
+      ],
+      // Source audio is declarative: the clips already carry it, so no audio
+      // track is expected and `execution:audio` must not fire.
+      audioDecisions: [
+        { type: "source", sourceVideoId: "video_0", startTime: 0, duration: 10, rationale: "keep the room tone and crowd" },
+      ],
+      metadata: { targetDuration: 21, targetPlatform: "social", genre: "test", pacing: "slow", rationale: "uniform by choice" },
+    });
+    const h = harness([planResponse(uniform)]);
+
+    const result = await executeTool("plan_edit", { prompt: "a calm uniform montage" }, h.host);
+
+    expect(result.ok, result.error?.message ?? result.summary).toBe(true);
+    const data = result.data as Record<string, unknown>;
+    const selfReview = data.selfReview as {
+      gate: { ok: boolean; failing: string[] };
+      variety: { distinctShotTreatments: number };
+      varietyNote?: string;
+    };
+    expect(selfReview.gate.ok).toBe(true);
+    expect(selfReview.gate.failing).not.toContain("intent:audioIntent");
+    expect(selfReview.variety.distinctShotTreatments).toBe(1);
+    expect(selfReview.varietyNote).toContain("uniform");
+    expect(result.summary).toContain("Variety advisory (not a gate)");
+    expect(result.summary).toContain("uniform");
+    // Advisory only: no repair round was spent on uniformity.
+    expect(h.llm.calls).toBe(1);
   });
 
   it("replays the same turn idempotently: second submit changes nothing and skips the LLM", async () => {

@@ -69,6 +69,16 @@ export interface QcVerdicts {
   readonly truePeakOk: boolean | null;
   /** Container duration within the drift tolerance of the expected value. */
   readonly durationOk: boolean | null;
+  /**
+   * Meaningful audio is in the file, judged by INTEGRATED loudness (EBU R128)
+   * alone. `false` means the decoded audio is at or below the silence floor —
+   * the export has an audio stream that carries nothing (the "-91 dB mean,
+   * all zero samples" case), or only an isolated transient (a click whose
+   * integrated loudness stays near -inf while its true peak is loud).
+   * `null` when integrated loudness could not be measured. This is not an RMS
+   * measurement.
+   */
+  readonly audioPresent: boolean | null;
   /** No black/silence/freeze events found. */
   readonly clean: boolean;
 }
@@ -203,7 +213,13 @@ export function buildMeasureCommands(path: string): Readonly<Record<string, QcCo
 function findNumber(text: string, pattern: RegExp): number | null {
   const match = pattern.exec(text);
   if (!match) return null;
-  const value = Number.parseFloat(match[1]);
+  const raw = match[1].trim().toLowerCase();
+  // ffmpeg prints `-inf` for a stream that carries no signal at all. Treat it
+  // as the measured value it is (negative infinity), not as "unknown" —
+  // otherwise a silent export reads as unmeasured instead of silent.
+  if (raw === "-inf" || raw === "-infinity") return Number.NEGATIVE_INFINITY;
+  if (raw === "inf" || raw === "infinity") return Number.POSITIVE_INFINITY;
+  const value = Number.parseFloat(raw);
   return Number.isFinite(value) ? value : null;
 }
 
@@ -218,9 +234,9 @@ export function parseEbur128(stderr: string): LoudnessResult {
   const summaryIndex = stderr.lastIndexOf("Summary:");
   const summary = summaryIndex >= 0 ? stderr.slice(summaryIndex) : stderr;
   return {
-    integrated: findNumber(summary, /\bI:\s*(-?\d+(?:\.\d+)?)\s*LUFS/i),
-    lra: findNumber(summary, /\bLRA:\s*(-?\d+(?:\.\d+)?)\s*dB/i),
-    truePeak: findNumber(summary, /\bPeak:\s*(-?\d+(?:\.\d+)?)\s*dBFS/i),
+    integrated: findNumber(summary, /\bI:\s*(-?(?:\d+(?:\.\d+)?|inf(?:inity)?))\s*LUFS/i),
+    lra: findNumber(summary, /\bLRA:\s*(-?(?:\d+(?:\.\d+)?|inf(?:inity)?))\s*dB/i),
+    truePeak: findNumber(summary, /\bPeak:\s*(-?(?:\d+(?:\.\d+)?|inf(?:inity)?))\s*dBFS/i),
   };
 }
 
@@ -358,6 +374,16 @@ export function assembleMeasureReport(input: {
   const durationOk =
     driftSec === null ? null : Math.abs(driftSec) <= targets.driftToleranceSec;
 
+  // Integrated loudness only. Below this the samples are inaudible in
+  // practice; -91 dB is digital silence, and a quiet intro or a fade never
+  // gets near it. True peak does NOT count: one loud click has an integrated
+  // loudness near -inf and is not meaningful audio.
+  const AUDIBLE_FLOOR = -60;
+  const audioPresent =
+    loudness.integrated === null
+      ? null
+      : loudness.integrated > AUDIBLE_FLOOR;
+
   return {
     path: input.path,
     loudness,
@@ -369,6 +395,7 @@ export function assembleMeasureReport(input: {
       loudnessOk,
       truePeakOk,
       durationOk,
+      audioPresent,
       clean:
         blackFrames.length === 0 && silences.length === 0 && freezes.length === 0,
     },
@@ -437,7 +464,9 @@ export function summarizeMeasureReport(report: ExportMeasureReport): string {
   bits.push(
     loudness.integrated === null
       ? "loudness: n/a"
-      : `I=${loudness.integrated.toFixed(1)} LUFS${
+      : !Number.isFinite(loudness.integrated)
+        ? "I=SILENT (no measurable loudness)"
+        : `I=${loudness.integrated.toFixed(1)} LUFS${
           verdicts.loudnessOk === false ? " (OFF TARGET)" : ""
         }`,
   );
@@ -458,6 +487,7 @@ export function summarizeMeasureReport(report: ExportMeasureReport): string {
   if (blackFrames.length > 0) bits.push(`black=${blackFrames.length}`);
   if (silences.length > 0) bits.push(`silence=${silences.length}`);
   if (freezes.length > 0) bits.push(`freeze=${freezes.length}`);
+  if (verdicts.audioPresent === false) bits.push("audio: SILENT");
   if (verdicts.clean) bits.push("clean");
   const errorNames = Object.keys(errors);
   if (errorNames.length > 0) bits.push(`errors: ${errorNames.join(",")}`);

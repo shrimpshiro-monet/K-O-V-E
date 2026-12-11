@@ -210,7 +210,10 @@ describe("sampleRenderedDraft measures real pixels", () => {
 
     const review = reviewRenderedDraft(sampling?.observations as RenderedFrameObservation[]);
     expect(review.method).toBe("heuristic-pixel-proxies");
-    expect(review.score).toBeCloseTo(0.35, 5);
+    // All-black frames: the mean stays above zero only because a black frame
+    // carries no unreadable text, which is why the gate reads dimensions.
+    expect(review.score).toBeLessThan(0.5);
+    expect(review.failing).toEqual(expect.arrayContaining(["blackFrame", "sharpness", "subjectVisibility"]));
     expect(review.issues.some((issue) => issue.includes("black or empty"))).toBe(true);
   });
 

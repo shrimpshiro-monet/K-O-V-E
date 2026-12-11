@@ -3,7 +3,7 @@ import { HeadlessHost } from "./headless-host";
 import { executeTool } from "./executor";
 import { _resetPlanState, setPlanEditRankingEnabled } from "./registry";
 import { makeEmptyProject } from "./test-fixtures";
-import { installPixelShim, restorePixelShim, patternFrameDataUrl } from "./test-pixel-shim";
+import { installPixelShim, restorePixelShim, patternFrameDataUrl, type PixelPattern } from "./test-pixel-shim";
 import type { EditPlan } from "@kove-advanced/creation-schema";
 import type { Action, ActionError, ActionResult } from "@kove-advanced/core/types/actions";
 import type { EditingHost, HostFeatures, TimelineFrame, TimelineFrameRequest } from "./host";
@@ -86,6 +86,17 @@ function twoSegmentPlan(): unknown {
   };
 }
 
+/** The repair's replacement edit: it fixes the sound declaration, but its
+ *  rendered frames are worse. Used to prove a worse repair is rolled back. */
+function twoSegmentPlanWithSound(): unknown {
+  return {
+    ...(twoSegmentPlan() as Record<string, unknown>),
+    audioDecisions: [
+      { type: "music", sourceVideoId: "video-1", startTime: 0, duration: 8, volume: 0.6, rationale: "bed" },
+    ],
+  };
+}
+
 /** Source segment map with a low-confidence segment: drops the self-review
  * score low enough that the rendered-repair gate actually engages. */
 function lowConfidenceSegmentMap(): unknown {
@@ -142,6 +153,8 @@ function makeHost(options: {
   projectId: string;
   llmScript: LLMResponse[];
   failClipAddAt?: number;
+  /** Pixels returned by renderTimelineFrame, by current video-clip count. */
+  patternFor?: (videoClipCount: number) => PixelPattern;
 }): RepairTestHarness {
   _resetPlanState(options.projectId);
   const project = {
@@ -166,9 +179,20 @@ function makeHost(options: {
   const baseApplyAction = baseHost.applyAction.bind(baseHost);
   const baseFeatures: HostFeatures = baseHost.features();
   host.features = () => ({ ...baseFeatures, renderTimelineFrame: true });
+  const videoClipCount = () => baseHost.getProject().timeline.tracks
+    .filter((track) => track.type === "video")
+    .flatMap((track) => track.clips).length;
   host.renderTimelineFrame = async (request: TimelineFrameRequest): Promise<TimelineFrame> => {
     void request;
-    return blackFrame();
+    const pattern = options.patternFor?.(videoClipCount());
+    if (!pattern) return blackFrame();
+    return {
+      dataUrl: patternFrameDataUrl({ pattern }),
+      mimeType: "image/jpeg" as const,
+      width: 96,
+      height: 64,
+      renderer: "pixel-shim",
+    };
   };
   host.llm = {
     provider: "openai",
@@ -267,6 +291,38 @@ describe("plan_edit rendered-review repair cleanup", () => {
     expect(commit?.commit?.ownedClipIds[0]).toBe((clips[0].id as string));
   });
 
+  it("rolls back a repair that measures worse than the commit it replaced", async () => {
+    installPixelShim();
+    const harness = makeHost({
+      projectId: "repair-rollback-worse",
+      // The accepted plan renders clean frames but declares no sound (gate
+      // failure). The repair adds sound and renders black — worse overall.
+      patternFor: (videoClipCount) => (videoClipCount <= 1 ? "noise" : "black"),
+      llmScript: [
+        { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-a", oneSegmentPlan())] },
+        // One-segment plans fail the density gate on this base, so the
+        // pre-commit revision consumes a response before the repair runs.
+        { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-density", oneSegmentPlan())] },
+        { text: "", stopReason: "tool_use", toolUses: [planToolUse("plan-b", twoSegmentPlanWithSound())] },
+      ],
+    });
+
+    const result = await executeTool("plan_edit", { prompt: "make a highlight" }, harness.host);
+
+    expect(result.ok, result.error?.message ?? result.summary).toBe(true);
+    const data = directorData(result);
+    expect(harness.llmCalls).toHaveLength(3); // plan + one density revision + exactly one repair
+    expect(String(data.renderedRepairNote)).toContain("rolled back");
+    expect((data.quality as { repairApplied?: boolean }).repairApplied).toBe(false);
+    // The accepted plan survives: one video clip, and the repair's music is gone.
+    expect(videoTrackClips(harness)).toHaveLength(1);
+    expect(
+      harness.project.timeline.tracks
+        .filter((track) => track.type === "audio")
+        .flatMap((track) => track.clips),
+    ).toHaveLength(0);
+  });
+
   it("compensation does not run when the repair plan fails BEFORE materializing artifacts", async () => {
     installPixelShim();
     const harness = makeHost({
@@ -354,10 +410,11 @@ describe("plan_edit one-repair limit", () => {
     );
 
     expect(result.ok, result.error?.message ?? result.summary).toBe(true);
-    const quality = directorData(result).quality as { status?: string; method?: string; score?: number; sampleTimes?: number[]; sampleCap?: number };
+    const quality = directorData(result).quality as { status?: string; method?: string; score?: number; failing?: string[]; sampleTimes?: number[]; sampleCap?: number };
     expect(quality.status).toBe("reviewed");
     expect(quality.method).toBe("heuristic-pixel-proxies");
-    expect(quality.score).toBeCloseTo(0.35, 2);
+    expect(quality.score).toBeLessThan(0.5);
+    expect(quality.failing).toContain("blackFrame");
     expect(quality.sampleCap).toBe(8);
     expect(quality.sampleTimes).toHaveLength(2);
     expect(harness.llmCalls).toHaveLength(3);
