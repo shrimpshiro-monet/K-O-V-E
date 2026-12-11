@@ -10,6 +10,7 @@ import type {
   StyleProfileTarget,
   RenderedDraftReview,
   RenderedFrameObservation,
+  PlanIntentReview,
 } from "@kove-advanced/creation-schema";
 import {
   canonicalizeTargetEffects,
@@ -19,7 +20,9 @@ import {
   formatDensityBrief,
   measureEditDensity,
   resolveDensityTarget,
+  reviewPlanIntent,
   reviewRenderedDraft,
+  QUALITY_FLOORS,
 } from "@kove-advanced/creation-schema";
 import type { PlannedEffectSpec, PlannedSegment } from "@kove-advanced/creation-schema";
 import {
@@ -49,6 +52,24 @@ export interface EditPlanReview extends StyleProfileComparison {
   readonly effectCost: EffectCostReview;
   /** Human/LLM-readable list of density problems, ordered by severity. */
   readonly revisionBrief: string;
+  /**
+   * Whether the plan delivers what the brief asked for where the brief is
+   * explicit (sound, animated text). Dimensions the brief does not mention are
+   * not required and cannot gate.
+   */
+  readonly intent: PlanIntentReview;
+  /**
+   * How many distinct treatments the shots actually carry. Reported, never
+   * gated: a deliberately uniform edit is a valid one, but "eight shots, one
+   * treatment" should be visible to the director and the human reading the
+   * result instead of silently reading as variety.
+   */
+  readonly variety: PlanVariety;
+}
+
+export interface PlanVariety {
+  readonly distinctShotTreatments: number;
+  readonly distinctShotDurations: number;
 }
 
 export interface MaterializedDraftSummary {
@@ -72,6 +93,19 @@ export interface DraftSelfReview {
     readonly appliedTextElements: number;
   };
   readonly needsRevision: boolean;
+  /**
+   * What actually fails, by name. A repair is triggered by this list, not by
+   * an averaged score — averaging is how a black frame, a silent export and a
+   * flat edit all scored in the nineties.
+   */
+  readonly gate: DraftGate;
+}
+
+export interface DraftGate {
+  readonly ok: boolean;
+  /** Named failures, e.g. "intent:audioIntent", "rendered:sharpness", "style". */
+  readonly failing: readonly string[];
+  readonly floors: { readonly overall: number; readonly dimension: number };
 }
 
 export function reviewMaterializedDraft(
@@ -92,18 +126,45 @@ export function reviewMaterializedDraft(
     score = (score + rendered.score) / 2;
     issues.push(...rendered.issues);
   }
+  issues.push(...styleReview.intent.issues);
+
+  // Style already got its one bounded revision before commit
+  // (`reviewEditPlan`); re-litigating it here would loop. This gate covers
+  // what only the committed timeline can show: execution, intent, rendering.
+  const failing: string[] = [];
+  for (const dimension of Object.keys(styleReview.intent.required) as (keyof PlanIntentReview["required"])[]) {
+    if (
+      styleReview.intent.required[dimension]
+      && styleReview.intent.dimensions[dimension] < QUALITY_FLOORS.dimension
+    ) {
+      failing.push(`intent:${dimension}`);
+    }
+  }
+  if (rendered) {
+    for (const dimension of rendered.failing) failing.push(`rendered:${dimension}`);
+    if (rendered.score < QUALITY_FLOORS.overall) failing.push("rendered:overall");
+  }
 
   if (materialized.effectCount < expectedEffects) {
     issues.push(`Only ${materialized.effectCount} of ${expectedEffects} planned effects were applied.`);
     score -= 0.2;
+    failing.push("execution:effects");
   }
   if (materialized.transitionCount < expectedTransitions) {
     issues.push(`Only ${materialized.transitionCount} of ${expectedTransitions} planned transitions were applied.`);
     score -= 0.2;
+    failing.push("execution:transitions");
   }
   if (materialized.textIds.length < expectedTextElements) {
     issues.push(`Only ${materialized.textIds.length} of ${expectedTextElements} planned text elements were applied.`);
     score -= 0.1;
+    failing.push("execution:text");
+  }
+  // The plan asked for sound and the timeline got none: the export will be
+  // silent no matter how the frames score.
+  if (styleReview.intent.required.audioIntent && materialized.audioCount === 0) {
+    issues.push("The plan declares audible audio but no audio clip was placed on the timeline.");
+    failing.push("execution:audio");
   }
 
   const lowConfidenceSegments = segmentMap.videos.flatMap((video) => video.segments
@@ -127,7 +188,12 @@ export function reviewMaterializedDraft(
       expectedTextElements,
       appliedTextElements: materialized.textIds.length,
     },
-    needsRevision: normalizedScore < 0.6,
+    needsRevision: failing.length > 0,
+    gate: {
+      ok: failing.length === 0,
+      failing,
+      floors: { overall: QUALITY_FLOORS.overall, dimension: QUALITY_FLOORS.dimension },
+    },
   };
 }
 
@@ -136,6 +202,7 @@ export function reviewEditPlan(
   genre?: Genre,
   referenceAnalysis?: unknown,
   segmentMap?: SegmentMap,
+  userPrompt?: string,
 ): EditPlanReview {
   const profile = measureEditPlanStyle(plan);
   const target = mergeStyleTargets(genreTarget(genre), referenceTarget(referenceAnalysis));
@@ -152,6 +219,11 @@ export function reviewEditPlan(
     densityTarget(genre, plan.metadata.pacing),
   );
 
+  // Intent is reported pre-commit and gated after materialization: the timeline
+  // must exist before "declared sound but placed none" can be judged, and a
+  // second pre-commit revision round would only delay that judgement.
+  const intent = reviewPlanIntent(plan, userPrompt);
+  const variety = measurePlanVariety(plan);
   // Density is a gate, not a suggestion: a plan can match the genre palette and
   // still be eight splices. Both scores must clear their bar before execution.
   const needsRevision = comparison.score < 0.6 || density.score < 0.6;
@@ -162,7 +234,14 @@ export function reviewEditPlan(
     { fps: PLAN_REVIEW_FPS },
   );
 
-  const baseBrief = buildRevisionBrief(comparison.score, comparison.deviations, density);
+  const varietyNote = plan.segments.length >= 4 && variety.distinctShotTreatments === 1
+    ? `All ${plan.segments.length} shots share one treatment signature (same effects, same speed, no camera move) and ${variety.distinctShotDurations} distinct duration(s) — uniform by construction rather than by choice. Vary the treatment where the story changes, or keep it deliberately.`
+    : undefined;
+  const baseBrief = [
+    buildRevisionBrief(comparison.score, comparison.deviations, density),
+    ...intent.issues,
+    ...(varietyNote ? [varietyNote] : []),
+  ].join("\n\n");
   const revisionBrief =
     effectCost.warnings.length > 0
       ? `${baseBrief}\n\nEffect-cost review (upper-bound sandbox estimates): ${effectCost.warnings.join(" ")}`
@@ -177,6 +256,34 @@ export function reviewEditPlan(
     effectCost,
     needsRevision,
     revisionBrief,
+    intent,
+    variety,
+  };
+}
+
+/**
+ * Distinct treatments and durations across the shots. Reported, never gated:
+ * the point is to make uniformity visible, not to force a quota of effects.
+ * A timeline-wide grade duplicated onto every clip counts as ONE treatment.
+ */
+export function measurePlanVariety(plan: EditPlan): PlanVariety {
+  const treatments = new Set<string>();
+  const durations = new Set<string>();
+  for (const segment of plan.segments) {
+    const effects = [
+      ...segment.effects,
+      ...(segment.effectSpecs ?? []).map((spec) => spec.type),
+    ].slice().sort();
+    treatments.add(JSON.stringify([
+      effects,
+      segment.speed ?? 1,
+      (segment.cameraMoves ?? []).length > 0,
+    ]));
+    durations.add(segmentDurationSec(segment).toFixed(2));
+  }
+  return {
+    distinctShotTreatments: treatments.size,
+    distinctShotDurations: durations.size,
   };
 }
 

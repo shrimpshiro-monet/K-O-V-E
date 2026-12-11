@@ -160,4 +160,75 @@ describe("edit plan review", () => {
     expect(review.execution.expectedTransitions).toBe(1);
     expect(review.issues.some((issue) => issue.includes("low analysis confidence"))).toBe(true);
   });
+
+  // Calibration for QUALITY_FLOORS: the dimensions must separate the edit that
+  // was rejected by eye from one that reads as directed. Both are structurally
+  // valid plans — that is the point.
+  it("gate separates the known weak uniform edit from a directed one", () => {
+    const prompt = "15 second Steph Curry highlight";
+    const weak: EditPlan = {
+      segments: Array.from({ length: 8 }, (_, index) => ({
+        sourceVideoId: "video-1",
+        sourceStartTime: index * 2,
+        sourceEndTime: index * 2 + 2,
+        targetPosition: index * 2,
+        effects: ["contrast", "saturation"],
+        rationale: "highlight beat",
+      })),
+      textElements: [
+        { content: "STEPH CURRY", style: "title", startTime: 0.15, duration: 2.25, rationale: "title" },
+      ],
+      effects: [],
+      transitions: [0, 2, 4, 6].map((index) => ({ afterSegmentIndex: index, type: "crossZoom" as const, duration: 0.18, rationale: "emphasize the highlight beat" })),
+      audioDecisions: [],
+      metadata: { targetDuration: 16, targetPlatform: "social", genre: "sports-highlight", pacing: "fast", rationale: "highlight" },
+    };
+    const directed: EditPlan = {
+      ...weak,
+      segments: [
+        { sourceVideoId: "video-1", sourceStartTime: 0, sourceEndTime: 0.8, targetPosition: 0, effects: ["vignette"], rationale: "cold open on the release" },
+        { sourceVideoId: "video-1", sourceStartTime: 6, sourceEndTime: 7.2, targetPosition: 0.8, effects: ["monochrome"], rationale: "portrait beat" },
+        { sourceVideoId: "video-1", sourceStartTime: 9, sourceEndTime: 13, targetPosition: 2, effects: ["contrast"], speed: 0.5, rationale: "slow the signature gesture" },
+        { sourceVideoId: "video-1", sourceStartTime: 14, sourceEndTime: 14.6, targetPosition: 6, effects: [], rationale: "cut on the crowd" },
+      ],
+      transitions: [{ afterSegmentIndex: 1, type: "flash" as const, duration: 0.12, rationale: "impact into the payoff" }],
+      audioDecisions: [{ type: "music", sourceVideoId: "audio-1", startTime: 0, duration: 6.6, volume: 0.7, rationale: "beat bed" }],
+    };
+    const review = (planToReview: EditPlan) => reviewMaterializedDraft(
+      planToReview,
+      { videos: [] },
+      {
+        clipIds: planToReview.segments.map((_, index) => `clip-${index}`),
+        textIds: planToReview.textElements.map((_, index) => `text-${index}`),
+        effectCount: planToReview.segments.reduce((sum, segment) => sum + segment.effects.length, 0),
+        transitionCount: planToReview.transitions.length,
+        audioCount: planToReview.audioDecisions.filter((decision) => decision.type !== "silence").length,
+      },
+      reviewEditPlan(planToReview, undefined, undefined, undefined, prompt),
+    );
+
+    const weakReview = review(weak);
+    expect(weakReview.gate.ok).toBe(false);
+    expect(weakReview.gate.failing).toContain("intent:audioIntent");
+    expect(weakReview.score).toBeGreaterThan(0.6); // the old gate would have shipped it
+    expect(reviewEditPlan(weak, undefined, undefined, undefined, prompt).variety.distinctShotTreatments).toBe(1);
+
+    const directedReview = review(directed);
+    expect(directedReview.gate.ok).toBe(true);
+    expect(reviewEditPlan(directed, undefined, undefined, undefined, prompt).variety.distinctShotTreatments).toBeGreaterThan(1);
+  });
+
+  it("fails a plan that declares sound the timeline never got", () => {
+    const withSound: EditPlan = {
+      ...plan,
+      audioDecisions: [{ type: "music", sourceVideoId: "audio-1", startTime: 0, duration: 4, rationale: "bed" }],
+    };
+    const review = reviewMaterializedDraft(
+      withSound,
+      { videos: [] },
+      { clipIds: ["clip-1", "clip-2"], textIds: [], effectCount: 1, transitionCount: 1, audioCount: 0 },
+      reviewEditPlan(withSound, undefined, undefined, undefined, "make a highlight"),
+    );
+    expect(review.gate.failing).toContain("execution:audio");
+  });
 });

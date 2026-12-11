@@ -219,6 +219,42 @@ describe("measureExportFile (fixture runner)", () => {
     expect(report.verdicts.loudnessOk).toBeNull();
     expect(report.verdicts.truePeakOk).toBeNull();
     expect(report.verdicts.durationOk).toBeNull();
+    expect(report.verdicts.audioPresent).toBeNull();
     expect(report.verdicts.clean).toBe(true);
+  });
+
+  it("flags a file whose audio stream carries only silence", () => {
+    // Measured on a delivered render: mean and max volume both -91.0 dB, and
+    // ffmpeg's ebur128 summary prints -inf for both integrated and true peak.
+    const report = assembleMeasureReport({
+      path: "silent.mp4",
+      loudness: { integrated: Number.NEGATIVE_INFINITY, lra: 0, truePeak: Number.NEGATIVE_INFINITY },
+    });
+    expect(report.verdicts.audioPresent).toBe(false);
+    expect(report.verdicts.loudnessOk).toBe(false);
+    expect(summarizeMeasureReport(report)).toContain("audio: SILENT");
+  });
+
+  it("reads ffmpeg's -inf as measured silence, not as unmeasured", () => {
+    const parsed = parseEbur128(`Summary:
+  Integrated loudness:
+    I:        -inf LUFS
+    Threshold: 0.0 LUFS
+  Loudness range:
+    LRA:         0.0 LU
+  True peak:
+    Peak:       -inf dBFS
+`);
+    expect(parsed.integrated).toBe(Number.NEGATIVE_INFINITY);
+    expect(parsed.truePeak).toBe(Number.NEGATIVE_INFINITY);
+  });
+
+  it("does not call a quiet but audible mix silent", () => {
+    const report = assembleMeasureReport({
+      path: "quiet.mp4",
+      loudness: { integrated: -34, lra: 4, truePeak: -24 },
+    });
+    expect(report.verdicts.audioPresent).toBe(true);
+    expect(summarizeMeasureReport(report)).not.toContain("audio: SILENT");
   });
 });

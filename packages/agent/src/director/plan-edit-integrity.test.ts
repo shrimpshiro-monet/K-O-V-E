@@ -137,8 +137,10 @@ function snapshotEdl(project: Project): string {
   });
 }
 
+/** Video clips only: count assertions below are about the committed edit, and
+ *  a plan's music bed is a separate track. */
 function timelineClips(project: Project): ReturnType<() => Project["timeline"]["tracks"][number]["clips"]> {
-  return project.timeline.tracks.flatMap((track) => track.clips);
+  return project.timeline.tracks.filter((track) => track.type !== "audio").flatMap((track) => track.clips);
 }
 
 /** A well-formed plan against the harness project (video_0 resolves to video-1). */
@@ -167,7 +169,11 @@ function validPlan(overrides: Partial<Record<string, unknown>> = {}): Record<str
     textElements: [],
     effects: [],
     transitions: [{ afterSegmentIndex: 0, type: "crossfade", duration: 0.25, rationale: "smooth cut" }],
-    audioDecisions: [],
+    // A complete plan declares its sound; an empty array now fails the gate
+    // after materialization and would trigger a repair these tests don't script.
+    audioDecisions: [
+      { type: "music", sourceVideoId: "audio-1", startTime: 0, duration: 8, volume: 0.7, rationale: "bed" },
+    ],
     metadata: {
       targetDuration: 8,
       targetPlatform: "social",
