@@ -5,18 +5,25 @@ import {
   SUPPORTED_TRANSITION_TYPES,
   pacingMatches,
 } from "@kove-advanced/creation-schema";
+import type { SegmentMap } from "@kove-advanced/creation-schema";
 import type { EditingHost, TextOverlayOptions, OverlayRef } from "../host";
 import type { ToolResult } from "../types";
 import { HeadlessHost } from "../headless-host";
 import { executeTool } from "../executor";
-import { createTurnContext, type PlanEditArtifacts } from "../turn-context";
-import { setPlanEditRankingEnabled } from "../registry";
+import {
+  createTurnContext,
+  recordExtractionOutcome,
+  type DirectorFrameImage,
+  type PlanEditArtifacts,
+} from "../turn-context";
+import { setPlanEditCreativeEnabled, setPlanEditRankingEnabled } from "../registry";
 import { MockLLMClient, type LLMClient, type LLMResponse, type LLMTurnInput } from "../llm";
 import { getDirectorPlanState } from "./plan-state";
 import { fixture as referenceFixture } from "./mirror/mirror-fixture";
 
 beforeEach(() => {
   setPlanEditRankingEnabled(false);
+  setPlanEditCreativeEnabled(true);
 });
 
 // ---------------------------------------------------------------------------
@@ -40,12 +47,14 @@ class CountingLLM implements LLMClient {
   readonly systems: string[] = [];
   /** User messages of every call, in order — the repair payload is asserted here. */
   readonly users: string[] = [];
+  readonly inputs: LLMTurnInput[] = [];
   private readonly inner: MockLLMClient;
   constructor(script: LLMResponse[]) {
     this.inner = new MockLLMClient([...script, END]);
   }
   async complete(input: LLMTurnInput): Promise<LLMResponse> {
     this.calls += 1;
+    this.inputs.push(input);
     if (input.system) this.systems.push(input.system);
     for (const message of input.messages ?? []) {
       if ("content" in message && typeof message.content === "string") {
@@ -181,12 +190,232 @@ function validPlan(overrides: Partial<Record<string, unknown>> = {}): Record<str
   };
 }
 
+const creativeSegmentMap: SegmentMap = {
+  videos: [{
+    videoId: "video-1",
+    duration: 10,
+    segments: [
+      {
+        id: "reaction",
+        startTime: 0,
+        endTime: 5,
+        description: "A teammate watches in silence.",
+        sceneType: "talking",
+        motionLevel: "low",
+        hasDialogue: false,
+        visualContent: "A teammate watches in silence.",
+        confidence: 0.9,
+      },
+      {
+        id: "action",
+        startTime: 5,
+        endTime: 10,
+        description: "The player takes a shot.",
+        sceneType: "action",
+        motionLevel: "high",
+        hasDialogue: false,
+        visualContent: "The player takes a shot.",
+        confidence: 0.9,
+      },
+    ],
+  }],
+};
+
+const creativeSourceFrame: DirectorFrameImage = {
+  videoId: "video-1",
+  timestamp: 1,
+  dataUrl: "data:image/jpeg;base64,ZmFrZQ==",
+  width: 1,
+  height: 1,
+  role: "source",
+};
+
+function trustedCreativeContext(
+  onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void,
+): ReturnType<typeof createTurnContext> {
+  const context = createTurnContext(true, onPlanArtifacts);
+  recordExtractionOutcome(context, {
+    ok: true,
+    data: { frameCount: 1, segmentMap: creativeSegmentMap },
+    images: [creativeSourceFrame],
+  });
+  return context;
+}
+
+function creativeDecisionResponse(input: Record<string, unknown>): LLMResponse {
+  return {
+    text: "",
+    stopReason: "tool_use",
+    toolUses: [{ id: "creative-decision", name: "submit_creative_decision", input }],
+  };
+}
+
+function reactionFirstDecision(): Record<string, unknown> {
+  const reaction = {
+    type: "segment",
+    videoId: "video-1",
+    segmentId: "reaction",
+    startTime: 0,
+    endTime: 5,
+  };
+  const action = {
+    type: "segment",
+    videoId: "video-1",
+    segmentId: "action",
+    startTime: 5,
+    endTime: 10,
+  };
+  return {
+    brief: {
+      intent: {
+        experience: "Create a question, then release the tension.",
+        audienceExpectation: "A human moment, not a highlight reel.",
+        emotionalTrajectory: [{ emotion: "curiosity" }, { emotion: "release" }],
+      },
+      premise: "The quiet reaction makes the later shot matter.",
+      evidence: [reaction, action],
+    },
+    directions: [{
+      id: "reaction-before-action",
+      premise: "Open on the teammate watching, then reveal the shot.",
+      sequence: [{
+        momentIds: ["reaction", "action"],
+        evidence: [reaction, action],
+        interpretation: "The reaction creates a question the action resolves.",
+      }],
+      temporalIntent: [],
+      tradeoffs: ["Sacrifice an immediate action hook for anticipation."],
+      evidence: [reaction, action],
+    }],
+    selectedDirectionId: "reaction-before-action",
+  };
+}
+
+function orderedPlan(sourceStarts: readonly [number, number]): Record<string, unknown> {
+  return validPlan({
+    segments: sourceStarts.map((sourceStartTime, index) => ({
+      sourceVideoId: "video_0",
+      sourceStartTime,
+      sourceEndTime: sourceStartTime + 4,
+      trackIndex: 0,
+      targetPosition: index * 4,
+      effects: [],
+      rationale: index === 0 ? "opening moment" : "resolving moment",
+    })),
+  });
+}
+
 // ---------------------------------------------------------------------------
 // The invariant: one accepted planning turn → one valid timeline revision;
 // repeating or retrying cannot change the result.
 // ---------------------------------------------------------------------------
 
 describe("plan_edit integrity", () => {
+  it("uses the validated creative direction as upstream input to EditPlan generation", async () => {
+    const decision = reactionFirstDecision();
+    const artifacts: PlanEditArtifacts[] = [];
+    const h = harness([
+      creativeDecisionResponse(decision),
+      planResponse(validPlan()),
+    ]);
+    const context = trustedCreativeContext((emitted) => { artifacts.push(emitted); });
+
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "Make an 8 second clip opening with the quiet reaction before the shot." },
+      h.host,
+      context,
+    );
+
+    expect(result.ok, result.error?.message ?? "creative plan accepted").toBe(true);
+    expect(h.llm.inputs).toHaveLength(2);
+    const compilerCall = h.llm.inputs[1];
+    expect(compilerCall?.system).toContain("Selected CreativeDirection");
+    expect(compilerCall?.system).toContain("reaction-before-action");
+    expect(compilerCall?.system).toContain("Sacrifice an immediate action hook for anticipation.");
+    expect(artifacts).toHaveLength(1);
+    expect(artifacts[0]).toHaveProperty("creativeDecision", decision);
+  });
+
+  it("changes shot order against the existing director with identical trusted inputs", async () => {
+    const prompt = "Make an 8 second clip opening with the quiet reaction before the shot.";
+    const baseline = harness([planResponse(orderedPlan([5, 0]))]);
+    const creative = harness([
+      creativeDecisionResponse(reactionFirstDecision()),
+      planResponse(orderedPlan([0, 5])),
+    ]);
+    const artifacts: PlanEditArtifacts[] = [];
+
+    setPlanEditCreativeEnabled(false);
+    const baselineResult = await executeTool(
+      "plan_edit",
+      { prompt, segmentMap: creativeSegmentMap },
+      baseline.host,
+      trustedCreativeContext(),
+    );
+    setPlanEditCreativeEnabled(true);
+    const creativeResult = await executeTool(
+      "plan_edit",
+      { prompt },
+      creative.host,
+      trustedCreativeContext((planArtifacts) => artifacts.push(planArtifacts)),
+    );
+
+    expect(baselineResult.ok).toBe(true);
+    expect(creativeResult.ok, creativeResult.error?.message ?? "creative plan accepted").toBe(true);
+    const baselinePlan = (baselineResult.data as { editPlan: { segments: Array<{ sourceStartTime: number }> } }).editPlan;
+    const creativePlan = (creativeResult.data as { editPlan: { segments: Array<{ sourceStartTime: number }> } }).editPlan;
+    expect(baselinePlan.segments.map((segment) => segment.sourceStartTime)).toEqual([5, 0]);
+    expect(creativePlan.segments.map((segment) => segment.sourceStartTime)).toEqual([0, 5]);
+    expect(timelineClips(baseline.project).map((clip) => clip.inPoint)).toEqual([5, 0]);
+    expect(timelineClips(creative.project).map((clip) => clip.inPoint)).toEqual([0, 5]);
+
+    const decision = artifacts[0]?.creativeDecision;
+    expect(decision?.selectedDirectionId).toBe("reaction-before-action");
+    const selectedDirection = decision?.directions.find(
+      (direction) => direction.id === decision.selectedDirectionId,
+    );
+    for (const reference of selectedDirection?.evidence ?? []) {
+      const segment = creativeSegmentMap.videos
+        .find((video) => video.videoId === reference.videoId)
+        ?.segments.find((candidate) => candidate.id === reference.segmentId);
+      expect(segment).toBeDefined();
+      if (!segment) throw new Error("Creative decision evidence must resolve to a trusted segment.");
+      expect(reference.startTime).toBeGreaterThanOrEqual(segment.startTime);
+      expect(reference.endTime).toBeLessThanOrEqual(segment.endTime);
+    }
+
+    const baselineInput = baseline.llm.inputs[0]?.messages.find((message) => message.role === "user")?.content;
+    const creativeInput = creative.llm.inputs[1]?.messages.find((message) => message.role === "user")?.content;
+    expect(baselineInput).toEqual(creativeInput);
+    expect(creative.llm.inputs[1]?.system).toContain("reaction-before-action");
+    expect(creative.llm.inputs[1]?.system).toContain("A teammate watches in silence.");
+  });
+
+  it("leaves the previous timeline intact when a creative decision is rejected", async () => {
+    const h = harness([planResponse(validPlan())]);
+    const first = await executeTool("plan_edit", { prompt: "first pass" }, h.host);
+    expect(first.ok).toBe(true);
+    const before = snapshotEdl(h.project);
+
+    h.setLlm(creativeDecisionResponse({
+      brief: {},
+      directions: [],
+      selectedDirectionId: "missing",
+    }));
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "second pass" },
+      h.host,
+      trustedCreativeContext(),
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("CREATIVE_DECISION_INVALID");
+    expect(h.llm.calls).toBe(1);
+    expect(snapshotEdl(h.project)).toBe(before);
+  });
+
   it("injects the attached reference profile into Monet without sending its OCR wording or reference footage", async () => {
     const project: Project = {
       ...makeProject(),

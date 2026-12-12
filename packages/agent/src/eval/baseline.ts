@@ -842,7 +842,6 @@ export interface BaselineCaseResult {
   /** Sidecar filename for this row's failure payload, relative to the report file. */
   readonly failureArtifact?: string;
 }
-}
 
 export interface GateRate {
   /** Mean pass rate across runs (0..1), excluding quota and infra results. */
@@ -881,6 +880,14 @@ export interface BaselineSummary {
   readonly quotaExcluded: number;
   /** Case-runs excluded from gate rates because of transport/infra failures. */
   readonly infraExcluded: number;
+  readonly determinism: {
+    readonly allPass: number;
+    readonly allFail: number;
+    readonly mixed: number;
+    readonly mixedIds: readonly string[];
+    readonly incomplete: number;
+    readonly incompleteIds: readonly string[];
+  };
   readonly gateRates: {
     readonly planValidates: GateRate;
     readonly materializes: GateRate;
@@ -923,7 +930,8 @@ export function isInfraFailureMessage(text: string): boolean {
   if (isQuotaMessage(text)) return false;
   return /fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|socket hang up|stream idle|aborted|AbortError|omniroute 50[234]|cloudflare-ai 5\d\d|HTTP 408|\b408\b/i.test(
     text,
-);
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Duration fidelity — WARN level only. Never feeds planValidates/materializes/
@@ -982,7 +990,6 @@ export function durationFidelityWarning(
   return (
     `[duration_fidelity] timeline ${formatSeconds(timelineDuration)} vs ~${formatSeconds(target)} brief ` +
     `(mentions found: ${mentions.map(mention => `"${mention}"`).join(", ")})`
-  );
   );
 }
 
@@ -1496,6 +1503,14 @@ export function summarizeBaseline(
     spreadCounts[outcome] += 1;
     byCombination.push({ id, outcome, validRuns: samples.length, expectedRuns: opts.runsPerCombo });
   }
+  const determinism = {
+    allPass: spreadCounts.all_pass,
+    allFail: spreadCounts.all_fail,
+    mixed: spreadCounts.mixed,
+    mixedIds: byCombination.filter(item => item.outcome === "mixed").map(item => item.id),
+    incomplete: spreadCounts.incomplete,
+    incompleteIds: byCombination.filter(item => item.outcome === "incomplete").map(item => item.id),
+  };
 
   const qualitySummary = summarizeQuality(
     valid.filter(r => r.ok && r.quality).map(r => r.quality!),
@@ -1515,6 +1530,7 @@ export function summarizeBaseline(
     ...(opts.abortReason ? { abortReason: opts.abortReason } : {}),
     quotaExcluded: opts.quotaExcluded,
     infraExcluded: opts.infraExcluded,
+    determinism,
     gateRates: {
       planValidates: rate(r => r.gates.planValidates),
       materializes: rate(r => r.gates.materializes),
@@ -1712,7 +1728,6 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
         }),
     quotaExcluded,
     infraExcluded,
-    corpusFingerprint,
   });
 
   writeFileSync(reportPath, `${JSON.stringify(summary, null, 2)}\n`, "utf8");

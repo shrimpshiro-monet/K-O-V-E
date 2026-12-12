@@ -12,10 +12,15 @@ const CAPABILITIES_DOC = path.resolve(here, "../../../docs/AGENT-CAPABILITIES.md
 const normalize = (s: string): string => s.replace(/\r\n/g, "\n");
 
 describe("generateCapabilityMarkdown", () => {
+  it("counts only tools exposed in the capability listing", () => {
+    const publicToolCount = toolDefs().filter((tool) => !tool.internal).length;
+    expect(generateCapabilityMarkdown()).toContain(`The agent exposes **${publicToolCount} tools**`);
+  });
   it("renders a markdown doc covering the registry and manifest", () => {
     const md = generateCapabilityMarkdown();
+    const publicToolCount = toolDefs().filter((tool) => !tool.internal).length;
     expect(md).toContain("# Kove Advanced Agent — Capability Reference");
-    expect(md).toContain(`**${toolDefs().length} tools**`);
+    expect(md).toContain(`**${publicToolCount} tools**`);
     expect(md).toContain("list_clips");
     expect(md).toContain("execute_action");
     expect(md).toContain("Capability manifest");

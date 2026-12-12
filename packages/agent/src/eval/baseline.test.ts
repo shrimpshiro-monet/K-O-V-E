@@ -13,6 +13,7 @@ import {
   CAMERA_MOVE_CLIP_SHARE_MAX,
   DEFAULT_REPORT_PATH,
   PINNED_SAMPLING,
+  TIMELINE_GAP_EPSILON_SECONDS,
   buildBaselineProject,
   buildSegmentMap,
   clipOverlaps,
@@ -683,6 +684,14 @@ describe("baseline harness helpers", () => {
         { id: "f", outcome: "incomplete", validRuns: 0, expectedRuns: 3 },
       ],
     });
+    expect(summary.determinism).toEqual({
+      allPass: 1,
+      allFail: 1,
+      mixed: 1,
+      mixedIds: ["a"],
+      incomplete: 3,
+      incompleteIds: ["b", "e", "f"],
+    });
     expect(summary.passed).toBe(9);
     expect(summary.total).toBe(15);
   });
@@ -1069,7 +1078,18 @@ describe("duration fidelity (warn-level only)", () => {
       ok: true,
       toolCode: null,
       quotaExhausted: false,
-      gates: { planValidates: true, materializes: true, noClipOverlaps: true },
+      infraFailure: false,
+      gates: {
+        planValidates: true,
+        materializes: true,
+        noClipOverlaps: true,
+        noTimelineGaps: true,
+        meetsTransitionMinimum: true,
+        cameraMoveDensityOk: true,
+        noConsecutiveIdenticalAccents: true,
+        durationWithinTolerance: true,
+      },
+      gateResults: syntheticGateResults(true),
       failures: [],
       warnings,
       stats,
@@ -1080,6 +1100,7 @@ describe("duration fidelity (warn-level only)", () => {
       runsPerCombo: 1,
       status: "complete" as const,
       quotaExcluded: 0,
+      infraExcluded: 0,
       corpusFingerprint: "fp",
     };
     const warned = summarizeBaseline(
@@ -1123,7 +1144,18 @@ describe("failure sidecars", () => {
     ok: false,
     toolCode: "EDIT_PLAN_APPLY_FAILED",
     quotaExhausted: false,
-    gates: { planValidates: true, materializes: false, noClipOverlaps: true },
+    infraFailure: false,
+    gates: {
+      planValidates: true,
+      materializes: false,
+      noClipOverlaps: true,
+      noTimelineGaps: true,
+      meetsTransitionMinimum: true,
+      cameraMoveDensityOk: true,
+      noConsecutiveIdenticalAccents: true,
+      durationWithinTolerance: true,
+    },
+    gateResults: syntheticGateResults(false),
     failures: ["plan_edit failed [EDIT_PLAN_APPLY_FAILED]: Cannot convert undefined or null to object"],
     warnings: [],
     stats,

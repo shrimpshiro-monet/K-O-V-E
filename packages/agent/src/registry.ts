@@ -25,6 +25,8 @@ import type { TurnToolContext, DirectorFrameImage, DirectorFrameRole, TrustedFoo
 import { trustedAnalysis } from "./turn-context";
 import { sampleRenderedDraft, MAX_RENDER_SAMPLE_TIMES, type RenderedDraftSampling } from "./director/render-observation";
 import { buildDirectorPrompt, buildExpansionPrompt, resolveDirectorVideoId, buildDensityContract, EFFECT_PARAM_BLOCK, DIRECTOR_RANKING_SYSTEM_PROMPT, buildMomentRankingPrompt, parseMomentShortlist, formatMomentShortlist, type MomentShortlist } from "./director/director-prompt";
+import { buildCreativePlanningPrompt, indexSourceFrames, parseCreativeDecision } from "./director/creative-planning";
+import type { CreativeDecision } from "./director/creative-planning";
 import { PRE_BAKED_GENRES } from "./director/genres";
 import { reviewEditPlan, reviewMaterializedDraft, type EditPlanReview } from "./director/plan-review";
 import { normalizeEditPlan, validateEditPlan, canonicalizePlanTransitions, canonicalizeTransitionType, compileCameraMoves, isSupportedEffectType, isSupportedTransitionType, computePlanPlacement, scorePromptCompleteness, generateExpansionQuestions, isColorGradeType, SUPPORTED_CLIP_EFFECT_TYPES, SUPPORTED_EFFECT_TYPES, SUPPORTED_TRANSITION_TYPES, resolveSignatureEffect, buildSignatureEffectParams, SIGNATURE_EFFECT_NAMES, relayPlanSegmentsSequentially, reviewRenderedDraft, applyMographContract, validateMographPlan, isMographRequest, type PlacementRepair } from "@kove-advanced/creation-schema";
@@ -377,7 +379,7 @@ import type {
   MotionRenderQueueAddInput,
 } from "./host";
 import type { JSONSchema, ToolDef, ToolDomain, ToolResult } from "./types";
-import type { LoopMessage, LoopUserBlock } from "./llm";
+import type { LLMResponse, LoopMessage, LoopUserBlock } from "./llm";
 import {
   serializeEditorState,
   listMedia,
@@ -481,6 +483,131 @@ const obj = (
   properties: Record<string, JSONSchema>,
   required: string[] = [],
 ): JSONSchema => ({ type: "object", properties, required, additionalProperties: true });
+const strictObj = (
+  properties: Record<string, JSONSchema>,
+  required: string[],
+): JSONSchema => ({ type: "object", properties, required, additionalProperties: false });
+const enumString = (values: readonly string[]): JSONSchema => ({ type: "string", enum: values });
+
+// Keep provider-visible structure aligned with the Zod-validated decision contract.
+const creativeEvidenceRefSchema = strictObj(
+  {
+    type: enumString(["segment", "frame", "transcript", "beat", "motion"]),
+    videoId: str,
+    segmentId: str,
+    startTime: { type: "number", minimum: 0 },
+    endTime: { type: "number", minimum: 0 },
+    evidenceId: str,
+  },
+  ["type", "videoId", "segmentId", "startTime"],
+);
+const creativeEvidenceListSchema: JSONSchema = {
+  type: "array",
+  minItems: 1,
+  items: creativeEvidenceRefSchema,
+};
+const creativeBriefSchema = strictObj(
+  {
+    intent: strictObj(
+      {
+        experience: str,
+        audienceExpectation: str,
+        emotionalTrajectory: {
+          type: "array",
+          items: strictObj({ emotion: str }, ["emotion"]),
+        },
+      },
+      ["experience", "audienceExpectation", "emotionalTrajectory"],
+    ),
+    premise: str,
+    storyRoles: {
+      type: "array",
+      items: strictObj(
+        {
+          role: enumString(["hook", "setup", "development", "payoff", "landing"]),
+          momentIds: { type: "array", minItems: 1, items: str },
+          evidence: creativeEvidenceListSchema,
+          rationale: str,
+        },
+        ["role", "momentIds", "evidence", "rationale"],
+      ),
+    },
+    rhythm: strictObj(
+      {
+        philosophy: enumString(["restrained", "medium", "dense"]),
+        patternInterrupt: bool,
+      },
+      ["philosophy", "patternInterrupt"],
+    ),
+    climax: strictObj(
+      { evidence: creativeEvidenceListSchema, required: bool },
+      ["evidence", "required"],
+    ),
+    restraint: { type: "array", items: str },
+    evidence: creativeEvidenceListSchema,
+  },
+  ["intent", "premise", "evidence"],
+);
+const creativeDirectionSchema = strictObj(
+  {
+    id: str,
+    premise: str,
+    sequence: {
+      type: "array",
+      minItems: 1,
+      items: strictObj(
+        {
+          momentIds: { type: "array", minItems: 1, items: str },
+          role: enumString(["hook", "setup", "development", "payoff", "landing"]),
+          evidence: creativeEvidenceListSchema,
+          interpretation: str,
+        },
+        ["momentIds", "evidence", "interpretation"],
+      ),
+    },
+    relationships: {
+      type: "array",
+      items: strictObj(
+        {
+          from: creativeEvidenceRefSchema,
+          to: creativeEvidenceRefSchema,
+          interpretation: str,
+          evidence: creativeEvidenceListSchema,
+        },
+        ["from", "to", "interpretation", "evidence"],
+      ),
+    },
+    temporalIntent: {
+      type: "array",
+      items: strictObj(
+        {
+          at: creativeEvidenceRefSchema,
+          treatment: enumString(["none", "speed", "camera", "effect", "text", "transition", "audio"]),
+          purpose: str,
+          intensity: enumString(["subtle", "medium", "strong"]),
+          evidence: creativeEvidenceListSchema,
+        },
+        ["at", "treatment", "purpose", "intensity", "evidence"],
+      ),
+    },
+    tradeoffs: { type: "array", items: str },
+    evidence: creativeEvidenceListSchema,
+  },
+  ["id", "premise", "sequence", "temporalIntent", "tradeoffs", "evidence"],
+);
+const creativeDecisionToolSchema: JSONSchema = strictObj(
+  {
+    brief: creativeBriefSchema,
+    directions: {
+      type: "array",
+      minItems: 1,
+      maxItems: 2,
+      items: creativeDirectionSchema,
+    },
+    selectedDirectionId: str,
+  },
+  ["brief", "directions", "selectedDirectionId"],
+);
 
 function vec2FromObject(
   value: unknown,
@@ -2555,6 +2682,7 @@ function actionTool(spec: ActionToolSpec): RegisteredTool {
  * JSON parsing and surface as "no plan returned".
  */
 const DIRECTOR_PLAN_MAX_TOKENS = 16384;
+const DIRECTOR_CREATIVE_MAX_TOKENS = 8192;
 // Workers AI 408s wall-clock timeouts on very long generations (~235s
 // observed). Retries replay the same generation at pinned sampling, so the
 // retry must be *smaller* to have any chance of finishing in time. One
@@ -2569,6 +2697,12 @@ const DIRECTOR_RANKING_MAX_TOKENS = 2400;
 let _planEditRankingEnabled = true;
 export function setPlanEditRankingEnabled(enabled: boolean): void {
   _planEditRankingEnabled = enabled;
+}
+
+/** Internal evaluation switch for same-input baseline/creative comparisons. */
+let _planEditCreativeEnabled = true;
+export function setPlanEditCreativeEnabled(enabled: boolean): void {
+  _planEditCreativeEnabled = enabled;
 }
 
 /**
@@ -34314,6 +34448,19 @@ const TOOLS: RegisteredTool[] = [
   },
   // ---- Internal structured-output tool for director sub-call ----
   {
+    name: "submit_creative_decision",
+    domain: "internal",
+    internal: true,
+    title: "Submit creative decision",
+    description: "Internal-only: return an evidence-grounded CreativeBrief, one or two CreativeDirections, and the selected direction.",
+    inputSchema: creativeDecisionToolSchema,
+    strict: true,
+    readOnly: true,
+    destructive: false,
+    expensive: false,
+    handler: async () => fail("submit_creative_decision is structured-output-only, never execute it directly", "NOT_EXECUTABLE"),
+  },
+  {
     name: "expand_prompt_result",
     domain: "ai",
     title: "Expand prompt result",
@@ -34809,17 +34956,101 @@ const TOOLS: RegisteredTool[] = [
             ]
           : initialRequest;
 
-      // ---- Pass 1: moment ranking (two-stage planning) ----
-      // A cheap, focused scouting call runs FIRST, with the same frame eyes,
-      // and its ranked shortlist is injected into the planning brief so the
-      // director pass starts from the strongest evidence instead of scanning
-      // blind. An unusable ranking (hallucinated ids, too few moments, LLM
-      // text instead of a tool call) is skipped silently — the single-stage
-      // path remains the floor, never blocked by pass 1.
+      let creativeDecision: CreativeDecision | undefined;
       let rankingFallbackNote = "";
       let momentZoomFrames: readonly DirectorFrameImage[] = [];
       let momentZoomCaption = "";
-      if (_planEditRankingEnabled) {
+      if (trusted && _planEditCreativeEnabled) {
+        const indexedFrames = indexSourceFrames(resolvedMap, directorFrameImages);
+        if (indexedFrames.length === 0) {
+          return fail(
+            "Creative planning requires at least one trusted source frame mapped to the SegmentMap.",
+            "CREATIVE_SOURCE_FRAMES_REQUIRED",
+          );
+        }
+        const sourceFrames = indexedFrames.map((entry) => entry.image);
+        const frameEvidence = indexedFrames.map((entry) => entry.evidence);
+        const creativeUserContent: string | LoopUserBlock[] = [
+          {
+            type: "text",
+            text: `Return a CreativeBrief, one or two CreativeDirections, and the selectedDirectionId by calling submit_creative_decision.\n\n${describeDirectorPreviewFrames(
+              sourceFrames,
+              analyzedSourceNames,
+            )}\n\nCiteable source-frame evidence:\n${frameEvidence.map((frame) =>
+              `${frame.evidenceId}: ${frame.videoId}/${frame.segmentId} at ${frame.timestamp.toFixed(3)}s`,
+            ).join("\n")}`,
+          },
+          ...sourceFrames.map(
+            (frame): LoopUserBlock => ({
+              type: "image",
+              mediaType: "image/jpeg",
+              base64: dataUrlToBase64(frame.dataUrl),
+            }),
+          ),
+        ];
+
+        let decisionResponse: LLMResponse;
+        try {
+          decisionResponse = await requestPlan(
+            buildCreativePlanningPrompt(prompt, resolvedMap, frameEvidence),
+            [{ role: "user", content: creativeUserContent }],
+            {
+              tools:
+                host.llm.provider === "anthropic"
+                  ? toAnthropicTools(["submit_creative_decision"])
+                  : toOpenAITools(["submit_creative_decision"]),
+              maxTokens: DIRECTOR_CREATIVE_MAX_TOKENS,
+              steer: "Call submit_creative_decision now with a valid brief, one or two directions, and a selectedDirectionId. Do not return an EditPlan.",
+            },
+          );
+        } catch (error) {
+          const detail = error instanceof Error ? error.message : String(error);
+          return fail(`Creative planning failed: ${detail}`, "CREATIVE_PLANNING_FAILED");
+        }
+
+        const decisionCall = decisionResponse.toolUses.find(
+          (toolUse) => toolUse.name === "submit_creative_decision",
+        );
+        if (!decisionCall) {
+          return fail(
+            `Creative planning returned no structured decision (stopReason: ${decisionResponse.stopReason}).`,
+            "CREATIVE_DECISION_MISSING",
+          );
+        }
+
+        const parsedDecision = parseCreativeDecision(
+          decisionCall.input,
+          resolvedMap,
+          frameEvidence,
+        );
+        if (!parsedDecision.decision) {
+          return fail(
+            "Creative planning returned an invalid decision.",
+            "CREATIVE_DECISION_INVALID",
+            { issues: parsedDecision.issues },
+          );
+        }
+
+        const decision = parsedDecision.decision;
+        creativeDecision = decision;
+        const selectedDirection = decision.directions.find(
+          (direction) => direction.id === decision.selectedDirectionId,
+        );
+        if (!selectedDirection) {
+          return fail("Creative planner selected a direction that was not returned.", "CREATIVE_DECISION_INVALID");
+        }
+        directorPrompt = `${directorPrompt}
+
+## Selected CreativeDirection (validated upstream)
+Translate this brief and selected direction into the actual source ranges and order in the existing EditPlan. The selection must affect shot choice, order, timing, or treatment; do not merely restate it. Respect the user's request and technical constraints, and preserve the direction's intent when making necessary compromises.
+
+CreativeBrief:
+${JSON.stringify(decision.brief)}
+
+Selected CreativeDirection:
+${JSON.stringify(selectedDirection)}`;
+      } else if (_planEditRankingEnabled) {
+        // Legacy/context-less callers retain the existing optional scouting pass.
         try {
           const rankingUserContent: string | LoopUserBlock[] =
             directorFrameImages.length > 0
@@ -35610,6 +35841,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
       turnContext?.onPlanArtifacts?.({
         firstPassPlan,
         finalPlan,
+        ...(creativeDecision ? { creativeDecision } : {}),
         revisionApplied,
         revisionReasons: planReview.deviations,
       });

@@ -7,12 +7,85 @@ import {
   MIN_DIRECTOR_PREVIEW_FRAMES,
   selectDirectorPreviewFrames,
   describeDirectorPreviewFrames,
+  toAnthropicTools,
+  toOpenAITools,
 } from "./registry";
 import { createTurnContext, trustedAnalysis } from "./turn-context";
 import { makeEmptyProject } from "./test-fixtures";
 import type { EditingHost } from "./host";
 import type { DirectorFrameImage, DirectorFrameRole } from "./turn-context";
 import type { LLMTurnInput, LLMResponse, LLMToolUse } from "./llm";
+
+describe("creative decision provider schema", () => {
+  it("serializes the nested brief, direction, and evidence contract", () => {
+    const anthropicTool = toAnthropicTools(["submit_creative_decision"])[0];
+    const openAITool = toOpenAITools(["submit_creative_decision"])[0];
+
+    expect(anthropicTool?.input_schema).toMatchObject({
+      type: "object",
+      additionalProperties: false,
+      properties: {
+        brief: {
+          type: "object",
+          additionalProperties: false,
+          properties: {
+            intent: {
+              type: "object",
+              properties: {
+                experience: { type: "string" },
+                audienceExpectation: { type: "string" },
+                emotionalTrajectory: {
+                  type: "array",
+                  items: { type: "object", properties: { emotion: { type: "string" } } },
+                },
+              },
+            },
+            premise: { type: "string" },
+            evidence: {
+              type: "array",
+              minItems: 1,
+              items: {
+                type: "object",
+                properties: {
+                  type: { type: "string", enum: ["segment", "frame", "transcript", "beat", "motion"] },
+                  videoId: { type: "string" },
+                  segmentId: { type: "string" },
+                  startTime: { type: "number", minimum: 0 },
+                },
+              },
+            },
+          },
+        },
+        directions: {
+          type: "array",
+          minItems: 1,
+          maxItems: 2,
+          items: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              sequence: {
+                type: "array",
+                minItems: 1,
+                items: {
+                  type: "object",
+                  properties: {
+                    momentIds: { type: "array", items: { type: "string" } },
+                    interpretation: { type: "string" },
+                  },
+                },
+              },
+              temporalIntent: { type: "array" },
+              tradeoffs: { type: "array", items: { type: "string" } },
+              evidence: { type: "array", minItems: 1 },
+            },
+          },
+        },
+      },
+    });
+    expect(openAITool?.function.parameters).toEqual(anthropicTool?.input_schema);
+  });
+});
 
 /**
  * The extract_segments → plan_edit frame channel. Frames from REFERENCE
@@ -340,21 +413,53 @@ function submitToolUse(id: string, input: unknown): LLMToolUse {
   return { id, name: "submit_edit_plan", input } as LLMToolUse;
 }
 
-function submitRankingToolUse(id: string, input: unknown): LLMToolUse {
+function submitCreativeToolUse(id: string, input: unknown): LLMToolUse {
   if (typeof id !== "string" || id.length === 0) {
-    throw new Error("submitRankingToolUse requires a non-empty id");
+    throw new Error("submitCreativeToolUse requires a non-empty id");
   }
-  return { id, name: "submit_moment_shortlist", input } as LLMToolUse;
+  return { id, name: "submit_creative_decision", input } as LLMToolUse;
 }
 
-const rankingShortlist = () => ({
-  hook: { sourceVideoId: "video-1", startTime: 0, endTime: 1.5, role: "hook", why: "starts mid-action" },
-  payoff: { sourceVideoId: "video-1", startTime: 1.8, endTime: 3, role: "payoff", why: "climax lands near the end" },
-  landing: { sourceVideoId: "video-1", startTime: 2.6, endTime: 3, role: "landing", why: "settles for the close" },
-  moments: [
-    { sourceVideoId: "video-1", startTime: 0.8, endTime: 2, role: "development", why: "builds after the hook" },
-  ],
-});
+const creativeDecision = () => {
+  const segment = {
+    type: "segment",
+    videoId: "video-1",
+    segmentId: "video-1-seg-0",
+    startTime: 0,
+    endTime: 3,
+  };
+  const frame = {
+    type: "frame",
+    videoId: "video-1",
+    segmentId: "video-1-seg-0",
+    startTime: 0,
+    evidenceId: "source-frame-1",
+  };
+  return {
+    brief: {
+      intent: {
+        experience: "Let the moment feel intimate and unhurried.",
+        audienceExpectation: "A restrained personal clip.",
+        emotionalTrajectory: [{ emotion: "curiosity" }, { emotion: "warmth" }],
+      },
+      premise: "The quiet pause is more compelling than visual density.",
+      evidence: [segment, frame],
+    },
+    directions: [{
+      id: "quiet-pause",
+      premise: "Hold the pause without decorative treatment.",
+      sequence: [{
+        momentIds: ["video-1-seg-0"],
+        evidence: [segment, frame],
+        interpretation: "The hold preserves the understated feeling.",
+      }],
+      temporalIntent: [],
+      tradeoffs: ["Give up a faster hook to preserve the pause."],
+      evidence: [segment, frame],
+    }],
+    selectedDirectionId: "quiet-pause",
+  };
+};
 
 const simplePlan = (): unknown => ({
   segments: [
@@ -435,16 +540,16 @@ describe("extract_segments → plan_edit director preview", () => {
     expect(analysis?.images.every((image) => image.role !== undefined && image.mediaName !== undefined)).toBe(true);
   });
 
-  it("plan_edit runs a moment-ranking scouting pass, then captions every frame in the planning message", async () => {
+  it("plan_edit grounds a selected creative direction before compiling the EditPlan", async () => {
     const { host, context } = freshFootageTurn();
     await executeTool("extract_segments", {}, host as unknown as EditingHost, context);
 
     const requests: LLMTurnInput[] = [];
-    // Call 1 = moment ranking; call 2 = planning; call 3 = the density-review
+    // Call 1 = creative decision; call 2 = planning; call 3 = the density-review
     // revision returning the same plan (this host renders no frames, so no
     // rendered-repair call).
     scriptedLLM(host, requests, [
-      () => ({ text: "", stopReason: "tool_use", toolUses: [submitRankingToolUse("shortlist-1", rankingShortlist())] } as LLMResponse),
+      () => ({ text: "", stopReason: "tool_use", toolUses: [submitCreativeToolUse("decision-1", creativeDecision())] } as LLMResponse),
       () => ({ text: "", stopReason: "tool_use", toolUses: [submitToolUse("plan-1", simplePlan())] } as LLMResponse),
       () => ({ text: "", stopReason: "tool_use", toolUses: [submitToolUse("plan-rev", simplePlan())] } as LLMResponse),
     ]);
@@ -453,21 +558,23 @@ describe("extract_segments → plan_edit director preview", () => {
     const planResult = await executeTool("plan_edit", { prompt: "make a reel" }, llmHost, context);
     expect(planResult.ok, (planResult.error?.message ?? planResult.summary)).toBe(true);
 
-    // Pass 1 (ranking): the scouting call also sees the frames plus the
-    // ranking brief that mirrors canonical ids and the footage graph.
-    const rankingContent = requests[0]?.messages.find((message) => message.role === "user")?.content;
-    expect(Array.isArray(rankingContent)).toBe(true);
-    const rankingBlocks = rankingContent as Array<{ type: string; text?: string; base64?: string }>;
-    const rankingText = rankingBlocks[0]?.text ?? "";
-    expect(rankingText).toContain("Canonical sourceVideoId values");
-    expect(rankingText).toContain("video_0: video-1");
-    expect(rankingText).toContain("Frame 1: test.mp4 (id: video-1)");
-    expect(rankingBlocks.filter((block) => block.type === "image")).toHaveLength(
-      (trustedAnalysis(context)?.images ?? []).length,
-    );
+    // Pass 1 sees only source images and receives evidence IDs joined to the
+    // trusted SegmentMap; style-reference images cannot be cited as footage.
+    const decisionRequest = requests[0];
+    expect(decisionRequest?.tools).toEqual(expect.arrayContaining([
+      expect.objectContaining({
+        function: expect.objectContaining({ name: "submit_creative_decision" }),
+      }),
+    ]));
+    const decisionContent = decisionRequest?.messages.find((message) => message.role === "user")?.content;
+    expect(Array.isArray(decisionContent)).toBe(true);
+    const decisionBlocks = decisionContent as Array<{ type: string; text?: string; base64?: string }>;
+    expect(decisionBlocks[0]?.text).toContain("source-frame-1");
+    expect(decisionBlocks[0]?.text).toContain("video-1-seg-0");
+    expect(decisionBlocks.filter((block) => block.type === "image")).toHaveLength(5);
 
-    // Pass 2 (planning): captions every frame AND carries the accepted
-    // shortlist, so the director starts from ranked evidence.
+    // Pass 2 captions every frame and receives the selected direction and its
+    // trade-off before producing the existing EditPlan.
     const userContent = requests[1]?.messages.find((message) => message.role === "user")?.content;
     expect(Array.isArray(userContent)).toBe(true);
     const blocks = userContent as Array<{ type: string; text?: string; base64?: string }>;
@@ -479,48 +586,31 @@ describe("extract_segments → plan_edit director preview", () => {
     expect(text).toContain("not footage to edit");
     expect(text).toContain("source-footage frame(s) and 2 style-reference frame(s)");
     const planningSystemText = requests[1]?.system ?? "";
-    expect(planningSystemText).toContain("## Moment ranking");
-    expect(planningSystemText).toContain("hook: video-1 0.00s-1.50s — hook");
-    expect(planningSystemText).toContain("payoff: video-1 1.80s-3.00s — payoff");
-    expect(planningSystemText).toContain("## Moment zoom (dense views of your top-ranked ranges)");
-
-    // Coarse-to-fine: below the regular preview frames, the planning message
-    // carries the dense moment-zoom group — its caption plus one image per
-    // zoom frame sampled INSIDE the ranked ranges.
-    const zoomCaption = blocks
-      .map((block) => block.text ?? "")
-      .find((textCandidate) => textCandidate.includes("Moment-zoom:")) ?? "";
-    expect(zoomCaption).toContain("Moment-zoom:");
-    expect(zoomCaption).toContain("video-1 0.00s-1.50s");
-    expect(zoomCaption).toContain("NOT additional moments");
-    const allImageBlocks = blocks.filter((block) => block.type === "image");
-    const previewCount = trustedAnalysis(context)?.images?.length ?? 0;
-    expect(allImageBlocks.length).toBeGreaterThan(previewCount);
-
-    // One image block per captioned preview frame first, then the zoom group.
-    const imageBlocks = blocks.filter((block) => block.type === "image");
-    const images = trustedAnalysis(context)?.images ?? [];
-    expect(imageBlocks.slice(0, images.length).length).toBe(images.length);
-    expect(imageBlocks.length - images.length).toBe(18); // 4 ranges × ≤6 zoom frames
-    expect(imageBlocks.every((block) => typeof block.base64 === "string" && block.base64.length > 0)).toBe(true);
+    expect(planningSystemText).toContain("Selected CreativeDirection");
+    expect(planningSystemText).toContain("quiet-pause");
+    expect(planningSystemText).toContain("Give up a faster hook to preserve the pause.");
+    const planningImages = blocks.filter((block) => block.type === "image");
+    expect(planningImages).toHaveLength((trustedAnalysis(context)?.images ?? []).length);
+    expect(planningImages.every((block) => typeof block.base64 === "string" && block.base64.length > 0)).toBe(true);
   });
 
-  it("an unusable ranking response falls back to the single-pass director with a provenance note", async () => {
+  it("rejects an invalid creative decision instead of silently compiling without it", async () => {
     const { host, context } = freshFootageTurn();
     await executeTool("extract_segments", {}, host as unknown as EditingHost, context);
 
     const requests: LLMTurnInput[] = [];
     scriptedLLM(host, requests, [
-      () => ({ text: "", stopReason: "tool_use", toolUses: [submitRankingToolUse("shortlist-1", { hook: "not an object", moments: [] })] } as LLMResponse),
-      () => ({ text: "", stopReason: "tool_use", toolUses: [submitToolUse("plan-1", simplePlan())] } as LLMResponse),
-      () => ({ text: "", stopReason: "tool_use", toolUses: [submitToolUse("plan-rev", simplePlan())] } as LLMResponse),
+      () => ({ text: "", stopReason: "tool_use", toolUses: [submitCreativeToolUse("decision-1", {
+        brief: {},
+        directions: [],
+        selectedDirectionId: "missing",
+      })] } as LLMResponse),
     ]);
 
     const planResult = await executeTool("plan_edit", { prompt: "make a reel" }, host as unknown as EditingHost, context);
-    expect(planResult.ok, (planResult.error?.message ?? planResult.summary)).toBe(true);
-
-    const fallbackSystemText = requests[1]?.system ?? "";
-    expect(fallbackSystemText).toContain("## Edit density contract");
-    expect(fallbackSystemText).toContain("(Moment-ranking pass returned nothing usable; planning proceeded in one pass.)");
+    expect(planResult.ok).toBe(false);
+    expect(planResult.error?.code).toBe("CREATIVE_DECISION_INVALID");
+    expect(requests).toHaveLength(1);
+    expect(host.getProject().timeline.tracks).toEqual([]);
   });
 });

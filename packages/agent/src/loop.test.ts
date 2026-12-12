@@ -4,10 +4,15 @@ import { runTurn } from "./loop";
 import { executeTool } from "./executor";
 import { MockLLMClient } from "./llm";
 import type { LLMClient, LLMResponse, LoopMessage, LoopToolResultBlock } from "./llm";
-import { setPlanEditRankingEnabled, toAnthropicTools } from "./registry";
+import {
+  setPlanEditCreativeEnabled,
+  setPlanEditRankingEnabled,
+  toAnthropicTools,
+} from "./registry";
 
 beforeEach(() => {
   setPlanEditRankingEnabled(false);
+  setPlanEditCreativeEnabled(false);
 });
 import { makeEmptyProject, makeProjectWithClip } from "./test-fixtures";
 import type { EditingHost, JobKind, JobResult } from "./host";

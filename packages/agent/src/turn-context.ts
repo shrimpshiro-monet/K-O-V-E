@@ -1,4 +1,5 @@
 import type { EditPlan, SegmentMap } from "@kove-advanced/creation-schema";
+import type { CreativeDecision } from "./director/creative-planning";
 
 /**
  * Per-turn tool-execution context.
@@ -61,6 +62,7 @@ export interface TrustedFootageAnalysis {
 export interface PlanEditArtifacts {
   readonly firstPassPlan: EditPlan | null;
   readonly finalPlan: EditPlan | null;
+  readonly creativeDecision?: CreativeDecision;
   readonly revisionApplied: boolean;
   readonly revisionReasons: readonly string[];
 }

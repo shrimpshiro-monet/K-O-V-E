@@ -1,8 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { executeTool } from "../executor";
 import { MockLLMClient, type LLMClient, type LLMResponse, type LLMTurnInput } from "../llm";
 import { HeadlessHost } from "../headless-host";
+import { setPlanEditCreativeEnabled, setPlanEditRankingEnabled } from "../registry";
 import type { Project } from "@kove-advanced/core/types/project";
+
+beforeEach(() => {
+  setPlanEditCreativeEnabled(false);
+  setPlanEditRankingEnabled(false);
+});
 
 const END: LLMResponse = { text: "Done.", stopReason: "end_turn", toolUses: [] };
 

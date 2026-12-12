@@ -220,7 +220,15 @@ describe("baseline summary carries quality", () => {
     const failing = baseResult("p/d", null, false);
     const summary = summarizeBaseline(
       [baseResult("p/d", quality), failing],
-      { model: "m", cases: 1, runsPerCombo: 1, status: "complete", quotaExcluded: 0, infraExcluded: 0 },
+      {
+        model: "m",
+        cases: 1,
+        runsPerCombo: 1,
+        status: "complete",
+        quotaExcluded: 0,
+        infraExcluded: 0,
+        corpusFingerprint: "test-corpus",
+      },
     );
     expect(summary.quality).toBeTruthy();
     expect(summary.quality!.meanOverall).toBeCloseTo(0.6778, 4);
@@ -230,7 +238,15 @@ describe("baseline summary carries quality", () => {
   it("omits quality when nothing scored", () => {
     const summary = summarizeBaseline(
       [baseResult("p/d", null)],
-      { model: "m", cases: 1, runsPerCombo: 1, status: "complete", quotaExcluded: 0, infraExcluded: 0 },
+      {
+        model: "m",
+        cases: 1,
+        runsPerCombo: 1,
+        status: "complete",
+        quotaExcluded: 0,
+        infraExcluded: 0,
+        corpusFingerprint: "test-corpus",
+      },
     );
     expect(summary.quality).toBeUndefined();
   });

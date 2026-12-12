@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { HeadlessHost } from "./headless-host";
 import { runTurn } from "./loop";
-import { setPlanEditRankingEnabled, toAnthropicTools } from "./registry";
+import {
+  setPlanEditCreativeEnabled,
+  setPlanEditRankingEnabled,
+  toAnthropicTools,
+} from "./registry";
 import { makeEmptyProject, makeProjectWithClip } from "./test-fixtures";
 import type { EditingHost, JobKind, JobResult } from "./host";
 import type { LLMResponse, LLMTurnInput } from "./llm";
@@ -9,6 +13,7 @@ import type { AgentEvent } from "./types";
 
 beforeEach(() => {
   setPlanEditRankingEnabled(false);
+  setPlanEditCreativeEnabled(false);
 });
 
 // Frame-backed extraction is what plan_edit plans from on fresh footage

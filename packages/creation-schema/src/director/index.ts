@@ -7,6 +7,19 @@ export type {
   TranscriptStatus,
   SegmentMap,
 } from "./segment-map";
+export {
+  EvidenceRefSchema,
+  CreativeBriefSchema,
+  CreativeDirectionSchema,
+  validateCreativeBrief,
+  validateCreativeDirection,
+} from "./creative-direction";
+export type {
+  EvidenceRef,
+  FrameEvidence,
+  CreativeBrief,
+  CreativeDirection,
+} from "./creative-direction";
 
 export type {
   PlannedSegment,
