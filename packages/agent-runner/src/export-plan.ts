@@ -95,6 +95,8 @@ export async function renderPlan(options: {
   readonly plan: EditPlan;
   readonly renderPath: string;
   readonly genreId?: string;
+  /** Project dimensions the replay must preserve (e.g. 1080x1920 vertical). */
+  readonly settingsOverride?: { width: number; height: number };
   readonly chromiumExecutablePath?: string;
   readonly onProgress?: (message: string) => void;
 }): Promise<RenderedPlan> {
@@ -112,6 +114,7 @@ export async function renderPlan(options: {
     options.corpusRoot,
     options.plan,
     options.genreId,
+    options.settingsOverride,
   );
   for (const mediaPath of Object.values(replayed.mediaPaths)) {
     if (!existsSync(mediaPath)) throw new Error(`Missing media for replay: ${mediaPath}`);

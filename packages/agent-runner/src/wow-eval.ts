@@ -367,8 +367,9 @@ export async function replayPlan(
   corpusDirectory: string,
   plan: EditPlan,
   genreId?: string,
+  settingsOverride?: { width: number; height: number },
 ): Promise<{ project: Project; mediaPaths: Record<string, string> }> {
-  const built = buildBaselineProject(entry, corpusDirectory);
+  const built = buildBaselineProject(entry, corpusDirectory, undefined, settingsOverride);
   const host = new HeadlessHost(built.project) as HeadlessHost & {
     llm: NonNullable<EditingHost["llm"]>;
   };
