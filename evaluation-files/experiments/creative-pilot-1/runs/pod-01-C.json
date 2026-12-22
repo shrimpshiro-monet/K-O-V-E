@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "experiment": "creative-pilot-1",
+  "identityHash": "38d14b9c23a3fc1700b606507ab1956afbb201cde9d6441d870f08506f30819e",
+  "caseId": "pod-01",
+  "category": "speech",
+  "promptId": "pod-01-genre",
+  "promptText": "podcast-clips",
+  "genreId": "podcast-clip",
+  "arm": "C",
+  "provider": "nvidia-nim",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "analysisHash": "5a4f488e83fee03d97d0ec14ddef8151c5bed3066003e8b5408477feeed23cf2",
+  "startedAt": "2026-12-13T10:05:34.878Z",
+  "durationMs": 0,
+  "status": "not-run",
+  "toolOk": false,
+  "toolCode": null,
+  "gates": null,
+  "gateResults": null,
+  "failures": [],
+  "warnings": [],
+  "transportAttempts": 0,
+  "creativeDecision": null,
+  "firstPassPlan": null,
+  "finalPlan": null,
+  "ablation": {
+    "field": "intent.emotionalTrajectory",
+    "status": "not-applicable",
+    "reason": "B produced no validated creative decision."
+  }
+}

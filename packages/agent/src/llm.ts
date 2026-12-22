@@ -99,6 +99,11 @@ export interface LLMTurnInput {
    * not truncated mid-tool-call and then rejected as invalid JSON.
    */
   readonly maxTokens?: number;
+  /**
+   * Tool-choice directive for providers that support it. "required" mandates a
+   * tool call; "auto" lets the model decide. Not all providers honor this.
+   */
+  readonly toolChoice?: "auto" | "required";
 }
 
 export interface LLMClient {
@@ -415,6 +420,7 @@ export function buildOpenAIBody(
     messages,
     tools: input.tools,
     ...(maxTokens ? { max_completion_tokens: maxTokens } : {}),
+    ...(input.toolChoice ? { tool_choice: input.toolChoice } : {}),
   };
 }
 

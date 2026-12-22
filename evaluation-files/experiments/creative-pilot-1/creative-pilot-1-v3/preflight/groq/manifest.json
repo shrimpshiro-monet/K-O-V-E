@@ -1,0 +1,169 @@
+{
+  "schemaVersion": 1,
+  "experiment": "creative-pilot-1",
+  "createdAt": "2026-12-13T12:54:10.140Z",
+  "commit": null,
+  "corpusRoot": "/Users/hamza/Desktop/k.o.v.e/evaluation-files",
+  "director": {
+    "provider": "groq",
+    "model": "qwen/qwen3.8-27b",
+    "sampling": {
+      "temperature": 0,
+      "seed": 1234
+    }
+  },
+  "arms": [
+    "A",
+    "B",
+    "C"
+  ],
+  "ablation": "intent.emotionalTrajectory",
+  "cases": [
+    {
+      "caseId": "sport-01",
+      "category": "sport",
+      "promptId": "sport-01-genre",
+      "promptText": "sports-montage",
+      "genreId": "sports-highlight",
+      "media": [
+        "High Quality Steph Curry Clips for Edits! (2024-25).mp4"
+      ],
+      "music": null,
+      "reference": "Steph Curry IGNITES For 56 PTS In Orlando | February 27, 2025.mp4",
+      "analysisHash": "e5650d7e9fc3a88f5b067ae074dc3719771f7f509b0bde818377b352e25a305a",
+      "frameHashes": {
+        "video-1/1": "f25ae531c9b0f467e780c665a28d175496c4b58cc27cd8b73710e27fec865173",
+        "video-1/2": "ddd59833a0919392b7b6b3d8f36d32e14d6ca7d3c10995e619aaf2e531e02871",
+        "video-1/3": "a08498f7a24068d0684328f0dad9286d605f80ad6c2d95b69fa5ca7550189ef1",
+        "video-1/4": "f2b274a5f890c6ddee929de7522e3b519f8448ec364814115e7e14b5c3eedcb6",
+        "video-1/5": "bcfc708515376690f8a3b5b56f8dd3d15cc46055af8d606b5b12b68b92887f7c",
+        "video-1/6": "e495ab035a7bffbf91e31b8dc7ba492d41178d28c3b79399723059ef37c5558c",
+        "video-1/7": "1c72ea52a11f099af9c30090ffc12e7dcbdfc23add891135fa81cef0a1aa0687",
+        "video-1/8": "66c8aad6cd3869ebc85b5c448e0a0d57f554888c64f0e1c36d5db1854cde25a8",
+        "video-1/9": "ab11d4d8e06791c60162b92c625b42a80df51bec362b6b073e035cd4ef8c88d3",
+        "video-1/10": "4e78636ec7c8b10880d02942f14972e0bb5504355a9188918c5194f7804e4896",
+        "video-1/11": "a392ed2c7f59f54cdafdfe93006829e27bce3505b2359edf809205b9f89e6c28",
+        "video-1/12": "afc05bf98bf37cfbc8e039c02028b3390e15ac7140432e2d42697fe1b093ab2b"
+      },
+      "segmentCounts": [
+        {
+          "videoId": "video-1",
+          "segments": 28
+        }
+      ]
+    },
+    {
+      "caseId": "pod-01",
+      "category": "speech",
+      "promptId": "pod-01-genre",
+      "promptText": "podcast-clips",
+      "genreId": "podcast-clip",
+      "media": [
+        "podcast #1.mp4"
+      ],
+      "music": "audio/21 Savage - a lot ft. J. Cole.mp3",
+      "reference": null,
+      "analysisHash": "5a4f488e83fee03d97d0ec14ddef8151c5bed3066003e8b5408477feeed23cf2",
+      "frameHashes": {
+        "video-1/1": "ca8f70fd0506c59edae5b6b410a5b6c570e23b8af2a79948b954503dd11db828",
+        "video-1/2": "2e4dfa328f7d44566a7ca131e40a195a790f5d1f79a03388d26cb7917107f025",
+        "video-1/3": "d7b0c927705f98157d4a098e0941c23256812be742cbeeaf40aac634e8a9710f",
+        "video-1/4": "626d0b471064ac0e1c3cd590631aeecf22e105fda7a6346c8f95fab0c78c5dce",
+        "video-1/5": "b3ce7f062cc9ae64c65579a1e22e2586d1acdba13f6d42ac9c431a73fceed7ed",
+        "video-1/6": "d93efacdef385fd2f898e157391274d4aeba11bf30576194f355314f3cde5297",
+        "video-1/7": "b3e8829ded2197a58e331141b07811a62e3459461dd9ea0fe203935b22876ac0",
+        "video-1/8": "055d0cb7e8869bfaa1cf178f96f04f4267f760b22df18adb3d14a7877d08fe26",
+        "video-1/9": "0ccae0f1668b295f29011f55a7abab98c9063f61c84f98c7a898164b6209c410",
+        "video-1/10": "85a18a1f17b0fb400d705a949bbfad29ef6e49ab3f294ba05d1aed63100027df",
+        "video-1/11": "cbbdd0a8434f2a1ce30036a1b24bcad2d5900a06cb97901347a0b69a9d8859ff",
+        "video-1/12": "3008604a8dca05804b8c488b1135f50efa796ed366ecd4452581a1a35e1551c1",
+        "video-1/13": "627d1a043be6362516452d8464a9ab011507f9e45068b69fca67e068cb42e8d9",
+        "video-1/14": "e0a3b8e654a8bfc3d99df0786ffde3356c21be8d1809c037ee031940e25b9162",
+        "video-1/15": "20286d5bd38be7478933144ffe8a48c699844581b282e6ec4aaf1e19724887c1",
+        "video-1/16": "f6018481d5800a145ada8eac8a4c7ae6bc936de8e37481ce5168e6d5d9d3ae34",
+        "video-1/17": "2f6c48158529461b115bb5e570a6428e070d0d8ee42a591374ee7ce1291bc983",
+        "video-1/18": "66f8d752b0cb03bd53acf3223efdc8e61380c7b1dc44979501ae64311ca60546",
+        "video-1/19": "239e34b38a9df4ad846f68e9bd29d0735598f8bcf87bdfc9d74b48781d7ef673",
+        "video-1/20": "92567d05ad4c3b25ec6caef9f20123f73ba75654590c1eef0ed4470c13006a3b",
+        "video-1/21": "337a16a6ee258fb1f2e5057a1890af32d9aea69c383c2c2e808390ee63c6f8bd",
+        "video-1/22": "e03475a0dc9cbfd3d10a7892c30948ea3e6a0d7c2066feacc16ff70753e0acd0",
+        "video-1/23": "6571c68fde043097f9684d7a88bc52879a3701c8a0d0429e1ebd4c8da5374fc6",
+        "video-1/24": "df548074cee8d240496556bc3124d8eeb99e20b264c04c8a37d1a8760a8cb07a",
+        "video-1/25": "d97bd0efaf2b13a9d827059e7889936ece88f6c440cdb90cda7815962d59adc2",
+        "video-1/26": "af6b79575e2986dc8011be0fa0cd57290755b71ad159756c1419579f4bcf5aa0",
+        "video-1/27": "daf14ef381e6336a6addec7d5b2b1c183fc0435dcae3fa50cd51c8b9f74e4c68",
+        "video-1/28": "72b79801827453e0f5e9cb84b94cdb999d419d2a360adb6d167f375f8ff32a3f",
+        "video-1/29": "1e933c39f2ed5f5c4315a1fcf11a12292cffdf602028515fe79ad6e5b92ec27f",
+        "video-1/30": "5748c310c7f865ea4faaa91700eaae2c416b4e0bc59d2bc9859d1cd66567b22e",
+        "video-1/31": "702b4ff2e0d536fe887e244109937de1c59b586f2befcd0fb3c931918019e8a1",
+        "video-1/32": "b4098d6215c9a23339cb4e53aa8679716ca9b1b933a8473e9f419db765e6e967"
+      },
+      "segmentCounts": [
+        {
+          "videoId": "video-1",
+          "segments": 28
+        }
+      ]
+    },
+    {
+      "caseId": "multi-03",
+      "category": "multi",
+      "promptId": "multi-03-genre",
+      "promptText": "hype-montage",
+      "genreId": "highlight-reel",
+      "media": [
+        "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+        "milesmorales.mp4.mp4"
+      ],
+      "music": "audio/Outfit (with 21 Savage).mp3",
+      "reference": "reference videos (priority, needs to look LIKE or BETTER than)/SPIDERMAN (IMPORTANT).MP4",
+      "analysisHash": "2444fdbb38fd20e1571a06ca776cbd10d1000bf39bce6b26ce86fac7d4fa51d7",
+      "frameHashes": {
+        "video-1/1": "f25ae531c9b0f467e780c665a28d175496c4b58cc27cd8b73710e27fec865173",
+        "video-1/2": "ddd59833a0919392b7b6b3d8f36d32e14d6ca7d3c10995e619aaf2e531e02871",
+        "video-1/3": "a08498f7a24068d0684328f0dad9286d605f80ad6c2d95b69fa5ca7550189ef1",
+        "video-1/4": "f2b274a5f890c6ddee929de7522e3b519f8448ec364814115e7e14b5c3eedcb6",
+        "video-1/5": "bcfc708515376690f8a3b5b56f8dd3d15cc46055af8d606b5b12b68b92887f7c",
+        "video-1/6": "e495ab035a7bffbf91e31b8dc7ba492d41178d28c3b79399723059ef37c5558c",
+        "video-1/7": "1c72ea52a11f099af9c30090ffc12e7dcbdfc23add891135fa81cef0a1aa0687",
+        "video-1/8": "66c8aad6cd3869ebc85b5c448e0a0d57f554888c64f0e1c36d5db1854cde25a8",
+        "video-1/9": "ab11d4d8e06791c60162b92c625b42a80df51bec362b6b073e035cd4ef8c88d3",
+        "video-1/10": "4e78636ec7c8b10880d02942f14972e0bb5504355a9188918c5194f7804e4896",
+        "video-1/11": "a392ed2c7f59f54cdafdfe93006829e27bce3505b2359edf809205b9f89e6c28",
+        "video-1/12": "afc05bf98bf37cfbc8e039c02028b3390e15ac7140432e2d42697fe1b093ab2b",
+        "video-2/1": "54a3dcfae687b120f6015695060d0d3145e110d276077552785cc27a910cdb5d",
+        "video-2/2": "3fd7af56a772f53cbb54741ee3f3e775fa85f46b82ef12dc38a88a3acfcfe06c",
+        "video-2/3": "07d3372df7cc342bef8e6e1c6f6bbefd79270e5d714a76860069abc3709c364a",
+        "video-2/4": "96bdc19e850250305ae1fc6d37695dd7b8893516db0fd2c2532720f94d5b6455",
+        "video-2/5": "7accbe95869dc6793347b965f19b1a23b9f395172e34586b36eb778a6c364a58",
+        "video-2/6": "c7b4acd8dca26c7f106808c6cef8c80f3c2934385281463daba80d4f613c0c8d",
+        "video-2/7": "d3a8f9b3c4c8016763077e451b5870c7d136c2a9b171f1a83d99284276c03449",
+        "video-2/8": "9dd9f50e24ff91a583f54251bd234e0d246020ff48012b61b431f7aeb84cf372",
+        "video-2/9": "f1cd81ff2b4ab5263cf4bb6f35cfaea1198131c753a460c25ea0d7abbcc52ca2",
+        "video-2/10": "9374e37bdbc8d4bee5c55e56dc07a504f120e0b365dd974fd27338f34ecf3098",
+        "video-2/11": "b670971b2529da8dced3c95086f1073d93c2c3eae33eabd4382ba70bfa8c10a1",
+        "video-2/12": "33b27864cfea78ddb698e869a76eac06df89eb4e5b7094db12127521c83c735a",
+        "video-2/13": "1988091b9a8eef2540b008627e32c0f6fa4540bc4a30527c0ad3e1366c4afda1",
+        "video-2/14": "7bd1a24b21f68e182ad3a116ee91ed7c535db0e0feba8891771b6dd73081652d",
+        "video-2/15": "55b9b1e1887925ddea5bedf9aed838c03d734dbf07ed9ce5bc3859e3422d0775",
+        "video-2/16": "4c2f30564988b660ecea2f042d43ffd09a70d397d49a89a820da075afd483765",
+        "video-2/17": "e431097ccd0ea7e6830072e1a00ec4762a5d96249d5d33faae269358aff015e8",
+        "video-2/18": "def49f4df10d8ee43e1b8e1c72e26417f14dd627c2ccdff6adc8fb265280995d",
+        "video-2/19": "648fd705deb0e0b7628ec2980a64dbfc9f79e79e6d2310efa216bcd25ba25f5d",
+        "video-2/20": "a62267e470d6d041d4b2c981b1974086ca47e81ed4379dd9edc3c9ee3355c58a",
+        "video-2/21": "ccc236db4a6311f3ec3a192bec6fcc8186e571790f6b3a407588f49049fb82c5",
+        "video-2/22": "a8f6fcc8e4e8cf0f8ae213fc8338133eb8969b69013a8d8d5c6f553007c8b65c"
+      },
+      "segmentCounts": [
+        {
+          "videoId": "video-1",
+          "segments": 28
+        },
+        {
+          "videoId": "video-2",
+          "segments": 17
+        }
+      ]
+    }
+  ]
+}

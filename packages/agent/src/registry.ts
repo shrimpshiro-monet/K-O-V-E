@@ -25,8 +25,10 @@ import type { TurnToolContext, DirectorFrameImage, DirectorFrameRole, TrustedFoo
 import { trustedAnalysis } from "./turn-context";
 import { sampleRenderedDraft, MAX_RENDER_SAMPLE_TIMES, type RenderedDraftSampling } from "./director/render-observation";
 import { buildDirectorPrompt, buildExpansionPrompt, resolveDirectorVideoId, buildDensityContract, EFFECT_PARAM_BLOCK, DIRECTOR_RANKING_SYSTEM_PROMPT, buildMomentRankingPrompt, parseMomentShortlist, formatMomentShortlist, type MomentShortlist } from "./director/director-prompt";
-import { buildCreativePlanningPrompt, indexSourceFrames, parseCreativeDecision } from "./director/creative-planning";
-import type { CreativeDecision } from "./director/creative-planning";
+import { applyBriefOverrides, buildCreativePlanningPrompt, indexSourceFrames, parseCreativeDecision } from "./director/creative-planning";
+import type { CreativeDecision, IndexedSourceFrame } from "./director/creative-planning";
+import { recordDiagnosticAttempt, computePayloadHash, classifyError } from "./eval/diagnostic-recorder";
+import type { DiagnosticOperationType } from "./eval/diagnostic-recorder";
 import { PRE_BAKED_GENRES } from "./director/genres";
 import { reviewEditPlan, reviewMaterializedDraft, type EditPlanReview } from "./director/plan-review";
 import { normalizeEditPlan, validateEditPlan, canonicalizePlanTransitions, canonicalizeTransitionType, compileCameraMoves, isSupportedEffectType, isSupportedTransitionType, computePlanPlacement, scorePromptCompleteness, generateExpansionQuestions, isColorGradeType, SUPPORTED_CLIP_EFFECT_TYPES, SUPPORTED_EFFECT_TYPES, SUPPORTED_TRANSITION_TYPES, resolveSignatureEffect, buildSignatureEffectParams, SIGNATURE_EFFECT_NAMES, relayPlanSegmentsSequentially, reviewRenderedDraft, applyMographContract, validateMographPlan, isMographRequest, type PlacementRepair } from "@kove-advanced/creation-schema";
@@ -34872,8 +34874,14 @@ const TOOLS: RegisteredTool[] = [
       const requestPlan = async (
         system: string,
         messages: LoopMessage[],
-        options?: { tools?: unknown[]; maxTokens?: number; steer?: string },
-      ) => {
+        options?: {
+          tools?: unknown[];
+          maxTokens?: number;
+          steer?: string;
+          toolChoice?: "auto" | "required";
+          operationType?: DiagnosticOperationType;
+        },
+      ): Promise<LLMResponse> => {
         // Workers AI intermittently 408s/fetch-drops on long generations;
         // retries with a compactness steer and shrinking token caps turn a
         // dead run into a pass. Quota (429/daily-allocation) never retries —
@@ -34893,6 +34901,7 @@ const TOOLS: RegisteredTool[] = [
             messages: attemptMessages,
             tools: tools as never,
             maxTokens,
+            toolChoice: options?.toolChoice,
           };
           directorRequests.push(request);
           host.reportAIInputTrace?.({
@@ -34902,13 +34911,31 @@ const TOOLS: RegisteredTool[] = [
               requests: [...directorRequests],
             },
           });
+
+          let response: LLMResponse | null = null;
+          let responseError: Error | null = null;
           try {
-            return await host.llm!.client.complete(request);
+            response = await host.llm!.client.complete(request);
           } catch (error) {
-            const message = error instanceof Error ? error.message : String(error);
+            responseError = error instanceof Error ? error : new Error(String(error));
+          }
+
+          recordDiagnosticAttempt({
+            operationType: options?.operationType ?? "planning",
+            attemptNumber: attempt,
+            payloadHash: computePayloadHash(request),
+            timestamp: new Date().toISOString(),
+            responseStatus: responseError ? "failure" : "success",
+            finishReason: response?.stopReason ?? null,
+            errorClassification: classifyError(responseError),
+            errorMessage: responseError?.message ?? null,
+          });
+
+          if (responseError) {
+            const message = responseError.message;
             const quota = /quota|allocation|used up|429|code.?:?4006/i.test(message);
             const transient = /408|timeout|timed out|5\d{2}|ECONNRESET|fetch failed/i.test(message);
-            if (quota || !transient || attempt >= DIRECTOR_PLAN_RETRY_TOKENS.length) throw error;
+            if (quota || !transient || attempt >= DIRECTOR_PLAN_RETRY_TOKENS.length) throw responseError;
             await new Promise((resolve) => setTimeout(resolve, attempt === 0 ? 2000 : 5000));
             attemptMessages = [
               ...messages,
@@ -34919,7 +34946,10 @@ const TOOLS: RegisteredTool[] = [
                   "Respond compactly: call submit_edit_plan immediately with no preamble, rationales of 12 words or fewer.",
               },
             ];
+            continue;
           }
+
+          return response!;
         }
       };
 
@@ -34968,76 +34998,151 @@ const TOOLS: RegisteredTool[] = [
             "CREATIVE_SOURCE_FRAMES_REQUIRED",
           );
         }
-        const sourceFrames = indexedFrames.map((entry) => entry.image);
         const frameEvidence = indexedFrames.map((entry) => entry.evidence);
-        const creativeUserContent: string | LoopUserBlock[] = [
-          {
-            type: "text",
-            text: `Return a CreativeBrief, one or two CreativeDirections, and the selectedDirectionId by calling submit_creative_decision.\n\n${describeDirectorPreviewFrames(
-              sourceFrames,
-              analyzedSourceNames,
-            )}\n\nCiteable source-frame evidence:\n${frameEvidence.map((frame) =>
-              `${frame.evidenceId}: ${frame.videoId}/${frame.segmentId} at ${frame.timestamp.toFixed(3)}s`,
-            ).join("\n")}`,
-          },
-          ...sourceFrames.map(
-            (frame): LoopUserBlock => ({
-              type: "image",
-              mediaType: "image/jpeg",
-              base64: dataUrlToBase64(frame.dataUrl),
-            }),
-          ),
-        ];
+        let decision: CreativeDecision;
 
-        let decisionResponse: LLMResponse;
-        try {
-          decisionResponse = await requestPlan(
-            buildCreativePlanningPrompt(prompt, resolvedMap, frameEvidence),
-            [{ role: "user", content: creativeUserContent }],
+        if (turnContext?.creativeDecisionOverride) {
+          // Evaluation-only: reuse B's validated decision for the ablation arm
+          // so the only difference is the injected brief, not model variance.
+          const parsedOverride = parseCreativeDecision(
+            turnContext.creativeDecisionOverride,
+            resolvedMap,
+            frameEvidence,
+          );
+          if (!parsedOverride.decision) {
+            return fail(
+              "Creative decision override is invalid.",
+              "CREATIVE_DECISION_INVALID",
+              { issues: parsedOverride.issues },
+            );
+          }
+          decision = parsedOverride.decision;
+        } else {
+          // Map-reduce batching: split frames into batches of ≤8 images per
+          // provider request (NIM rejects larger payloads). Each batch is
+          // observed independently; observations are aggregated into a single
+          // creative decision request. No frame is dropped or re-sampled.
+          const BATCH_SIZE = 8;
+          const batches: IndexedSourceFrame[][] = [];
+          for (let i = 0; i < indexedFrames.length; i += BATCH_SIZE) {
+            batches.push(indexedFrames.slice(i, i + BATCH_SIZE));
+          }
+
+          // Map: observe each batch independently, text only.
+          const batchObservations: string[] = [];
+          for (let batchIndex = 0; batchIndex < batches.length; batchIndex += 1) {
+            const batch = batches[batchIndex]!;
+            const batchImages = batch.map((entry) => entry.image);
+            const batchEvidence = batch.map((entry) => entry.evidence);
+
+            const batchUserContent: string | LoopUserBlock[] = [
+              {
+                type: "text",
+                text: `You are a visual observation assistant. Describe what you see in each frame. For each frame, provide its frame ID, timestamp, and a concise description of the visual content (subject, action, composition, lighting).\n\nFrames in this batch:\n${batchEvidence.map((e) => `${e.evidenceId}: video=${e.videoId}, segment=${e.segmentId}, time=${e.timestamp.toFixed(3)}s`).join("\n")}`
+              },
+              ...batchImages.map((frame): LoopUserBlock => ({
+                type: "image",
+                mediaType: "image/jpeg",
+                base64: dataUrlToBase64(frame.dataUrl),
+              })),
+            ];
+
+            const batchResponse = await requestPlan(
+              "You are a visual observation assistant. Describe each frame factually.",
+              [{ role: "user", content: batchUserContent }],
+              {
+                tools: [],
+                maxTokens: 2048,
+              },
+            );
+
+            const batchText =
+              typeof batchResponse.text === "string" ? batchResponse.text : "";
+            batchObservations.push(
+              `Batch ${batchIndex + 1} (${batch.length} frames):\n${batchText}`,
+            );
+          }
+
+          // Reduce: aggregate observations into a single creative decision request.
+          const sourceFrames = indexedFrames.map((entry) => entry.image);
+          const combinedObservations = batchObservations.join("\n\n");
+          const creativeUserContent: string | LoopUserBlock[] = [
             {
-              tools:
-                host.llm.provider === "anthropic"
-                  ? toAnthropicTools(["submit_creative_decision"])
-                  : toOpenAITools(["submit_creative_decision"]),
-              maxTokens: DIRECTOR_CREATIVE_MAX_TOKENS,
-              steer: "Call submit_creative_decision now with a valid brief, one or two directions, and a selectedDirectionId. Do not return an EditPlan.",
+              type: "text",
+              text: `Return a CreativeBrief, one or two CreativeDirections, and the selectedDirectionId by calling submit_creative_decision.\n\n${describeDirectorPreviewFrames(
+                sourceFrames,
+                analyzedSourceNames,
+              )}\n\nCiteable source-frame evidence:\n${frameEvidence.map((frame) =>
+                `${frame.evidenceId}: ${frame.videoId}/${frame.segmentId} at ${frame.timestamp.toFixed(3)}s`,
+              ).join("\n")}\n\nBatch observations (model-reported observations of each frame):\n${combinedObservations}\n\nUse only evidence IDs from the citeable source-frame evidence list above. Do not cite frame IDs that were not observed.`
             },
+            // No images — observations are delivered as aggregated text.
+          ];
+
+          let decisionResponse: LLMResponse;
+          try {
+            decisionResponse = await requestPlan(
+              buildCreativePlanningPrompt(prompt, resolvedMap, frameEvidence),
+              [{ role: "user", content: creativeUserContent }],
+              {
+                tools:
+                  host.llm.provider === "anthropic"
+                    ? toAnthropicTools(["submit_creative_decision"])
+                    : toOpenAITools(["submit_creative_decision"]),
+                maxTokens: DIRECTOR_CREATIVE_MAX_TOKENS,
+                steer: "Call submit_creative_decision now with a valid brief, one or two directions, and a selectedDirectionId. Do not return an EditPlan.",
+                toolChoice: "required",
+                operationType: "planning",
+              },
+            );
+          } catch (error) {
+            const detail = error instanceof Error ? error.message : String(error);
+            return fail(`Creative planning failed: ${detail}`, "CREATIVE_PLANNING_FAILED");
+          }
+
+          const decisionCall = decisionResponse.toolUses.find(
+            (toolUse) => toolUse.name === "submit_creative_decision",
           );
-        } catch (error) {
-          const detail = error instanceof Error ? error.message : String(error);
-          return fail(`Creative planning failed: ${detail}`, "CREATIVE_PLANNING_FAILED");
+          if (!decisionCall) {
+            return fail(
+              `Creative planning returned no structured decision (stopReason: ${decisionResponse.stopReason}).`,
+              "CREATIVE_DECISION_MISSING",
+            );
+          }
+
+          const parsedDecision = parseCreativeDecision(
+            decisionCall.input,
+            resolvedMap,
+            frameEvidence,
+          );
+          if (!parsedDecision.decision) {
+            return fail(
+              "Creative planning returned an invalid decision.",
+              "CREATIVE_DECISION_INVALID",
+              { issues: parsedDecision.issues },
+            );
+          }
+          decision = parsedDecision.decision;
         }
 
-        const decisionCall = decisionResponse.toolUses.find(
-          (toolUse) => toolUse.name === "submit_creative_decision",
-        );
-        if (!decisionCall) {
-          return fail(
-            `Creative planning returned no structured decision (stopReason: ${decisionResponse.stopReason}).`,
-            "CREATIVE_DECISION_MISSING",
-          );
-        }
-
-        const parsedDecision = parseCreativeDecision(
-          decisionCall.input,
-          resolvedMap,
-          frameEvidence,
-        );
-        if (!parsedDecision.decision) {
-          return fail(
-            "Creative planning returned an invalid decision.",
-            "CREATIVE_DECISION_INVALID",
-            { issues: parsedDecision.issues },
-          );
-        }
-
-        const decision = parsedDecision.decision;
         creativeDecision = decision;
+        turnContext?.onCreativeDecision?.(decision);
         const selectedDirection = decision.directions.find(
           (direction) => direction.id === decision.selectedDirectionId,
         );
         if (!selectedDirection) {
           return fail("Creative planner selected a direction that was not returned.", "CREATIVE_DECISION_INVALID");
+        }
+        let injectedBrief = decision.brief;
+        if (turnContext?.creativeBriefOverrides) {
+          try {
+            injectedBrief = applyBriefOverrides(decision.brief, turnContext.creativeBriefOverrides);
+          } catch (error) {
+            return fail(
+              `Creative brief override failed: ${error instanceof Error ? error.message : String(error)}`,
+              "CREATIVE_BRIEF_OVERRIDE_INVALID",
+            );
+          }
         }
         directorPrompt = `${directorPrompt}
 
@@ -35045,7 +35150,7 @@ const TOOLS: RegisteredTool[] = [
 Translate this brief and selected direction into the actual source ranges and order in the existing EditPlan. The selection must affect shot choice, order, timing, or treatment; do not merely restate it. Respect the user's request and technical constraints, and preserve the direction's intent when making necessary compromises.
 
 CreativeBrief:
-${JSON.stringify(decision.brief)}
+${JSON.stringify(injectedBrief)}
 
 Selected CreativeDirection:
 ${JSON.stringify(selectedDirection)}`;
@@ -35140,7 +35245,9 @@ The planning message also carries moment-zoom frames beneath the regular preview
               })),
             ]
           : initialUserContent;
-      let response = await requestPlan(directorPrompt, [{ role: "user", content: planningUserContent }]);
+      let response = await requestPlan(directorPrompt, [{ role: "user", content: planningUserContent }], {
+        toolChoice: creativeDecision ? "required" : undefined,
+      });
       let planCall = response.toolUses.find((t) => t.name === "submit_edit_plan");
       let truncatedRetries = 0;
       while (!planCall && response.stopReason === "max_tokens" && truncatedRetries < 2) {
@@ -35153,7 +35260,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
             content:
               "Your previous response was cut off before the tool call completed (output token limit). Do not preamble or explain — call submit_edit_plan immediately as your first output. Submit the COMPLETE EditPlan with rationales of 12 words or fewer.",
           },
-        ]);
+        ], { toolChoice: creativeDecision ? "required" : undefined });
         planCall = response.toolUses.find((t) => t.name === "submit_edit_plan");
       }
       if (!planCall) {
@@ -35447,6 +35554,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
                 content: `Your EditPlan was rejected for these reasons:\n${formatIssues(blocking)}\n\n${relayNote}\n${JSON.stringify(finalPlan)}\n\nResubmit the complete EditPlan now.`,
               },
             ],
+            { operationType: "repair" },
           );
           const repairCall = repairResponse.toolUses.find((t) => t.name === "submit_edit_plan");
           if (repairCall) {

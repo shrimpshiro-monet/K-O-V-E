@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>K.O.V.E. blind review</title>
+<style>
+body{font:16px system-ui,sans-serif;max-width:1200px;margin:2rem auto;padding:0 1rem;background:#111;color:#eee}
+video{width:100%;max-height:50vh;background:#000}.case{margin:3rem 0;padding:1rem;border:1px solid #444;border-radius:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}.card{padding:.75rem;border:1px solid #333;border-radius:8px}
+label{display:block;margin:.5rem 0}textarea{width:100%;min-height:4rem}button{padding:.7rem 1rem;font-size:1rem}
+</style>
+<h1>Blind edit review</h1>
+<p>All clips are anonymous. Arm labels and source paths are intentionally absent. Ties are allowed.</p>
+
+      <section class="case">
+        <h2>Case sport-01</h2>
+        <p class="prompt">sports-montage</p>
+        <p>Watch every clip in full, with sound. Then choose the edit that best serves the prompt.</p>
+        <div class="grid">
+        <section class="card">
+          <h3>clip-4b02bc5e74ed</h3>
+          <video controls preload="metadata" src="media/clip-4b02bc5e74ed.mp4"></video>
+          <label>Overall (1–5) <input type="number" min="1" max="5" name="clip-4b02bc5e74ed-overall"></label>
+          <label>Hook <input type="number" min="1" max="5" name="clip-4b02bc5e74ed-hook"></label>
+          <label>Coherence <input type="number" min="1" max="5" name="clip-4b02bc5e74ed-coherence"></label>
+          <label>Rhythm <input type="number" min="1" max="5" name="clip-4b02bc5e74ed-rhythm"></label>
+          <label>Payoff <input type="number" min="1" max="5" name="clip-4b02bc5e74ed-payoff"></label>
+          <label>Restraint <input type="number" min="1" max="5" name="clip-4b02bc5e74ed-restraint"></label>
+          <label>Technical <input type="number" min="1" max="5" name="clip-4b02bc5e74ed-technical"></label>
+          <label>Notes <textarea name="clip-4b02bc5e74ed-notes"></textarea></label>
+        </section></div>
+        <label>Which edit is better for the prompt?
+          <select name="sport-01-preference">
+            <option value="">—</option>
+            <option value="clip-4b02bc5e74ed">clip-4b02bc5e74ed</option>
+            <option value="equivalent">equivalent</option>
+          </select>
+        </label>
+        <label>Confidence (1–5) <input type="number" min="1" max="5" name="sport-01-confidence"></label>
+      </section>
+<button id="download">Download responses</button>
+<p id="status" aria-live="polite"></p>
+<script>
+document.getElementById("download").addEventListener("click", () => {
+  const data = {};
+  for (const element of document.querySelectorAll("input, select, textarea")) {
+    if (!element.name) continue;
+    data[element.name] = element.value;
+  }
+  const blob = new Blob([JSON.stringify({seed:"creative-pilot-1", submittedAt:new Date().toISOString(), responses:data}, null, 2)], {type:"application/json"});
+  const anchor = document.createElement("a");
+  anchor.href = URL.createObjectURL(blob);
+  anchor.download = "blind-review-responses.json";
+  anchor.click();
+  URL.revokeObjectURL(anchor.href);
+  document.getElementById("status").textContent = "Responses downloaded.";
+});
+</script></html>

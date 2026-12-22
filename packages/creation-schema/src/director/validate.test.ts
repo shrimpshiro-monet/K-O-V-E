@@ -354,6 +354,111 @@ describe("director validation helpers", () => {
     expect(outsideSegment.map((issue) => issue.code)).toContain("effect_timing_exceeds_segment");
   });
 
+  it("rejects hit effects with only startOffset or only duration", () => {
+    const base = {
+      ...plan,
+      metadata: { ...plan.metadata, targetDuration: 4 },
+    };
+    const offsetOnly = validateEditPlan({
+      ...base,
+      segments: [{
+        ...plan.segments[0],
+        sourceStartTime: 0,
+        sourceEndTime: 4,
+        effectSpecs: [{
+          type: "flash",
+          params: {},
+          startOffset: 1.0,
+          rationale: "beat hit",
+        }],
+      }],
+    }, { videos: [{ videoId: "video-1", duration: 4, segments: [] }] });
+    expect(offsetOnly.map((issue) => issue.code)).toContain("effect_timing_required");
+
+    const durationOnly = validateEditPlan({
+      ...base,
+      segments: [{
+        ...plan.segments[0],
+        sourceStartTime: 0,
+        sourceEndTime: 4,
+        effectSpecs: [{
+          type: "flash",
+          params: {},
+          duration: 1.0,
+          rationale: "beat hit",
+        }],
+      }],
+    }, { videos: [{ videoId: "video-1", duration: 4, segments: [] }] });
+    expect(durationOnly.map((issue) => issue.code)).toContain("effect_timing_required");
+  });
+
+  it("accepts hit effects whose timing exactly fits the segment", () => {
+    const base = {
+      ...plan,
+      metadata: { ...plan.metadata, targetDuration: 4 },
+    };
+    const exactFit = validateEditPlan({
+      ...base,
+      segments: [{
+        ...plan.segments[0],
+        sourceStartTime: 0,
+        sourceEndTime: 4,
+        effectSpecs: [{
+          type: "flash",
+          params: {},
+          startOffset: 1.0,
+          duration: 3.0,
+          rationale: "beat hit",
+        }],
+      }],
+    }, { videos: [{ videoId: "video-1", duration: 4, segments: [] }] });
+    expect(exactFit.map((issue) => issue.code)).not.toContain("effect_timing_required");
+    expect(exactFit.map((issue) => issue.code)).not.toContain("effect_timing_exceeds_segment");
+  });
+
+  it("rejects hit effect starting exactly at segment end", () => {
+    const base = {
+      ...plan,
+      metadata: { ...plan.metadata, targetDuration: 4 },
+    };
+    const atEnd = validateEditPlan({
+      ...base,
+      segments: [{
+        ...plan.segments[0],
+        sourceStartTime: 0,
+        sourceEndTime: 4,
+        effectSpecs: [{
+          type: "flash",
+          params: {},
+          startOffset: 4.0,
+          duration: 0.5,
+          rationale: "beat hit",
+        }],
+      }],
+    }, { videos: [{ videoId: "video-1", duration: 4, segments: [] }] });
+    expect(atEnd.map((issue) => issue.code)).toContain("effect_timing_exceeds_segment");
+  });
+
+  it("rejects mixed timed and untimed effects on the same segment", () => {
+    const base = {
+      ...plan,
+      metadata: { ...plan.metadata, targetDuration: 4 },
+    };
+    const mixed = validateEditPlan({
+      ...base,
+      segments: [{
+        ...plan.segments[0],
+        sourceStartTime: 0,
+        sourceEndTime: 4,
+        effectSpecs: [
+          { type: "flash", params: {}, startOffset: 1.0, duration: 1.0, rationale: "timed" },
+          { type: "flash", params: {}, rationale: "untimed" },
+        ],
+      }],
+    }, { videos: [{ videoId: "video-1", duration: 4, segments: [] }] });
+    expect(mixed.map((issue) => issue.code)).toContain("effect_timing_required");
+  });
+
   it("rejects whole-clip hit effects but permits whole-clip color grades", () => {
     const base = {
       ...plan,

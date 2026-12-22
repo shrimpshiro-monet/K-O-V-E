@@ -1,0 +1,1164 @@
+{
+  "schemaVersion": 1,
+  "experiment": "creative-pilot-1",
+  "identityHash": "368edb4dcb98d3b838ce9f594cbd3051da4f3f83ff2add2eb14c3ca50e7b35dc",
+  "caseId": "sport-01",
+  "category": "sport",
+  "promptId": "sport-01-genre",
+  "promptText": "sports-montage",
+  "genreId": "sports-highlight",
+  "arm": "A",
+  "provider": "nvidia-nim",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "analysisHash": "e5650d7e9fc3a88f5b067ae074dc3719771f7f509b0bde818377b352e25a305a",
+  "startedAt": "2026-12-13T09:55:55.083Z",
+  "durationMs": 500584,
+  "status": "completed",
+  "toolOk": true,
+  "toolCode": null,
+  "gates": {
+    "planValidates": true,
+    "materializes": true,
+    "noClipOverlaps": true,
+    "noTimelineGaps": true,
+    "meetsTransitionMinimum": true,
+    "cameraMoveDensityOk": true,
+    "noConsecutiveIdenticalAccents": true,
+    "durationWithinTolerance": true
+  },
+  "gateResults": {
+    "noTimelineGaps": {
+      "passed": true,
+      "reason": "Primary footage track \"Video 1\" has 14 clip(s); largest uncovered gap 0.000s is within the 0.250s limit."
+    },
+    "meetsTransitionMinimum": {
+      "passed": true,
+      "reason": "Found 2 materialized transition(s); the minimum is 1."
+    },
+    "cameraMoveDensityOk": {
+      "passed": true,
+      "reason": "3/14 eligible primary clips carry compiler-authored camera moves (21.4%; maximum 70.0%)."
+    },
+    "noConsecutiveIdenticalAccents": {
+      "passed": true,
+      "reason": "No adjacent accented cuts repeat both a materialized transition type and the outgoing clip's effect preset (0 accented cut(s) inspected)."
+    },
+    "durationWithinTolerance": {
+      "passed": true,
+      "reason": "Materialized timeline is 30.00s; declared target is 30.00s (allowed 27.00–33.00s, ±10%)."
+    }
+  },
+  "failures": [],
+  "warnings": [],
+  "transportAttempts": 6,
+  "creativeDecision": null,
+  "firstPassPlan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.6,
+        "targetPosition": 0,
+        "rationale": "hook ball arcs to rim wide read",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "prism",
+            "params": {
+              "amount": 20,
+              "angle": 45,
+              "mix": 0.6
+            },
+            "intensity": 0.6,
+            "startOffset": 0.2,
+            "duration": 0.3,
+            "rationale": "signature prism on hook"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 12
+            },
+            "intensity": 0.6,
+            "startOffset": 0.3,
+            "duration": 0.2,
+            "rationale": "impact hit on hook"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 3,
+        "sourceEndTime": 3.6,
+        "targetPosition": 0.6,
+        "rationale": "curry jogs blue jersey energy",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 6.7,
+        "sourceEndTime": 7.3,
+        "targetPosition": 1.2,
+        "rationale": "quick court action cut",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 9.1,
+        "sourceEndTime": 10.9,
+        "targetPosition": 1.8,
+        "rationale": "curry smile establishes star",
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 15,
+        "sourceEndTime": 17.2,
+        "targetPosition": 3.6,
+        "rationale": "hands on face reaction beat",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "scanlines",
+            "params": {
+              "density": 3,
+              "intensity": 0.6,
+              "speed": 1
+            },
+            "intensity": 0.6,
+            "startOffset": 0.5,
+            "duration": 1,
+            "rationale": "retro accent on reaction"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 21,
+        "sourceEndTime": 23.2,
+        "targetPosition": 5.8,
+        "rationale": "curry hoodie sideline look",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 27,
+        "sourceEndTime": 29.2,
+        "targetPosition": 8,
+        "rationale": "ball in flight toward rim",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "motion-blur",
+            "params": {
+              "distance": 20,
+              "angle": 0
+            },
+            "intensity": 0.6,
+            "startOffset": 0.3,
+            "duration": 1,
+            "rationale": "blur on ball flight"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 33,
+        "sourceEndTime": 35.2,
+        "targetPosition": 10.2,
+        "rationale": "blue court context wide",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 39,
+        "sourceEndTime": 41.2,
+        "targetPosition": 12.4,
+        "rationale": "curry leans in focused",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 45,
+        "sourceEndTime": 47.8,
+        "targetPosition": 14.6,
+        "rationale": "ball through net payoff",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1
+            },
+            {
+              "time": 0.7,
+              "speed": 0.4,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 1.3,
+              "speed": 0.4
+            },
+            {
+              "time": 1.9,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "motion-blur",
+            "params": {
+              "distance": 25,
+              "angle": 0
+            },
+            "intensity": 0.6,
+            "startOffset": 0.5,
+            "duration": 1,
+            "rationale": "blur on net payoff"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 51,
+        "sourceEndTime": 53.8,
+        "targetPosition": 17.4,
+        "rationale": "hands on face reaction again",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 57,
+        "sourceEndTime": 59.8,
+        "targetPosition": 20.2,
+        "rationale": "second ball in flight",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 10
+            },
+            "intensity": 0.5,
+            "startOffset": 0.4,
+            "duration": 0.8,
+            "rationale": "aberration on flight"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 63,
+        "sourceEndTime": 66.5,
+        "targetPosition": 23,
+        "rationale": "warriors bench erupts",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 69,
+        "sourceEndTime": 72.5,
+        "targetPosition": 26.5,
+        "rationale": "final rim action landing",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1
+            },
+            {
+              "time": 0.8,
+              "speed": 0.4,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 1.4,
+              "speed": 0.4
+            },
+            {
+              "time": 2,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 14
+            },
+            "intensity": 0.6,
+            "startOffset": 0.5,
+            "duration": 1,
+            "rationale": "aberration on landing"
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "STEPH CURRY",
+        "startTime": 0,
+        "duration": 1.8,
+        "style": "title",
+        "animation": "drop",
+        "position": {
+          "x": 0.5,
+          "y": 0.18
+        },
+        "rationale": "hook title on frame 0"
+      },
+      {
+        "content": "30",
+        "startTime": 3.6,
+        "duration": 2.2,
+        "style": "callout",
+        "animation": "fade",
+        "position": {
+          "x": 0.5,
+          "y": 0.86
+        },
+        "rationale": "jersey number below face"
+      },
+      {
+        "content": "Splash",
+        "startTime": 14.6,
+        "duration": 2.8,
+        "style": "callout",
+        "animation": "pop",
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "net payoff accent"
+      },
+      {
+        "content": "Warriors",
+        "startTime": 23,
+        "duration": 3.5,
+        "style": "caption",
+        "animation": "slide-up",
+        "position": {
+          "x": 0.5,
+          "y": 0.86
+        },
+        "rationale": "bench celebration label"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 3,
+        "duration": 0.3,
+        "type": "crossZoom",
+        "rationale": "shift action to reactions"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "duration": 0.3,
+        "type": "flash",
+        "rationale": "into net payoff"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "sourceVideoId": "video-1",
+        "type": "music",
+        "startTime": 0,
+        "sourceStartTime": 0,
+        "sourceEndTime": 30,
+        "duration": 30,
+        "volume": 0.5,
+        "rationale": "anthemic game audio bed"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 0,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on hook"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 14.6,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on splash"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 23,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on bench"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 26.5,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on landing"
+      }
+    ],
+    "captionTemplate": {
+      "fontFamily": "Arial Black",
+      "fontSize": 60,
+      "fontWeight": 900,
+      "color": "#ffffff",
+      "stroke": {
+        "color": "#10254a",
+        "width": 4,
+        "over": true
+      },
+      "position": {
+        "x": 0.5,
+        "y": 0.18
+      },
+      "align": "center",
+      "animation": "drop"
+    },
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 30,
+      "targetPlatform": "9:16",
+      "genre": "Sports Highlight Reel",
+      "pacing": "fast",
+      "rationale": "14-shot fast Curry montage, hook in first 2s, payoff at net, resolved landing, stadium grade base with prism/scanlines accents and two speed ramps"
+    }
+  },
+  "finalPlan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.6,
+        "targetPosition": 0,
+        "rationale": "hook ball arcs to rim wide read",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "prism",
+            "params": {
+              "amount": 20,
+              "angle": 45,
+              "mix": 0.6
+            },
+            "intensity": 0.6,
+            "startOffset": 0.2,
+            "duration": 0.3,
+            "rationale": "signature prism on hook"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 12
+            },
+            "intensity": 0.6,
+            "startOffset": 0.3,
+            "duration": 0.2,
+            "rationale": "impact hit on hook"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 3,
+        "sourceEndTime": 3.6,
+        "targetPosition": 0.6,
+        "rationale": "curry jogs blue jersey energy",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 6.7,
+        "sourceEndTime": 7.3,
+        "targetPosition": 1.2,
+        "rationale": "quick court action cut",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 9.1,
+        "sourceEndTime": 10.9,
+        "targetPosition": 1.8,
+        "rationale": "curry smile establishes star",
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 15,
+        "sourceEndTime": 17.2,
+        "targetPosition": 3.6,
+        "rationale": "hands on face reaction beat",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "scanlines",
+            "params": {
+              "density": 3,
+              "intensity": 0.6,
+              "speed": 1
+            },
+            "intensity": 0.6,
+            "startOffset": 0.5,
+            "duration": 1,
+            "rationale": "retro accent on reaction"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 21,
+        "sourceEndTime": 23.2,
+        "targetPosition": 5.8,
+        "rationale": "curry hoodie sideline look",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 27,
+        "sourceEndTime": 29.2,
+        "targetPosition": 8,
+        "rationale": "ball in flight toward rim",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "motion-blur",
+            "params": {
+              "distance": 20,
+              "angle": 0
+            },
+            "intensity": 0.6,
+            "startOffset": 0.3,
+            "duration": 1,
+            "rationale": "blur on ball flight"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 33,
+        "sourceEndTime": 35.2,
+        "targetPosition": 10.2,
+        "rationale": "blue court context wide",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 39,
+        "sourceEndTime": 41.2,
+        "targetPosition": 12.4,
+        "rationale": "curry leans in focused",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 45,
+        "sourceEndTime": 47.8,
+        "targetPosition": 14.6,
+        "rationale": "ball through net payoff",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1
+            },
+            {
+              "time": 0.7,
+              "speed": 0.4,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 1.3,
+              "speed": 0.4
+            },
+            {
+              "time": 1.9,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "motion-blur",
+            "params": {
+              "distance": 25,
+              "angle": 0
+            },
+            "intensity": 0.6,
+            "startOffset": 0.5,
+            "duration": 1,
+            "rationale": "blur on net payoff"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 51,
+        "sourceEndTime": 53.8,
+        "targetPosition": 17.4,
+        "rationale": "hands on face reaction again",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 57,
+        "sourceEndTime": 59.8,
+        "targetPosition": 20.2,
+        "rationale": "second ball in flight",
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 10
+            },
+            "intensity": 0.5,
+            "startOffset": 0.4,
+            "duration": 0.8,
+            "rationale": "aberration on flight"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 63,
+        "sourceEndTime": 66.5,
+        "targetPosition": 23,
+        "rationale": "warriors bench erupts",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.3
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 69,
+        "sourceEndTime": 72.5,
+        "targetPosition": 26.5,
+        "rationale": "final rim action landing",
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1
+            },
+            {
+              "time": 0.8,
+              "speed": 0.4,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 1.4,
+              "speed": 0.4
+            },
+            {
+              "time": 2,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "colorGrade",
+            "params": {
+              "contrast": 1.12,
+              "saturation": 1.15,
+              "brightness": 1
+            },
+            "rationale": "stadium anthemic base grade"
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 14
+            },
+            "intensity": 0.6,
+            "startOffset": 0.5,
+            "duration": 1,
+            "rationale": "aberration on landing"
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "STEPH CURRY",
+        "startTime": 0,
+        "duration": 1.8,
+        "style": "title",
+        "animation": "drop",
+        "position": {
+          "x": 0.5,
+          "y": 0.18
+        },
+        "rationale": "hook title on frame 0"
+      },
+      {
+        "content": "30",
+        "startTime": 3.6,
+        "duration": 2.2,
+        "style": "callout",
+        "animation": "fade",
+        "position": {
+          "x": 0.5,
+          "y": 0.86
+        },
+        "rationale": "jersey number below face"
+      },
+      {
+        "content": "Splash",
+        "startTime": 14.6,
+        "duration": 2.8,
+        "style": "callout",
+        "animation": "pop",
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "rationale": "net payoff accent"
+      },
+      {
+        "content": "Warriors",
+        "startTime": 23,
+        "duration": 3.5,
+        "style": "caption",
+        "animation": "slide-up",
+        "position": {
+          "x": 0.5,
+          "y": 0.86
+        },
+        "rationale": "bench celebration label"
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 3,
+        "duration": 0.3,
+        "type": "crossZoom",
+        "rationale": "shift action to reactions"
+      },
+      {
+        "afterSegmentIndex": 8,
+        "duration": 0.3,
+        "type": "flash",
+        "rationale": "into net payoff"
+      }
+    ],
+    "audioDecisions": [
+      {
+        "sourceVideoId": "video-1",
+        "type": "music",
+        "startTime": 0,
+        "sourceStartTime": 0,
+        "sourceEndTime": 30,
+        "duration": 30,
+        "volume": 0.5,
+        "rationale": "anthemic game audio bed"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 0,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on hook"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 14.6,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on splash"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 23,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on bench"
+      },
+      {
+        "sourceVideoId": "video-1",
+        "type": "sfx",
+        "startTime": 26.5,
+        "sourceStartTime": 0,
+        "sourceEndTime": 0.4,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "impact accent on landing"
+      }
+    ],
+    "captionTemplate": {
+      "fontFamily": "Arial Black",
+      "fontSize": 60,
+      "fontWeight": 900,
+      "color": "#ffffff",
+      "stroke": {
+        "color": "#10254a",
+        "width": 4,
+        "over": true
+      },
+      "position": {
+        "x": 0.5,
+        "y": 0.18
+      },
+      "align": "center",
+      "animation": "drop"
+    },
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 30,
+      "targetPlatform": "9:16",
+      "genre": "Sports Highlight Reel",
+      "pacing": "fast",
+      "rationale": "14-shot fast Curry montage, hook in first 2s, payoff at net, resolved landing, stadium grade base with prism/scanlines accents and two speed ramps"
+    }
+  },
+  "ablation": null
+}

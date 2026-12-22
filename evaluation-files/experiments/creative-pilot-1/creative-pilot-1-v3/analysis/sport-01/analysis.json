@@ -1,0 +1,407 @@
+{
+  "analysisHash": "e5650d7e9fc3a88f5b067ae074dc3719771f7f509b0bde818377b352e25a305a",
+  "segmentMap": {
+    "videos": [
+      {
+        "videoId": "video-1",
+        "duration": 72.827891,
+        "segments": [
+          {
+            "id": "video-1-scene-1",
+            "startTime": 0,
+            "endTime": 6.666667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 0.0s–6.7s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-2",
+            "startTime": 6.666667,
+            "endTime": 8.7,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 6.7s–8.7s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-3",
+            "startTime": 8.7,
+            "endTime": 10.333333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 8.7s–10.3s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-4",
+            "startTime": 10.333333,
+            "endTime": 15.166667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 10.3s–15.2s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-5",
+            "startTime": 15.166667,
+            "endTime": 18.466667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 15.2s–18.5s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-6",
+            "startTime": 18.466667,
+            "endTime": 20.833333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 18.5s–20.8s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-7",
+            "startTime": 20.833333,
+            "endTime": 25.933333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 20.8s–25.9s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-8",
+            "startTime": 25.933333,
+            "endTime": 28.733333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 25.9s–28.7s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-9",
+            "startTime": 28.733333,
+            "endTime": 30.4,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 28.7s–30.4s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-10",
+            "startTime": 30.4,
+            "endTime": 36.366667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 30.4s–36.4s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-11",
+            "startTime": 36.366667,
+            "endTime": 39.3,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 36.4s–39.3s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-12",
+            "startTime": 39.3,
+            "endTime": 40.3,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 39.3s–40.3s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-13",
+            "startTime": 40.3,
+            "endTime": 43.366667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 40.3s–43.4s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-14",
+            "startTime": 43.366667,
+            "endTime": 45.133333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 43.4s–45.1s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-15",
+            "startTime": 45.133333,
+            "endTime": 46.3,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 45.1s–46.3s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-16",
+            "startTime": 46.3,
+            "endTime": 48.733333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 46.3s–48.7s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-17",
+            "startTime": 48.733333,
+            "endTime": 50.066667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 48.7s–50.1s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-18",
+            "startTime": 50.066667,
+            "endTime": 51.133333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 50.1s–51.1s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-19",
+            "startTime": 51.133333,
+            "endTime": 52.533333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 51.1s–52.5s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-20",
+            "startTime": 52.533333,
+            "endTime": 54.866667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 52.5s–54.9s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-21",
+            "startTime": 54.866667,
+            "endTime": 58.966667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 54.9s–59.0s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-22",
+            "startTime": 58.966667,
+            "endTime": 60.166667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 59.0s–60.2s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-23",
+            "startTime": 60.166667,
+            "endTime": 62.533333,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 60.2s–62.5s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-24",
+            "startTime": 62.533333,
+            "endTime": 64.1,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 62.5s–64.1s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-25",
+            "startTime": 64.1,
+            "endTime": 66.266667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 64.1s–66.3s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-26",
+            "startTime": 66.266667,
+            "endTime": 67.766667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 66.3s–67.8s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-27",
+            "startTime": 67.766667,
+            "endTime": 70.066667,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 67.8s–70.1s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          },
+          {
+            "id": "video-1-scene-28",
+            "startTime": 70.066667,
+            "endTime": 72.827891,
+            "description": "High Quality Steph Curry Clips for Edits! (2024-25).mp4 — 70.1s–72.8s",
+            "sceneType": "action",
+            "motionLevel": "high",
+            "hasDialogue": false,
+            "visualContent": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "confidence": 0.5
+          }
+        ]
+      }
+    ]
+  },
+  "frames": [
+    {
+      "videoId": "video-1",
+      "timestamp": 3.0344954583333332,
+      "sha256": "f25ae531c9b0f467e780c665a28d175496c4b58cc27cd8b73710e27fec865173",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 9.103486375,
+      "sha256": "ddd59833a0919392b7b6b3d8f36d32e14d6ca7d3c10995e619aaf2e531e02871",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 15.172477291666667,
+      "sha256": "a08498f7a24068d0684328f0dad9286d605f80ad6c2d95b69fa5ca7550189ef1",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 21.24146820833333,
+      "sha256": "f2b274a5f890c6ddee929de7522e3b519f8448ec364814115e7e14b5c3eedcb6",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 27.310459124999998,
+      "sha256": "bcfc708515376690f8a3b5b56f8dd3d15cc46055af8d606b5b12b68b92887f7c",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 33.379450041666665,
+      "sha256": "e495ab035a7bffbf91e31b8dc7ba492d41178d28c3b79399723059ef37c5558c",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 39.44844095833333,
+      "sha256": "1c72ea52a11f099af9c30090ffc12e7dcbdfc23add891135fa81cef0a1aa0687",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 45.517431875,
+      "sha256": "66c8aad6cd3869ebc85b5c448e0a0d57f554888c64f0e1c36d5db1854cde25a8",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 51.58642279166666,
+      "sha256": "ab11d4d8e06791c60162b92c625b42a80df51bec362b6b073e035cd4ef8c88d3",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 57.65541370833333,
+      "sha256": "4e78636ec7c8b10880d02942f14972e0bb5504355a9188918c5194f7804e4896",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 63.724404625,
+      "sha256": "a392ed2c7f59f54cdafdfe93006829e27bce3505b2359edf809205b9f89e6c28",
+      "width": 480,
+      "height": 270
+    },
+    {
+      "videoId": "video-1",
+      "timestamp": 69.79339554166667,
+      "sha256": "afc05bf98bf37cfbc8e039c02028b3390e15ac7140432e2d42697fe1b093ab2b",
+      "width": 480,
+      "height": 270
+    }
+  ]
+}

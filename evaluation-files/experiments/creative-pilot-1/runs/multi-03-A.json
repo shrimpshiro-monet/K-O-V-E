@@ -1,0 +1,68 @@
+{
+  "schemaVersion": 1,
+  "experiment": "creative-pilot-1",
+  "identityHash": "1bfb93d41701a37499113b81e8e70b4bf09c84c81959f936780a4e10b150619c",
+  "caseId": "multi-03",
+  "category": "multi",
+  "promptId": "multi-03-genre",
+  "promptText": "hype-montage",
+  "genreId": "highlight-reel",
+  "arm": "A",
+  "provider": "nvidia-nim",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "analysisHash": "2444fdbb38fd20e1571a06ca776cbd10d1000bf39bce6b26ce86fac7d4fa51d7",
+  "startedAt": "2026-12-13T10:05:34.878Z",
+  "durationMs": 3450,
+  "status": "failed",
+  "toolOk": false,
+  "toolCode": "TOOL_ERROR",
+  "gates": {
+    "planValidates": false,
+    "materializes": false,
+    "noClipOverlaps": true,
+    "noTimelineGaps": false,
+    "meetsTransitionMinimum": false,
+    "cameraMoveDensityOk": false,
+    "noConsecutiveIdenticalAccents": true,
+    "durationWithinTolerance": false
+  },
+  "gateResults": {
+    "noTimelineGaps": {
+      "passed": false,
+      "reason": "No primary video/image track with placed footage was materialized."
+    },
+    "meetsTransitionMinimum": {
+      "passed": false,
+      "reason": "Found 0 materialized transitions; this non-exempt genre row requires at least 1."
+    },
+    "cameraMoveDensityOk": {
+      "passed": false,
+      "reason": "No primary footage clips are available for the camera-move density check."
+    },
+    "noConsecutiveIdenticalAccents": {
+      "passed": true,
+      "reason": "Fewer than two adjacent cuts exist; no repeated back-to-back accent can occur."
+    },
+    "durationWithinTolerance": {
+      "passed": false,
+      "reason": "The EditPlan does not declare a positive metadata.targetDuration in seconds."
+    }
+  },
+  "failures": [
+    "plan_edit failed [TOOL_ERROR]: nvidia-nim 422: {\"error\":{\"message\":\"input rejected by content safety screening\"}}",
+    "no_timeline_gaps: No primary video/image track with placed footage was materialized.",
+    "meets_transition_minimum: Found 0 materialized transitions; this non-exempt genre row requires at least 1.",
+    "camera_move_density_ok: No primary footage clips are available for the camera-move density check.",
+    "duration_within_tolerance: The EditPlan does not declare a positive metadata.targetDuration in seconds."
+  ],
+  "warnings": [],
+  "transportAttempts": 2,
+  "creativeDecision": null,
+  "firstPassPlan": null,
+  "finalPlan": null,
+  "ablation": null
+}

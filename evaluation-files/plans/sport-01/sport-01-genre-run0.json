@@ -1,307 +1,641 @@
 {
   "segments": [
     {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 2,
+      "sourceEndTime": 3,
+      "targetPosition": 0,
+      "speed": 1,
       "cameraMoves": [
         {
           "move": "punch-in",
-          "intensity": 0.8
+          "intensity": 0.6
         }
       ],
-      "rationale": "High-energy shot of a basket, hook to grab attention immediately.",
-      "sourceEndTime": 1.5,
-      "sourceStartTime": 0,
-      "targetPosition": 0,
-      "sourceVideoId": "video-1",
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "hook mid-action release motion peak",
       "effects": []
     },
     {
-      "rationale": "Reaction shot, following the hook to establish energy.",
-      "sourceEndTime": 3,
-      "sourceStartTime": 1.5,
-      "targetPosition": 1.5,
       "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "rationale": "Clean shot of Curry, setup to orient the viewer.",
-      "sourceEndTime": 6,
-      "sourceStartTime": 3,
-      "targetPosition": 3,
-      "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "rationale": "Establishing shot of the court/player, setup.",
-      "sourceEndTime": 9,
       "sourceStartTime": 6,
-      "targetPosition": 6,
-      "sourceVideoId": "video-1",
+      "sourceEndTime": 7.3,
+      "targetPosition": 1,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "second hook angle keeps energy",
       "effects": []
     },
     {
-      "rationale": "Mid-range shot of Curry, setup.",
-      "sourceEndTime": 12,
-      "sourceStartTime": 9,
-      "targetPosition": 9,
       "sourceVideoId": "video-1",
+      "sourceStartTime": 10,
+      "sourceEndTime": 11.2,
+      "targetPosition": 2.3,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "quick cut to dribble move",
       "effects": []
     },
     {
-      "rationale": "Action shot, transition into development.",
-      "sourceEndTime": 15,
-      "sourceStartTime": 12,
-      "targetPosition": 12,
       "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "rationale": "Dribbling shot, development to build rhythm.",
-      "sourceEndTime": 18,
       "sourceStartTime": 15,
-      "targetPosition": 15,
-      "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "rationale": "Movement shot, development.",
-      "sourceEndTime": 21,
-      "sourceStartTime": 18,
-      "targetPosition": 18,
-      "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "rationale": "Shot of Curry looking focused, development.",
-      "sourceEndTime": 24,
-      "sourceStartTime": 21,
-      "targetPosition": 21,
-      "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "rationale": "Shot of a shot being taken, development leading to payoff.",
-      "sourceEndTime": 27,
-      "sourceStartTime": 24,
-      "targetPosition": 24,
-      "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "cameraMoves": [],
-      "rationale": "The big shot, speed ramp to emphasize the release and flight.",
-      "sourceEndTime": 31,
-      "sourceStartTime": 27,
+      "sourceEndTime": 17.5,
+      "targetPosition": 3.5,
+      "speed": 1,
       "speedRamp": {
         "keyframes": [
           {
-            "easing": "ease-in-out",
-            "speed": 1,
-            "time": 0
+            "time": 0,
+            "speed": 1
           },
           {
-            "easing": "ease-in-out",
-            "speed": 0.5,
-            "time": 1
+            "time": 0.8,
+            "speed": 0.45,
+            "easing": "ease-in-out"
           },
           {
-            "easing": "ease-in-out",
+            "time": 1.05,
+            "speed": 0.45
+          },
+          {
+            "time": 1.45,
             "speed": 1,
-            "time": 2
+            "easing": "ease-in-out"
           }
         ],
         "pitchCorrection": true
       },
-      "targetPosition": 27,
-      "sourceVideoId": "video-1",
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "chromatic-aberration",
+          "params": {
+            "amount": 20
+          },
+          "rationale": "hit on payoff ramp"
+        }
+      ],
+      "rationale": "slow-mo release payoff buildup",
       "effects": []
     },
     {
-      "rationale": "Fast cut, payoff sequence.",
-      "sourceEndTime": 31.5,
-      "sourceStartTime": 30,
-      "targetPosition": 31,
       "sourceVideoId": "video-1",
+      "sourceStartTime": 21,
+      "sourceEndTime": 22.8,
+      "targetPosition": 6,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "setup catch and square up",
       "effects": []
     },
     {
-      "rationale": "Fast cut, payoff sequence.",
-      "sourceEndTime": 33,
-      "sourceStartTime": 31.5,
-      "targetPosition": 32.5,
       "sourceVideoId": "video-1",
+      "sourceStartTime": 27,
+      "sourceEndTime": 28.8,
+      "targetPosition": 7.8,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "development step-back motion",
       "effects": []
     },
     {
-      "rationale": "Fast cut, payoff sequence.",
-      "sourceEndTime": 34.5,
+      "sourceVideoId": "video-1",
       "sourceStartTime": 33,
-      "targetPosition": 34,
-      "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
-      "rationale": "Fast cut, payoff sequence.",
-      "sourceEndTime": 37,
-      "sourceStartTime": 34.5,
-      "targetPosition": 35.5,
-      "sourceVideoId": "video-1",
-      "effects": []
-    },
-    {
+      "sourceEndTime": 35,
+      "targetPosition": 9.6,
+      "speed": 1,
       "cameraMoves": [
         {
           "move": "slow-push",
-          "intensity": 0.3
+          "intensity": 0.4
         }
       ],
-      "rationale": "Iconic shot of Curry, landing to let the moment breathe.",
-      "sourceEndTime": 44,
-      "sourceStartTime": 37,
-      "targetPosition": 38,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "tighten on shooter focus",
+      "effects": []
+    },
+    {
       "sourceVideoId": "video-1",
+      "sourceStartTime": 39,
+      "sourceEndTime": 41,
+      "targetPosition": 11.6,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "release frame ball in air",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 45,
+      "sourceEndTime": 47,
+      "targetPosition": 13.6,
+      "speed": 1,
+      "speedRamp": {
+        "keyframes": [
+          {
+            "time": 0,
+            "speed": 1
+          },
+          {
+            "time": 0.5,
+            "speed": 0.4,
+            "easing": "ease-in-out"
+          },
+          {
+            "time": 0.75,
+            "speed": 0.4
+          },
+          {
+            "time": 1,
+            "speed": 1,
+            "easing": "ease-in-out"
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "chromatic-aberration",
+          "params": {
+            "amount": 20
+          },
+          "rationale": "hit on swish payoff"
+        }
+      ],
+      "rationale": "slow-mo swish payoff moment",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 51,
+      "sourceEndTime": 53.5,
+      "targetPosition": 15.6,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "reaction celebration beat",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 57,
+      "sourceEndTime": 59.9,
+      "targetPosition": 18.1,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "next sequence dribble drive",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 63,
+      "sourceEndTime": 66,
+      "targetPosition": 21,
+      "speed": 1,
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        }
+      ],
+      "rationale": "final shot setup",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 66,
+      "sourceEndTime": 72,
+      "targetPosition": 24,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "pull-back",
+          "intensity": 0.5
+        }
+      ],
+      "effectSpecs": [
+        {
+          "type": "contrast",
+          "params": {
+            "value": 1.12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "saturation",
+          "params": {
+            "value": 1.15
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "sharpen",
+          "params": {
+            "amount": 12
+          },
+          "rationale": "base grade"
+        },
+        {
+          "type": "chromatic-aberration",
+          "params": {
+            "amount": 15
+          },
+          "rationale": "landing accent hit"
+        }
+      ],
+      "rationale": "landing hold on made basket",
       "effects": []
     }
   ],
   "textElements": [
     {
-      "animation": "pop",
-      "animationInSec": 0.2,
       "content": "STEPH CURRY",
-      "duration": 3,
+      "style": "title",
+      "startTime": 0,
+      "duration": 2.5,
       "position": {
         "x": 0.5,
-        "y": 0.2
+        "y": 0.18
       },
-      "rationale": "Title card to identify the subject.",
-      "startTime": 0.5,
-      "style": "title"
+      "animation": "drop",
+      "rationale": "hook title on frame zero"
     },
     {
+      "content": "RANGE",
+      "style": "callout",
+      "startTime": 6,
+      "duration": 1.2,
+      "position": {
+        "x": 0.5,
+        "y": 0.18
+      },
+      "animation": "pop",
+      "rationale": "callout on setup beat"
+    },
+    {
+      "content": "BUCKETS",
+      "style": "callout",
+      "startTime": 13.6,
+      "duration": 1.2,
+      "position": {
+        "x": 0.5,
+        "y": 0.18
+      },
       "animation": "slide-up",
-      "animationInSec": 0.3,
-      "content": "THE CHEF",
-      "duration": 2,
-      "position": {
-        "x": 0.5,
-        "y": 0.8
-      },
-      "rationale": "Nickname callout during development.",
-      "startTime": 16,
-      "style": "callout"
-    },
-    {
-      "animation": "glitch",
-      "animationInSec": 0.1,
-      "content": "UNSTOPPABLE",
-      "duration": 2,
-      "position": {
-        "x": 0.5,
-        "y": 0.5
-      },
-      "rationale": "Hype text during the payoff.",
-      "startTime": 28,
-      "style": "callout"
-    },
-    {
-      "animation": "fade",
-      "animationInSec": 1,
-      "content": "LEGEND",
-      "duration": 3,
-      "position": {
-        "x": 0.5,
-        "y": 0.2
-      },
-      "rationale": "Final title for the landing.",
-      "startTime": 41,
-      "style": "title"
+      "rationale": "callout on payoff beat"
     }
   ],
-  "effects": [
-    {
-      "duration": 0.3,
-      "params": {
-        "amount": 10,
-        "angle": 0,
-        "distance": 20
-      },
-      "rationale": "Visual punch on the fast-paced payoff shots.",
-      "startOffset": 0,
-      "targetSegmentIndex": 11,
-      "type": "chromatic-aberration"
-    },
-    {
-      "duration": 0.3,
-      "params": {
-        "amount": 10,
-        "angle": 0,
-        "distance": 20
-      },
-      "rationale": "Visual punch on the fast-paced payoff shots.",
-      "startOffset": 0,
-      "targetSegmentIndex": 12,
-      "type": "chromatic-aberration"
-    },
-    {
-      "duration": 0.3,
-      "params": {
-        "amount": 10,
-        "angle": 0,
-        "distance": 20
-      },
-      "rationale": "Visual punch on the fast-paced payoff shots.",
-      "startOffset": 0,
-      "targetSegmentIndex": 13,
-      "type": "chromatic-aberration"
-    },
-    {
-      "duration": 0.3,
-      "params": {
-        "amount": 10,
-        "angle": 0,
-        "distance": 20
-      },
-      "rationale": "Visual punch on the fast-paced payoff shots.",
-      "startOffset": 0,
-      "targetSegmentIndex": 14,
-      "type": "chromatic-aberration"
-    }
-  ],
+  "effects": [],
   "transitions": [
     {
-      "afterSegmentIndex": 5,
-      "duration": 0.4,
-      "rationale": "Chapter transition from setup to development.",
-      "type": "whipPan"
+      "afterSegmentIndex": 2,
+      "type": "whipPan",
+      "duration": 0.3,
+      "rationale": "chapter shift hook to setup"
     },
     {
-      "afterSegmentIndex": 9,
-      "duration": 0.5,
-      "rationale": "Transition into the high-intensity payoff.",
-      "type": "zoom"
+      "afterSegmentIndex": 7,
+      "type": "flash",
+      "duration": 0.2,
+      "rationale": "chapter shift development to payoff"
+    },
+    {
+      "afterSegmentIndex": 10,
+      "type": "crossZoom",
+      "duration": 0.4,
+      "rationale": "chapter shift payoff to landing"
     }
   ],
   "audioDecisions": [
     {
-      "duration": 45,
-      "rationale": "Using the video's own audio as the energetic music bed for the montage.",
-      "sourceVideoId": "video-1",
-      "startTime": 0,
       "type": "music",
-      "volume": 0.7
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 30,
+      "startTime": 0,
+      "duration": 30,
+      "volume": 0.7,
+      "rationale": "anthemic bed under montage"
     },
     {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 1,
+      "sourceEndTime": 1.3,
+      "startTime": 3.5,
       "duration": 0.3,
-      "rationale": "Impact sound on the start of the payoff sequence.",
-      "sourceStartTime": 27,
-      "type": "sfx"
+      "volume": 0.9,
+      "rationale": "impact on payoff ramp"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 1,
+      "sourceEndTime": 1.3,
+      "startTime": 9.6,
+      "duration": 0.3,
+      "volume": 0.9,
+      "rationale": "impact on drive cut"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 1,
+      "sourceEndTime": 1.3,
+      "startTime": 13.6,
+      "duration": 0.3,
+      "volume": 0.9,
+      "rationale": "impact on swish payoff"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 1,
+      "sourceEndTime": 1.3,
+      "startTime": 24,
+      "duration": 0.3,
+      "volume": 0.9,
+      "rationale": "impact on landing"
     }
   ],
+  "captionTemplate": {
+    "fontFamily": "Arial Black",
+    "fontSize": 60,
+    "fontWeight": 900,
+    "color": "#ffffff",
+    "stroke": {
+      "color": "#10254a",
+      "width": 4,
+      "over": true
+    },
+    "position": {
+      "x": 0.5,
+      "y": 0.18
+    },
+    "align": "center",
+    "animation": "drop"
+  },
   "motionMoments": [],
   "metadata": {
+    "targetDuration": 30,
+    "targetPlatform": "instagram-reel",
     "genre": "sports-montage",
-    "pacing": "medium",
-    "rationale": "A high-energy sports montage of Steph Curry, building from clean setup shots to a rapid-fire payoff sequence, concluding with a legendary landing.",
-    "targetDuration": 45,
-    "targetPlatform": "social-media"
+    "pacing": "fast",
+    "rationale": "30s fast sports highlight reel with hook setup payoff landing"
   }
 }

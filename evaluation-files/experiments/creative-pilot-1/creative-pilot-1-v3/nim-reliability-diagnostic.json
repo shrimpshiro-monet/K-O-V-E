@@ -1,0 +1,116 @@
+{
+  "timestamp": "2026-12-13T14:08:26.299Z",
+  "sampleSize": 10,
+  "model": {
+    "provider": "nvidia-nim",
+    "model": "nvidia/nemotron-3.5-super-vl-120b-a12b"
+  },
+  "prompt": "Return a CreativeBrief, one or two CreativeDirections, and the selectedDirectionId by calling submit_creative_decision.\n\nUser request: Cut a 15-second sports highlight with speed ramps at key moments, color grade flashes during the payoff, contrast and saturation pulses on action shots, and crossfade transitions between clips.\n\nIndexed source-frame evidence (these IDs are the only frame IDs you may cite):\nsource-frame-1: video=video-1, segment=video-1-seg-0, time=0.0s\nsource-frame-2: video=video-1, segment=video-1-seg-0, time=2.6s\nsource-frame-3: video=video-1, segment=video-1-seg-1, time=5.2s\nsource-frame-4: video=video-1, segment=video-1-seg-1, time=7.8s\nsource-frame-5: video=video-1, segment=video-1-seg-2, time=10.4s",
+  "results": [
+    {
+      "run": 1,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 8743,
+      "errorMessage": null
+    },
+    {
+      "run": 2,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 16739,
+      "errorMessage": null
+    },
+    {
+      "run": 3,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 11978,
+      "errorMessage": null
+    },
+    {
+      "run": 4,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 8975,
+      "errorMessage": null
+    },
+    {
+      "run": 5,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 10119,
+      "errorMessage": null
+    },
+    {
+      "run": 6,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 11612,
+      "errorMessage": null
+    },
+    {
+      "run": 7,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 12286,
+      "errorMessage": null
+    },
+    {
+      "run": 8,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 13762,
+      "errorMessage": null
+    },
+    {
+      "run": 9,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 12596,
+      "errorMessage": null
+    },
+    {
+      "run": 10,
+      "ok": true,
+      "toolCalled": true,
+      "toolName": "submit_creative_decision",
+      "stopReason": "tool_use",
+      "transportFailure": false,
+      "durationMs": 13758,
+      "errorMessage": null
+    }
+  ],
+  "aggregate": {
+    "completedRuns": 10,
+    "toolCalledRate": 1,
+    "transportFailureRate": 0
+  }
+}

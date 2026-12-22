@@ -1,0 +1,38 @@
+[
+  {
+    "caseId": "sport-01",
+    "category": "sport",
+    "bVsA": null,
+    "cVsB": null,
+    "cVsA": null,
+    "traceability": {
+      "b": null,
+      "c": null
+    },
+    "ablation": null
+  },
+  {
+    "caseId": "pod-01",
+    "category": "speech",
+    "bVsA": null,
+    "cVsB": null,
+    "cVsA": null,
+    "traceability": {
+      "b": null,
+      "c": null
+    },
+    "ablation": null
+  },
+  {
+    "caseId": "multi-03",
+    "category": "multi",
+    "bVsA": null,
+    "cVsB": null,
+    "cVsA": null,
+    "traceability": {
+      "b": null,
+      "c": null
+    },
+    "ablation": null
+  }
+]

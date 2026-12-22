@@ -15,7 +15,7 @@ export {
   toCapabilityDoc,
 } from "./registry";
 export type { RegisteredTool, ToolHandler } from "./registry";
-export { setAnalysisMode, getAnalysisMode } from "./registry";
+export { setAnalysisMode, getAnalysisMode, setPlanEditCreativeEnabled, setPlanEditRankingEnabled } from "./registry";
 export { executeTool, isDestructive, isExpensive } from "./executor";
 export * from "./llm";
 export * from "./fallback";

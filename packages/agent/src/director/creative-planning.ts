@@ -184,3 +184,41 @@ export function validateCreativeDecision(
 ): readonly DirectorValidationIssue[] {
   return parseCreativeDecision(input, segmentMap, frames).issues;
 }
+
+/**
+ * Evaluation-only prompt ablation: apply dotted-path replacements to a deep
+ * copy of the validated brief. The source decision is never mutated, and the
+ * result must still be a structurally valid CreativeBrief.
+ */
+export function applyBriefOverrides(
+  brief: CreativeBrief,
+  overrides: Readonly<Record<string, unknown>>,
+): CreativeBrief {
+  const clone = JSON.parse(JSON.stringify(brief)) as Record<string, unknown>;
+  for (const [path, value] of Object.entries(overrides)) {
+    const parts = path.split(".").filter(Boolean);
+    if (parts.length === 0) throw new Error("Brief override path must not be empty.");
+    let target = clone;
+    for (const part of parts.slice(0, -1)) {
+      const next = target[part];
+      if (!next || typeof next !== "object" || Array.isArray(next)) {
+        throw new Error(`Brief override path "${path}" does not exist.`);
+      }
+      target = next as Record<string, unknown>;
+    }
+    const leaf = parts[parts.length - 1]!;
+    if (!(leaf in target)) {
+      throw new Error(`Brief override path "${path}" does not exist.`);
+    }
+    target[leaf] = value;
+  }
+  const parsed = CreativeBriefSchema.safeParse(clone);
+  if (!parsed.success) {
+    throw new Error(
+      `Brief overrides produced an invalid CreativeBrief: ${parsed.error.issues
+        .map((issue) => `${issue.path.join(".")} ${issue.message}`)
+        .join("; ")}`,
+    );
+  }
+  return parsed.data;
+}

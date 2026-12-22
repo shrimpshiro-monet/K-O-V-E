@@ -1,0 +1,873 @@
+{
+  "schemaVersion": 1,
+  "experiment": "creative-pilot-1",
+  "identityHash": "368edb4dcb98d3b838ce9f594cbd3051da4f3f83ff2add2eb14c3ca50e7b35dc",
+  "caseId": "sport-01",
+  "category": "sport",
+  "promptId": "sport-01-genre",
+  "promptText": "sports-montage",
+  "genreId": "sports-highlight",
+  "arm": "A",
+  "provider": "nvidia-nim",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "analysisHash": "e5650d7e9fc3a88f5b067ae074dc3719771f7f509b0bde818377b352e25a305a",
+  "startedAt": "2026-12-13T12:47:00.497Z",
+  "durationMs": 429640,
+  "status": "failed",
+  "toolOk": false,
+  "toolCode": "INVALID_EDIT_PLAN",
+  "gates": {
+    "planValidates": false,
+    "materializes": false,
+    "noClipOverlaps": true,
+    "noTimelineGaps": false,
+    "meetsTransitionMinimum": false,
+    "cameraMoveDensityOk": false,
+    "noConsecutiveIdenticalAccents": true,
+    "durationWithinTolerance": false
+  },
+  "gateResults": {
+    "noTimelineGaps": {
+      "passed": false,
+      "reason": "No primary video/image track with placed footage was materialized."
+    },
+    "meetsTransitionMinimum": {
+      "passed": false,
+      "reason": "Found 0 materialized transitions; this non-exempt genre row requires at least 1."
+    },
+    "cameraMoveDensityOk": {
+      "passed": false,
+      "reason": "No primary footage clips are available for the camera-move density check."
+    },
+    "noConsecutiveIdenticalAccents": {
+      "passed": true,
+      "reason": "Fewer than two adjacent cuts exist; no repeated back-to-back accent can occur."
+    },
+    "durationWithinTolerance": {
+      "passed": false,
+      "reason": "Materialized timeline is 0.00s; declared target is 30.00s (allowed 27.00–33.00s, ±10%)."
+    }
+  },
+  "failures": [
+    "plan_edit failed [INVALID_EDIT_PLAN]: Director produced an invalid EditPlan (one repair attempt also failed): [effect_timing_required] segments.0.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.0.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.0.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.1.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.1.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.1.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.2.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.2.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.2.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.3.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.3.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.3.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.4.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.4.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.4.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.5.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.5.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.5.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.5.effectSpecs.3 hit effect \"chromatic-aberration\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.6.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.6.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.6.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.7.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.7.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.7.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.8.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.8.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.8.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.8.effectSpecs.3 hit effect \"motion-blur\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.9.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.9.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.9.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.10.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.10.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.10.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.11.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.11.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.11.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.12.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.12.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.12.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.13.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.13.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.13.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.14.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.14.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.14.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.15.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.15.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.15.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.16.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.16.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.16.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.17.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.17.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.17.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.18.effectSpecs.0 hit effect \"contrast\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.18.effectSpecs.1 hit effect \"saturation\" must include both startOffset and duration; only color grades may span a whole clip.; [effect_timing_required] segments.18.effectSpecs.2 hit effect \"sharpen\" must include both startOffset and duration; only color grades may span a whole clip.",
+    "no_timeline_gaps: No primary video/image track with placed footage was materialized.",
+    "meets_transition_minimum: Found 0 materialized transitions; this non-exempt genre row requires at least 1.",
+    "camera_move_density_ok: No primary footage clips are available for the camera-move density check.",
+    "duration_within_tolerance: Materialized timeline is 0.00s; declared target is 30.00s (allowed 27.00–33.00s, ±10%)."
+  ],
+  "warnings": [],
+  "transportAttempts": 4,
+  "creativeDecision": null,
+  "firstPassPlan": null,
+  "finalPlan": {
+    "segments": [
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 2,
+        "targetPosition": 0,
+        "rationale": "Wide court action opens the montage.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 0
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 0
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 0
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 6.7,
+        "sourceEndTime": 8.3,
+        "targetPosition": 2,
+        "rationale": "Curry jogs back on defense.",
+        "cameraMoves": [
+          {
+            "move": "slow-push",
+            "intensity": 0.4
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 1
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 1
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 1
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 8.7,
+        "sourceEndTime": 10.1,
+        "targetPosition": 3.6,
+        "rationale": "Curry continues running, blue jersey.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 2
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 2
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 2
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 15.2,
+        "sourceEndTime": 16.8,
+        "targetPosition": 5,
+        "rationale": "Curry covers face, black jersey reaction.",
+        "cameraMoves": [
+          {
+            "move": "punch-in",
+            "intensity": 0.6
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 3
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 3
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 3
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 20.8,
+        "sourceEndTime": 22.2,
+        "targetPosition": 6.6,
+        "rationale": "Curry on sideline in warm-up gear.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 4
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 4
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 4
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 25.9,
+        "sourceEndTime": 27.3,
+        "targetPosition": 8,
+        "rationale": "Ball arcs toward the hoop.",
+        "cameraMoves": [],
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1
+            },
+            {
+              "time": 0.35,
+              "speed": 0.4,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 0.7,
+              "speed": 0.4
+            },
+            {
+              "time": 1.05,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 5
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 5
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 5
+          },
+          {
+            "type": "chromatic-aberration",
+            "params": {
+              "amount": 20
+            },
+            "targetSegmentIndex": 5
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 30.4,
+        "sourceEndTime": 31.8,
+        "targetPosition": 9.4,
+        "rationale": "Curry stands on court, focused.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 6
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 6
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 6
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 36.4,
+        "sourceEndTime": 37.8,
+        "targetPosition": 10.8,
+        "rationale": "Curry leans forward, intense gaze.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 7
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 7
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 7
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 43.4,
+        "sourceEndTime": 44.8,
+        "targetPosition": 12.2,
+        "rationale": "Ball swishes through the net.",
+        "cameraMoves": [],
+        "speedRamp": {
+          "keyframes": [
+            {
+              "time": 0,
+              "speed": 1
+            },
+            {
+              "time": 0.35,
+              "speed": 0.4,
+              "easing": "ease-in-out"
+            },
+            {
+              "time": 0.7,
+              "speed": 0.4
+            },
+            {
+              "time": 1.05,
+              "speed": 1,
+              "easing": "ease-in-out"
+            }
+          ],
+          "pitchCorrection": true
+        },
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 8
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 8
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 8
+          },
+          {
+            "type": "motion-blur",
+            "params": {
+              "distance": 25,
+              "angle": 0
+            },
+            "targetSegmentIndex": 8
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 48.7,
+        "sourceEndTime": 50.1,
+        "targetPosition": 13.6,
+        "rationale": "Curry reacts, hands on face.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 9
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 9
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 9
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 54.9,
+        "sourceEndTime": 56.3,
+        "targetPosition": 15,
+        "rationale": "Ball flies high toward basket.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 10
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 10
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 10
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 62.5,
+        "sourceEndTime": 63.9,
+        "targetPosition": 16.4,
+        "rationale": "Bench and crowd react.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 11
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 11
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 11
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 67.8,
+        "sourceEndTime": 69.2,
+        "targetPosition": 17.8,
+        "rationale": "Another shot arcs to the rim.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 12
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 12
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 12
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 70.1,
+        "sourceEndTime": 71.5,
+        "targetPosition": 19.2,
+        "rationale": "Ball drops through the net.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 13
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 13
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 13
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 10.3,
+        "sourceEndTime": 12,
+        "targetPosition": 20.6,
+        "rationale": "Game action, players moving.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 14
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 14
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 14
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 18.5,
+        "sourceEndTime": 20,
+        "targetPosition": 22.3,
+        "rationale": "Curry defends, low stance.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 15
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 15
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 15
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 40.3,
+        "sourceEndTime": 41.8,
+        "targetPosition": 23.8,
+        "rationale": "Curry moves without the ball.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 16
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 16
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 16
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 59,
+        "sourceEndTime": 60.5,
+        "targetPosition": 25.3,
+        "rationale": "Crowd watches the play.",
+        "cameraMoves": [],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 17
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 17
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 17
+          }
+        ],
+        "effects": []
+      },
+      {
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 70.1,
+        "sourceEndTime": 72.8,
+        "targetPosition": 26.8,
+        "rationale": "Final net swish lands the edit.",
+        "cameraMoves": [
+          {
+            "move": "pull-back",
+            "intensity": 0.5
+          }
+        ],
+        "effectSpecs": [
+          {
+            "type": "contrast",
+            "params": {
+              "value": 1.12
+            },
+            "targetSegmentIndex": 18
+          },
+          {
+            "type": "saturation",
+            "params": {
+              "value": 1.15
+            },
+            "targetSegmentIndex": 18
+          },
+          {
+            "type": "sharpen",
+            "params": {
+              "amount": 12
+            },
+            "targetSegmentIndex": 18
+          }
+        ],
+        "effects": []
+      }
+    ],
+    "textElements": [
+      {
+        "content": "STEPH CURRY",
+        "startTime": 0,
+        "duration": 2.5,
+        "position": {
+          "x": 0.5,
+          "y": 0.18
+        },
+        "style": "title",
+        "animation": "drop",
+        "rationale": "Hook title over opening action."
+      },
+      {
+        "content": "SPLASH",
+        "startTime": 12.2,
+        "duration": 1.2,
+        "position": {
+          "x": 0.5,
+          "y": 0.5
+        },
+        "style": "callout",
+        "animation": "pop",
+        "rationale": "Callout on net payoff."
+      }
+    ],
+    "effects": [],
+    "transitions": [
+      {
+        "afterSegmentIndex": 0,
+        "duration": 0.3,
+        "type": "flash",
+        "rationale": "Hook accent into setup."
+      },
+      {
+        "afterSegmentIndex": 8,
+        "duration": 0.4,
+        "type": "crossZoom",
+        "rationale": "Net payoff into reaction."
+      }
+    ],
+    "audioDecisions": [
+      {
+        "type": "music",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 0,
+        "sourceEndTime": 29.5,
+        "startTime": 0,
+        "duration": 29.5,
+        "volume": 0.7,
+        "rationale": "Anthemic stadium bed under the montage."
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 25.9,
+        "sourceEndTime": 26.3,
+        "startTime": 8,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "Release impact on ball arc."
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 43.4,
+        "sourceEndTime": 43.8,
+        "startTime": 12.2,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "Swish impact on net payoff."
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 67.8,
+        "sourceEndTime": 68.2,
+        "startTime": 17.8,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "Rim impact on second arc."
+      },
+      {
+        "type": "sfx",
+        "sourceVideoId": "video-1",
+        "sourceStartTime": 70.1,
+        "sourceEndTime": 70.5,
+        "startTime": 26.8,
+        "duration": 0.4,
+        "volume": 0.9,
+        "rationale": "Final swish on landing."
+      }
+    ],
+    "captionTemplate": {
+      "fontFamily": "Arial Black",
+      "fontSize": 60,
+      "fontWeight": 900,
+      "color": "#ffffff",
+      "stroke": {
+        "color": "#10254a",
+        "width": 4,
+        "over": true
+      },
+      "position": {
+        "x": 0.5,
+        "y": 0.18
+      },
+      "align": "center",
+      "animation": "drop"
+    },
+    "motionMoments": [],
+    "metadata": {
+      "targetDuration": 30,
+      "targetPlatform": "9:16",
+      "genre": "sports-highlight",
+      "pacing": "fast",
+      "rationale": "Fast Steph Curry highlight montage with hook, development, payoff, and landing."
+    }
+  },
+  "ablation": null
+}

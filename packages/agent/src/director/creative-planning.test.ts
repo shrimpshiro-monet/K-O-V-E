@@ -7,6 +7,7 @@ import type {
 } from "@kove-advanced/creation-schema";
 import type { DirectorFrameImage } from "../turn-context";
 import {
+  applyBriefOverrides,
   indexSourceFrames,
   parseCreativeDecision,
   validateCreativeDecision,
@@ -216,5 +217,28 @@ describe("validateCreativeDecision", () => {
       directions: [direction("quiet-payoff")],
       selectedDirectionId: "quiet-payoff",
     }, segmentMap, frameEvidence)).not.toEqual([]);
+  });
+});
+
+describe("applyBriefOverrides", () => {
+  it("empties one field in the prompt copy without mutating the source brief", () => {
+    const ablated = applyBriefOverrides(brief, { "intent.emotionalTrajectory": [] });
+    expect(ablated.intent.emotionalTrajectory).toEqual([]);
+    expect(brief.intent.emotionalTrajectory).toEqual([
+      { emotion: "curiosity" },
+      { emotion: "relief" },
+    ]);
+  });
+
+  it("rejects an unknown path instead of silently ignoring a misconfigured ablation", () => {
+    expect(() => applyBriefOverrides(brief, { "intent.notAField": [] })).toThrow(
+      /does not exist/,
+    );
+  });
+
+  it("rejects an override that makes the brief structurally invalid", () => {
+    expect(() => applyBriefOverrides(brief, { "intent.experience": "" })).toThrow(
+      /invalid CreativeBrief/,
+    );
   });
 });

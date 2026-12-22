@@ -9,7 +9,10 @@ export default defineConfig({
   test: {
     globals: true,
     environment: "node",
-    include: ["src/providers/live/**/*.live.test.ts"],
+    include: [
+      "src/providers/live/**/*.live.test.ts",
+      "src/eval/live/**/*.live.test.ts",
+    ],
     testTimeout: 180_000,
     hookTimeout: 180_000,
     fileParallelism: false,

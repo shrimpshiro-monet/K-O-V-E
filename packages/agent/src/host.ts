@@ -65,6 +65,7 @@ export interface AIInputDirectorRequest {
   readonly messages: LoopMessage[];
   readonly tools: unknown[];
   readonly maxTokens: number;
+  readonly toolChoice?: "auto" | "required";
 }
 
 export interface AIInputDirectorTrace {

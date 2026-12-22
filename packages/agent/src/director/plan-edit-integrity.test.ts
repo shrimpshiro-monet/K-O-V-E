@@ -15,7 +15,10 @@ import {
   recordExtractionOutcome,
   type DirectorFrameImage,
   type PlanEditArtifacts,
+  type TurnContextOptions,
 } from "../turn-context";
+import { parseCreativeDecision } from "./creative-planning";
+import type { CreativeDecision } from "./creative-planning";
 import { setPlanEditCreativeEnabled, setPlanEditRankingEnabled } from "../registry";
 import { MockLLMClient, type LLMClient, type LLMResponse, type LLMTurnInput } from "../llm";
 import { getDirectorPlanState } from "./plan-state";
@@ -232,8 +235,9 @@ const creativeSourceFrame: DirectorFrameImage = {
 
 function trustedCreativeContext(
   onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void,
+  options?: TurnContextOptions,
 ): ReturnType<typeof createTurnContext> {
-  const context = createTurnContext(true, onPlanArtifacts);
+  const context = createTurnContext(true, onPlanArtifacts, options);
   recordExtractionOutcome(context, {
     ok: true,
     data: { frameCount: 1, segmentMap: creativeSegmentMap },
@@ -315,6 +319,7 @@ describe("plan_edit integrity", () => {
     const decision = reactionFirstDecision();
     const artifacts: PlanEditArtifacts[] = [];
     const h = harness([
+      END,
       creativeDecisionResponse(decision),
       planResponse(validPlan()),
     ]);
@@ -328,8 +333,8 @@ describe("plan_edit integrity", () => {
     );
 
     expect(result.ok, result.error?.message ?? "creative plan accepted").toBe(true);
-    expect(h.llm.inputs).toHaveLength(2);
-    const compilerCall = h.llm.inputs[1];
+    expect(h.llm.inputs).toHaveLength(3);
+    const compilerCall = h.llm.inputs[2];
     expect(compilerCall?.system).toContain("Selected CreativeDirection");
     expect(compilerCall?.system).toContain("reaction-before-action");
     expect(compilerCall?.system).toContain("Sacrifice an immediate action hook for anticipation.");
@@ -337,10 +342,106 @@ describe("plan_edit integrity", () => {
     expect(artifacts[0]).toHaveProperty("creativeDecision", decision);
   });
 
+  it("reuses a validated creative override without a creative model call", async () => {
+    const parsed = parseCreativeDecision(reactionFirstDecision(), creativeSegmentMap, []);
+    expect(parsed.decision).not.toBeNull();
+    const h = harness([planResponse(validPlan())]);
+    const artifacts: PlanEditArtifacts[] = [];
+    const context = trustedCreativeContext(
+      (emitted) => { artifacts.push(emitted); },
+      { creativeDecisionOverride: parsed.decision as CreativeDecision },
+    );
+
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "Make an 8 second clip opening with the quiet reaction before the shot." },
+      h.host,
+      context,
+    );
+
+    expect(result.ok, result.error?.message ?? "creative override accepted").toBe(true);
+    expect(h.llm.calls).toBe(1);
+    expect(h.llm.systems[0]).toContain("reaction-before-action");
+    expect(artifacts[0]?.creativeDecision).toEqual(parsed.decision);
+  });
+
+  it("rejects an invalid creative override before any model call", async () => {
+    const h = harness([planResponse(validPlan())]);
+    const context = trustedCreativeContext(undefined, {
+      creativeDecisionOverride: {
+        brief: {},
+        directions: [],
+        selectedDirectionId: "missing",
+      } as unknown as CreativeDecision,
+    });
+
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "Make an 8 second clip." },
+      h.host,
+      context,
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("CREATIVE_DECISION_INVALID");
+    expect(h.llm.calls).toBe(0);
+  });
+
+  it("rejects a creative override whose evidence falls outside the trusted map", async () => {
+    const h = harness([planResponse(validPlan())]);
+    const raw = reactionFirstDecision();
+    const brief = raw.brief as { evidence: { startTime: number }[] };
+    brief.evidence[0]!.startTime = 40;
+    const context = trustedCreativeContext(undefined, {
+      creativeDecisionOverride: raw as unknown as CreativeDecision,
+    });
+
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "Make an 8 second clip." },
+      h.host,
+      context,
+    );
+
+    expect(result.ok).toBe(false);
+    expect(result.error?.code).toBe("CREATIVE_DECISION_INVALID");
+    expect(h.llm.calls).toBe(0);
+  });
+
+  it("ablates one brief field in the director prompt without mutating the decision", async () => {
+    const h = harness([
+      END,
+      creativeDecisionResponse(reactionFirstDecision()),
+      planResponse(validPlan()),
+    ]);
+    const artifacts: PlanEditArtifacts[] = [];
+    const context = trustedCreativeContext(
+      (emitted) => { artifacts.push(emitted); },
+      { creativeBriefOverrides: { "intent.emotionalTrajectory": [] } },
+    );
+
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "Make an 8 second clip opening with the quiet reaction before the shot." },
+      h.host,
+      context,
+    );
+
+    expect(result.ok, result.error?.message ?? "ablation plan accepted").toBe(true);
+    const compilerSystem = h.llm.systems[2] ?? "";
+    expect(compilerSystem).toContain('"emotionalTrajectory":[]');
+    expect(compilerSystem).not.toContain("curiosity");
+    expect(artifacts[0]?.creativeDecision?.brief.intent.emotionalTrajectory).toEqual([
+      { emotion: "curiosity" },
+      { emotion: "release" },
+    ]);
+  });
+
   it("changes shot order against the existing director with identical trusted inputs", async () => {
     const prompt = "Make an 8 second clip opening with the quiet reaction before the shot.";
     const baseline = harness([planResponse(orderedPlan([5, 0]))]);
     const creative = harness([
+      END,
       creativeDecisionResponse(reactionFirstDecision()),
       planResponse(orderedPlan([0, 5])),
     ]);
@@ -386,10 +487,10 @@ describe("plan_edit integrity", () => {
     }
 
     const baselineInput = baseline.llm.inputs[0]?.messages.find((message) => message.role === "user")?.content;
-    const creativeInput = creative.llm.inputs[1]?.messages.find((message) => message.role === "user")?.content;
+    const creativeInput = creative.llm.inputs[2]?.messages.find((message) => message.role === "user")?.content;
     expect(baselineInput).toEqual(creativeInput);
-    expect(creative.llm.inputs[1]?.system).toContain("reaction-before-action");
-    expect(creative.llm.inputs[1]?.system).toContain("A teammate watches in silence.");
+    expect(creative.llm.inputs[2]?.system).toContain("reaction-before-action");
+    expect(creative.llm.inputs[2]?.system).toContain("A teammate watches in silence.");
   });
 
   it("leaves the previous timeline intact when a creative decision is rejected", async () => {
@@ -398,7 +499,7 @@ describe("plan_edit integrity", () => {
     expect(first.ok).toBe(true);
     const before = snapshotEdl(h.project);
 
-    h.setLlm(creativeDecisionResponse({
+    h.setLlm(END, creativeDecisionResponse({
       brief: {},
       directions: [],
       selectedDirectionId: "missing",
@@ -412,7 +513,7 @@ describe("plan_edit integrity", () => {
 
     expect(result.ok).toBe(false);
     expect(result.error?.code).toBe("CREATIVE_DECISION_INVALID");
-    expect(h.llm.calls).toBe(1);
+    expect(h.llm.calls).toBe(2);
     expect(snapshotEdl(h.project)).toBe(before);
   });
 

@@ -1,0 +1,119 @@
+{
+  "experiment": "creative-pilot-1",
+  "records": 9,
+  "renders": [
+    {
+      "caseId": "multi-03",
+      "arm": "A",
+      "status": "no-plan"
+    },
+    {
+      "caseId": "multi-03",
+      "arm": "B",
+      "status": "no-plan"
+    },
+    {
+      "caseId": "multi-03",
+      "arm": "C",
+      "status": "no-plan"
+    },
+    {
+      "caseId": "pod-01",
+      "arm": "A",
+      "status": "no-plan"
+    },
+    {
+      "caseId": "pod-01",
+      "arm": "B",
+      "status": "no-plan"
+    },
+    {
+      "caseId": "pod-01",
+      "arm": "C",
+      "status": "no-plan"
+    },
+    {
+      "caseId": "sport-01",
+      "arm": "A",
+      "status": "rendered",
+      "renderPath": "/Users/hamza/Desktop/k.o.v.e/.worktrees/monet-creative-phase-one/evaluation-files/experiments/creative-pilot-1/renders/sport-01/A.mp4",
+      "reviewPath": "/Users/hamza/Desktop/k.o.v.e/.worktrees/monet-creative-phase-one/evaluation-files/experiments/creative-pilot-1/renders/sport-01/A.review.mp4",
+      "decode": {
+        "ok": true,
+        "reasons": []
+      }
+    },
+    {
+      "caseId": "sport-01",
+      "arm": "B",
+      "status": "no-plan"
+    },
+    {
+      "caseId": "sport-01",
+      "arm": "C",
+      "status": "no-plan"
+    }
+  ],
+  "packetPath": "/Users/hamza/Desktop/k.o.v.e/.worktrees/monet-creative-phase-one/evaluation-files/experiments/creative-pilot-1/blind-review/packet.html",
+  "judge": null,
+  "diff": [
+    {
+      "caseId": "sport-01",
+      "category": "sport",
+      "bVsA": null,
+      "cVsB": null,
+      "cVsA": null,
+      "traceability": {
+        "b": null,
+        "c": null
+      },
+      "ablation": null
+    },
+    {
+      "caseId": "pod-01",
+      "category": "speech",
+      "bVsA": null,
+      "cVsB": null,
+      "cVsA": null,
+      "traceability": {
+        "b": null,
+        "c": null
+      },
+      "ablation": null
+    },
+    {
+      "caseId": "multi-03",
+      "category": "multi",
+      "bVsA": null,
+      "cVsB": null,
+      "cVsA": null,
+      "traceability": {
+        "b": null,
+        "c": null
+      },
+      "ablation": null
+    }
+  ],
+  "feasibility": {
+    "ready": false,
+    "reasons": [
+      "B vs A produced no meaningful plan change",
+      "B plans cite no traceable evidence",
+      "the ablation was not applicable: B returned no non-empty trajectory",
+      "B technical failures (3) exceed A (2)"
+    ],
+    "armsExpected": 9,
+    "armsRecorded": 9,
+    "bVsAMeaningful": false,
+    "ablationStatus": "not-applicable",
+    "aTechnicalFailures": 2,
+    "bTechnicalFailures": 3,
+    "blindPacketPresent": true
+  },
+  "sourceState": {
+    "head": "d4b60ed4ad6ebf5e89540e3e130bc7232a1ef361",
+    "branch": "feat/monet-creative-phase-one",
+    "dirty": true,
+    "treeHash": "8b1479d55692a2b8d0969baad22eb7e4175a4bfea8b451399da851df8f2798d4"
+  }
+}

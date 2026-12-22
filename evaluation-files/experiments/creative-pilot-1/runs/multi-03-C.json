@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "experiment": "creative-pilot-1",
+  "identityHash": "2e62646dbf0636ac668744b52a67ab526cdece29942a0ad99f38f40ab64202ce",
+  "caseId": "multi-03",
+  "category": "multi",
+  "promptId": "multi-03-genre",
+  "promptText": "hype-montage",
+  "genreId": "highlight-reel",
+  "arm": "C",
+  "provider": "nvidia-nim",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "analysisHash": "2444fdbb38fd20e1571a06ca776cbd10d1000bf39bce6b26ce86fac7d4fa51d7",
+  "startedAt": "2026-12-13T10:05:40.231Z",
+  "durationMs": 0,
+  "status": "not-run",
+  "toolOk": false,
+  "toolCode": null,
+  "gates": null,
+  "gateResults": null,
+  "failures": [],
+  "warnings": [],
+  "transportAttempts": 0,
+  "creativeDecision": null,
+  "firstPassPlan": null,
+  "finalPlan": null,
+  "ablation": {
+    "field": "intent.emotionalTrajectory",
+    "status": "not-applicable",
+    "reason": "B produced no validated creative decision."
+  }
+}

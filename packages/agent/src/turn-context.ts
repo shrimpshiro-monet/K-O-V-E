@@ -74,6 +74,19 @@ export interface TurnToolContext {
    */
   onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void;
   /**
+   * Evaluation-only: reuse a validated creative decision instead of making a
+   * second model call. Used by the paired harness so an ablation arm differs
+   * only in the injected brief, not in model variance.
+   */
+  readonly creativeDecisionOverride?: CreativeDecision;
+  /**
+   * Evaluation-only: dotted-path replacements applied to a copy of the brief
+   * when composing the director prompt. The stored decision is never mutated.
+   */
+  readonly creativeBriefOverrides?: Readonly<Record<string, unknown>>;
+  /** Evaluation-only sink fired as soon as a creative decision validates. */
+  readonly onCreativeDecision?: (decision: CreativeDecision) => void;
+  /**
    * True when this turn is the start of a NEW footage edit on an empty
    * timeline: `plan_edit` in such a turn may only plan from frame-backed
    * analysis. Preserved exceptions (already-applied reference/mirror
@@ -88,11 +101,30 @@ export interface TurnToolContext {
   analysis?: TrustedFootageAnalysis;
 }
 
+export interface TurnContextOptions {
+  readonly creativeDecisionOverride?: CreativeDecision;
+  readonly creativeBriefOverrides?: Readonly<Record<string, unknown>>;
+  readonly onCreativeDecision?: (decision: CreativeDecision) => void;
+}
+
 export function createTurnContext(
   footagePlanGate: boolean,
   onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void,
+  options: TurnContextOptions = {},
 ): TurnToolContext {
-  return { footagePlanGate, ...(onPlanArtifacts ? { onPlanArtifacts } : {}) };
+  return {
+    footagePlanGate,
+    ...(onPlanArtifacts ? { onPlanArtifacts } : {}),
+    ...(options.creativeDecisionOverride
+      ? { creativeDecisionOverride: options.creativeDecisionOverride }
+      : {}),
+    ...(options.creativeBriefOverrides
+      ? { creativeBriefOverrides: options.creativeBriefOverrides }
+      : {}),
+    ...(options.onCreativeDecision
+      ? { onCreativeDecision: options.onCreativeDecision }
+      : {}),
+  };
 }
 
 /**

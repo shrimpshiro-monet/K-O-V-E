@@ -1,0 +1,36 @@
+{
+  "schemaVersion": 1,
+  "experiment": "creative-pilot-1",
+  "identityHash": "733554cbeaf8419d75d9d1bb77e7927e653c2e8348d6d993a7e171708f85de4c",
+  "caseId": "sport-01",
+  "category": "sport",
+  "promptId": "sport-01-genre",
+  "promptText": "sports-montage",
+  "genreId": "sports-highlight",
+  "arm": "C",
+  "provider": "nvidia-nim",
+  "model": "nvidia/nemotron-3.5-super-vl-120b-a12b",
+  "sampling": {
+    "temperature": 0,
+    "seed": 1234
+  },
+  "analysisHash": "e5650d7e9fc3a88f5b067ae074dc3719771f7f509b0bde818377b352e25a305a",
+  "startedAt": "2026-12-13T10:05:31.505Z",
+  "durationMs": 0,
+  "status": "not-run",
+  "toolOk": false,
+  "toolCode": null,
+  "gates": null,
+  "gateResults": null,
+  "failures": [],
+  "warnings": [],
+  "transportAttempts": 0,
+  "creativeDecision": null,
+  "firstPassPlan": null,
+  "finalPlan": null,
+  "ablation": {
+    "field": "intent.emotionalTrajectory",
+    "status": "not-applicable",
+    "reason": "B produced no validated creative decision."
+  }
+}

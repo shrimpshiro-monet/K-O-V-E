@@ -366,13 +366,17 @@ export async function replayPlan(
   prompt: EvalPrompt,
   corpusDirectory: string,
   plan: EditPlan,
+  genreId?: string,
 ): Promise<{ project: Project; mediaPaths: Record<string, string> }> {
   const built = buildBaselineProject(entry, corpusDirectory);
   const host = new HeadlessHost(built.project) as HeadlessHost & {
     llm: NonNullable<EditingHost["llm"]>;
   };
   host.llm = { provider: "openai", client: new SavedPlanClient(plan) };
-  const genre = getGenreById(prompt.text.trim());
+  const genre = genreId !== undefined
+    ? getGenreById(genreId)
+    : getGenreById(prompt.text.trim());
+  if (genreId !== undefined && !genre) throw new Error(`Unknown genre id "${genreId}"`);
   const result = await executeTool("plan_edit", {
     prompt: prompt.text,
     segmentMap: built.segmentMap,
