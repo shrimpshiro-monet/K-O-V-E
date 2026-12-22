@@ -79,6 +79,27 @@ function isPathInside(canonicalPath: string, canonicalRoot: string): boolean {
 }
 
 /**
+ * Canonicalizes `path`, resolving symlinks in the deepest existing ancestor
+ * and re-appending the not-yet-existing suffix, so a target that does not
+ * exist yet is still checked against where it really lands (a symlinked
+ * ancestor must not smuggle writes into the main checkout).
+ */
+function canonicalizePath(path: string): string {
+  const suffix: string[] = [];
+  let probe = path;
+  for (;;) {
+    try {
+      return resolve(realpathSync(probe), ...suffix);
+    } catch {
+      const parent = dirname(probe);
+      if (parent === probe) return path;
+      suffix.unshift(basename(probe));
+      probe = parent;
+    }
+  }
+}
+
+/**
  * Resolves the feature worktree's Git root from KOVE_EVAL_WORKTREE_ROOT.
  * Throws if the env var is missing, the path doesn't exist, or it is not a
  * git worktree (no .git file or directory).
@@ -133,39 +154,44 @@ export function resolveRunOutputDir(tag: string, runId: string): string {
   const worktreeRoot = resolveWorktreeRoot();
   const runDir = resolve(worktreeRoot, "evaluation-files", "experiments", "creative-pilot-1", "creative-pilot-1-v3", "runs", tag, runId);
   const mainEval = mainCheckoutEvalFiles();
-  if (mainEval) {
-    if (isPathInside(runDir, mainEval)) {
-      throw new Error(`Run directory is inside main checkout evaluation-files: ${runDir}`);
-    }
+  // Canonicalize before creating anything: a symlinked ancestor (e.g. the
+  // worktree's evaluation-files redirected into the main checkout) must be
+  // rejected before the first directory is written.
+  const canonicalRunDir = canonicalizePath(runDir);
+  if (mainEval && isPathInside(canonicalRunDir, mainEval)) {
+    throw new Error(`Run directory is inside main checkout evaluation-files: ${canonicalRunDir}`);
+  }
+  if (!isPathInside(canonicalRunDir, worktreeRoot)) {
+    throw new Error(`Run directory escapes the worktree root: ${canonicalRunDir}`);
   }
   if (existsSync(runDir)) {
     throw new Error(`Run output directory already exists: ${runDir}`);
   }
   mkdirSync(runDir, { recursive: true });
+  // Verify after creation that the directory really is where it claims to be.
+  const verified = realpathSync(runDir);
+  if (verified !== canonicalRunDir || !isPathInside(verified, worktreeRoot) || (mainEval && isPathInside(verified, mainEval))) {
+    throw new Error(`Run directory canonicalizes outside the worktree: ${verified}`);
+  }
   return runDir;
 }
 
 /**
  * Asserts that `targetPath` is safe to write to: inside the worktree root,
  * not inside the main checkout's evaluation-files, and inside `runOutputDir`.
+ * The target is canonicalized first so a symlink pointing into the main
+ * checkout is rejected as a main-checkout write, not merely as an escape.
  */
 export function assertOutputPathAllowed(targetPath: string, runOutputDir: string): void {
+  const canonicalTarget = canonicalizePath(targetPath);
   const mainEval = mainCheckoutEvalFiles();
   if (mainEval) {
-    if (isPathInside(targetPath, mainEval)) {
-      throw new Error(`Output path is inside main checkout evaluation-files: ${targetPath}`);
+    if (isPathInside(canonicalTarget, mainEval)) {
+      throw new Error(`Output path is inside main checkout evaluation-files: ${canonicalTarget}`);
     }
   }
   // runOutputDir is expected to exist (created by resolveRunOutputDir).
   const canonicalRunDir = realpathSync(runOutputDir);
-  const targetDir = resolve(dirname(targetPath));
-  let canonicalTargetDir: string;
-  try {
-    canonicalTargetDir = realpathSync(targetDir);
-  } catch {
-    canonicalTargetDir = targetDir;
-  }
-  const canonicalTarget = resolve(canonicalTargetDir, basename(targetPath));
   if (!isPathInside(canonicalTarget, canonicalRunDir)) {
     throw new Error(`Output path escapes run directory: ${canonicalTarget} not under ${canonicalRunDir}`);
   }

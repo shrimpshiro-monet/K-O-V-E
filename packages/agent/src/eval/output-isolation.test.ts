@@ -1,5 +1,5 @@
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
-import { mkdirSync, mkdtempSync, realpathSync, rmSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import {
@@ -83,5 +83,51 @@ describe("output isolation", () => {
     const mainEval = resolve(mainCheckoutRoot, "evaluation-files");
     const badPath = resolve(mainEval, "plans", "sport-01", "showcase-5-3-run0.json");
     expect(() => assertOutputPathAllowed(badPath, runDir)).toThrow(/main checkout evaluation-files/);
+  });
+
+  it("assertOutputPathAllowed rejects a symlink inside the run directory that escapes it", () => {
+    const runDir = resolveRunOutputDir(tag, runId);
+    const outside = mkdtempSync(join(tmpdir(), "kove-out-"));
+    try {
+      symlinkSync(outside, join(runDir, "escape"));
+      expect(() => assertOutputPathAllowed(join(runDir, "escape", "plan.json"), runDir))
+        .toThrow(/escapes run directory/);
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
+
+  it("assertOutputPathAllowed rejects a symlink redirected into the main checkout", () => {
+    const mainRoot = mkdtempSync(join(tmpdir(), "kove-main-"));
+    try {
+      mkdirSync(join(mainRoot, "evaluation-files"), { recursive: true });
+      process.env.KOVE_EVAL_MAIN_ROOT = mainRoot;
+      const runDir = resolveRunOutputDir(tag, runId);
+      symlinkSync(join(mainRoot, "evaluation-files"), join(tempWorktree, "to-main"));
+      const redirected = join(tempWorktree, "to-main", "plans", "sport-01", "plan.json");
+      expect(() => assertOutputPathAllowed(redirected, runDir)).toThrow(/main checkout evaluation-files/);
+    } finally {
+      rmSync(mainRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("rejects a run directory whose worktree evaluation-files is symlinked into the main checkout", () => {
+    const mainRoot = mkdtempSync(join(tmpdir(), "kove-main-"));
+    try {
+      mkdirSync(join(mainRoot, "evaluation-files"), { recursive: true });
+      process.env.KOVE_EVAL_MAIN_ROOT = mainRoot;
+      symlinkSync(join(mainRoot, "evaluation-files"), join(tempWorktree, "evaluation-files"));
+      expect(() => resolveRunOutputDir(tag, runId)).toThrow(/main checkout evaluation-files/);
+      // Nothing may have been created inside the main checkout.
+      expect(existsSync(join(mainRoot, "evaluation-files", "experiments"))).toBe(false);
+    } finally {
+      rmSync(mainRoot, { recursive: true, force: true });
+    }
+  });
+
+  it("canonicalizes and verifies the run directory after creation", () => {
+    const runDir = resolveRunOutputDir(tag, runId);
+    expect(realpathSync(runDir)).toBe(runDir);
+    expect(runDir.startsWith(realpathSync(tempWorktree))).toBe(true);
   });
 });
