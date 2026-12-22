@@ -1,0 +1,88 @@
+{
+  "renderPath": "/Users/hamza/Desktop/k.o.v.e/.worktrees/monet-creative-phase-one/evaluation-files/experiments/creative-pilot-1/creative-pilot-1-v3/runs/showcase-5-3/run0/sport-01-showcase-5-3.mp4",
+  "reviewPath": "/Users/hamza/Desktop/k.o.v.e/.worktrees/monet-creative-phase-one/evaluation-files/experiments/creative-pilot-1/creative-pilot-1-v3/runs/showcase-5-3/run0/sport-01-showcase-5-3.review.mp4",
+  "renderSha256": "42eacf4df36b6ce2690607073838c8f3f45d371ade6d9e960ef5047e1d0dfec4",
+  "reviewSha256": "88792eb239bb6a50af75a42d42521b06c1ef6e82004e9bf2ccc896fc8333ddde",
+  "probe": {
+    "durationSec": 15.082667,
+    "width": 1080,
+    "height": 1920,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "iso5",
+      "minor_version": "512",
+      "compatible_brands": "iso5iso6mp41",
+      "creation_time": "2026-12-22T13:10:59.000000Z",
+      "title": "sport-01",
+      "date": "2026-12-22"
+    },
+    "streamTags": [
+      {
+        "creation_time": "2026-12-22T13:10:59.000000Z",
+        "language": "und",
+        "handler_name": "MediabunnyVideoHandler"
+      },
+      {
+        "creation_time": "2026-12-22T13:10:59.000000Z",
+        "language": "und",
+        "handler_name": "MediabunnySoundHandler"
+      }
+    ]
+  },
+  "reviewProbe": {
+    "durationSec": 15.082667,
+    "width": 1080,
+    "height": 1920,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  },
+  "settings": {
+    "format": "mp4",
+    "codec": "h264",
+    "width": 1080,
+    "height": 1920,
+    "frameRate": 30,
+    "bitrate": 12000,
+    "bitrateMode": "vbr",
+    "quality": 85,
+    "keyframeInterval": 2,
+    "audioSettings": {
+      "format": "aac",
+      "sampleRate": 48000,
+      "bitDepth": 16,
+      "bitrate": 192,
+      "channels": 2
+    }
+  },
+  "exportResult": {
+    "duration": 14412,
+    "framesRendered": 450,
+    "fileSize": 23386578
+  },
+  "decode": {
+    "ok": true,
+    "reasons": []
+  }
+}

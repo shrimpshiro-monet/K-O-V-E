@@ -1,0 +1,225 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 8,
+      "sourceEndTime": 12,
+      "targetPosition": 0,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "hook anticipation slow push",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 13,
+      "sourceEndTime": 15,
+      "targetPosition": 4,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "drift-left",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "build-up drift left",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 16,
+      "sourceEndTime": 18.3,
+      "targetPosition": 6,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "breathe",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "build-up breathe hold",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 19,
+      "sourceEndTime": 22,
+      "targetPosition": 8.3,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.5
+        }
+      ],
+      "speedRamp": {
+        "keyframes": [
+          {
+            "time": 0,
+            "speed": 1
+          },
+          {
+            "time": 0.8,
+            "speed": 0.45,
+            "easing": "ease-in-out"
+          },
+          {
+            "time": 1.05,
+            "speed": 0.45
+          },
+          {
+            "time": 1.45,
+            "speed": 1,
+            "easing": "ease-in-out"
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "rationale": "payoff shot release slow ramp",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 23,
+      "sourceEndTime": 24.5,
+      "targetPosition": 11.3,
+      "speed": 1,
+      "hold": true,
+      "rationale": "celebration hold still",
+      "effects": [],
+      "cameraMoves": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 25,
+      "sourceEndTime": 27.2,
+      "targetPosition": 12.8,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.3
+        }
+      ],
+      "rationale": "exit celebration drift right",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "content": "STEPH CURRY",
+      "style": "title",
+      "startTime": 0,
+      "duration": 4,
+      "position": {
+        "x": 0.5,
+        "y": 0.18
+      },
+      "animation": "drop",
+      "rationale": "hook title on frame zero"
+    },
+    {
+      "content": "SPLASH!",
+      "style": "callout",
+      "startTime": 10,
+      "duration": 1.2,
+      "position": {
+        "x": 0.5,
+        "y": 0.4
+      },
+      "animation": "pop",
+      "rationale": "payoff callout at release"
+    }
+  ],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 2,
+      "type": "whipPan",
+      "duration": 0.3,
+      "rationale": "chapter shift to payoff"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 15,
+      "startTime": 0,
+      "duration": 15,
+      "volume": 0.7,
+      "rationale": "anthemic music bed full edit"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 19,
+      "sourceEndTime": 19.4,
+      "startTime": 10,
+      "duration": 0.4,
+      "volume": 0.9,
+      "rationale": "impact at release"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 19.4,
+      "sourceEndTime": 19.8,
+      "startTime": 10.4,
+      "duration": 0.4,
+      "volume": 0.8,
+      "rationale": "ball swish"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 23,
+      "sourceEndTime": 23.6,
+      "startTime": 11.3,
+      "duration": 0.6,
+      "volume": 0.8,
+      "rationale": "crowd cheer hold"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 24,
+      "sourceEndTime": 24.5,
+      "startTime": 12,
+      "duration": 0.5,
+      "volume": 0.8,
+      "rationale": "celebration hit"
+    }
+  ],
+  "captionTemplate": {
+    "fontFamily": "Arial Black",
+    "fontSize": 60,
+    "fontWeight": 900,
+    "color": "#ffffff",
+    "stroke": {
+      "color": "#10254a",
+      "width": 4,
+      "over": true
+    },
+    "position": {
+      "x": 0.5,
+      "y": 0.18
+    },
+    "align": "center",
+    "animation": "drop"
+  },
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 15,
+    "targetPlatform": "9:16",
+    "genre": "Sports Highlight Reel",
+    "pacing": "fast",
+    "rationale": "15s hook-build-payoff-hold-exit arc with anthemic grade"
+  }
+}
