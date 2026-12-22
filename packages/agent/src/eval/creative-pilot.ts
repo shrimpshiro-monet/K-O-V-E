@@ -176,7 +176,9 @@ export function makePilotClient(model: PilotModel): { client: LLMClient; attempt
     baseUrl: model.baseUrl,
     apiKey: model.apiKey,
     model: model.model,
-    timeoutMs: 180_000,
+    // NIM's reasoning model can take several minutes per plan call; a cap
+    // below that makes withRetry restart a call that was already progressing.
+    timeoutMs: 600_000,
   });
   const counted: LLMSend = async (body) => {
     attempts += 1;

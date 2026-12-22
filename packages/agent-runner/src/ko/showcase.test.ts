@@ -94,6 +94,8 @@ describe.skipIf(!process.env.KOVE_EVAL_CREATIVE_PILOT)("KOVE Showcase — legacy
 
     // One run directory, created once, shared by the plan copy and the render.
     const { planCopyDir, renderPath } = showcaseRun("showcase-5-1", "sport-01-showcase.mp4");
+    // eslint-disable-next-line no-console
+    console.log(`\n[showcase-5-1] run dir: ${planCopyDir} — planning (live model)…`);
 
     // Legacy path: creative planning OFF, legacy ranking ON
     setPlanEditCreativeEnabled(false);
@@ -159,7 +161,7 @@ describe.skipIf(!process.env.KOVE_EVAL_CREATIVE_PILOT)("KOVE Showcase — legacy
     expect(rendered.probe.videoCodec).toBe("h264");
     expect(rendered.probe.audioCodec).toBe("aac");
     expect(rendered.probe.durationSec).toBeGreaterThan(0);
-  }, 600_000);
+  }, 1800_000);
 });
 
 /**
@@ -203,6 +205,8 @@ describe.skipIf(!process.env.KOVE_EVAL_CREATIVE_PILOT)("KOVE Showcase — legacy
 
     // One run directory, created once, shared by the plan copy and the render.
     const { planCopyDir, renderPath } = showcaseRun("showcase-5-3", "sport-01-showcase-5-3.mp4");
+    // eslint-disable-next-line no-console
+    console.log(`\n[showcase-5-3] run dir: ${planCopyDir} — planning (live model)…`);
 
     // Legacy path: creative planning OFF, legacy ranking ON
     setPlanEditCreativeEnabled(false);
@@ -335,7 +339,7 @@ describe.skipIf(!process.env.KOVE_EVAL_CREATIVE_PILOT)("KOVE Showcase — legacy
     // The actual exported MP4 must be vertical, not just the project settings.
     expect(rendered.probe.width, "exported MP4 width").toBe(1080);
     expect(rendered.probe.height, "exported MP4 height").toBe(1920);
-  }, 600_000);
+  }, 1800_000);
 });
 
 // ---------------------------------------------------------------------------
