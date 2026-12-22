@@ -139,9 +139,12 @@ describe("director prompt", () => {
     expect(prompt).toContain("slow-push");
     expect(prompt).toContain("snap-zoom");
     expect(prompt).toContain("cameraMoves");
-    expect(prompt).toContain("camera motion is optional");
-    expect(prompt).toContain("never add them as a quota");
-    expect(prompt).toContain("Do not add cameraMoves to every shot");
+    expect(prompt).toContain("Camera movement is optional; static framing is a valid intentional choice.");
+    expect(prompt).toContain("Use a move only when it serves a specific editorial purpose");
+    expect(prompt).toContain("Hard ceiling: no more than 70% of eligible primary clips may carry camera moves");
+    expect(prompt).toContain("use at most floor(0.70 × N) moves for N eligible clips (5 of 8)");
+    expect(prompt).toContain("Zero moves is valid.");
+    expect(prompt).toContain("This ceiling is not a target: do not add moves to fill it");
     expect(prompt).toContain("never exceed three composed moves on one shot");
     expect(prompt).toContain("prefer one deliberate move over stacked movement");
     expect(prompt).toContain("A speed ramp is not a camera move");
@@ -152,6 +155,25 @@ describe("director prompt", () => {
     // No unresolved template tokens may ship to the model.
     expect(prompt).not.toContain("{MOVE_ATLAS}");
     expect(prompt).not.toContain("{none,");
+  });
+
+  it("declares camera movement is optional with a hard 70% ceiling", () => {
+    const prompt = buildDirectorPrompt(segmentMap, "make a 30s tiktok edit", PRE_BAKED_GENRES[0]);
+    expect(prompt).toContain("Camera movement is optional; static framing is a valid intentional choice.");
+    expect(prompt).toContain("Hard ceiling: no more than 70% of eligible primary clips may carry camera moves");
+    expect(prompt).toContain("use at most floor(0.70 × N) moves for N eligible clips (5 of 8)");
+    expect(prompt).toContain("Zero moves is valid.");
+    expect(prompt).toContain("This ceiling is not a target: do not add moves to fill it");
+  });
+
+  it("atlas no longer treats movement as the default", () => {
+    const atlasPrompt = promptContainingAtlas(segmentMap);
+    expect(atlasPrompt).not.toContain("The default for talking heads");
+    expect(atlasPrompt).not.toContain("anything already stable");
+    expect(atlasPrompt).not.toContain("mirrors drift-left for variety");
+    expect(atlasPrompt).toContain("Use selectively when a gradual push adds emphasis");
+    expect(atlasPrompt).toContain("Stable B-roll can remain static; do not drift just for variety.");
+    expect(atlasPrompt).toContain("a static hold is valid");
   });
 
   it("advertises the signature-effect vocabulary and the genre's suggested looks", () => {
@@ -549,3 +571,7 @@ describe("mograph density contract", () => {
     expect(rendered).toContain("flag it with `hold: true`");
   });
 });
+
+function promptContainingAtlas(segmentMap: SegmentMap): string {
+  return buildDirectorPrompt(segmentMap, "make a 30s tiktok edit", PRE_BAKED_GENRES[0]);
+}

@@ -9,14 +9,13 @@ import type {
 /**
  * Camera-move vocabulary and compiler.
  *
- * Why this exists: a plan that only splices clips produces a slideshow. What
- * separates a hand-edited short-form edit from a machine one is that *every*
- * shot is moving — a push-in that reveals, a punch that lands with the beat, a
- * handheld drift that keeps the frame alive. The renderer already animates
- * clip transform keyframes (`scale.x`, `scale.y`, `position.x`, `position.y`,
- * `rotation`, `opacity`), so the gap was never rendering: it was that the
- * director had no way to *ask* for motion. This module is that vocabulary plus
- * the deterministic recipe that turns a name + intensity into keyframes.
+ * Why this exists: a plan that only splices clips reads as a slideshow. Camera
+ * movement is an editorial tool, not a default — static framing is correct when
+ * it already reads well. The renderer already animates clip transform keyframes
+ * (`scale.x`, `scale.y`, `position.x`, `position.y`, `rotation`, `opacity`),
+ * so the gap was never rendering: it was that the director had no way to *ask*
+ * for motion. This module is that vocabulary plus the deterministic recipe
+ * that turns a name + intensity into keyframes.
  *
  * Rules the compiler guarantees:
  * - Deltas are relative to the clip's own static transform, so layout regions
@@ -69,25 +68,25 @@ export const CAMERA_MOVE_ATLAS: Readonly<Record<CameraMoveId, CameraMoveAtlasEnt
   },
   "slow-push": {
     direction: "Creep in across the whole shot (≈8% zoom).",
-    useWhen: "The default for talking heads and any shot you want to feel intentional.",
+    useWhen: "Use selectively when a gradual push adds emphasis or reveals information; movement is not needed to make a shot feel intentional.",
     properties: ["scale.x", "scale.y"],
     settles: false,
   },
   "pull-back": {
     direction: "Start slightly tight and ease out to the wide frame across the shot.",
-    useWhen: "Ending a sequence, final beat, end of a chapter.",
+    useWhen: "Use when widening meaningfully reveals context, not automatically because a sequence is ending.",
     properties: ["scale.x", "scale.y"],
     settles: false,
   },
   "drift-left": {
     direction: "Lateral drift to the left across the shot.",
-    useWhen: "B-roll, establishing shots, anything already stable.",
+    useWhen: "Use when movement follows action, reveals context, or improves composition. Stable B-roll can remain static; do not drift just for variety.",
     properties: ["position.x"],
     settles: false,
   },
   "drift-right": {
     direction: "Lateral drift to the right across the shot.",
-    useWhen: "B-roll, establishing shots, mirrors drift-left for variety.",
+    useWhen: "Use when movement follows action, reveals context, or improves composition. Mirrors drift-left; stable B-roll can remain static.",
     properties: ["position.x"],
     settles: false,
   },
@@ -123,7 +122,7 @@ export const CAMERA_MOVE_ATLAS: Readonly<Record<CameraMoveId, CameraMoveAtlasEnt
   },
   breathe: {
     direction: "Slow sinusoidal zoom in and back out across the shot.",
-    useWhen: "Holding on a face or a product without letting the frame die.",
+    useWhen: "Use for a deliberate held reaction or detail; a static hold is valid.",
     properties: ["scale.x", "scale.y"],
     settles: true,
   },

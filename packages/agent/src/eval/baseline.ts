@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { appendFileSync, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, statSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import type { Project, MediaItem } from "@kove-advanced/core/types/project";
@@ -10,7 +10,14 @@ import { validateEditPlan } from "@kove-advanced/creation-schema";
 import { HeadlessHost } from "../headless-host";
 import type { EditingHost } from "../host";
 import { executeTool } from "../executor";
-import { createTurnContext, type PlanEditArtifacts } from "../turn-context";
+import {
+  createTurnContext,
+  recordExtractionOutcome,
+  type PlanEditArtifacts,
+  type TrustedFootageAnalysis,
+  type TurnContextOptions,
+} from "../turn-context";
+import type { CreativeDecision } from "../director/creative-planning";
 import { makeClientFromSend, withRetry } from "../llm";
 import type { LLMClient, LLMSend } from "../llm";
 import {
@@ -55,6 +62,116 @@ export const DEFAULT_REPORT_PATH = resolve(CORPUS_DIR, "baseline-v0.json");
 export const PLAN_DUMP_DIR = resolve(CORPUS_DIR, "plans");
 
 /**
+ * Output-isolation guard.
+ *
+ * The feature worktree is nested under the main checkout's filesystem path,
+ * so a simple path-prefix check (e.g. "starts with the worktree path") is
+ * insufficient: a path can escape through symlinks or `..` segments. We
+ * canonicalize every path and verify that the resolved target is inside the
+ * worktree's Git root and not inside the main checkout's evaluation-files.
+ */
+
+/** Returns true if `path` resolves inside `root` after canonicalization. */
+function isPathInside(canonicalPath: string, canonicalRoot: string): boolean {
+  if (!canonicalPath.startsWith(canonicalRoot)) return false;
+  const relative = canonicalPath.slice(canonicalRoot.length);
+  return relative === "" || relative.startsWith("/");
+}
+
+/**
+ * Resolves the feature worktree's Git root from KOVE_EVAL_WORKTREE_ROOT.
+ * Throws if the env var is missing, the path doesn't exist, or it is not a
+ * git worktree (no .git file or directory).
+ */
+export function resolveWorktreeRoot(): string {
+  const raw = process.env.KOVE_EVAL_WORKTREE_ROOT;
+  if (!raw) throw new Error("KOVE_EVAL_WORKTREE_ROOT is required");
+  const canonical = realpathSync(raw);
+  const gitDir = resolve(canonical, ".git");
+  if (!existsSync(gitDir)) throw new Error(`Not a git worktree root: ${canonical}`);
+  return canonical;
+}
+
+/**
+ * Main checkout's evaluation-files path, canonicalized. Writes here are
+ * always rejected.
+ */
+/**
+ * Main checkout's evaluation-files path, canonicalized. Writes here are
+ * always rejected. Returns null when the worktree root is not configured
+ * (output isolation not enabled).
+ */
+export function mainCheckoutEvalFiles(): string | null {
+  let raw: string | undefined;
+  if (process.env.KOVE_EVAL_MAIN_ROOT) {
+    raw = process.env.KOVE_EVAL_MAIN_ROOT;
+  } else if (process.env.KOVE_EVAL_WORKTREE_ROOT) {
+    try {
+      raw = resolve(resolveWorktreeRoot(), "..");
+    } catch {
+      return null;
+    }
+  } else {
+    return null;
+  }
+  const candidate = resolve(raw, "evaluation-files");
+  try {
+    return realpathSync(candidate);
+  } catch {
+    return candidate;
+  }
+}
+
+/**
+ * Creates a fresh, run-specific output directory under the feature worktree:
+ * <worktree>/evaluation-files/experiments/creative-pilot-1/creative-pilot-1-v3/runs/<tag>/<runId>/
+ *
+ * Throws if the directory already exists, or if it escapes the worktree
+ * Git root or resolves into the main checkout's evaluation-files.
+ */
+export function resolveRunOutputDir(tag: string, runId: string): string {
+  const worktreeRoot = resolveWorktreeRoot();
+  const runDir = resolve(worktreeRoot, "evaluation-files", "experiments", "creative-pilot-1", "creative-pilot-1-v3", "runs", tag, runId);
+  const mainEval = mainCheckoutEvalFiles();
+  if (mainEval) {
+    if (isPathInside(runDir, mainEval)) {
+      throw new Error(`Run directory is inside main checkout evaluation-files: ${runDir}`);
+    }
+  }
+  if (existsSync(runDir)) {
+    throw new Error(`Run output directory already exists: ${runDir}`);
+  }
+  mkdirSync(runDir, { recursive: true });
+  return runDir;
+}
+
+/**
+ * Asserts that `targetPath` is safe to write to: inside the worktree root,
+ * not inside the main checkout's evaluation-files, and inside `runOutputDir`.
+ */
+export function assertOutputPathAllowed(targetPath: string, runOutputDir: string): void {
+  const mainEval = mainCheckoutEvalFiles();
+  if (mainEval) {
+    if (isPathInside(targetPath, mainEval)) {
+      throw new Error(`Output path is inside main checkout evaluation-files: ${targetPath}`);
+    }
+  }
+  // runOutputDir is expected to exist (created by resolveRunOutputDir).
+  const canonicalRunDir = realpathSync(runOutputDir);
+  const targetDir = resolve(dirname(targetPath));
+  let canonicalTargetDir: string;
+  try {
+    canonicalTargetDir = realpathSync(targetDir);
+  } catch {
+    canonicalTargetDir = targetDir;
+  }
+  const canonicalTarget = resolve(canonicalTargetDir, basename(targetPath));
+  if (!isPathInside(canonicalTarget, canonicalRunDir)) {
+    throw new Error(`Output path escapes run directory: ${canonicalTarget} not under ${canonicalRunDir}`);
+  }
+}
+
+/**
  * Durable per-row journal beside a report. The report JSON is written once at
  * the end of a run, so a crash or a harness timeout used to lose every
  * in-memory row; each result is also appended here the moment it settles, and
@@ -89,11 +206,13 @@ export function dumpPlanJson(
   promptId: string,
   run: number,
   plan: unknown,
+  planOutputDir?: string,
 ): string | null {
   try {
-    const dir = resolve(PLAN_DUMP_DIR, entryId);
+    const dir = planOutputDir ?? resolve(PLAN_DUMP_DIR, entryId);
     mkdirSync(dir, { recursive: true });
     const file = resolve(dir, `${promptId}-run${run}.json`);
+    assertOutputPathAllowed(file, dir);
     writeFileSync(file, JSON.stringify(plan, null, 2));
     return file;
   } catch {
@@ -337,6 +456,7 @@ export function buildBaselineProject(
   entry: EvalProject,
   root: string = CORPUS_DIR,
   probe: (file: string) => ProbedMedia = probeMedia,
+  settingsOverride?: { width: number; height: number },
 ): BuiltBaselineProject {
   const items: MediaItem[] = [];
   let videoIndex = 0;
@@ -368,7 +488,13 @@ export function buildBaselineProject(
     name: entry.id,
     createdAt: now,
     modifiedAt: now,
-    settings: { width: 1920, height: 1080, frameRate: 30, sampleRate: 48000, channels: 2 },
+    settings: {
+      width: settingsOverride?.width ?? 1920,
+      height: settingsOverride?.height ?? 1080,
+      frameRate: 30,
+      sampleRate: 48000,
+      channels: 2,
+    },
     mediaLibrary: { items },
     timeline: { tracks: [], subtitles: [], duration: 0, markers: [] },
   };
@@ -1016,6 +1142,7 @@ export interface CaseArtifacts {
   readonly run: number;
   readonly firstPassPlan: EditPlan | null;
   readonly finalPlan: EditPlan | null;
+  readonly creativeDecision?: CreativeDecision;
   readonly revisionApplied: boolean;
   readonly revisionReasons: readonly string[];
   readonly toolOk: boolean;
@@ -1058,6 +1185,32 @@ export async function runBaselineCase(opts: {
   readonly onArtifacts?: CaseArtifactsCallback;
   /** Arm-specific mirror of the shared plan dump directory. */
   readonly planCopyDir?: string;
+  /**
+   * Explicit directory for writing the produced plan JSON. Separate from the
+   * corpus `root`, which is for reading input only. When omitted, plans go to
+   * the shared baseline dump directory.
+   */
+  readonly planOutputDir?: string;
+  /**
+   * Optional project-settings override for width/height. When set, the
+   * baseline project is constructed with these dimensions instead of the
+   * corpus default (1920x1080). Used by showcase fixtures that need vertical
+   * output (e.g. 1080x1920 for 9:16).
+   */
+  readonly settingsOverride?: { width: number; height: number };
+  /**
+   * Evaluation-only: seed trusted, frame-backed analysis so the creative path
+   * can run without a vision worker. The map must cover every source video.
+   */
+  readonly analysis?: TrustedFootageAnalysis;
+  /** Explicit genre id; corpus prompt text is not a genre id. */
+  readonly genreId?: string;
+  /** Evaluation-only: reuse a validated decision (ablation arm). */
+  readonly creativeDecisionOverride?: CreativeDecision;
+  /** Evaluation-only: dotted-path brief replacements for the prompt copy. */
+  readonly creativeBriefOverrides?: Readonly<Record<string, unknown>>;
+  /** Evaluation-only: capture the decision as soon as it validates. */
+  readonly onCreativeDecision?: (decision: CreativeDecision) => void;
 }): Promise<BaselineCaseResult> {
   const started = Date.now();
   const id = `${opts.entry.id}/${opts.prompt.id}`;
@@ -1071,23 +1224,53 @@ export async function runBaselineCase(opts: {
   let toolCode: string | null = null;
   let data: PlanEditData | null = null;
   const emitted: { artifacts: PlanEditArtifacts | null } = { artifacts: null };
-  const turnContext = createTurnContext(false, (artifacts) => {
-    emitted.artifacts = artifacts;
-  });
+  const creativeOptions: TurnContextOptions = {
+    ...(opts.creativeDecisionOverride
+      ? { creativeDecisionOverride: opts.creativeDecisionOverride }
+      : {}),
+    ...(opts.creativeBriefOverrides
+      ? { creativeBriefOverrides: opts.creativeBriefOverrides }
+      : {}),
+    ...(opts.onCreativeDecision
+      ? { onCreativeDecision: opts.onCreativeDecision }
+      : {}),
+  };
+  const turnContext = createTurnContext(
+    Boolean(opts.analysis),
+    (artifacts) => {
+      emitted.artifacts = artifacts;
+    },
+    creativeOptions,
+  );
+  if (opts.analysis) {
+    recordExtractionOutcome(turnContext, {
+      ok: true,
+      data: {
+        frameCount: opts.analysis.frameCount,
+        segmentMap: opts.analysis.segmentMap,
+      },
+      images: opts.analysis.images,
+    });
+  }
   let planValidates = false;
   let materializes = false;
 
   try {
-    const built = buildBaselineProject(opts.entry, opts.root);
+    const built = buildBaselineProject(opts.entry, opts.root, undefined, opts.settingsOverride);
     project = built.project;
-    segmentMap = built.segmentMap;
+    segmentMap = opts.analysis?.segmentMap ?? built.segmentMap;
 
     // HeadlessHost only surfaces llm through the EditingHost contract.
     const host = new HeadlessHost(project) as HeadlessHost & {
       llm: NonNullable<EditingHost["llm"]>;
     };
     host.llm = { provider: "openai", client: opts.client };
-    const genre = getGenreById(opts.prompt.text.trim());
+    const genre = opts.genreId !== undefined
+      ? getGenreById(opts.genreId)
+      : getGenreById(opts.prompt.text.trim());
+    if (opts.genreId !== undefined && !genre) {
+      throw new Error(`Unknown genre id "${opts.genreId}"`);
+    }
     const result = await executeTool(
       "plan_edit",
       {
@@ -1112,7 +1295,7 @@ export async function runBaselineCase(opts: {
     // the rejected plan the failure payload carries. Audits read these.
     const producedPlan = data?.editPlan ?? data?.plan ?? null;
     if (producedPlan) {
-      const dumped = dumpPlanJson(opts.entry.id, opts.prompt.id, run, producedPlan);
+      const dumped = dumpPlanJson(opts.entry.id, opts.prompt.id, run, producedPlan, opts.planOutputDir);
       // The baseline dump directory is shared across arms. Mirror each dump
       // into the arm's own folder before another arm can overwrite it.
       if (dumped && opts.planCopyDir) {
@@ -1259,6 +1442,9 @@ export async function runBaselineCase(opts: {
       run,
       firstPassPlan: emitted.artifacts?.firstPassPlan ?? null,
       finalPlan: emitted.artifacts?.finalPlan ?? data?.editPlan ?? data?.plan ?? null,
+      ...(emitted.artifacts?.creativeDecision
+        ? { creativeDecision: emitted.artifacts.creativeDecision }
+        : {}),
       revisionApplied: emitted.artifacts?.revisionApplied ?? data?.planReview?.revisionApplied ?? false,
       revisionReasons: emitted.artifacts?.revisionReasons ?? data?.planReview?.deviations ?? [],
       toolOk,

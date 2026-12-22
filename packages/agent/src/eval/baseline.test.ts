@@ -173,6 +173,22 @@ function syntheticGateResults(passed: boolean) {
   };
 }
 
+/** Eight eligible primary clips, with `movingCount` carrying camera-move keyframes. */
+function eightClips(movingCount: number): SyntheticClip[] {
+  return Array.from({ length: 8 }, (_, index) => {
+    const id = `clip-${index}`;
+    return {
+      id,
+      startTime: index,
+      duration: 1,
+      keyframes:
+        index < movingCount
+          ? [{ id: `${id}-move-0`, time: 0, property: "scale.x", value: 1.08, easing: "linear" }]
+          : [],
+    };
+  });
+}
+
 const corpusAvailable = existsSync(CORPUS_PATH);
 const corpusMissingAssets = corpusAvailable ? missingAssets(loadCorpus(CORPUS_PATH), `${REPO_ROOT}/evaluation-files`) : [];
 const corpusReady = corpusAvailable && corpusMissingAssets.length === 0;
@@ -479,6 +495,32 @@ describe("baseline harness helpers", () => {
     expect(overCap.passed).toBe(false);
     expect(overCap.reason).toContain("8/10");
     expect(overCap.reason).toContain("maximum 70.0%");
+  });
+
+  it("allows zero moves on 8 eligible clips", () => {
+    const atZero = evaluateCameraMoveDensity(syntheticProject([trackWith(eightClips(0))]));
+    expect(atZero.passed).toBe(true);
+    expect(atZero.reason).toContain("0/8");
+  });
+
+  it("allows five moves on 8 eligible clips", () => {
+    const atFive = evaluateCameraMoveDensity(syntheticProject([trackWith(eightClips(5))]));
+    expect(atFive.passed).toBe(true);
+    expect(atFive.reason).toContain("5/8");
+  });
+
+  it("rejects six moves on 8 eligible clips", () => {
+    const overSix = evaluateCameraMoveDensity(syntheticProject([trackWith(eightClips(6))]));
+    expect(overSix.passed).toBe(false);
+    expect(overSix.reason).toContain("6/8");
+    expect(overSix.reason).toContain("75.0%");
+  });
+
+  it("rejects seven moves on 8 eligible clips", () => {
+    const overSeven = evaluateCameraMoveDensity(syntheticProject([trackWith(eightClips(7))]));
+    expect(overSeven.passed).toBe(false);
+    expect(overSeven.reason).toContain("7/8");
+    expect(overSeven.reason).toContain("87.5%");
   });
 
   it("rejects repeated transition + effect-preset pairs on adjacent cuts", () => {
