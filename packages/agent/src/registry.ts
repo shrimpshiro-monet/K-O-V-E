@@ -35028,7 +35028,7 @@ const TOOLS: RegisteredTool[] = [
             batches.push(indexedFrames.slice(i, i + BATCH_SIZE));
           }
 
-          // Map: observe each batch independently, text only.
+          // Map: observe each image batch independently; each response is a text observation.
           const batchObservations: string[] = [];
           for (let batchIndex = 0; batchIndex < batches.length; batchIndex += 1) {
             const batch = batches[batchIndex]!;
