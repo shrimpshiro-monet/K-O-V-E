@@ -29,6 +29,27 @@ export interface IndexedSourceFrame {
   readonly evidence: FrameEvidence;
 }
 
+/**
+ * The visual-observation pass can inspect every trusted source frame in
+ * batches, but the final editorial decision must also see pixels directly.
+ * Keep that reduce request within the provider's eight-image payload limit
+ * while spreading the attached frames across the full source sequence.
+ */
+export const MAX_CREATIVE_DECISION_IMAGES = 8;
+
+export function selectCreativeDecisionFrames(
+  frames: readonly IndexedSourceFrame[],
+): readonly IndexedSourceFrame[] {
+  if (frames.length <= MAX_CREATIVE_DECISION_IMAGES) return frames;
+  const lastIndex = frames.length - 1;
+  return Array.from({ length: MAX_CREATIVE_DECISION_IMAGES }, (_, index) => {
+    const sourceIndex = Math.round(
+      (index * lastIndex) / (MAX_CREATIVE_DECISION_IMAGES - 1),
+    );
+    return frames[sourceIndex]!;
+  });
+}
+
 export function buildCreativePlanningPrompt(
   prompt: string,
   segmentMap: SegmentMap,
