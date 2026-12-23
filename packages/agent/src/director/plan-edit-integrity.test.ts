@@ -383,16 +383,20 @@ describe("plan_edit integrity", () => {
     const imageBlocks = creativeUser.content.filter((block) => block.type === "image");
     const textBlock = creativeUser.content.find((block) => block.type === "text");
     expect(imageBlocks).toHaveLength(8);
-    expect(textBlock?.text).toContain("Representative source frames attached below");
-    expect(textBlock?.text).toContain("Batch 1 (8 frames)");
-    expect(textBlock?.text).toContain("Batch 2 (4 frames)");
+    const decisionText = textBlock?.type === "text" ? textBlock.text : "";
+    expect(decisionText).toContain("Representative source frames attached below");
+    expect(decisionText).toContain("Batch 1 (8 frames)");
+    expect(decisionText).toContain("Batch 2 (4 frames)");
     // All twelve frames remain citeable and represented in the observation text,
     // even though only eight evenly-spaced images are re-attached to the reducer.
     for (let index = 1; index <= 12; index += 1) {
-      expect(textBlock?.text).toContain(`source-frame-${index}:`);
+      expect(decisionText).toContain(`source-frame-${index}:`);
     }
-    expect(textBlock?.text).toContain("source-frame-1: video-1/reaction at 0.250s");
-    expect(textBlock?.text).toContain("source-frame-12: video-1/action at 9.050s");
+    expect(decisionText).toContain("source-frame-1: video-1/reaction at 0.250s");
+    expect(decisionText).toContain("source-frame-12: video-1/action at 9.050s");
+    for (const selectedIndex of [1, 3, 4, 6, 7, 9, 10, 12]) {
+      expect(decisionText).toContain(`source-frame-${selectedIndex}: `);
+    }
 
     const compilerCall = h.llm.inputs[3];
     expect(compilerCall?.system).toContain("Selected CreativeDirection");
