@@ -236,12 +236,13 @@ const creativeSourceFrame: DirectorFrameImage = {
 function trustedCreativeContext(
   onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void,
   options?: TurnContextOptions,
+  images: readonly DirectorFrameImage[] = [creativeSourceFrame],
 ): ReturnType<typeof createTurnContext> {
   const context = createTurnContext(true, onPlanArtifacts, options);
   recordExtractionOutcome(context, {
     ok: true,
-    data: { frameCount: 1, segmentMap: creativeSegmentMap },
-    images: [creativeSourceFrame],
+    data: { frameCount: images.length, segmentMap: creativeSegmentMap },
+    images,
   });
   return context;
 }
@@ -340,6 +341,62 @@ describe("plan_edit integrity", () => {
     expect(compilerCall?.system).toContain("Sacrifice an immediate action hook for anticipation.");
     expect(artifacts).toHaveLength(1);
     expect(artifacts[0]).toHaveProperty("creativeDecision", decision);
+  });
+
+  it("gives the creative decision direct visual evidence without exceeding the eight-image limit", async () => {
+    const images = Array.from({ length: 12 }, (_, index) => ({
+      ...creativeSourceFrame,
+      timestamp: 0.25 + index * 0.8,
+    }));
+    const h = harness([
+      END,
+      END,
+      creativeDecisionResponse(reactionFirstDecision()),
+      planResponse(validPlan()),
+    ]);
+
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "Make an 8 second clip opening with the quiet reaction before the shot." },
+      h.host,
+      trustedCreativeContext(undefined, undefined, images),
+    );
+
+    expect(result.ok, result.error?.message ?? "creative plan accepted").toBe(true);
+    expect(h.llm.inputs).toHaveLength(4);
+
+    const imageCount = (input: LLMTurnInput | undefined): number => {
+      const user = input?.messages.find((message) => message.role === "user");
+      if (!user || !Array.isArray(user.content)) return 0;
+      return user.content.filter((block) => block.type === "image").length;
+    };
+    expect(imageCount(h.llm.inputs[0])).toBe(8);
+    expect(imageCount(h.llm.inputs[1])).toBe(4);
+
+    const creativeCall = h.llm.inputs[2];
+    const creativeUser = creativeCall?.messages.find((message) => message.role === "user");
+    expect(creativeUser && Array.isArray(creativeUser.content)).toBe(true);
+    if (!creativeUser || !Array.isArray(creativeUser.content)) {
+      throw new Error("Creative decision request did not contain structured user blocks.");
+    }
+
+    const imageBlocks = creativeUser.content.filter((block) => block.type === "image");
+    const textBlock = creativeUser.content.find((block) => block.type === "text");
+    expect(imageBlocks).toHaveLength(8);
+    expect(textBlock?.text).toContain("Representative source frames attached below");
+    expect(textBlock?.text).toContain("Batch 1 (8 frames)");
+    expect(textBlock?.text).toContain("Batch 2 (4 frames)");
+    // All twelve frames remain citeable and represented in the observation text,
+    // even though only eight evenly-spaced images are re-attached to the reducer.
+    for (let index = 1; index <= 12; index += 1) {
+      expect(textBlock?.text).toContain(`source-frame-${index}:`);
+    }
+    expect(textBlock?.text).toContain("source-frame-1: video-1/reaction at 0.250s");
+    expect(textBlock?.text).toContain("source-frame-12: video-1/action at 9.050s");
+
+    const compilerCall = h.llm.inputs[3];
+    expect(compilerCall?.system).toContain("Selected CreativeDirection");
+    expect(compilerCall?.system).toContain("reaction-before-action");
   });
 
   it("reuses a validated creative override without a creative model call", async () => {
