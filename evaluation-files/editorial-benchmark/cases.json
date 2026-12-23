@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Real-corpus editorial benchmark. These cases reuse existing corpus media and prompts; they do not prescribe a single correct timeline.",
+  "cases": [
+    {
+      "id": "curry-hype",
+      "projectId": "sport-01",
+      "promptId": "sport-01-vague",
+      "intent": "Create a high-energy Curry edit from the available footage.",
+      "reviewFocus": [
+        "Does the opening earn attention with an actual compelling image?",
+        "Does shot selection build rather than repeat the same kind of make?",
+        "Do cuts enter and leave each play at readable action boundaries?",
+        "Does the edit create escalation, contrast, or a memorable final payoff?",
+        "Are motion, effects, typography, and sound accents tied to specific moments?"
+      ],
+      "antiGoals": [
+        "Do not force a countdown or a fixed hook-setup-payoff template.",
+        "Do not add camera movement to every clip.",
+        "Do not equate more effects or transitions with better editing."
+      ]
+    },
+    {
+      "id": "deadpan-stream",
+      "projectId": "stream-01",
+      "promptId": "stream-01-detailed",
+      "intent": "Extract one dry, deadpan moment and preserve the silence around it.",
+      "reviewFocus": [
+        "Does the selected line or reaction actually land?",
+        "Is enough context retained for the joke to make sense?",
+        "Does the cut preserve the pause after the line instead of rushing away?",
+        "Are speech boundaries clean and the original mic audio preserved?"
+      ],
+      "antiGoals": [
+        "No music, captions, zoom, effects, or transitions.",
+        "Do not penalize the edit for being visually restrained.",
+        "Do not add a second joke or unrelated reaction to fill runtime."
+      ]
+    },
+    {
+      "id": "cross-source-hype",
+      "projectId": "multi-03",
+      "promptId": "multi-03-genre",
+      "intent": "Build a coherent high-energy edit across basketball footage and gameplay with music.",
+      "reviewFocus": [
+        "Does each source change add a new idea or escalate the sequence?",
+        "Are cross-source cuts motivated by action, shape, rhythm, or contrast?",
+        "Does the music support the edit rather than dictate arbitrary cuts?",
+        "Does the ending feel like a deliberate button?"
+      ],
+      "antiGoals": [
+        "Do not alternate sources mechanically just to prove both were used.",
+        "Do not cut on every beat when a longer action needs to read.",
+        "Do not let visual effects obscure gameplay or basketball action."
+      ]
+    }
+  ]
+}
