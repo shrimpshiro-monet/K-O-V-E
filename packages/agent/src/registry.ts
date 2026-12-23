@@ -25,7 +25,7 @@ import type { TurnToolContext, DirectorFrameImage, DirectorFrameRole, TrustedFoo
 import { trustedAnalysis } from "./turn-context";
 import { sampleRenderedDraft, MAX_RENDER_SAMPLE_TIMES, type RenderedDraftSampling } from "./director/render-observation";
 import { buildDirectorPrompt, buildExpansionPrompt, resolveDirectorVideoId, buildDensityContract, EFFECT_PARAM_BLOCK, DIRECTOR_RANKING_SYSTEM_PROMPT, buildMomentRankingPrompt, parseMomentShortlist, formatMomentShortlist, type MomentShortlist } from "./director/director-prompt";
-import { applyBriefOverrides, buildCreativePlanningPrompt, indexSourceFrames, parseCreativeDecision } from "./director/creative-planning";
+import { applyBriefOverrides, buildCreativePlanningPrompt, indexSourceFrames, parseCreativeDecision, selectCreativeDecisionFrames } from "./director/creative-planning";
 import type { CreativeDecision, IndexedSourceFrame } from "./director/creative-planning";
 import { recordDiagnosticAttempt, computePayloadHash, classifyError } from "./eval/diagnostic-recorder";
 import type { DiagnosticOperationType } from "./eval/diagnostic-recorder";
@@ -35063,20 +35063,31 @@ const TOOLS: RegisteredTool[] = [
             );
           }
 
-          // Reduce: aggregate observations into a single creative decision request.
-          const sourceFrames = indexedFrames.map((entry) => entry.image);
+          // Reduce: retain observations for every frame, and give the decision
+          // model direct visual access to a representative spread of the footage.
+          // The provider limit is eight images per request; map-stage observation
+          // still covers every indexed frame, including those not re-attached here.
+          const decisionFrames = selectCreativeDecisionFrames(indexedFrames);
+          const sourceFrames = decisionFrames.map((entry) => entry.image);
           const combinedObservations = batchObservations.join("\n\n");
-          const creativeUserContent: string | LoopUserBlock[] = [
+          const representativeFrameIndex = decisionFrames.map((entry) =>
+            `${entry.evidence.evidenceId}: ${entry.evidence.videoId}/${entry.evidence.segmentId} at ${entry.evidence.timestamp.toFixed(3)}s`,
+          ).join("\n");
+          const creativeUserContent: LoopUserBlock[] = [
             {
               type: "text",
               text: `Return a CreativeBrief, one or two CreativeDirections, and the selectedDirectionId by calling submit_creative_decision.\n\n${describeDirectorPreviewFrames(
                 sourceFrames,
                 analyzedSourceNames,
-              )}\n\nCiteable source-frame evidence:\n${frameEvidence.map((frame) =>
+              )}\n\nRepresentative source frames attached below, in this exact order:\n${representativeFrameIndex}\n\nCiteable source-frame evidence (all observed frames):\n${frameEvidence.map((frame) =>
                 `${frame.evidenceId}: ${frame.videoId}/${frame.segmentId} at ${frame.timestamp.toFixed(3)}s`,
-              ).join("\n")}\n\nBatch observations (model-reported observations of each frame):\n${combinedObservations}\n\nUse only evidence IDs from the citeable source-frame evidence list above. Do not cite frame IDs that were not observed.`
+              ).join("\n")}\n\nBatch observations (model-reported observations of every frame):\n${combinedObservations}\n\nUse only evidence IDs from the citeable source-frame evidence list above. Do not cite frame IDs that were not observed. Prefer directly inspecting the attached images for visual claims; use the batch observations to retain context for frames not attached.`
             },
-            // No images — observations are delivered as aggregated text.
+            ...decisionFrames.map((entry): LoopUserBlock => ({
+              type: "image",
+              mediaType: "image/jpeg",
+              base64: dataUrlToBase64(entry.image.dataUrl),
+            })),
           ];
 
           let decisionResponse: LLMResponse;
