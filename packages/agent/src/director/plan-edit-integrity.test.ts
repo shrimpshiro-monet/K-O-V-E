@@ -349,8 +349,16 @@ describe("plan_edit integrity", () => {
       timestamp: 0.25 + index * 0.8,
     }));
     const h = harness([
-      END,
-      END,
+      {
+        text: "Observed source-frame-1 through source-frame-8: wide court, player sets feet, defender closes.",
+        stopReason: "end_turn",
+        toolUses: [],
+      },
+      {
+        text: "Observed source-frame-9 through source-frame-12: release, ball flight, net, celebration.",
+        stopReason: "end_turn",
+        toolUses: [],
+      },
       creativeDecisionResponse(reactionFirstDecision()),
       planResponse(validPlan()),
     ]);
@@ -387,6 +395,8 @@ describe("plan_edit integrity", () => {
     expect(decisionText).toContain("Representative source frames attached below");
     expect(decisionText).toContain("Batch 1 (8 frames)");
     expect(decisionText).toContain("Batch 2 (4 frames)");
+    expect(decisionText).toContain("wide court, player sets feet, defender closes");
+    expect(decisionText).toContain("release, ball flight, net, celebration");
     // All twelve frames remain citeable and represented in the observation text,
     // even though only eight evenly-spaced images are re-attached to the reducer.
     for (let index = 1; index <= 12; index += 1) {
