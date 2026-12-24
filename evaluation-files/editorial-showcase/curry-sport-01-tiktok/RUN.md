@@ -31,7 +31,10 @@ pnpm --filter @kove-advanced/agent-runner build
 
 # 2. Run one headless editing turn against the Curry project.
 #    The model drives extract_segments (frame-backed footage analysis) then
-#    plan_edit (creative decision → compiled EditPlan) inside the turn.
+#    plan_edit. plan_edit produces a CreativeDirection (selected from one or
+#    two directions) and compiles it into an EditPlan. CreativeBrief
+#    generation is disabled for this showcase; CreativeDirection remains
+#    active and the director makes every editorial decision.
 #    No render happens in this step.
 KOVE_ADVANCED_DESKTOP=1 \
   node packages/agent-runner/dist/cli.cjs \
@@ -79,4 +82,4 @@ Render outputs:
   `experiments/creative-pilot-1/` is modified or reused.
 - No credentials accessed or copied.
 - Main checkout's uncommitted work untouched (this worktree is a separate branch at f43a259c).
-- Committed as b15785d3 on feat/editorial-craft-benchmark and pushed to origin; main checkout's uncommitted work untouched.
+- Committed as 32f055f4 on feat/editorial-craft-benchmark and pushed to origin; main checkout's uncommitted work untouched.
