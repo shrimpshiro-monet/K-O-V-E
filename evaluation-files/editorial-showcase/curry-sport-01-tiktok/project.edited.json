@@ -1,0 +1,637 @@
+{
+  "version": "1.2.0",
+  "project": {
+    "id": "curry-sport-01-tiktok",
+    "name": "Curry — sport-01 TikTok showcase",
+    "createdAt": 1798070400000,
+    "modifiedAt": 1798116706719,
+    "settings": {
+      "width": 1080,
+      "height": 1920,
+      "frameRate": 30,
+      "sampleRate": 48000,
+      "channels": 2
+    },
+    "mediaLibrary": {
+      "items": [
+        {
+          "id": "curry-source",
+          "name": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+          "type": "video",
+          "analysisRole": "source",
+          "fileHandle": null,
+          "blob": null,
+          "metadata": {
+            "duration": 72.733333,
+            "width": 1280,
+            "height": 720,
+            "frameRate": 30,
+            "codec": "h264",
+            "sampleRate": 44100,
+            "channels": 2,
+            "fileSize": 19866887,
+            "audioTrackCount": 1,
+            "hasVideo": true,
+            "hasAudio": true
+          },
+          "thumbnailUrl": null,
+          "waveformData": null,
+          "sourceFile": {
+            "name": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "size": 19866887,
+            "lastModified": 1729439460000,
+            "folder": "evaluation-files"
+          },
+          "isPlaceholder": true
+        }
+      ]
+    },
+    "timeline": {
+      "tracks": [
+        {
+          "id": "text-track-0",
+          "type": "text",
+          "name": "Text 1",
+          "clips": [],
+          "transitions": [],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "track-2d426aa6-f7c6-4677-b760-2fbc89508bac",
+          "type": "video",
+          "name": "Video 1",
+          "clips": [
+            {
+              "id": "24cdf59a-d907-4876-9f01-4db1786ec05e",
+              "mediaId": "curry-source",
+              "trackId": "track-2d426aa6-f7c6-4677-b760-2fbc89508bac",
+              "startTime": 0,
+              "duration": 12,
+              "inPoint": 6,
+              "outPoint": 18,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "contain"
+              },
+              "volume": 1,
+              "keyframes": [],
+              "speed": 1
+            },
+            {
+              "id": "587fc51c-00f5-441e-bb57-ec04b0c33f84",
+              "mediaId": "curry-source",
+              "trackId": "track-2d426aa6-f7c6-4677-b760-2fbc89508bac",
+              "startTime": 12,
+              "duration": 13.5,
+              "inPoint": 23,
+              "outPoint": 36.5,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "contain"
+              },
+              "volume": 1,
+              "keyframes": [],
+              "speed": 1
+            },
+            {
+              "id": "1a54fcc6-d215-4e96-8f6e-57574ab6d97c",
+              "mediaId": "curry-source",
+              "trackId": "track-2d426aa6-f7c6-4677-b760-2fbc89508bac",
+              "startTime": 25.5,
+              "duration": 19.5,
+              "inPoint": 41,
+              "outPoint": 60.5,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "contain"
+              },
+              "volume": 1,
+              "keyframes": [
+                {
+                  "id": "1a54fcc6-d215-4e96-8f6e-57574ab6d97c-move-0",
+                  "time": 0,
+                  "property": "scale.x",
+                  "value": 1,
+                  "easing": "easeInOutSine"
+                },
+                {
+                  "id": "1a54fcc6-d215-4e96-8f6e-57574ab6d97c-move-1",
+                  "time": 19.5,
+                  "property": "scale.x",
+                  "value": 1.032,
+                  "easing": "linear"
+                },
+                {
+                  "id": "1a54fcc6-d215-4e96-8f6e-57574ab6d97c-move-2",
+                  "time": 0,
+                  "property": "scale.y",
+                  "value": 1,
+                  "easing": "easeInOutSine"
+                },
+                {
+                  "id": "1a54fcc6-d215-4e96-8f6e-57574ab6d97c-move-3",
+                  "time": 19.5,
+                  "property": "scale.y",
+                  "value": 1.032,
+                  "easing": "linear"
+                }
+              ],
+              "speed": 1
+            }
+          ],
+          "transitions": [],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "track-0d094af4-0674-419f-a209-ff8b0357155e",
+          "type": "audio",
+          "name": "Music",
+          "clips": [
+            {
+              "id": "36167730-7a9e-495c-86f8-5c5c2bdf0178",
+              "mediaId": "curry-source",
+              "trackId": "track-0d094af4-0674-419f-a209-ff8b0357155e",
+              "startTime": 0,
+              "duration": 45,
+              "inPoint": 0,
+              "outPoint": 45,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": {
+                  "x": 0,
+                  "y": 0
+                },
+                "scale": {
+                  "x": 1,
+                  "y": 1
+                },
+                "rotation": 0,
+                "anchor": {
+                  "x": 0.5,
+                  "y": 0.5
+                },
+                "opacity": 1,
+                "fitMode": "contain"
+              },
+              "volume": 0.8,
+              "keyframes": []
+            }
+          ],
+          "transitions": [],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        }
+      ],
+      "subtitles": [],
+      "duration": 45,
+      "markers": []
+    },
+    "directorPlanState": {
+      "revision": 1,
+      "commit": {
+        "revision": 1,
+        "ownedClipIds": [
+          "24cdf59a-d907-4876-9f01-4db1786ec05e",
+          "587fc51c-00f5-441e-bb57-ec04b0c33f84",
+          "1a54fcc6-d215-4e96-8f6e-57574ab6d97c",
+          "36167730-7a9e-495c-86f8-5c5c2bdf0178"
+        ],
+        "ownedTextClipIds": [
+          "text-1798116706715-9oonezu",
+          "text-1798116706716-75l5pt9",
+          "text-1798116706716-0c5uubl"
+        ],
+        "ownedTransitionIds": [],
+        "ownedMotionInstanceIds": [],
+        "ownedMotionCompositionIds": []
+      },
+      "lastReplay": {
+        "key": "plan-1ll6yei-mz",
+        "summary": "plan_edit applied as revision 1: 3 clip(s), 3 text overlay(s), 0 effect(s), 0 transition(s), 1 audio clip(s), 1 camera move(s). Style check: 1.00 · density: 0.49 (3 shots / 45.0s (4.0/min) · median 13.50s, contrast 1.6x · 0 effect hits (0.0/min, 0 types) · 1 camera moves (1 kinds) · 3 texts (1 animations) · 0 speed ramps · 0 SFX · treated shots 33% · evolution falling · beat data unavailable). Rendered check: unavailable (this host cannot render timeline frames for review).",
+        "data": {
+          "editPlan": {
+            "segments": [
+              {
+                "sourceVideoId": "curry-source",
+                "sourceStartTime": 6,
+                "sourceEndTime": 18,
+                "trackIndex": 0,
+                "targetPosition": 0,
+                "speed": 1,
+                "cameraMoves": [],
+                "effects": [],
+                "effectSpecs": [],
+                "rationale": "Entry #3 of the countdown: Curry's gather-to-swish make, opening on the gather so the shot builds through the release and holds on the full swish; first beat of the 3-2-1 structure; drawn from the high-motion Curry segment (conf=0.80)."
+              },
+              {
+                "sourceVideoId": "curry-source",
+                "sourceStartTime": 23,
+                "sourceEndTime": 36.5,
+                "trackIndex": 0,
+                "targetPosition": 12,
+                "speed": 1,
+                "cameraMoves": [],
+                "effects": [],
+                "effectSpecs": [],
+                "rationale": "Entry #2: second spectacular make with the same gather-to-swish build, hard-cut immediately after entry three's swish completes so each make stands on its own; high-motion Curry segment (conf=0.80)."
+              },
+              {
+                "sourceVideoId": "curry-source",
+                "sourceStartTime": 41,
+                "sourceEndTime": 60.5,
+                "trackIndex": 0,
+                "targetPosition": 25.5,
+                "speed": 1,
+                "cameraMoves": [
+                  {
+                    "move": "slow-push",
+                    "intensity": 0.4
+                  }
+                ],
+                "effects": [],
+                "effectSpecs": [],
+                "rationale": "Entry #1 / payoff: best of the three makes, slow push adds emphasis through the release and holds on the full swish as the countdown's landing; high-motion Curry segment (conf=0.80)."
+              }
+            ],
+            "textElements": [
+              {
+                "content": "3",
+                "style": "callout",
+                "startTime": 0.3,
+                "duration": 1.6,
+                "position": {
+                  "x": 0.5,
+                  "y": 0.26
+                },
+                "fontSize": 170,
+                "color": "#FFFFFF",
+                "animation": "pop",
+                "animationInSec": 0.2,
+                "animationOutSec": 0.2,
+                "rationale": "Burned-in countdown number for entry #3, popping in as the gather begins so the number lands with the shot's build; placed in the upper frame, clear of the face region and platform safe zones."
+              },
+              {
+                "content": "2",
+                "style": "callout",
+                "startTime": 12.3,
+                "duration": 1.6,
+                "position": {
+                  "x": 0.5,
+                  "y": 0.26
+                },
+                "fontSize": 170,
+                "color": "#FFFFFF",
+                "animation": "pop",
+                "animationInSec": 0.2,
+                "animationOutSec": 0.2,
+                "rationale": "Burned-in countdown number for entry #2, timed to the start of the second gather-to-swish clip; same safe upper position as the other cards."
+              },
+              {
+                "content": "1",
+                "style": "callout",
+                "startTime": 25.8,
+                "duration": 1.6,
+                "position": {
+                  "x": 0.5,
+                  "y": 0.26
+                },
+                "fontSize": 170,
+                "color": "#FFFFFF",
+                "animation": "pop",
+                "animationInSec": 0.2,
+                "animationOutSec": 0.2,
+                "rationale": "Burned-in countdown number for the number-one make, marking the payoff clip at the start of its gather-to-swish build."
+              }
+            ],
+            "effects": [],
+            "transitions": [],
+            "audioDecisions": [
+              {
+                "type": "music",
+                "sourceVideoId": "curry-source",
+                "sourceStartTime": 0,
+                "sourceEndTime": 45,
+                "startTime": 0,
+                "duration": 45,
+                "volume": 0.8,
+                "rationale": "Natural crowd audio from the source clip used as the only audio bed; no music bed per request, crowd reaction carries each swish."
+              }
+            ],
+            "motionMoments": [],
+            "metadata": {
+              "targetDuration": 45,
+              "targetPlatform": "tiktok",
+              "genre": "sports highlight",
+              "pacing": "medium",
+              "rationale": "45-second top-3 Curry countdown (3, 2, 1): each entry starts on the gather, builds through the release, holds the full swish, hard cuts between entries, burned-in number cards, natural crowd audio only."
+            }
+          },
+          "clipIds": [
+            "24cdf59a-d907-4876-9f01-4db1786ec05e",
+            "587fc51c-00f5-441e-bb57-ec04b0c33f84",
+            "1a54fcc6-d215-4e96-8f6e-57574ab6d97c"
+          ],
+          "textIds": [
+            "text-1798116706715-9oonezu",
+            "text-1798116706716-75l5pt9",
+            "text-1798116706716-0c5uubl"
+          ],
+          "effectCount": 0,
+          "transitionCount": 0,
+          "audioCount": 1,
+          "audioClipIds": [
+            "36167730-7a9e-495c-86f8-5c5c2bdf0178"
+          ],
+          "cameraMoveCount": 1,
+          "keyframedClipIds": [
+            "1a54fcc6-d215-4e96-8f6e-57574ab6d97c"
+          ],
+          "motionCompositionIds": [],
+          "motionInstanceIds": [],
+          "revision": 1,
+          "mode": "replace_plan",
+          "baseRevision": null,
+          "idempotencyKey": "plan-1ll6yei-mz",
+          "idempotentReplay": false,
+          "placementRepairs": [],
+          "soundDesignPlacements": [],
+          "replacedPrevious": null,
+          "cleanupWarnings": [],
+          "validationWarnings": [],
+          "planReview": {
+            "score": 1,
+            "deviations": [],
+            "revisionApplied": false,
+            "effectCost": {
+              "overBudget": false,
+              "estimatedCpuMinutes": 0,
+              "budgetMinutes": 0.75,
+              "realtimeRatio": 0,
+              "unmeasuredShaderTypes": [],
+              "warnings": []
+            }
+          },
+          "density": {
+            "score": 0.492,
+            "summary": "3 shots / 45.0s (4.0/min) · median 13.50s, contrast 1.6x · 0 effect hits (0.0/min, 0 types) · 1 camera moves (1 kinds) · 3 texts (1 animations) · 0 speed ramps · 0 SFX · treated shots 33% · evolution falling · beat data unavailable",
+            "escalation": "falling",
+            "shotsPerMinute": 4,
+            "effectHitsPerMinute": 0,
+            "cameraMoveCount": 1,
+            "textsPerMinute": 4,
+            "sfxHits": 0,
+            "onBeatCutRatio": null,
+            "deficiencies": [
+              {
+                "code": "effect_variety",
+                "severity": "major",
+                "directive": "Only 0 distinct effect type(s) across the edit; use at least 3 so the treatment reads as authored rather than a preset."
+              },
+              {
+                "code": "speed_ramps",
+                "severity": "major",
+                "directive": "0 speed ramp(s) (want ≥1). For a clear peak, use a short complete shape: 1x lead-in → ease down toward ~0.4x → brief hold → ease back to 1x, then stay at 1x through the rest of the segment. Do not leave the final speed below 1x; speed keyframes are not camera moves."
+              },
+              {
+                "code": "transition_count",
+                "severity": "major",
+                "directive": "0 rendered transition(s) (want ≥2). Hard cuts stay the default, but a few deliberate blends — whipPan, flash, zoom, glitch — mark the chapter changes."
+              },
+              {
+                "code": "sfx_layer",
+                "severity": "major",
+                "directive": "0 SFX hit(s) (want ≥1). Layer one-shot hits on the biggest cuts/impacts — they are what makes a cut feel like it landed."
+              },
+              {
+                "code": "no_evolution",
+                "severity": "major",
+                "directive": "Energy is falling across the edit (treatments per 10s: 1.3 → 1.3 → 0.0). Build an arc: phase 1 establishes with clean moves, phase 2 doubles effect hits and shortens shots, phase 3 is the densest (fastest cuts, heaviest treatment, payoff text) then resolves."
+              },
+              {
+                "code": "static_shots",
+                "severity": "moderate",
+                "directive": "67% of shots carry no effect, camera move, speed ramp, or layout — they read as raw splices. Give every shot at least one treatment (target ≥60%). Prefer a mix of purposeful treatments—text, transitions, effects, speed changes, and layout—rather than using camera motion as the default."
+              },
+              {
+                "code": "text_animation_variety",
+                "severity": "moderate",
+                "directive": "1 distinct text animation(s); use ≥2 (pop, bounce, slide-up, typewriter, zoom-blur, split, cascade) so the type does not enter the same way every time."
+              },
+              {
+                "code": "hook",
+                "severity": "moderate",
+                "directive": "The first 2.0s contains 1 shot(s) (want ≥2). Open cold: 2-3 micro-shots of the strongest footage before the first title, no slow ramp-in."
+              },
+              {
+                "code": "shot_count",
+                "severity": "minor",
+                "directive": "Only 3 shot(s) over 45.0s = 4.0 cuts/min; this genre wants 10-42. Split the longest shots at beat boundaries and add roughly 5 more shot(s) — short 0.4-1.2s inserts of a different angle, reaction, or detail from the same footage count."
+              },
+              {
+                "code": "shot_rhythm_uniform",
+                "severity": "minor",
+                "directive": "Shot lengths are near-uniform (shortest 12.00s, longest 19.50s, ratio 1.6; want ≥2). Mix a few sub-0.5s micro-cuts with 2-4s holds instead of one consistent shot length."
+              },
+              {
+                "code": "effect_density",
+                "severity": "minor",
+                "directive": "Only 0 effect hit(s) (0.0/min); this genre runs 5-40/min. Add short (0.15-0.5s) hits with explicit params on the hardest cuts — chromatic-aberration, motion-blur, glow, radial-blur, flash-adjacent grades."
+              }
+            ],
+            "revisionApplied": false
+          },
+          "editorialDiagnostics": [],
+          "selfReview": {
+            "score": 1,
+            "issues": [],
+            "lowConfidenceSegments": [],
+            "needsRevision": false,
+            "execution": {
+              "expectedEffects": 0,
+              "appliedEffects": 0,
+              "expectedTransitions": 0,
+              "appliedTransitions": 0,
+              "expectedTextElements": 3,
+              "appliedTextElements": 3
+            }
+          },
+          "quality": {
+            "status": "unavailable",
+            "reason": "This host cannot render timeline frames — no visual quality review was performed."
+          }
+        },
+        "revision": 1
+      }
+    },
+    "motionCompositions": [],
+    "motionInstances": [],
+    "generatedShaders": [],
+    "textClips": [
+      {
+        "id": "text-1798116706715-9oonezu",
+        "trackId": "text-track-0",
+        "startTime": 0.3,
+        "duration": 1.6,
+        "text": "3",
+        "style": {
+          "fontFamily": "Inter",
+          "fontSize": 170,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111827",
+          "strokeWidth": 2,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1.2,
+          "letterSpacing": 0
+        },
+        "transform": {
+          "position": {
+            "x": 0.5,
+            "y": 0.26
+          },
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "rotation": 0,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "opacity": 1
+        },
+        "keyframes": []
+      },
+      {
+        "id": "text-1798116706716-75l5pt9",
+        "trackId": "text-track-0",
+        "startTime": 12.3,
+        "duration": 1.6,
+        "text": "2",
+        "style": {
+          "fontFamily": "Inter",
+          "fontSize": 170,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111827",
+          "strokeWidth": 2,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1.2,
+          "letterSpacing": 0
+        },
+        "transform": {
+          "position": {
+            "x": 0.5,
+            "y": 0.26
+          },
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "rotation": 0,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "opacity": 1
+        },
+        "keyframes": []
+      },
+      {
+        "id": "text-1798116706716-0c5uubl",
+        "trackId": "text-track-0",
+        "startTime": 25.8,
+        "duration": 1.6,
+        "text": "1",
+        "style": {
+          "fontFamily": "Inter",
+          "fontSize": 170,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111827",
+          "strokeWidth": 2,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1.2,
+          "letterSpacing": 0
+        },
+        "transform": {
+          "position": {
+            "x": 0.5,
+            "y": 0.26
+          },
+          "scale": {
+            "x": 1,
+            "y": 1
+          },
+          "rotation": 0,
+          "anchor": {
+            "x": 0.5,
+            "y": 0.5
+          },
+          "opacity": 1
+        },
+        "keyframes": []
+      }
+    ]
+  }
+}
