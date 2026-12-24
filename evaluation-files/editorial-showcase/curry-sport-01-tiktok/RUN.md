@@ -50,7 +50,6 @@ KOVE_ADVANCED_DESKTOP=1 \
 | File | Contents |
 |------|----------|
 | `project.edited.json` | Project after the accepted EditPlan is applied (timeline + `directorPlanState`) |
-| `creative-brief.json` | `CreativeBrief` from the selected creative decision |
 | `creative-direction.json` | `CreativeDirection` (the selected direction) |
 | `edit-plan.json` | Compiled `EditPlan` |
 | `editorial-diagnostics.json` | `inspectEditorialPlan()` advisory warnings (never gates or rewrites the plan) |
@@ -80,4 +79,4 @@ Render outputs:
   `experiments/creative-pilot-1/` is modified or reused.
 - No credentials accessed or copied.
 - Main checkout's uncommitted work untouched (this worktree is a separate branch at f43a259c).
-- Nothing committed or pushed.
+- Committed as b15785d3 on feat/editorial-craft-benchmark and pushed to origin; main checkout's uncommitted work untouched.
