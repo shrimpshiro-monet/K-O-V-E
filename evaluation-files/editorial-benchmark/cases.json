@@ -1,0 +1,155 @@
+{
+  "benchmark": "editorial-structure",
+  "description": "Advisory editorial-structure diagnostics for the CreativeDirection → EditPlan handoff. No provider calls, no renders, no quotas. Warnings never gate or rewrite a plan.",
+  "schema": {
+    "direction": "CreativeDirection (packages/creation-schema/src/director/creative-direction.ts)",
+    "plan": "EditPlan (packages/creation-schema/src/director/edit-plan.ts)",
+    "segmentMap": "SegmentMap (packages/creation-schema/src/director/segment-map.ts)"
+  },
+  "cases": [
+    {
+      "id": "all-treatments-realized",
+      "description": "Direction declares speed, camera, effect, transition, text and audio intents; the plan carries structure for each. Expect zero diagnostics.",
+      "direction": {
+        "id": "curry-countdown",
+        "premise": "Three Curry makes, counted down 3-2-1.",
+        "sequence": [
+          {
+            "momentIds": ["segment-1"],
+            "role": "hook",
+            "evidence": [{ "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0, "endTime": 2 }],
+            "interpretation": "Open on the drive."
+          }
+        ],
+        "temporalIntent": [
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "speed", "purpose": "Slow the drive.", "intensity": "medium", "evidence": [] },
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "camera", "purpose": "Push in.", "intensity": "subtle", "evidence": [] },
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "effect", "purpose": "Grade the shot.", "intensity": "subtle", "evidence": [] },
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "transition", "purpose": "Cut to the next.", "intensity": "subtle", "evidence": [] },
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "text", "purpose": "Number card.", "intensity": "subtle", "evidence": [] },
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "audio", "purpose": "Crowd bed.", "intensity": "subtle", "evidence": [] }
+        ],
+        "tradeoffs": ["Hold each release."],
+        "evidence": [{ "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 1, "endTime": 2 }]
+      },
+      "plan": {
+        "segments": [
+          { "sourceVideoId": "video-1", "sourceStartTime": 0, "sourceEndTime": 4, "speed": 0.5, "cameraMoves": [{ "move": "slow-push" }], "effects": ["grain"], "effectSpecs": [{ "type": "brightness", "params": {} }], "trackIndex": 0, "targetPosition": 0, "effects": [], "rationale": "drive" },
+          { "sourceVideoId": "video-1", "sourceStartTime": 4, "sourceEndTime": 8, "trackIndex": 0, "targetPosition": 4, "effects": [], "rationale": "release" }
+        ],
+        "textElements": [{ "content": "3", "style": "title", "startTime": 0, "duration": 1, "rationale": "card" }],
+        "effects": [],
+        "transitions": [{ "afterSegmentIndex": 0, "type": "crossfade", "duration": 0.25, "rationale": "cut" }],
+        "audioDecisions": [{ "type": "music", "startTime": 0, "duration": 8, "rationale": "bed" }],
+        "metadata": { "targetDuration": 8, "targetPlatform": "tiktok", "genre": "sports-montage", "pacing": "fast", "rationale": "Curry highlight" }
+      },
+      "expectedDiagnostics": []
+    },
+    {
+      "id": "unrealized_treatments",
+      "description": "Direction declares camera and audio intents but the plan has neither cameraMoves nor audioDecisions. Expect two advisory unrealized_treatment warnings.",
+      "direction": {
+        "id": "curry-countdown",
+        "premise": "Three Curry makes.",
+        "sequence": [],
+        "temporalIntent": [
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "camera", "purpose": "Push in.", "intensity": "subtle", "evidence": [] },
+          { "at": { "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0 }, "treatment": "audio", "purpose": "Crowd bed.", "intensity": "subtle", "evidence": [] }
+        ],
+        "tradeoffs": [],
+        "evidence": []
+      },
+      "plan": {
+        "segments": [
+          { "sourceVideoId": "video-1", "sourceStartTime": 0, "sourceEndTime": 4, "trackIndex": 0, "targetPosition": 0, "effects": [], "rationale": "drive" },
+          { "sourceVideoId": "video-1", "sourceStartTime": 4, "sourceEndTime": 8, "trackIndex": 0, "targetPosition": 4, "effects": [], "rationale": "release" }
+        ],
+        "textElements": [],
+        "effects": [],
+        "transitions": [],
+        "audioDecisions": [],
+        "metadata": { "targetDuration": 8, "targetPlatform": "tiktok", "genre": "sports-montage", "pacing": "fast", "rationale": "Curry highlight" }
+      },
+      "expectedDiagnostics": [{ "code": "unrealized_treatment", "path": "temporalIntent.0" }, { "code": "unrealized_treatment", "path": "temporalIntent.1" }]
+    },
+    {
+      "id": "broad_range_evidence",
+      "description": "Brief evidence cites the full 4s segment-1. A broad range is not proof a specific moment was included. Expect one broad_range_evidence advisory.",
+      "direction": {
+        "id": "curry-countdown",
+        "premise": "Three Curry makes.",
+        "sequence": [],
+        "temporalIntent": [],
+        "tradeoffs": [],
+        "evidence": [{ "type": "segment", "videoId": "video-1", "segmentId": "segment-1", "startTime": 0, "endTime": 4 }]
+      },
+      "plan": {
+        "segments": [
+          { "sourceVideoId": "video-1", "sourceStartTime": 0, "sourceEndTime": 4, "trackIndex": 0, "targetPosition": 0, "effects": [], "rationale": "drive" }
+        ],
+        "textElements": [],
+        "effects": [],
+        "transitions": [],
+        "audioDecisions": [],
+        "metadata": { "targetDuration": 4, "targetPlatform": "tiktok", "genre": "sports-montage", "pacing": "fast", "rationale": "Curry highlight" }
+      },
+      "expectedDiagnostics": [{ "code": "broad_range_evidence", "path": "evidence.0" }]
+    },
+    {
+      "id": "unplaced_transition",
+      "description": "A transition anchored after segment index 5 in a 2-segment plan, and one after the final segment. Expect two unplaced_transition advisories.",
+      "direction": { "id": "curry-countdown", "premise": "x", "sequence": [], "temporalIntent": [], "tradeoffs": [], "evidence": [] },
+      "plan": {
+        "segments": [
+          { "sourceVideoId": "video-1", "sourceStartTime": 0, "sourceEndTime": 4, "trackIndex": 0, "targetPosition": 0, "effects": [], "rationale": "a" },
+          { "sourceVideoId": "video-1", "sourceStartTime": 4, "sourceEndTime": 8, "trackIndex": 0, "targetPosition": 4, "effects": [], "rationale": "b" }
+        ],
+        "textElements": [],
+        "effects": [],
+        "transitions": [
+          { "afterSegmentIndex": 5, "type": "crossfade", "duration": 0.25, "rationale": "oob" },
+          { "afterSegmentIndex": 1, "type": "crossfade", "duration": 0.25, "rationale": "after last" }
+        ],
+        "audioDecisions": [],
+        "metadata": { "targetDuration": 8, "targetPlatform": "tiktok", "genre": "sports-montage", "pacing": "fast", "rationale": "x" }
+      },
+      "expectedDiagnostics": [{ "code": "unplaced_transition", "path": "transitions.0.afterSegmentIndex" }, { "code": "unplaced_transition", "path": "transitions.1.afterSegmentIndex" }]
+    },
+    {
+      "id": "unreferenced_audio",
+      "description": "Audio decisions reference a missing video and an out-of-range source window. Expect two unreferenced_audio advisories.",
+      "direction": { "id": "curry-countdown", "premise": "x", "sequence": [], "temporalIntent": [], "tradeoffs": [], "evidence": [] },
+      "plan": {
+        "segments": [
+          { "sourceVideoId": "video-1", "sourceStartTime": 0, "sourceEndTime": 4, "trackIndex": 0, "targetPosition": 0, "effects": [], "rationale": "a" }
+        ],
+        "textElements": [],
+        "effects": [],
+        "transitions": [],
+        "audioDecisions": [
+          { "type": "music", "sourceVideoId": "video-missing", "startTime": 0, "duration": 4, "rationale": "bed" },
+          { "type": "music", "sourceVideoId": "video-1", "sourceStartTime": 0, "sourceEndTime": 999, "startTime": 0, "duration": 4, "rationale": "bed" }
+        ],
+        "metadata": { "targetDuration": 4, "targetPlatform": "tiktok", "genre": "sports-montage", "pacing": "fast", "rationale": "x" }
+      },
+      "expectedDiagnostics": [{ "code": "unreferenced_audio", "path": "audioDecisions.0.sourceVideoId" }, { "code": "unreferenced_audio", "path": "audioDecisions.1" }]
+    },
+    {
+      "id": "speed_position_mismatch",
+      "description": "A segment plays at 0.5x speed. Placement uses source duration, not speed-adjusted runtime. Expect one speed_position_mismatch advisory.",
+      "direction": { "id": "curry-countdown", "premise": "x", "sequence": [], "temporalIntent": [], "tradeoffs": [], "evidence": [] },
+      "plan": {
+        "segments": [
+          { "sourceVideoId": "video-1", "sourceStartTime": 0, "sourceEndTime": 4, "speed": 0.5, "trackIndex": 0, "targetPosition": 0, "effects": [], "rationale": "slow drive" },
+          { "sourceVideoId": "video-1", "sourceStartTime": 4, "sourceEndTime": 8, "trackIndex": 0, "targetPosition": 4, "effects": [], "rationale": "release" }
+        ],
+        "textElements": [],
+        "effects": [],
+        "transitions": [],
+        "audioDecisions": [],
+        "metadata": { "targetDuration": 8, "targetPlatform": "tiktok", "genre": "sports-montage", "pacing": "fast", "rationale": "x" }
+      },
+      "expectedDiagnostics": [{ "code": "speed_position_mismatch", "path": "segments.0.speed" }]
+    }
+  ]
+}

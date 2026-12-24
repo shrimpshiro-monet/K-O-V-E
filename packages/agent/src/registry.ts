@@ -29,10 +29,11 @@ import { applyBriefOverrides, buildCreativePlanningPrompt, indexSourceFrames, pa
 import type { CreativeDecision, IndexedSourceFrame } from "./director/creative-planning";
 import { recordDiagnosticAttempt, computePayloadHash, classifyError } from "./eval/diagnostic-recorder";
 import type { DiagnosticOperationType } from "./eval/diagnostic-recorder";
+import { inspectEditorialPlan } from "./eval/editorial-structure";
 import { PRE_BAKED_GENRES } from "./director/genres";
 import { reviewEditPlan, reviewMaterializedDraft, type EditPlanReview } from "./director/plan-review";
 import { normalizeEditPlan, validateEditPlan, canonicalizePlanTransitions, canonicalizeTransitionType, compileCameraMoves, isSupportedEffectType, isSupportedTransitionType, computePlanPlacement, scorePromptCompleteness, generateExpansionQuestions, isColorGradeType, SUPPORTED_CLIP_EFFECT_TYPES, SUPPORTED_EFFECT_TYPES, SUPPORTED_TRANSITION_TYPES, resolveSignatureEffect, buildSignatureEffectParams, SIGNATURE_EFFECT_NAMES, relayPlanSegmentsSequentially, reviewRenderedDraft, applyMographContract, validateMographPlan, isMographRequest, type PlacementRepair } from "@kove-advanced/creation-schema";
-import type { DirectorValidationIssue } from "@kove-advanced/creation-schema";
+import type { DirectorValidationIssue, CreativeDirection } from "@kove-advanced/creation-schema";
 import { enforceBudget, transitionBudget } from "./director/transition-budget";
 import { suppressOrphans } from "./director/orphan-suppression";
 import { insertReferenceCuts } from "./director/cut-insertion";
@@ -34990,6 +34991,7 @@ const TOOLS: RegisteredTool[] = [
       let rankingFallbackNote = "";
       let momentZoomFrames: readonly DirectorFrameImage[] = [];
       let momentZoomCaption = "";
+      let selectedEditorialDirection: CreativeDirection | undefined;
       if (trusted && _planEditCreativeEnabled) {
         const indexedFrames = indexSourceFrames(resolvedMap, directorFrameImages);
         if (indexedFrames.length === 0) {
@@ -35144,6 +35146,7 @@ const TOOLS: RegisteredTool[] = [
         if (!selectedDirection) {
           return fail("Creative planner selected a direction that was not returned.", "CREATIVE_DECISION_INVALID");
         }
+        selectedEditorialDirection = selectedDirection;
         let injectedBrief = decision.brief;
         if (turnContext?.creativeBriefOverrides) {
           try {
@@ -35646,6 +35649,14 @@ The planning message also carries moment-zoom frames beneath the regular preview
         }
       }
 
+      // ---- Editorial structure advisory diagnostic -------------------------
+      // After EditPlan compilation, both the selected CreativeDirection and the
+      // compiled EditPlan are available. Run the advisory structural diagnostic
+      // here: it reports warnings only, never gates or rewrites the plan.
+      const editorialDiagnostics = selectedEditorialDirection
+        ? inspectEditorialPlan(selectedEditorialDirection, finalPlan, resolvedMap)
+        : [];
+
       // ---- Commit: materialize the new plan first, then remove the previous
       // plan's output. Materialize failures compensate back to the exact
       // pre-call state; previous-revision removal only runs after the new
@@ -35721,6 +35732,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
                 effectCost: effectCostPayload(planReview),
               },
               density: densityPayload(planReview),
+              editorialDiagnostics,
               quality: {
                 status: "unavailable" as const,
                 reason:
@@ -35987,6 +35999,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           effectCost: effectCostPayload(planReview),
         },
         density: densityPayload(planReview, revisionApplied),
+        editorialDiagnostics,
         // Honest dual reporting. `quality` is the machine-rendered look of the
         // committed timeline when the host can actually render frames for it;
         // `selfReview` adds execution counts (expected vs applied effects,

@@ -1,0 +1,59 @@
+{
+  "version": "1.2.0",
+  "project": {
+    "id": "curry-sport-01-tiktok",
+    "name": "Curry — sport-01 TikTok showcase",
+    "createdAt": 1798070400000,
+    "modifiedAt": 1798070400000,
+    "settings": {
+      "width": 1080,
+      "height": 1920,
+      "frameRate": 30,
+      "sampleRate": 48000,
+      "channels": 2
+    },
+    "mediaLibrary": {
+      "items": [
+        {
+          "id": "curry-source",
+          "name": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+          "type": "video",
+          "analysisRole": "source",
+          "fileHandle": null,
+          "blob": null,
+          "metadata": {
+            "duration": 72.733333,
+            "width": 1280,
+            "height": 720,
+            "frameRate": 30,
+            "codec": "h264",
+            "sampleRate": 44100,
+            "channels": 2,
+            "fileSize": 19866887,
+            "audioTrackCount": 1,
+            "hasVideo": true,
+            "hasAudio": true
+          },
+          "thumbnailUrl": null,
+          "waveformData": null,
+          "sourceFile": {
+            "name": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "size": 19866887,
+            "lastModified": 1729439460000,
+            "folder": "evaluation-files"
+          }
+        }
+      ]
+    },
+    "timeline": {
+      "tracks": [],
+      "subtitles": [],
+      "duration": 0,
+      "markers": []
+    },
+    "directorPlanState": {
+      "revision": 0,
+      "commit": null
+    }
+  }
+}
