@@ -3465,13 +3465,20 @@ function densityPayload(
   };
 }
 
-function creativeQualityPayload(review: CreativeQualityReview): {
+function creativeQualityPayload(
+  review: CreativeQualityReview,
+  before?: CreativeQualityReview,
+  revisionAttempted?: boolean,
+): {
   score: number;
   needsRevision: boolean;
   deviations: readonly { code: string; severity: string; rationale: string; directive: string }[];
   revisionBrief: string;
   visualReviewStatus: "reviewed" | "unavailable";
   explicitConstraints: readonly string[];
+  revisionAttempted?: boolean;
+  previousScore?: number;
+  revisionImproved?: boolean;
 } {
   return {
     score: review.score,
@@ -3485,6 +3492,8 @@ function creativeQualityPayload(review: CreativeQualityReview): {
     revisionBrief: review.revisionBrief,
     visualReviewStatus: review.visualReviewStatus,
     explicitConstraints: review.explicitConstraints,
+    ...(revisionAttempted !== undefined ? { revisionAttempted } : {}),
+    ...(before ? { previousScore: before.score, revisionImproved: review.score > before.score } : {}),
   };
 }
 
@@ -35643,16 +35652,16 @@ The planning message also carries moment-zoom frames beneath the regular preview
       const firstPassPlan = finalPlan;
       let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
       // Creative-quality review: a structurally valid plan is not automatically
-      // a good edit. This stage judges the plan against its brief (hook, arc,
+      // a good edit. This stage judges the plan against its brief (hook,
       // payoff, editorial voice) and can trigger the same single bounded
-      // revision as the style review. Density findings feed it, but explicit
-      // creative restraint is respected and never manufactures a revision.
-      let creativeReview = reviewCreativeQuality({
+      // revision as the style review. It never treats treatment counts as
+      // quality requirements, and explicit creative restraint is respected.
+      const creativeReviewBefore = reviewCreativeQuality({
         plan: finalPlan,
         prompt,
         creativeDirection: selectedEditorialDirection ?? null,
-        densityReview: planReview.density,
       });
+      let creativeReview = creativeReviewBefore;
       let revisionApplied = false;
       const combinedRevisionBrief = [
         planReview.needsRevision ? planReview.revisionBrief : null,
@@ -35684,7 +35693,6 @@ The planning message also carries moment-zoom frames beneath the regular preview
                 plan: finalPlan,
                 prompt,
                 creativeDirection: selectedEditorialDirection ?? null,
-                densityReview: planReview.density,
               });
               revisionApplied = true;
             }
@@ -35875,7 +35883,6 @@ The planning message also carries moment-zoom frames beneath the regular preview
           plan: finalPlan,
           prompt,
           creativeDirection: selectedEditorialDirection ?? null,
-          densityReview: planReview.density,
           renderedObservations: renderedEvidence.observations,
         });
       }
@@ -35975,6 +35982,16 @@ The planning message also carries moment-zoom frames beneath the regular preview
             planReview,
             renderedEvidence?.observations,
           );
+          // The rendered repair changed the committed plan, so recompute the
+          // creative review against the final plan and its rendered evidence.
+          // The returned creative-quality report must describe the plan that
+          // was actually committed, not the pre-repair plan.
+          creativeReview = reviewCreativeQuality({
+            plan: finalPlan,
+            prompt,
+            creativeDirection: selectedEditorialDirection ?? null,
+            renderedObservations: renderedEvidence?.observations,
+          });
         } catch (repairError) {
           // Compensate any partial repair materialization so the first
           // commit stands alone.
@@ -36028,12 +36045,18 @@ The planning message also carries moment-zoom frames beneath the regular preview
 
       // Out-of-band evaluation hook: plans must not re-enter the outer LLM
       // context through tool_result.data.
+      const revisionReasons = [
+        ...planReview.deviations,
+        ...creativeReview.deviations.map(
+          (deviation) => `[${deviation.severity}] ${deviation.code}: ${deviation.rationale}`,
+        ),
+      ];
       turnContext?.onPlanArtifacts?.({
         firstPassPlan,
         finalPlan,
         ...(creativeDecision ? { creativeDecision } : {}),
         revisionApplied,
-        revisionReasons: planReview.deviations,
+        revisionReasons,
       });
 
       const data = {
@@ -36058,7 +36081,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           effectCost: effectCostPayload(planReview),
         },
         density: densityPayload(planReview, revisionApplied),
-        creativeQuality: creativeQualityPayload(creativeReview),
+        creativeQuality: creativeQualityPayload(creativeReview, creativeReviewBefore, revisionApplied),
         editorialDiagnostics,
         // Honest dual reporting. `quality` is the machine-rendered look of the
         // committed timeline when the host can actually render frames for it;

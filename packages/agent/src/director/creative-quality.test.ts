@@ -1,63 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type {
-  EditDensityReview,
+  CreativeDirection,
   EditPlan,
   RenderedFrameObservation,
 } from "@kove-advanced/creation-schema";
-import { reviewCreativeQuality } from "./creative-quality";
+import { buildPlanTimeline, reviewCreativeQuality } from "./creative-quality";
 
 /**
  * Regression tests for the creative-quality review.
  *
- * These cover the gap exposed by the Curry showcase: a structurally valid
- * EditPlan scored 1.00 on plan review and 1.00 on self-review with zero issues,
- * yet its editorial construction was substantially underdeveloped. The system
- * confused a valid plan with a good edit. These tests pin the fix: creative
- * judgment is separated from structural validity, explicit restraint is
- * respected, unavailable visual review is reported honestly, and revisions stay
- * bounded and intent-preserving.
+ * These cover the gap exposed by the Curry showcase and the corrections
+ * requested in PR #24 review: the reviewer must be intent-aware (not duration
+ * alone), must not equate treatment density with narrative arc, must credit
+ * purposeful camera/text as payoff emphasis, must have severity semantics that
+ * match revision behaviour, and must interpret the timeline with real placement
+ * semantics.
  */
-
-function makeDensityReview(escalation: "rising" | "flat" | "falling"): EditDensityReview {
-  return {
-    profile: {
-      targetDuration: 45,
-      shotCount: 3,
-      shotsPerMinute: 4,
-      medianShotDuration: 13.5,
-      shortestShotDuration: 12,
-      longestShotDuration: 19.5,
-      shotLengthContrast: 1.6,
-      treatedShotRatio: 0.33,
-      effectHits: 0,
-      effectHitsPerMinute: 0,
-      distinctEffectTypes: 0,
-      transitionCount: 0,
-      distinctTransitionTypes: 0,
-      textCount: 3,
-      textsPerMinute: 4,
-      distinctTextAnimations: 1,
-      speedRampCount: 0,
-      freezeFrameCount: 0,
-      cameraMoveCount: 1,
-      cameraMoveRatio: 0.33,
-      distinctCameraMoves: 1,
-      layoutVariety: 0,
-      sfxHits: 0,
-      audioLayers: 0,
-      motionMomentCount: 0,
-      hookShots: 0,
-      hookWindow: 2,
-      onBeatCutRatio: null,
-      phaseIntensity: escalation === "rising" ? [1, 2, 3] : escalation === "falling" ? [3, 2, 1] : [2, 2, 2],
-      escalation,
-    },
-    target: {},
-    score: escalation === "rising" ? 0.9 : escalation === "falling" ? 0.4 : 0.6,
-    deficiencies: [],
-    summary: `density ${escalation}`,
-  };
-}
 
 function segment(
   index: number,
@@ -70,6 +28,7 @@ function segment(
     sourceStartTime: start,
     sourceEndTime: end,
     targetPosition: index,
+    trackIndex: 0,
     effects: [],
     rationale: `shot ${index}`,
     ...extra,
@@ -102,6 +61,7 @@ function curryPlan(): EditPlan {
       segment(1, 23, 36.5),
       segment(2, 41, 60.5, {
         cameraMoves: [{ move: "slow-push" }],
+        rationale: "closing push",
       }),
     ],
     textElements: [
@@ -118,56 +78,176 @@ const CURRY_PROMPT =
   "Curry sports showcase for TikTok. Use hard cuts and no transitions. No music — keep the natural source audio.";
 
 describe("creative quality review", () => {
-  it("Test 1 — structural correctness is not creative quality", () => {
-    // A structurally valid plan (segments, text, metadata all well-formed) can
-    // still be creatively underdeveloped. The creative review must flag it even
-    // though the plan would pass structural validation.
-    const plan = curryPlan();
-    const review = reviewCreativeQuality({
-      plan,
-      prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
+  it("1 — a deliberate long sports opening is not automatically penalized", () => {
+    // A 12s opening that the brief asked for (gather → release → swish) is a
+    // chosen hold, not a weak hook. The rationale articulates the intent.
+    const plan = basePlan({
+      segments: [
+        segment(0, 0, 12, { rationale: "Hold the gather, release and full swish for impact." }),
+        segment(1, 12, 18, { cameraMoves: [{ move: "slow-push" }], rationale: "build" }),
+        segment(2, 18, 24, { cameraMoves: [{ move: "punch-in" }], rationale: "payoff" }),
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 24 },
     });
+    const review = reviewCreativeQuality({ plan, prompt: "Curry sports showcase, start on the gather and hold the release and swish." });
 
-    expect(plan.segments).toHaveLength(3);
-    expect(review.needsRevision).toBe(true);
-    expect(review.score).toBeLessThan(0.6);
-    expect(review.deviations.length).toBeGreaterThan(0);
-    // The weakness is creative, not structural: no deviation claims the plan is
-    // invalid or mis-materialized.
-    for (const deviation of review.deviations) {
-      expect(deviation.code).not.toBe("invalid_plan");
-    }
+    expect(review.deviations.map((d) => d.code)).not.toContain("weak_hook");
+    expect(review.needsRevision).toBe(false);
   });
 
-  it("Test 2 — relevant deficiencies can trigger revision", () => {
-    // A brief-relevant creative weakness (weak hook on a hook-critical brief,
-    // falling arc) must be capable of triggering a revision.
+  it("2 — a long opening without supporting intent is still flagged", () => {
+    // A 12s opening with a generic rationale on a hook-critical brief has no
+    // articulated reason for the hold, so it is a weak hook.
     const plan = curryPlan();
-    const review = reviewCreativeQuality({
-      plan,
-      prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
-    });
+    const review = reviewCreativeQuality({ plan, prompt: CURRY_PROMPT });
 
     const codes = review.deviations.map((d) => d.code);
     expect(codes).toContain("weak_hook");
-    expect(codes).toContain("falling_arc");
     expect(review.needsRevision).toBe(true);
-    expect(review.revisionBrief).toContain("revise once");
   });
 
-  it("Test 3 — explicit creative restraint is respected", () => {
-    // Hard cuts, no transitions, no music, natural audio: the absence of
-    // transitions and music must NOT be treated as a deficiency, and the
-    // generic genre recommendation for transitions must not manufacture a
-    // revision.
-    const plan = curryPlan();
-    const review = reviewCreativeQuality({
-      plan,
-      prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
+  it("3 — falling treatment density does not automatically mean a falling arc", () => {
+    // Early shots are heavily treated, late shots are not (falling treatment
+    // density), but the narrative is coherent: a clean opening and an earned
+    // payoff. The reviewer must not flag a narrative-arc problem from the
+    // treatment distribution.
+    const plan = basePlan({
+      segments: [
+        segment(0, 0, 2, {
+          cameraMoves: [{ move: "punch-in" }],
+          effectSpecs: [{ type: "chromatic-aberration", params: {}, rationale: "hit" }],
+          rationale: "hook",
+        }),
+        segment(1, 2, 4, {
+          cameraMoves: [{ move: "slow-push" }],
+          effectSpecs: [{ type: "glow", params: {}, rationale: "hit" }],
+          rationale: "build",
+        }),
+        segment(2, 4, 6, { cameraMoves: [{ move: "pull-back" }], rationale: "payoff" }),
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 6 },
     });
+    const review = reviewCreativeQuality({ plan, prompt: "Sports highlight with a building arc." });
+
+    const codes = review.deviations.map((d) => d.code);
+    expect(codes).not.toContain("falling_arc");
+    expect(codes).not.toContain("flat_arc");
+    expect(review.needsRevision).toBe(false);
+  });
+
+  it("4 — a restrained final payoff with purposeful camera movement is accepted", () => {
+    // The final shot is untreated in effects but carries a deliberate camera
+    // move — authored emphasis — so the payoff is earned.
+    const plan = basePlan({
+      segments: [
+        segment(0, 0, 3, { cameraMoves: [{ move: "punch-in" }], rationale: "hook" }),
+        segment(1, 3, 6, { cameraMoves: [{ move: "slow-push" }], rationale: "build" }),
+        segment(2, 6, 9, { cameraMoves: [{ move: "pull-back" }], rationale: "resolve the shot" }),
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 9 },
+    });
+    const review = reviewCreativeQuality({ plan, prompt: "Sports showcase with a restrained, deliberate ending." });
+
+    expect(review.deviations.map((d) => d.code)).not.toContain("unearned_payoff");
+    expect(review.needsRevision).toBe(false);
+  });
+
+  it("5 — a genuinely weak payoff is detectable", () => {
+    // The final shot carries no authored emphasis and the plan does not
+    // articulate a resolution, so the payoff is unearned — even though the
+    // plan is structurally valid.
+    const plan = basePlan({
+      segments: [
+        segment(0, 0, 3, { cameraMoves: [{ move: "punch-in" }], rationale: "hook" }),
+        segment(1, 3, 6, { cameraMoves: [{ move: "slow-push" }], rationale: "build" }),
+        segment(2, 6, 11, { rationale: "shot 2" }),
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 11 },
+    });
+    const review = reviewCreativeQuality({ plan, prompt: "Sports showcase with a clear payoff." });
+
+    expect(review.deviations.map((d) => d.code)).toContain("unearned_payoff");
+  });
+
+  it("6 — a single major deviation triggers revision", () => {
+    // One major finding (weak_hook) must be revision-worthy on its own. With a
+    // 0.35 penalty the score is 0.65, below the 0.7 threshold.
+    const plan = curryPlan();
+    const review = reviewCreativeQuality({ plan, prompt: CURRY_PROMPT });
+
+    expect(review.deviations).toHaveLength(1);
+    expect(review.deviations[0]!.severity).toBe("major");
+    expect(review.score).toBeLessThan(0.7);
+    expect(review.needsRevision).toBe(true);
+  });
+
+  it("6b — a single moderate or minor deviation does not trigger revision alone", () => {
+    // A single moderate (unearned_payoff, 0.75) or minor (thin_opening, 0.9)
+    // finding is advisory; it does not force a revision on its own.
+    const moderateOnly = basePlan({
+      segments: [
+        segment(0, 0, 2, { cameraMoves: [{ move: "punch-in" }], rationale: "hook" }),
+        segment(1, 2, 5, { cameraMoves: [{ move: "slow-push" }], rationale: "build" }),
+        segment(2, 5, 10, { rationale: "shot 2" }),
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 10 },
+    });
+    const moderate = reviewCreativeQuality({ plan: moderateOnly, prompt: "Sports showcase with a clear payoff." });
+    expect(moderate.deviations.map((d) => d.severity)).toEqual(["moderate"]);
+    expect(moderate.needsRevision).toBe(false);
+
+    const minorOnly = basePlan({
+      segments: [
+        segment(0, 0, 3, { rationale: "shot 0" }),
+        segment(1, 3, 5, { cameraMoves: [{ move: "slow-push" }], rationale: "build" }),
+        segment(2, 5, 7, { cameraMoves: [{ move: "punch-in" }], rationale: "payoff" }),
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 7 },
+    });
+    const minor = reviewCreativeQuality({ plan: minorOnly, prompt: "Sports highlight." });
+    expect(minor.deviations.map((d) => d.severity)).toEqual(["minor"]);
+    expect(minor.needsRevision).toBe(false);
+  });
+
+  it("7 — timeline gaps and overlaps are interpreted correctly", () => {
+    // Explicit targetPosition creates a gap; a second track creates an
+    // overlap. The timeline must use real placement, not a sequential cursor.
+    const plan = basePlan({
+      segments: [
+        { ...segment(0, 0, 4), targetPosition: 0, trackIndex: 0 },
+        { ...segment(1, 0, 4), targetPosition: 10, trackIndex: 0 },
+        { ...segment(2, 0, 4), targetPosition: 2, trackIndex: 1 },
+      ],
+      textElements: [
+        { content: "in shot 0", style: "caption", startTime: 1, duration: 1, rationale: "caption" },
+        { content: "in the gap", style: "caption", startTime: 7, duration: 1, rationale: "caption" },
+      ],
+      metadata: { ...basePlan().metadata, targetDuration: 14 },
+    });
+    const timeline = buildPlanTimeline(plan);
+
+    expect(timeline.shots[0]!.start).toBe(0);
+    expect(timeline.shots[0]!.end).toBe(4);
+    // Gap: shot 1 starts at its explicit targetPosition, not right after shot 0.
+    expect(timeline.shots[1]!.start).toBe(10);
+    // Overlap: shot 2 sits on a different track, overlapping shot 0.
+    expect(timeline.shots[2]!.start).toBe(2);
+    expect(timeline.totalDuration).toBe(14);
+    // Text association uses the same coordinates: the caption at 1s lands on
+    // shot 0; the caption at 7s is in the gap and associates with no shot.
+    expect(timeline.shots[0]!.hasText).toBe(true);
+    expect(timeline.shots.filter((shot) => shot.hasText)).toHaveLength(1);
+  });
+
+  it("explicit creative restraint is respected", () => {
+    const plan = curryPlan();
+    const review = reviewCreativeQuality({ plan, prompt: CURRY_PROMPT });
 
     expect(review.explicitConstraints).toContain("no transitions (hard cuts only)");
     expect(review.explicitConstraints).toContain("hard cuts");
@@ -176,172 +256,77 @@ describe("creative quality review", () => {
 
     // No deviation may assert a transition or music deficiency.
     for (const deviation of review.deviations) {
-      expect(deviation.code).not.toBe("missing_transitions");
-      expect(deviation.code).not.toBe("missing_music");
       expect(deviation.rationale.toLowerCase()).not.toContain("transition");
       expect(deviation.rationale.toLowerCase()).not.toContain("music");
     }
-    // The revision brief must tell the director to preserve the constraints.
     expect(review.revisionBrief).toContain("Preserve these explicit constraints");
     expect(review.revisionBrief).toContain("no transitions");
   });
 
-  it("Test 4 — unavailable visual review is represented honestly", () => {
+  it("unavailable visual review is represented honestly", () => {
     const plan = curryPlan();
-
-    // Without rendered observations the visual review must be "unavailable",
-    // never silently "reviewed".
-    const unavailable = reviewCreativeQuality({
-      plan,
-      prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
-    });
+    const unavailable = reviewCreativeQuality({ plan, prompt: CURRY_PROMPT });
     expect(unavailable.visualReviewStatus).toBe("unavailable");
 
-    // With rendered observations it is honestly "reviewed".
     const observations: RenderedFrameObservation[] = [
       { timestamp: 0, sharpness: 0.8, subjectVisibility: 0.7, textLegibility: 0.9 },
     ];
     const reviewed = reviewCreativeQuality({
       plan,
       prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
       renderedObservations: observations,
     });
     expect(reviewed.visualReviewStatus).toBe("reviewed");
-
-    // An unavailable review is an evidence limitation, not a reason to force a
-    // revision on its own: a coherent restrained edit with no render stays
-    // clean on the visual axis.
-    const coherent = basePlan({
-      segments: [
-        segment(0, 0, 4, { effects: [], cameraMoves: [{ move: "slow-push" }] }),
-        segment(1, 4, 8),
-        segment(2, 8, 12, { cameraMoves: [{ move: "punch-in" }] }),
-      ],
-      textElements: [
-        { content: "open", style: "caption", startTime: 0, duration: 2, rationale: "hook" },
-        { content: "close", style: "caption", startTime: 9, duration: 2, rationale: "payoff" },
-      ],
-      metadata: { ...basePlan().metadata, pacing: "medium", genre: "interview" },
-    });
-    const noRender = reviewCreativeQuality({ plan: coherent, prompt: "A calm interview edit." });
-    expect(noRender.visualReviewStatus).toBe("unavailable");
-    // The visual status is honest; it does not itself force a revision.
-    expect(noRender.needsRevision).toBe(false);
   });
 
-  it("Test 5 — good restrained editing remains acceptable", () => {
-    // A deliberately restrained edit that serves its brief must not be
-    // penalized for few effects, few transitions, long shots, minimal text, or
-    // no speed ramps.
-    const restrained = basePlan({
-      segments: [
-        segment(0, 0, 10, { cameraMoves: [{ move: "slow-push" }] }),
-        segment(1, 10, 20),
-        segment(2, 20, 30, { cameraMoves: [{ move: "pull-back" }] }),
-      ],
-      textElements: [
-        { content: "title", style: "caption", startTime: 0, duration: 3, rationale: "hook" },
-      ],
-      transitions: [],
-      audioDecisions: [],
-      metadata: { ...basePlan().metadata, pacing: "medium", genre: "documentary" },
-    });
-    const review = reviewCreativeQuality({
-      plan: restrained,
-      prompt: "A restrained documentary edit. Minimal treatment, long holds, no effects.",
-    });
-
-    expect(review.needsRevision).toBe(false);
-    expect(review.score).toBeGreaterThanOrEqual(0.6);
-    expect(review.explicitConstraints).toContain("deliberate restraint");
-    // No deviation demands more effects, transitions, or ramps.
-    for (const deviation of review.deviations) {
-      expect(deviation.code).not.toBe("no_treatment_voice");
-    }
-  });
-
-  it("Test 6 — genuine creative weaknesses remain detectable", () => {
-    // Incoherent progression, weak opening, and unearned payoff must be
-    // detectable even when the EditPlan is technically valid.
+  it("revision brief preserves intent and explicit constraints", () => {
     const plan = curryPlan();
-    const review = reviewCreativeQuality({
-      plan,
-      prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
-    });
-
-    const codes = review.deviations.map((d) => d.code);
-    expect(codes).toContain("weak_hook");
-    expect(codes).toContain("falling_arc");
-    expect(codes).toContain("unearned_payoff");
-    // Each deviation carries an actionable, intent-preserving directive.
-    for (const deviation of review.deviations) {
-      expect(deviation.directive.length).toBeGreaterThan(0);
-    }
-  });
-
-  it("Test 7 — revision does not destroy the original intent", () => {
-    const plan = curryPlan();
-    const review = reviewCreativeQuality({
-      plan,
-      prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
-    });
-
+    const review = reviewCreativeQuality({ plan, prompt: CURRY_PROMPT });
     expect(review.needsRevision).toBe(true);
-    // The brief preserves explicit constraints.
     expect(review.revisionBrief).toContain("Preserve these explicit constraints");
     expect(review.revisionBrief).toContain("hard cuts");
-    expect(review.revisionBrief).toContain("no transitions");
-    // The brief states what the brief expects (hook, arc, payoff).
-    expect(review.revisionBrief).toContain("strong opening");
-    expect(review.revisionBrief).toContain("building arc");
-    expect(review.revisionBrief).toContain("earned payoff");
-    // It must not instruct the model to satisfy a quota.
+    expect(review.revisionBrief).toContain("a strong opening");
     expect(review.revisionBrief).toContain("Do not add effects, transitions, text or camera moves to satisfy a quota");
-    // It must tell the director to keep what already works.
     expect(review.revisionBrief).toContain("keeping every choice that already works");
   });
 
-  it("Test 8 — no endless revision loops", () => {
+  it("no endless revision loops — pure and deterministic, never mutates the plan", () => {
     const plan = curryPlan();
-    const input = {
-      plan,
-      prompt: CURRY_PROMPT,
-      densityReview: makeDensityReview("falling"),
-    };
-
-    // The function is pure and deterministic: repeated calls on the same input
-    // yield identical results, so it cannot drive an unbounded loop.
+    const input = { plan, prompt: CURRY_PROMPT };
     const first = reviewCreativeQuality(input);
     const second = reviewCreativeQuality(input);
     expect(second).toEqual(first);
     expect(first.needsRevision).toBe(true);
 
-    // The plan object is never mutated by the review.
     const before = JSON.stringify(plan);
     reviewCreativeQuality(input);
     expect(JSON.stringify(plan)).toBe(before);
+  });
 
-    // A coherent plan stays clean across repeated calls — no oscillation.
-    const coherent = basePlan({
+  it("CreativeDirection sequence roles inform intent", () => {
+    // A CreativeDirection that declares a payoff role makes the brief expect a
+    // payoff even when the prompt wording is neutral.
+    const plan = basePlan({
       segments: [
-        segment(0, 0, 3, { cameraMoves: [{ move: "punch-in" }] }),
-        segment(1, 3, 6),
-        segment(2, 6, 9, { cameraMoves: [{ move: "slow-push" }] }),
+        segment(0, 0, 3, { cameraMoves: [{ move: "punch-in" }], rationale: "hook" }),
+        segment(1, 3, 6, { cameraMoves: [{ move: "slow-push" }], rationale: "build" }),
+        segment(2, 6, 11, { rationale: "shot 2" }),
       ],
-      textElements: [
-        { content: "open", style: "caption", startTime: 0, duration: 2, rationale: "hook" },
-        { content: "close", style: "caption", startTime: 7, duration: 2, rationale: "payoff" },
-      ],
-      metadata: { ...basePlan().metadata, pacing: "fast", genre: "sports" },
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 11, genre: "documentary" },
     });
-    const coherentInput = { plan: coherent, prompt: "Sports highlight, fast pacing." };
-    const a = reviewCreativeQuality(coherentInput);
-    const b = reviewCreativeQuality(coherentInput);
-    expect(a.needsRevision).toBe(false);
-    expect(b).toEqual(a);
+    const direction: CreativeDirection = {
+      id: "dir-1",
+      premise: "test",
+      sequence: [
+        { momentIds: ["m1"], role: "hook", evidence: [{ type: "segment", videoId: "video-1", segmentId: "s1", startTime: 0 }], interpretation: "open" },
+        { momentIds: ["m2"], role: "payoff", evidence: [{ type: "segment", videoId: "video-1", segmentId: "s2", startTime: 6 }], interpretation: "final beat" },
+      ],
+      temporalIntent: [],
+      tradeoffs: [],
+      evidence: [{ type: "segment", videoId: "video-1", segmentId: "s1", startTime: 0 }],
+    };
+    const review = reviewCreativeQuality({ plan, prompt: "A calm edit.", creativeDirection: direction });
+    expect(review.deviations.map((d) => d.code)).toContain("unearned_payoff");
   });
 });

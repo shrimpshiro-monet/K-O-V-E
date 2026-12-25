@@ -13,38 +13,49 @@
  *
  * The Curry showcase exposed the gap: a structurally valid plan scored 1.00 on
  * plan review and 1.00 on self-review with zero issues, yet its editorial
- * construction was substantially underdeveloped (3 shots, 0 effects, 0
- * transitions, falling treatment density, a 12s static opening on a
- * hook-critical sports-showcase brief). Density deficiencies were generated and
- * then discarded; `needsRevision` stayed false and no revision was applied.
+ * construction was substantially underdeveloped. Density deficiencies were
+ * generated and then discarded; `needsRevision` stayed false and no revision
+ * was applied.
  *
  * This module adds the missing creative-judgment stage. It is deliberately a
- * *pure function* over an EditPlan + prompt + (optional) CreativeDirection and
- * density review. It never mutates the plan, never invents quotas, and never
- * treats treatment counts as quality requirements.
+ * *pure function* over an EditPlan + prompt + (optional) CreativeDirection. It
+ * never mutates the plan, never invents quotas, and never treats treatment
+ * counts as quality requirements.
+ *
+ * What this module deliberately does NOT do
+ * -----------------------------------------
+ * - It does not infer narrative/emotional escalation from treatment density.
+ *   `densityReview.profile.escalation` measures how many effects/moves/text
+ *   fall in each third — a distribution of treatment, not a story arc. A
+ *   restrained final moment can be a stronger payoff than an increasingly
+ *   treated sequence. The arc is therefore not judged from treatment counts.
+ * - It does not treat a long opening as weak on duration alone. A deliberate
+ *   hold the brief asked for (e.g. gather → release → swish) is recognised via
+ *   the segment rationale and the CreativeDirection's declared intent.
+ * - It does not infer an unearned payoff from shot length or effect presence.
+ *   A purposeful camera move or caption on the final shot is authored emphasis;
+ *   a quiet ending with an articulated resolution is a deliberate choice.
  *
  * Editorial principles encoded here
  * ---------------------------------
- * - A structurally valid plan is not automatically a good edit (Test 1).
- * - A brief-relevant creative weakness (weak hook, falling arc, unearned
- *   payoff, no editorial voice) can trigger a revision (Test 2/6).
+ * - A structurally valid plan is not automatically a good edit.
+ * - A brief-relevant creative weakness, judged against the brief's intent, can
+ *   trigger a revision.
  * - Explicit creative restraint — hard cuts, no transitions, no music, natural
- *   audio — is respected: those absences are never treated as deficiencies
- *   (Test 3). Generic genre recommendations never manufacture a revision.
- * - Deliberate restraint that *serves* the brief is acceptable (Test 5).
+ *   audio — is respected: those absences are never treated as deficiencies.
+ * - Deliberate, well-justified choices are not punished for being long, sparse
+ *   or restrained.
  * - When rendered frames are unavailable, the visual review is reported as
- *   `"unavailable"` — never silently as a clean review (Test 4).
- * - The revision brief preserves the original intent and explicit constraints
- *   so a revision does not replace the edit with a generic recipe (Test 7).
- * - The function is single-pass and deterministic; it cannot loop (Test 8).
+ *   `"unavailable"` — never silently as a clean review.
+ * - The function is single-pass and deterministic; it cannot loop.
  */
 
 import type {
   CreativeDirection,
-  EditDensityReview,
   EditPlan,
   RenderedFrameObservation,
 } from "@kove-advanced/creation-schema";
+import { computePlanPlacement } from "@kove-advanced/creation-schema";
 
 export type CreativeQualitySeverity = "minor" | "moderate" | "major";
 
@@ -73,56 +84,52 @@ export interface ReviewCreativeQualityInput {
   readonly plan: EditPlan;
   readonly prompt?: string;
   readonly creativeDirection?: CreativeDirection | null;
-  /** Density review from `reviewEditPlan`; used for escalation/hook signals. */
-  readonly densityReview?: EditDensityReview;
   /** Rendered-frame observations, when the host can render timeline frames. */
   readonly renderedObservations?: readonly RenderedFrameObservation[];
 }
 
-/** Words/phrases that signal the brief expects a strong opening. */
-const HOOK_CRITICAL_HINTS = [
-  "showcase",
-  "countdown",
-  "performance",
-  "hook",
-  "tiktok",
-  "viral",
-  "reel",
-  "short",
-  "sports",
-  "montage",
-  "highlight",
-  "hype",
-  "hype-",
+/**
+ * Language that signals a deliberate, sustained hold — the director chose to
+ * let a moment play rather than cut early. A long opening carrying such
+ * intent is not a weak hook.
+ */
+const DELIBERATE_HOLD_KEYWORDS = [
+  "hold",
+  "gather",
+  "release",
+  "swish",
+  "sustain",
+  "sustained",
+  "linger",
+  "dwell",
+  "unhurried",
+  "savor",
+  "let it play",
+  "let it breathe",
+  "let it ride",
+  "slow burn",
+  "slow-burn",
 ];
 
-/** Words/phrases that signal the brief expects a building arc. */
-const ARC_CRITICAL_HINTS = [
-  "build",
-  "escalate",
-  "rising",
-  "arc",
-  "journey",
-  "build-up",
-  "climax",
-  "payoff",
-  "showcase",
-  "countdown",
-  "performance",
-  "montage",
-  "hype",
-];
-
-/** Words/phrases that signal the brief expects a clear payoff/ending. */
-const PAYOFF_CRITICAL_HINTS = [
-  "payoff",
-  "climax",
-  "ending",
+/**
+ * Language that signals a deliberate resolution — the director chose to land
+ * the edit on a quiet or decisive ending. An untreated final shot carrying such
+ * intent is an earned, deliberate payoff.
+ */
+const DELIBERATE_ENDING_KEYWORDS = [
+  "resolve",
+  "resolution",
+  "land",
+  "landing",
+  "closing",
+  "conclude",
+  "conclusion",
   "finale",
+  "payoff",
   "reveal",
-  "showcase",
-  "countdown",
-  "performance",
+  "rest",
+  "end on",
+  "close on",
 ];
 
 /** Explicit-constraint phrases and the descriptor we surface for them. */
@@ -141,22 +148,76 @@ const EXPLICIT_CONSTRAINT_PATTERNS: readonly {
   { pattern: /\bminimal\b/i, descriptor: "deliberate restraint" },
   { pattern: /\bsubtle\b/i, descriptor: "deliberate restraint" },
   { pattern: /intentionally\s+(sparse|minimal|restrained|clean)/i, descriptor: "deliberate restraint" },
-  { pattern: /\bno\s+build\b/i, descriptor: "steady pacing (no build)" },
-  { pattern: /\bsteady\s+(pacing|pace)\b/i, descriptor: "steady pacing (no build)" },
-  { pattern: /\bflat\s+(pacing|pace|arc)\b/i, descriptor: "steady pacing (no build)" },
 ];
 
-/** Severity → score penalty. Keeps the threshold (0.6) meaningful. */
+/**
+ * Severity → score penalty. With a 0.7 revision threshold, a single `major`
+ * (0.35 penalty → 0.65) falls below the line and triggers revision; a single
+ * `moderate` (0.75) or `minor` (0.9) does not. This keeps severity semantics
+ * consistent with revision behaviour: a major finding is revision-worthy on its
+ * own; moderate/minor findings are advisory unless combined.
+ */
 const SEVERITY_PENALTY: Record<CreativeQualitySeverity, number> = {
   major: 0.35,
   moderate: 0.25,
   minor: 0.1,
 };
 
-const NEEDS_REVISION_THRESHOLD = 0.6;
+const NEEDS_REVISION_THRESHOLD = 0.7;
 
 /** Fraction of the edit treated as the opening "hook window". */
 const HOOK_WINDOW_SECONDS = 2;
+
+interface PlanTimelineShot {
+  readonly index: number;
+  readonly start: number;
+  readonly end: number;
+  readonly duration: number;
+  readonly hasEffect: boolean;
+  readonly hasCameraMove: boolean;
+  readonly hasText: boolean;
+  readonly hasRamp: boolean;
+}
+
+export interface PlanTimeline {
+  readonly shots: readonly PlanTimelineShot[];
+  readonly totalDuration: number;
+  readonly hookWindow: number;
+}
+
+/**
+ * Reconstruct the plan's timeline using the real placement semantics
+ * (`computePlanPlacement`): explicit `targetPosition`, transition butt-joins,
+ * and per-track placement. This preserves gaps the plan asked for and allows
+ * overlaps across tracks, rather than assuming every shot starts immediately
+ * after the previous one. Text-to-shot association uses the same coordinates.
+ *
+ * Pure: reads only the plan, returns a timeline view. The plan is not mutated.
+ */
+export function buildPlanTimeline(plan: EditPlan): PlanTimeline {
+  const positions = computePlanPlacement(plan);
+  const shots: PlanTimelineShot[] = plan.segments.map((segment, index) => {
+    const duration = Math.max(0, segment.sourceEndTime - segment.sourceStartTime);
+    const start = positions[index] ?? 0;
+    const end = start + duration;
+    const hasEffect =
+      segment.effects.length > 0 || (segment.effectSpecs?.length ?? 0) > 0;
+    const hasCameraMove = (segment.cameraMoves?.length ?? 0) > 0;
+    const hasRamp = segment.speedRamp !== undefined;
+    const hasText = plan.textElements.some(
+      (text) => text.startTime >= start - 0.001 && text.startTime < end + 0.001,
+    );
+    return { index, start, end, duration, hasEffect, hasCameraMove, hasText, hasRamp };
+  });
+
+  const totalDuration = shots.reduce((max, shot) => Math.max(max, shot.end), 0);
+  const hookWindow =
+    totalDuration > 0 && totalDuration < 8
+      ? Math.max(HOOK_WINDOW_SECONDS, totalDuration * 0.35)
+      : HOOK_WINDOW_SECONDS;
+
+  return { shots, totalDuration, hookWindow };
+}
 
 function containsAny(text: string, hints: readonly string[]): boolean {
   return hints.some((hint) => text.includes(hint));
@@ -174,68 +235,9 @@ function detectExplicitConstraints(prompt: string | undefined): string[] {
   return [...seen];
 }
 
-interface PlanTimeline {
-  /** Segments in timeline order with computed start/duration. */
-  readonly shots: readonly {
-    readonly index: number;
-    readonly start: number;
-    readonly duration: number;
-    readonly hasEffect: boolean;
-    readonly hasCameraMove: boolean;
-    readonly hasText: boolean;
-    readonly hasRamp: boolean;
-  }[];
-  readonly totalDuration: number;
-  readonly hookWindow: number;
-}
-
-/**
- * Reconstruct a minimal timeline from the plan so the creative review can judge
- * the opening, the arc, and the payoff without mutating the plan. Uses source
- * segment spans and sequential placement; this is an assessment proxy, not a
- * render.
- */
-function buildPlanTimeline(plan: EditPlan): PlanTimeline {
-  const ordered = [...plan.segments].map((segment, index) => ({
-    index,
-    segment,
-  }));
-  // Honour an explicit target position when present, otherwise keep order.
-  ordered.sort((a, b) => {
-    const ta = a.segment.targetPosition ?? Number.MAX_SAFE_INTEGER;
-    const tb = b.segment.targetPosition ?? Number.MAX_SAFE_INTEGER;
-    if (ta !== tb) return ta - tb;
-    return a.index - b.index;
-  });
-
-  let cursor = 0;
-  const shots = ordered.map(({ index, segment }) => {
-    const duration = Math.max(0, segment.sourceEndTime - segment.sourceStartTime);
-    const start = cursor;
-    cursor += duration;
-    const hasEffect =
-      segment.effects.length > 0 || (segment.effectSpecs?.length ?? 0) > 0;
-    const hasCameraMove = (segment.cameraMoves?.length ?? 0) > 0;
-    const hasRamp = segment.speedRamp !== undefined;
-    const hasText = plan.textElements.some(
-      (text) => text.startTime >= start - 0.001 && text.startTime < start + duration + 0.001,
-    );
-    return { index, start, duration, hasEffect, hasCameraMove, hasText, hasRamp };
-  });
-
-  const totalDuration = shots.reduce((sum, shot) => sum + shot.duration, 0);
-  const hookWindow =
-    totalDuration > 0 && totalDuration < 8
-      ? Math.max(HOOK_WINDOW_SECONDS, totalDuration * 0.35)
-      : HOOK_WINDOW_SECONDS;
-
-  return { shots, totalDuration, hookWindow };
-}
-
 /** Which creative-intent dimensions the brief expects. */
 interface CreativeIntent {
   readonly hookCritical: boolean;
-  readonly arcCritical: boolean;
   readonly payoffCritical: boolean;
 }
 
@@ -265,37 +267,74 @@ function resolveCreativeIntent(
     fastPacing ||
     performanceGenre ||
     containsAny(combined, HOOK_CRITICAL_HINTS);
-  const arcCritical =
-    fastPacing ||
-    performanceGenre ||
-    containsAny(combined, ARC_CRITICAL_HINTS);
   const payoffCritical =
     roles.has("payoff") ||
     performanceGenre ||
     containsAny(combined, PAYOFF_CRITICAL_HINTS);
 
-  return { hookCritical, arcCritical, payoffCritical };
+  return { hookCritical, payoffCritical };
 }
 
-/** Whether an explicit constraint justifies suppressing a given weakness. */
-function isSuppressed(
-  constraint: string,
-  code: string,
+/** Words/phrases that signal the brief expects a strong opening. */
+const HOOK_CRITICAL_HINTS = [
+  "showcase",
+  "countdown",
+  "performance",
+  "hook",
+  "tiktok",
+  "viral",
+  "reel",
+  "short",
+  "sports",
+  "montage",
+  "highlight",
+  "hype",
+];
+
+/** Words/phrases that signal the brief expects a clear payoff/ending. */
+const PAYOFF_CRITICAL_HINTS = [
+  "payoff",
+  "climax",
+  "ending",
+  "finale",
+  "reveal",
+  "showcase",
+  "countdown",
+  "performance",
+];
+
+/**
+ * Does the opening articulate a deliberate, sustained hold? Reads the first
+ * segment's rationale and the CreativeDirection's declared opening intent. A
+ * long opening carrying this intent is a chosen choice, not a weak hook.
+ */
+function hasDeliberateOpeningIntent(
+  plan: EditPlan,
+  creativeDirection: CreativeDirection | null | undefined,
 ): boolean {
-  // Stylistic constraints (hard cuts, no transitions, no music, natural audio)
-  // never suppress coherence weaknesses — they only suppress treatment-count
-  // concerns, which this module does not assert in the first place. They are
-  // surfaced so the revision brief can preserve them.
-  if (constraint === "no effects" || constraint === "deliberate restraint") {
-    // Even under restraint, a hook-critical brief still needs an opening that
-    // serves it. Restraint suppresses only the "no editorial voice at all"
-    // extreme, never hook/arc/payoff coherence.
-    if (code === "no_treatment_voice") return true;
-  }
-  if (constraint === "steady pacing (no build)") {
-    if (code === "falling_arc" || code === "flat_arc") return true;
-  }
-  return false;
+  const first = plan.segments[0];
+  const rationale = (first?.rationale ?? "").toLowerCase();
+  const firstSequence = creativeDirection?.sequence?.[0];
+  const interpretation = (firstSequence?.interpretation ?? "").toLowerCase();
+  const text = `${rationale} ${interpretation}`;
+  return DELIBERATE_HOLD_KEYWORDS.some((keyword) => text.includes(keyword));
+}
+
+/**
+ * Does the ending articulate a deliberate resolution? Reads the final segment's
+ * rationale and the CreativeDirection's declared closing intent. An untreated
+ * final shot carrying this intent is an earned, deliberate payoff.
+ */
+function hasDeliberateEndingIntent(
+  plan: EditPlan,
+  creativeDirection: CreativeDirection | null | undefined,
+): boolean {
+  const last = plan.segments[plan.segments.length - 1];
+  const rationale = (last?.rationale ?? "").toLowerCase();
+  const lastSequence = creativeDirection?.sequence?.[creativeDirection.sequence.length - 1];
+  const interpretation = (lastSequence?.interpretation ?? "").toLowerCase();
+  const text = `${rationale} ${interpretation}`;
+  return DELIBERATE_ENDING_KEYWORDS.some((keyword) => text.includes(keyword));
 }
 
 function clamp01(value: number): number {
@@ -312,136 +351,91 @@ function clamp01(value: number): number {
 export function reviewCreativeQuality(
   input: ReviewCreativeQualityInput,
 ): CreativeQualityReview {
-  const { plan, prompt, creativeDirection, densityReview, renderedObservations } = input;
+  const { plan, prompt, creativeDirection, renderedObservations } = input;
 
   const explicitConstraints = detectExplicitConstraints(prompt);
   const intent = resolveCreativeIntent(plan, prompt, creativeDirection);
   const timeline = buildPlanTimeline(plan);
-  const { shots, totalDuration, hookWindow } = timeline;
+  const { shots, hookWindow } = timeline;
 
   const deviations: CreativeQualityDeviation[] = [];
 
   // ---- Hook: does the opening serve a hook-critical brief? ---------------
-  // A weak hook is a genuine creative weakness only when the brief expects one
-  // AND the opening is a long static hold: the first shot runs far past the
-  // hook window with no cut, so the edit never lands an opening beat. A single
-  // caption or effect on a 12s hold does not make it a strong hook — the hook
-  // window is about establishing momentum quickly. A short opening shot (even
-  // untreated) on a non-hook brief is fine and never flagged here.
+  // A long opening is only a weak hook when the brief expects a strong opening
+  // AND the long hold carries no deliberate intent. Duration alone never
+  // establishes hook quality: a deliberate gather → release → swish hold the
+  // brief asked for is a chosen choice, not a weak hook. A medium-length
+  // opening with no cut in the hook window and no deliberate intent earns a
+  // minor note that the opening could land its beat sooner.
   if (intent.hookCritical && shots.length >= 2) {
     const first = shots[0]!;
-    const longHold = first.duration > hookWindow * 2;
-    if (longHold) {
-      deviations.push({
-        code: "weak_hook",
-        severity: "major",
-        rationale:
-          `The brief expects a strong opening, but the first shot is a ` +
-          `${first.duration.toFixed(1)}s hold that runs far past the ${hookWindow.toFixed(1)}s hook ` +
-          `window with no cut, so the edit never lands an opening beat.`,
-        directive:
-          `Rework the opening so the first ${hookWindow.toFixed(1)}s earns attention: open on the ` +
-          `strongest available footage with a deliberate cut, caption or camera emphasis that serves ` +
-          `the brief. Keep the hard-cut / no-transition approach — the fix is about the opening choice ` +
-          `and emphasis, not about adding transitions or effects.`,
-      });
-    }
-  }
-
-  // ---- Arc: does the edit build where the brief expects it to? ------------
-  // Escalation comes from the density review when available; otherwise infer a
-  // simple rising/flat/falling signal from per-shot treatment counts.
-  const escalation = resolveEscalation(densityReview, shots, totalDuration);
-  if (intent.arcCritical && shots.length >= 2) {
-    if (escalation === "falling") {
-      deviations.push({
-        code: "falling_arc",
-        severity: "moderate",
-        rationale:
-          `The brief expects the edit to build, but treatment intensity falls across the ` +
-          `timeline, so momentum drains instead of accumulating toward the payoff.`,
-        directive:
-          `Re-balance the arc so later shots carry at least as much emphasis as earlier ones: ` +
-          `give the closing beats a deliberate cut, caption or camera choice that escalates. ` +
-          `Do not add transitions or music — escalate through shot choice and emphasis.`,
-      });
-    } else if (escalation === "flat" && shots.length >= 3) {
-      deviations.push({
-        code: "flat_arc",
-        severity: "minor",
-        rationale:
-          `The brief expects a building arc, but treatment intensity is flat throughout, ` +
-          `so the edit has no sense of progression.`,
-        directive:
-          `Add a gentle sense of escalation across the edit by varying shot length and emphasis ` +
-          `so the closing beats feel earned. Keep the existing restraint; this is about shape, not density.`,
-      });
+    const deliberateHold = hasDeliberateOpeningIntent(plan, creativeDirection);
+    if (!deliberateHold) {
+      if (first.duration > hookWindow * 2) {
+        deviations.push({
+          code: "weak_hook",
+          severity: "major",
+          rationale:
+            `The brief expects a strong opening, but the first shot is a ` +
+            `${first.duration.toFixed(1)}s hold that runs far past the ${hookWindow.toFixed(1)}s hook ` +
+            `window, and nothing in the plan or creative direction articulates why it should hold that ` +
+            `long, so the edit never lands an opening beat.`,
+          directive:
+            `Either justify the hold in the opening choice (and keep it if the footage earns it), or ` +
+            `rework the opening so the first ${hookWindow.toFixed(1)}s lands a deliberate beat — a cut, ` +
+            `caption or camera emphasis that serves the brief. Keep the hard-cut / no-transition approach; ` +
+            `the fix is about the opening choice, not about adding transitions or effects.`,
+        });
+      } else if (first.duration > hookWindow) {
+        deviations.push({
+          code: "thin_opening",
+          severity: "minor",
+          rationale:
+            `The brief expects a strong opening, but the first shot is ` +
+            `${first.duration.toFixed(1)}s with no cut inside the ${hookWindow.toFixed(1)}s hook window ` +
+            `and no articulated reason for the hold, so the opening could land its beat sooner.`,
+          directive:
+            `Tighten the opening so a beat lands within the first ${hookWindow.toFixed(1)}s — a cut, ` +
+            `caption or camera emphasis — unless the footage specifically earns the current hold.`,
+        });
+      }
     }
   }
 
   // ---- Payoff: is the ending earned? -------------------------------------
-  // The payoff is unearned when the brief expects one, the final shot is the
-  // longest, it carries no effect (the strongest emphasis signal), and the arc
-  // is not rising — a caption on a long, un-effected final shot with falling
-  // momentum does not earn the payoff. A rising arc or an effected final shot
-  // counts as earned.
+  // The payoff is unearned only when the brief expects one, the final shot
+  // carries no authored emphasis at all (no effect, camera move, text or ramp),
+  // and the plan does not articulate a deliberate resolution. A purposeful
+  // camera move or caption on the final shot is authored emphasis; a quiet
+  // ending with an articulated resolution is a deliberate choice. Shot length
+  // and effect presence alone never establish whether a payoff is earned.
   if (intent.payoffCritical && shots.length >= 2) {
     const last = shots[shots.length - 1]!;
-    const longestShot = shots.reduce(
-      (max, shot) => (shot.duration > max.duration ? shot : max),
-      shots[0]!,
-    );
-    const hasEmphasisElsewhere = shots.some(
-      (shot) => shot !== last && (shot.hasEffect || shot.hasText || shot.hasCameraMove),
-    );
-    if (
-      last === longestShot &&
-      !last.hasEffect &&
-      escalation !== "rising" &&
-      hasEmphasisElsewhere
-    ) {
+    const hasAuthoredEmphasis =
+      last.hasEffect || last.hasCameraMove || last.hasText || last.hasRamp;
+    const deliberateEnding = hasDeliberateEndingIntent(plan, creativeDirection);
+    if (!hasAuthoredEmphasis && !deliberateEnding) {
       deviations.push({
         code: "unearned_payoff",
         severity: "moderate",
         rationale:
-          `The brief expects a payoff, but the final shot is the longest, carries no effect, ` +
-          `and the arc is ${escalation}, so the ending is not earned.`,
+          `The brief expects a payoff, but the final shot carries no effect, camera move, text or ` +
+          `ramp, and the plan does not articulate a deliberate resolution, so the ending is not earned.`,
         directive:
-          `Give the final shot a deliberate emphasis (an effect, a decisive camera choice, or a cut ` +
-          `choice) that resolves the brief, so the payoff is earned rather than assumed.`,
+          `Give the final shot a deliberate emphasis that resolves the brief — a purposeful camera move, ` +
+          `a caption, or a cut choice — or articulate why the quiet ending is the intended resolution.`,
       });
     }
   }
 
-  // ---- Editorial voice: is there any authored choice at all? -------------
-  // Only fires for hook-critical / showcase briefs where the plan is a flat
-  // sequence of raw clips with zero authored treatment. A restrained edit that
-  // still makes deliberate choices is never flagged here.
-  if (intent.hookCritical && shots.length > 0) {
-    const authoredShots = shots.filter(
-      (shot) => shot.hasEffect || shot.hasCameraMove || shot.hasText || shot.hasRamp,
-    ).length;
-    if (authoredShots === 0) {
-      deviations.push({
-        code: "no_treatment_voice",
-        severity: "major",
-        rationale:
-          `The brief expects an authored edit, but no shot carries any effect, camera move, ` +
-          `text or ramp — the plan is a flat sequence of raw clips with no editorial voice.`,
-        directive:
-          `Introduce at least one deliberate authored choice per phase that serves the brief ` +
-          `(a purposeful camera move, a caption, or a cut choice). This is about intent, not quota.`,
-      });
-    }
-  }
-
-  // Suppress weaknesses that an explicit constraint fully justifies.
-  const effective = deviations.filter(
-    (deviation) => !explicitConstraints.some((c) => isSuppressed(c, deviation.code)),
-  );
+  // No treatment-count deviation exists here. The reviewer never requires a
+  // minimum number of effects, transitions, camera moves, text or ramps: an
+  // edit with no effects can be excellent, and explicit restraint is respected.
+  // The only findings above are coherence weaknesses judged against the brief's
+  // intent (hook, payoff), never stylistic quotas.
 
   let score = 1;
-  for (const deviation of effective) {
+  for (const deviation of deviations) {
     score -= SEVERITY_PENALTY[deviation.severity];
   }
   score = clamp01(score);
@@ -450,41 +444,16 @@ export function reviewCreativeQuality(
   const visualReviewStatus: VisualReviewStatus =
     renderedObservations && renderedObservations.length > 0 ? "reviewed" : "unavailable";
 
-  const revisionBrief = buildRevisionBrief(effective, explicitConstraints, intent, needsRevision);
+  const revisionBrief = buildRevisionBrief(deviations, explicitConstraints, intent, needsRevision);
 
   return {
     score: Math.round(score * 1000) / 1000,
     needsRevision,
-    deviations: effective,
+    deviations,
     revisionBrief,
     visualReviewStatus,
     explicitConstraints,
   };
-}
-
-/** Derive an escalation signal from the density review or, failing that, the plan. */
-function resolveEscalation(
-  densityReview: EditDensityReview | undefined,
-  shots: PlanTimeline["shots"],
-  totalDuration: number,
-): "rising" | "flat" | "falling" {
-  if (densityReview) {
-    return densityReview.profile.escalation;
-  }
-  // Fallback: compare treatment emphasis across the first and last thirds.
-  if (shots.length < 2 || totalDuration <= 0) return "flat";
-  const third = totalDuration / 3;
-  const emphasis = (shot: (typeof shots)[number]) =>
-    (shot.hasEffect ? 1 : 0) + (shot.hasCameraMove ? 1 : 0) + (shot.hasText ? 1 : 0) + (shot.hasRamp ? 1 : 0);
-  const firstThird = shots
-    .filter((shot) => shot.start < third)
-    .reduce((sum, shot) => sum + emphasis(shot), 0);
-  const lastThird = shots
-    .filter((shot) => shot.start >= totalDuration - third)
-    .reduce((sum, shot) => sum + emphasis(shot), 0);
-  if (lastThird > firstThird * 1.15) return "rising";
-  if (lastThird < firstThird * 0.85) return "falling";
-  return "flat";
 }
 
 function buildRevisionBrief(
@@ -506,10 +475,9 @@ function buildRevisionBrief(
       `Preserve these explicit constraints from the original brief: ${explicitConstraints.join("; ")}.`,
     );
   }
-  if (intent.hookCritical || intent.arcCritical || intent.payoffCritical) {
+  if (intent.hookCritical || intent.payoffCritical) {
     const expected: string[] = [];
     if (intent.hookCritical) expected.push("a strong opening");
-    if (intent.arcCritical) expected.push("a building arc");
     if (intent.payoffCritical) expected.push("an earned payoff");
     lines.push(`The brief expects: ${expected.join(", ")}.`);
   }
