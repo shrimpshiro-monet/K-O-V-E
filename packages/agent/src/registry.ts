@@ -32,6 +32,7 @@ import type { DiagnosticOperationType } from "./eval/diagnostic-recorder";
 import { inspectEditorialPlan } from "./eval/editorial-structure";
 import { PRE_BAKED_GENRES } from "./director/genres";
 import { reviewEditPlan, reviewMaterializedDraft, type EditPlanReview } from "./director/plan-review";
+import { reviewCreativeQuality, type CreativeQualityReview } from "./director/creative-quality";
 import { normalizeEditPlan, validateEditPlan, canonicalizePlanTransitions, canonicalizeTransitionType, compileCameraMoves, isSupportedEffectType, isSupportedTransitionType, computePlanPlacement, scorePromptCompleteness, generateExpansionQuestions, isColorGradeType, SUPPORTED_CLIP_EFFECT_TYPES, SUPPORTED_EFFECT_TYPES, SUPPORTED_TRANSITION_TYPES, resolveSignatureEffect, buildSignatureEffectParams, SIGNATURE_EFFECT_NAMES, relayPlanSegmentsSequentially, reviewRenderedDraft, applyMographContract, validateMographPlan, isMographRequest, type PlacementRepair } from "@kove-advanced/creation-schema";
 import type { DirectorValidationIssue, CreativeDirection } from "@kove-advanced/creation-schema";
 import { enforceBudget, transitionBudget } from "./director/transition-budget";
@@ -3461,6 +3462,29 @@ function densityPayload(
       directive: deficiency.directive,
     })),
     ...(revisionApplied !== undefined ? { revisionApplied } : {}),
+  };
+}
+
+function creativeQualityPayload(review: CreativeQualityReview): {
+  score: number;
+  needsRevision: boolean;
+  deviations: readonly { code: string; severity: string; rationale: string; directive: string }[];
+  revisionBrief: string;
+  visualReviewStatus: "reviewed" | "unavailable";
+  explicitConstraints: readonly string[];
+} {
+  return {
+    score: review.score,
+    needsRevision: review.needsRevision,
+    deviations: review.deviations.map((deviation) => ({
+      code: deviation.code,
+      severity: deviation.severity,
+      rationale: deviation.rationale,
+      directive: deviation.directive,
+    })),
+    revisionBrief: review.revisionBrief,
+    visualReviewStatus: review.visualReviewStatus,
+    explicitConstraints: review.explicitConstraints,
   };
 }
 
@@ -35618,11 +35642,26 @@ The planning message also carries moment-zoom frames beneath the regular preview
       // internal revision, so first-pass quality can be measured separately.
       const firstPassPlan = finalPlan;
       let planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
+      // Creative-quality review: a structurally valid plan is not automatically
+      // a good edit. This stage judges the plan against its brief (hook, arc,
+      // payoff, editorial voice) and can trigger the same single bounded
+      // revision as the style review. Density findings feed it, but explicit
+      // creative restraint is respected and never manufactures a revision.
+      let creativeReview = reviewCreativeQuality({
+        plan: finalPlan,
+        prompt,
+        creativeDirection: selectedEditorialDirection ?? null,
+        densityReview: planReview.density,
+      });
       let revisionApplied = false;
-      if (planReview.needsRevision) {
+      const combinedRevisionBrief = [
+        planReview.needsRevision ? planReview.revisionBrief : null,
+        creativeReview.needsRevision ? creativeReview.revisionBrief : null,
+      ].filter((part): part is string => part !== null).join("\n\n");
+      if (planReview.needsRevision || creativeReview.needsRevision) {
         try {
           const revisionResponse = await requestPlan(
-            `${directorPrompt}\n\n## Internal plan review — revise once before execution\n${planReview.revisionBrief}`,
+            `${directorPrompt}\n\n## Internal plan review — revise once before execution\n${combinedRevisionBrief}`,
             [
               {
                 role: "user",
@@ -35641,6 +35680,12 @@ The planning message also carries moment-zoom frames beneath the regular preview
               finalPlan = revised.plan;
               finalPlanIssues = revised.issues;
               planReview = reviewEditPlan(finalPlan, genre, providedReferenceAnalysis, resolvedMap, prompt);
+              creativeReview = reviewCreativeQuality({
+                plan: finalPlan,
+                prompt,
+                creativeDirection: selectedEditorialDirection ?? null,
+                densityReview: planReview.density,
+              });
               revisionApplied = true;
             }
           }
@@ -35732,6 +35777,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
                 effectCost: effectCostPayload(planReview),
               },
               density: densityPayload(planReview),
+              creativeQuality: creativeQualityPayload(creativeReview),
               editorialDiagnostics,
               quality: {
                 status: "unavailable" as const,
@@ -35820,6 +35866,19 @@ The planning message also carries moment-zoom frames beneath the regular preview
         planReview,
         renderedEvidence?.observations,
       );
+      // Refresh the creative review with the rendered-frame evidence so its
+      // visualReviewStatus honestly reflects whether frames were actually
+      // reviewed. An unavailable render is an evidence limitation, not a clean
+      // review, and it never manufactures a revision on its own.
+      if (renderedEvidence) {
+        creativeReview = reviewCreativeQuality({
+          plan: finalPlan,
+          prompt,
+          creativeDirection: selectedEditorialDirection ?? null,
+          densityReview: planReview.density,
+          renderedObservations: renderedEvidence.observations,
+        });
+      }
       if (
         renderedEvidence &&
         renderedReview &&
@@ -35999,6 +36058,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           effectCost: effectCostPayload(planReview),
         },
         density: densityPayload(planReview, revisionApplied),
+        creativeQuality: creativeQualityPayload(creativeReview),
         editorialDiagnostics,
         // Honest dual reporting. `quality` is the machine-rendered look of the
         // committed timeline when the host can actually render frames for it;
