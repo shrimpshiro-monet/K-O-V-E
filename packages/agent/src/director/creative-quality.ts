@@ -170,6 +170,9 @@ const HOOK_WINDOW_SECONDS = 2;
 
 interface PlanTimelineShot {
   readonly index: number;
+  /** Position in `plan.segments` — needed to recover which segment produced a
+   *  shot after the shots are sorted chronologically. */
+  readonly segmentIndex: number;
   readonly start: number;
   readonly end: number;
   readonly duration: number;
@@ -177,6 +180,57 @@ interface PlanTimelineShot {
   readonly hasCameraMove: boolean;
   readonly hasText: boolean;
   readonly hasRamp: boolean;
+}
+
+/**
+ * The timeline duration a segment actually occupies, using the same
+ * effective-duration semantics the compiler/materializer applies. A constant
+ * `speed` scales the source span; a `speedRamp` changes the rate continuously,
+ * so the timeline duration is the integral of `1/speed` over source time.
+ * Freeze frames hold a single source frame for their own `duration`, which
+ * adds directly to the timeline. Reconstructing the timeline with the raw
+ * source span would misplace the shot's true end and misjudge whether it
+ * carries an authored emphasis or a deliberate hold.
+ */
+function effectiveShotDuration(segment: EditPlan["segments"][number]): number {
+  const sourceDuration = Math.max(0, segment.sourceEndTime - segment.sourceStartTime);
+  const ramp = segment.speedRamp;
+  if (!ramp) {
+    return sourceDuration / (segment.speed && segment.speed > 0 ? segment.speed : 1);
+  }
+  // Integrate 1/speed over the source span. A ramp is linear between
+  // consecutive keyframes. Freeze frames are separate held frames whose
+  // timeline durations add directly.
+  const keyframes = ramp.keyframes.length > 0 ? ramp.keyframes : [{ time: 0, speed: 1 }];
+  let timeline = 0;
+  let prevTime = segment.sourceStartTime;
+  let prevSpeed = keyframes[0]!.speed;
+  for (const keyframe of keyframes) {
+    const t = Math.max(segment.sourceStartTime, Math.min(segment.sourceEndTime, keyframe.time));
+    timeline += rampIntervalDuration(prevTime, t, prevSpeed, keyframe.speed);
+    prevTime = t;
+    prevSpeed = keyframe.speed;
+  }
+  timeline += rampIntervalDuration(prevTime, segment.sourceEndTime, prevSpeed, prevSpeed);
+  for (const freeze of ramp.freezeFrames ?? []) {
+    timeline += Math.max(0, freeze.duration);
+  }
+  return timeline;
+}
+
+/**
+ * Timeline duration contributed by a source interval `[t0, t1]` when speed
+ * varies linearly from `s0` to `s1` over it: `∫ dt/s`. For a linear ramp
+ * `s(t)` this is `(dt/(s1-s0)) * ln(s1/s0)`; the constant-speed case reduces
+ * to `dt/s`.
+ */
+function rampIntervalDuration(t0: number, t1: number, s0: number, s1: number): number {
+  const dt = Math.max(0, t1 - t0);
+  if (dt <= 0) return 0;
+  if (Math.abs(s1 - s0) < 1e-9) {
+    return dt / (s0 > 0 ? s0 : 1);
+  }
+  return (dt / (s1 - s0)) * Math.log(s1 / s0);
 }
 
 export interface PlanTimeline {
@@ -197,18 +251,32 @@ export interface PlanTimeline {
 export function buildPlanTimeline(plan: EditPlan): PlanTimeline {
   const positions = computePlanPlacement(plan);
   const shots: PlanTimelineShot[] = plan.segments.map((segment, index) => {
-    const duration = Math.max(0, segment.sourceEndTime - segment.sourceStartTime);
+    const duration = effectiveShotDuration(segment);
     const start = positions[index] ?? 0;
     const end = start + duration;
     const hasEffect =
       segment.effects.length > 0 || (segment.effectSpecs?.length ?? 0) > 0;
     const hasCameraMove = (segment.cameraMoves?.length ?? 0) > 0;
     const hasRamp = segment.speedRamp !== undefined;
-    const hasText = plan.textElements.some(
-      (text) => text.startTime >= start - 0.001 && text.startTime < end + 0.001,
-    );
-    return { index, start, end, duration, hasEffect, hasCameraMove, hasText, hasRamp };
+    // Text associates to a shot by interval overlap: a caption that begins
+    // before the shot but is visible during part of it counts, and a caption
+    // that begins after the shot has ended does not. Start-time-only matching
+    // would miss captions that straddle a shot boundary.
+    const hasText = plan.textElements.some((text) => {
+      const textStart = text.startTime;
+      const textEnd = textStart + Math.max(0, text.duration);
+      return textStart < end - 0.001 && textEnd > start + 0.001;
+    });
+    return { index, segmentIndex: index, start, end, duration, hasEffect, hasCameraMove, hasText, hasRamp };
   });
+
+  // Shots are ordered by their real timeline position, not by their position
+  // in `plan.segments`. The reviewer treats `shots[0]` as the opening and the
+  // last element as the ending; those must be the chronologically first and
+  // last shots for the hook/payoff judgements to describe the actual edit.
+  shots.sort((a, b) =>
+    a.start !== b.start ? a.start - b.start : a.segmentIndex - b.segmentIndex,
+  );
 
   const totalDuration = shots.reduce((max, shot) => Math.max(max, shot.end), 0);
   const hookWindow =
@@ -304,15 +372,17 @@ const PAYOFF_CRITICAL_HINTS = [
 ];
 
 /**
- * Does the opening articulate a deliberate, sustained hold? Reads the first
- * segment's rationale and the CreativeDirection's declared opening intent. A
- * long opening carrying this intent is a chosen choice, not a weak hook.
+ * Does the opening articulate a deliberate, sustained hold? Reads the
+ * chronologically-first segment's rationale and the CreativeDirection's
+ * declared opening intent. A long opening carrying this intent is a chosen
+ * choice, not a weak hook.
  */
 function hasDeliberateOpeningIntent(
   plan: EditPlan,
   creativeDirection: CreativeDirection | null | undefined,
+  openingSegmentIndex: number,
 ): boolean {
-  const first = plan.segments[0];
+  const first = plan.segments[openingSegmentIndex];
   const rationale = (first?.rationale ?? "").toLowerCase();
   const firstSequence = creativeDirection?.sequence?.[0];
   const interpretation = (firstSequence?.interpretation ?? "").toLowerCase();
@@ -321,15 +391,17 @@ function hasDeliberateOpeningIntent(
 }
 
 /**
- * Does the ending articulate a deliberate resolution? Reads the final segment's
- * rationale and the CreativeDirection's declared closing intent. An untreated
- * final shot carrying this intent is an earned, deliberate payoff.
+ * Does the ending articulate a deliberate resolution? Reads the
+ * chronologically-last segment's rationale and the CreativeDirection's
+ * declared closing intent. An untreated final shot carrying this intent is an
+ * earned, deliberate payoff.
  */
 function hasDeliberateEndingIntent(
   plan: EditPlan,
   creativeDirection: CreativeDirection | null | undefined,
+  endingSegmentIndex: number,
 ): boolean {
-  const last = plan.segments[plan.segments.length - 1];
+  const last = plan.segments[endingSegmentIndex];
   const rationale = (last?.rationale ?? "").toLowerCase();
   const lastSequence = creativeDirection?.sequence?.[creativeDirection.sequence.length - 1];
   const interpretation = (lastSequence?.interpretation ?? "").toLowerCase();
@@ -369,7 +441,7 @@ export function reviewCreativeQuality(
   // minor note that the opening could land its beat sooner.
   if (intent.hookCritical && shots.length >= 2) {
     const first = shots[0]!;
-    const deliberateHold = hasDeliberateOpeningIntent(plan, creativeDirection);
+    const deliberateHold = hasDeliberateOpeningIntent(plan, creativeDirection, first.segmentIndex);
     if (!deliberateHold) {
       if (first.duration > hookWindow * 2) {
         deviations.push({
@@ -413,7 +485,7 @@ export function reviewCreativeQuality(
     const last = shots[shots.length - 1]!;
     const hasAuthoredEmphasis =
       last.hasEffect || last.hasCameraMove || last.hasText || last.hasRamp;
-    const deliberateEnding = hasDeliberateEndingIntent(plan, creativeDirection);
+    const deliberateEnding = hasDeliberateEndingIntent(plan, creativeDirection, last.segmentIndex);
     if (!hasAuthoredEmphasis && !deliberateEnding) {
       deviations.push({
         code: "unearned_payoff",

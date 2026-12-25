@@ -35662,12 +35662,20 @@ The planning message also carries moment-zoom frames beneath the regular preview
         creativeDirection: selectedEditorialDirection ?? null,
       });
       let creativeReview = creativeReviewBefore;
+      // Capture the deviations that triggered the revision BEFORE requesting it.
+      // Once a revision succeeds, the final review no longer contains the fixed
+      // findings, so the telemetry must report the initial reasons separately
+      // from the final review's remaining deviations.
+      const initialPlanDeviations = planReview.deviations;
+      const initialCreativeDeviations = creativeReview.deviations;
       let revisionApplied = false;
+      let revisionAttempted = false;
       const combinedRevisionBrief = [
         planReview.needsRevision ? planReview.revisionBrief : null,
         creativeReview.needsRevision ? creativeReview.revisionBrief : null,
       ].filter((part): part is string => part !== null).join("\n\n");
       if (planReview.needsRevision || creativeReview.needsRevision) {
+        revisionAttempted = true;
         try {
           const revisionResponse = await requestPlan(
             `${directorPrompt}\n\n## Internal plan review — revise once before execution\n${combinedRevisionBrief}`,
@@ -36044,10 +36052,14 @@ The planning message also carries moment-zoom frames beneath the regular preview
             : "");
 
       // Out-of-band evaluation hook: plans must not re-enter the outer LLM
-      // context through tool_result.data.
+      // context through tool_result.data. revisionReasons reports why the
+      // revision was requested (the initial deviations), not the final
+      // review's remaining deviations — a successful revision removes the
+      // fixed findings from the final review, but the reason it happened must
+      // still be recorded.
       const revisionReasons = [
-        ...planReview.deviations,
-        ...creativeReview.deviations.map(
+        ...initialPlanDeviations,
+        ...initialCreativeDeviations.map(
           (deviation) => `[${deviation.severity}] ${deviation.code}: ${deviation.rationale}`,
         ),
       ];
@@ -36081,7 +36093,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
           effectCost: effectCostPayload(planReview),
         },
         density: densityPayload(planReview, revisionApplied),
-        creativeQuality: creativeQualityPayload(creativeReview, creativeReviewBefore, revisionApplied),
+        creativeQuality: creativeQualityPayload(creativeReview, creativeReviewBefore, revisionAttempted),
         editorialDiagnostics,
         // Honest dual reporting. `quality` is the machine-rendered look of the
         // committed timeline when the host can actually render frames for it;

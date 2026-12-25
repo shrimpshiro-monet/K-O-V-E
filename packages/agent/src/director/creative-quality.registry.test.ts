@@ -160,6 +160,49 @@ function stillWeakRevisedPlan(): Record<string, unknown> {
   };
 }
 
+/**
+ * A revised plan where the opening is actually fixed: a short authored 2s
+ * opening (with a cut landing inside the hook window) plus the payoff. Used to
+ * verify that a successful revision still records why it was triggered.
+ */
+function fixedPlan(): Record<string, unknown> {
+  return {
+    ...weakHookPlan(),
+    segments: [
+      {
+        sourceVideoId: "video-1",
+        sourceStartTime: 0,
+        sourceEndTime: 2,
+        trackIndex: 0,
+        targetPosition: 0,
+        effects: [],
+        cameraMoves: [{ move: "punch-in" }],
+        rationale: "punchy opening beat",
+      },
+      {
+        sourceVideoId: "video-1",
+        sourceStartTime: 2,
+        sourceEndTime: 4,
+        trackIndex: 0,
+        targetPosition: 2,
+        effects: [],
+        rationale: "mid shot",
+      },
+      {
+        sourceVideoId: "video-1",
+        sourceStartTime: 4,
+        sourceEndTime: 6,
+        trackIndex: 0,
+        targetPosition: 4,
+        effects: [],
+        cameraMoves: [{ move: "slow-push" }],
+        rationale: "close",
+      },
+    ],
+    metadata: { targetDuration: 6, targetPlatform: "tiktok", genre: "sports", pacing: "fast", rationale: "test" },
+  };
+}
+
 // ---------------------------------------------------------------------------
 // Test 9 & 10
 // ---------------------------------------------------------------------------
@@ -185,6 +228,48 @@ describe("creative-quality revision reporting", () => {
     const reasons = artifacts[0]!.revisionReasons;
     expect(reasons.some((reason) => reason.includes("weak_hook"))).toBe(true);
     expect(artifacts[0]!.revisionApplied).toBe(true);
+  });
+
+  it("9b — a successful revision keeps its reason in telemetry", async () => {
+    // When the revision actually fixes the weak hook, the final review no
+    // longer contains weak_hook. The telemetry must still record weak_hook as
+    // the reason the revision happened — the initial deviations, not the
+    // final remaining ones.
+    const h = noRenderHarness([
+      planResponse(weakHookPlan()),
+      planResponse(fixedPlan()),
+    ]);
+    const artifacts: PlanEditArtifacts[] = [];
+    const result = await executeTool(
+      "plan_edit",
+      { prompt: "make a sports highlight", genreId: "sports-highlight" },
+      h.host,
+      createTurnContext(false, (emitted) => { artifacts.push(emitted); }),
+    );
+
+    expect(result.ok, result.error?.message ?? result.summary).toBe(true);
+    expect(artifacts).toHaveLength(1);
+
+    // The reason is preserved even though the final review is clean.
+    const reasons = artifacts[0]!.revisionReasons;
+    expect(reasons.some((reason) => reason.includes("weak_hook"))).toBe(true);
+
+    const data = result.data as Record<string, unknown>;
+    const cq = data.creativeQuality as {
+      score: number;
+      needsRevision: boolean;
+      revisionAttempted?: boolean;
+      previousScore?: number;
+      revisionImproved?: boolean;
+      deviations: Array<{ code: string }>;
+    };
+    // The final review is clean — the fix worked.
+    expect(cq.needsRevision).toBe(false);
+    expect(cq.deviations).toHaveLength(0);
+    // But the before/after comparison proves the revision improved quality.
+    expect(cq.revisionAttempted).toBe(true);
+    expect(cq.revisionImproved).toBe(true);
+    expect(cq.previousScore).toBeLessThan(cq.score);
   });
 
   it("10 — a revision can be applied without falsely claiming quality improved", async () => {

@@ -232,17 +232,114 @@ describe("creative quality review", () => {
     });
     const timeline = buildPlanTimeline(plan);
 
+    // Shots are sorted by real timeline position, not by array order.
+    // Segment 0 starts at 0; segment 2 (track 1) starts at 2; segment 1
+    // starts at its explicit targetPosition of 10.
     expect(timeline.shots[0]!.start).toBe(0);
     expect(timeline.shots[0]!.end).toBe(4);
-    // Gap: shot 1 starts at its explicit targetPosition, not right after shot 0.
-    expect(timeline.shots[1]!.start).toBe(10);
-    // Overlap: shot 2 sits on a different track, overlapping shot 0.
-    expect(timeline.shots[2]!.start).toBe(2);
+    expect(timeline.shots[0]!.segmentIndex).toBe(0);
+    expect(timeline.shots[1]!.start).toBe(2);
+    expect(timeline.shots[1]!.segmentIndex).toBe(2);
+    expect(timeline.shots[2]!.start).toBe(10);
+    expect(timeline.shots[2]!.segmentIndex).toBe(1);
     expect(timeline.totalDuration).toBe(14);
     // Text association uses the same coordinates: the caption at 1s lands on
-    // shot 0; the caption at 7s is in the gap and associates with no shot.
+    // the chronologically-first shot (segment 0, which spans 0–4); the caption
+    // at 7s is in the gap and associates with no shot.
     expect(timeline.shots[0]!.hasText).toBe(true);
     expect(timeline.shots.filter((shot) => shot.hasText)).toHaveLength(1);
+  });
+
+  it("7b — opening and ending follow real timeline position, not array order", () => {
+    // Segments deliberately out of chronological order: the array's first
+    // element starts at t=10, the array's last starts at t=2. The opening
+    // hook must judge the chronologically-first shot (t=2), not shots[0].
+    const plan = basePlan({
+      segments: [
+        { ...segment(0, 0, 6), targetPosition: 10, trackIndex: 0, rationale: "late shot" },
+        { ...segment(1, 0, 6), targetPosition: 2, trackIndex: 0, rationale: "early shot" },
+        { ...segment(2, 0, 6), targetPosition: 16, trackIndex: 0, rationale: "final shot" },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 22 },
+    });
+    const review = reviewCreativeQuality({ plan, prompt: "sports highlight" });
+
+    // The chronologically-first shot is a 6s hold — the brief expects a hook
+    // (sports, fast pacing) and nothing articulates a deliberate hold, so
+    // weak_hook still fires despite the array-order reversal.
+    expect(review.deviations.some((d) => d.code === "weak_hook")).toBe(true);
+  });
+
+  it("7c — text associates to a shot by interval overlap", () => {
+    // A caption that starts just before the shot but is visible during its
+    // ending must count. A caption that starts after the shot has ended must
+    // not. Start-time-only matching would miss the straddling caption.
+    const plan = basePlan({
+      segments: [{ ...segment(0, 0, 4), targetPosition: 0, trackIndex: 0 }],
+      textElements: [
+        // Starts before the shot (t=-0.5), visible through t=1.5 — overlaps.
+        { content: "before+inside", style: "caption", startTime: -0.5, duration: 2, rationale: "caption" },
+        // Starts exactly at the shot start — overlaps.
+        { content: "at start", style: "caption", startTime: 0, duration: 1, rationale: "caption" },
+        // Starts after the shot ends (t=5) — no overlap.
+        { content: "after", style: "caption", startTime: 5, duration: 1, rationale: "caption" },
+      ],
+      metadata: { ...basePlan().metadata, targetDuration: 4 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    expect(timeline.shots[0]!.hasText).toBe(true);
+    // Only the shot gets text; the "after" caption associates with nothing.
+    expect(timeline.shots.filter((shot) => shot.hasText)).toHaveLength(1);
+  });
+
+  it("7d — a speed-adjusted segment occupies its timeline duration", () => {
+    // A 2x segment has 6s of source span but only 3s of timeline duration.
+    // The timeline must reconstruct the effective duration, not the source span.
+    const plan = basePlan({
+      segments: [
+        { ...segment(0, 0, 6), targetPosition: 0, trackIndex: 0, speed: 2 },
+        { ...segment(1, 0, 2), targetPosition: 3, trackIndex: 0 },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 5 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    expect(timeline.shots[0]!.duration).toBe(3);
+    expect(timeline.shots[0]!.end).toBe(3);
+    // A 3s opening with no cut in the hook window (2s) and no deliberate hold —
+    // the brief expects a hook, so the minor note fires (not weak_hook, which
+    // requires a duration beyond 2x the hook window).
+    const review = reviewCreativeQuality({ plan, prompt: "sports highlight" });
+    expect(review.deviations.some((d) => d.code === "thin_opening")).toBe(true);
+    expect(review.deviations.some((d) => d.code === "weak_hook")).toBe(false);
+  });
+
+  it("7e — a speed ramp's timeline duration integrates 1/speed over source time", () => {
+    // 1x → 0.5x over an 8s source span: the timeline duration is
+    // ∫ 1/s dt = (8 / (0.5 - 1)) * ln(0.5/1) ≈ 11.09s, longer than the
+    // 8s source span because the slow tail stretches playback.
+    const plan = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 12 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    // 8 / (0.5 - 1) * ln(0.5 / 1) = -16 * -0.6931 ≈ 11.09
+    expect(timeline.shots[0]!.duration).toBeCloseTo(11.09, 1);
+    expect(timeline.shots[0]!.duration).toBeGreaterThan(8);
   });
 
   it("explicit creative restraint is respected", () => {
