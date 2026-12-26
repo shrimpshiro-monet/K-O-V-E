@@ -424,13 +424,14 @@ describe("creative quality review", () => {
     expect(easedDuration).toBeGreaterThan(8);
   });
 
-  it("7h — freeze frames do not inflate the source-playback effective duration", () => {
-    // The renderer's getEffectiveDuration integrates 1/speed over the source
-    // span and does NOT add freeze-frame durations: a freeze holds a source
-    // frame for its own duration at an output-time startTime, extending the
-    // playback timeline separately. Summing freeze durations would overstate
-    // the segment's source-playback duration, so the reviewer must not add
-    // them either.
+  it("7h — a freeze at output time zero extends the shot's timeline end", () => {
+    // The renderer's getEffectiveDuration (source-playback integral) excludes
+    // freeze frames, but the ACTUAL timeline extent includes them: a freeze
+    // holds a source frame for its own duration at an output-time startTime,
+    // and getSourceTimeAtPlaybackTime inserts that hold into the playback
+    // timeline. So an 8s ramp (~11.09s source playback) with a 2s freeze at
+    // output time 0 plays to ~13.09s, and the reviewer's shot.end must reflect
+    // that — not the 11.09 source-playback integral alone.
     const plan = basePlan({
       segments: [
         {
@@ -449,13 +450,114 @@ describe("creative quality review", () => {
         },
       ],
       textElements: [],
-      metadata: { ...basePlan().metadata, targetDuration: 12 },
+      metadata: { ...basePlan().metadata, targetDuration: 14 },
     });
     const timeline = buildPlanTimeline(plan);
-    // Effective duration equals the ramp integral alone — the 2s freeze is
-    // NOT added. (If it were, this would be ~13.09.)
-    expect(timeline.shots[0]!.duration).toBeCloseTo(11.09, 1);
-    expect(timeline.shots[0]!.duration).toBeLessThan(13);
+    // Source-playback integral (11.09) + 2s freeze = 13.09 timeline extent.
+    expect(timeline.shots[0]!.duration).toBeCloseTo(13.09, 1);
+    expect(timeline.shots[0]!.end).toBeCloseTo(13.09, 1);
+    expect(timeline.totalDuration).toBeCloseTo(13.09, 1);
+  });
+
+  it("7j — a freeze later in playback still extends the timeline end", () => {
+    // A freeze positioned mid-playback (startTime=5, duration=2) inserts its
+    // 2s hold into the timeline at that point. The total extent is still the
+    // source-playback integral plus the freeze hold; the startTime positions
+    // the hold but does not change the total. The reviewer must reflect the
+    // extended end, not the bare source-playback integral.
+    const plan = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+            freezeFrames: [
+              { sourceTime: 4, startTime: 5, duration: 2 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 14 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    // 11.09 source playback + 2s freeze = 13.09, regardless of startTime.
+    expect(timeline.shots[0]!.duration).toBeCloseTo(13.09, 1);
+    expect(timeline.shots[0]!.end).toBeCloseTo(13.09, 1);
+    expect(timeline.totalDuration).toBeCloseTo(13.09, 1);
+  });
+
+  it("7k — multiple freezes extend the timeline end by their combined holds", () => {
+    // Two freezes (2s and 1s) insert their holds into the playback timeline,
+    // so the extent is the source-playback integral plus the combined holds.
+    const plan = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+            freezeFrames: [
+              { sourceTime: 2, startTime: 0, duration: 2 },
+              { sourceTime: 6, startTime: 4, duration: 1 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 15 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    // 11.09 source playback + 2s + 1s freezes = 14.09.
+    expect(timeline.shots[0]!.duration).toBeCloseTo(14.09, 1);
+    expect(timeline.shots[0]!.end).toBeCloseTo(14.09, 1);
+    expect(timeline.totalDuration).toBeCloseTo(14.09, 1);
+  });
+
+  it("7l — a freeze beyond the natural playback end still sets the extent", () => {
+    // A freeze positioned past where the variable-speed playback would
+    // naturally end (startTime beyond the source-playback integral) adds a
+    // tail hold: the source is clamped at sourceDuration until the freeze
+    // starts, then the freeze holds. The extent is therefore at least the end
+    // of the last freeze, not merely the source-playback integral plus the
+    // freeze duration. This is why timelineExtent takes the max with the last
+    // freeze's end, rather than blindly summing freeze durations.
+    const plan = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+            freezeFrames: [
+              // startTime 15 is past the ~11.09s source-playback end.
+              { sourceTime: 8, startTime: 15, duration: 2 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 18 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    // Source-playback ends ~11.09, tail hold to 15, freeze 15–17 → extent 17.
+    // (Blindly summing would give ~13.09, missing the tail hold.)
+    expect(timeline.shots[0]!.duration).toBeCloseTo(17, 0);
+    expect(timeline.shots[0]!.end).toBeCloseTo(17, 0);
+    expect(timeline.totalDuration).toBeCloseTo(17, 0);
   });
 
   it("7i — implicit placement after a speed-adjusted segment uses source-span track ends", () => {

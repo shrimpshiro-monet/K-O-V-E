@@ -263,6 +263,38 @@ function speedAtSourceTime(
   return first.speed;
 }
 
+/**
+ * The actual timeline extent a segment occupies — what `shot.end` must be for
+ * the reviewer's reconstructed timeline to match the materialized playback.
+ *
+ * This is distinct from `effectiveShotDuration` (which mirrors the renderer's
+ * `SpeedEngine.getEffectiveDuration`, the *source-playback* integral and
+ * deliberately excludes freeze frames). Freeze frames hold a source frame for
+ * their own `duration` at an output-time `startTime`: `getSourceTimeAtPlaybackTime`
+ * returns the held frame during `[startTime, startTime+duration)` and maps
+ * `adjustedTime = playbackTime − Σ(completed freeze holds)` through the
+ * variable-speed curve otherwise. Each freeze therefore inserts `duration`
+ * seconds of playback into the timeline, so the actual extent is the
+ * source-playback integral plus the freeze holds.
+ *
+ * A freeze positioned beyond the natural variable-speed end adds a tail hold
+ * (the source is clamped at `sourceDuration` until the freeze starts), so the
+ * extent is at least the end of the last freeze. Taking the max with the last
+ * freeze's end keeps the reconstruction faithful when a freeze sits past the
+ * source-playback end, not just when it sits inside it.
+ */
+function timelineExtent(segment: EditPlan["segments"][number]): number {
+  const sourcePlayback = effectiveShotDuration(segment);
+  const freezes = segment.speedRamp?.freezeFrames ?? [];
+  if (freezes.length === 0) return sourcePlayback;
+  const sumFreeze = freezes.reduce((sum, freeze) => sum + Math.max(0, freeze.duration), 0);
+  const lastFreezeEnd = freezes.reduce(
+    (max, freeze) => Math.max(max, freeze.startTime + Math.max(0, freeze.duration)),
+    0,
+  );
+  return Math.max(sourcePlayback + sumFreeze, lastFreezeEnd);
+}
+
 export interface PlanTimeline {
   readonly shots: readonly PlanTimelineShot[];
   readonly totalDuration: number;
@@ -276,23 +308,26 @@ export interface PlanTimeline {
  * overlaps across tracks, rather than assuming every shot starts immediately
  * after the previous one. Text-to-shot association uses the same coordinates.
  *
- * Placement vs. playback duration: each shot's `start` comes from
+ * Placement vs. playback extent: each shot's `start` comes from
  * `computePlanPlacement`, which sizes track ends from the *source span* — the
  * same placement the materializer uses to lay clips down. Each shot's
- * `end`/`duration` use `effectiveShotDuration`, the *playback* duration
- * (source span scaled by speed, or the ∫1/speed integral for a ramp). For a
- * speed-adjusted segment these two disagree: a slow ramp's playback can extend
- * past the source-span box, and an implicitly-placed next segment starts at
- * the source-span track end. That overlap is real renderer behaviour, so the
- * reviewer represents it (the slow shot's playback end may sit past the next
- * shot's start) rather than masking it by forcing a source-span duration.
+ * `end`/`duration` use `timelineExtent`, the actual *playback* extent (source
+ * span scaled by speed, the 1/speed integral for a ramp, plus freeze-frame
+ * holds). For a speed-adjusted segment these two disagree: a slow ramp's
+ * playback can extend past the source-span box, and an implicitly-placed next
+ * segment starts at the source-span track end. That overlap is real renderer
+ * behaviour, so the reviewer represents it (the slow shot's playback end may
+ * sit past the next shot's start) rather than masking it by forcing a
+ * source-span duration. Freeze frames extend the extent at their output-time
+ * positions, so a shot with freezes ends later than its source-playback
+ * integral alone would suggest.
  *
  * Pure: reads only the plan, returns a timeline view. The plan is not mutated.
  */
 export function buildPlanTimeline(plan: EditPlan): PlanTimeline {
   const positions = computePlanPlacement(plan);
   const shots: PlanTimelineShot[] = plan.segments.map((segment, index) => {
-    const duration = effectiveShotDuration(segment);
+    const duration = timelineExtent(segment);
     const start = positions[index] ?? 0;
     const end = start + duration;
     const hasEffect =
