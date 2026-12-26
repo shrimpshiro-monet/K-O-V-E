@@ -54,8 +54,10 @@ import type {
   CreativeDirection,
   EditPlan,
   RenderedFrameObservation,
+  SpeedRampEasing,
 } from "@kove-advanced/creation-schema";
 import { computePlanPlacement } from "@kove-advanced/creation-schema";
+import { EASING_FUNCTIONS, type EasingName } from "@kove-advanced/core/animation/easing-functions";
 
 export type CreativeQualitySeverity = "minor" | "moderate" | "major";
 
@@ -183,14 +185,31 @@ interface PlanTimelineShot {
 }
 
 /**
- * The timeline duration a segment actually occupies, using the same
- * effective-duration semantics the compiler/materializer applies. A constant
- * `speed` scales the source span; a `speedRamp` changes the rate continuously,
- * so the timeline duration is the integral of `1/speed` over source time.
- * Freeze frames hold a single source frame for their own `duration`, which
- * adds directly to the timeline. Reconstructing the timeline with the raw
- * source span would misplace the shot's true end and misjudge whether it
- * carries an authored emphasis or a deliberate hold.
+ * The playback duration a segment actually occupies, mirroring the renderer's
+ * own `SpeedEngine.getEffectiveDuration` semantics exactly (so the reviewer's
+ * timeline does not disagree with the materialized playback):
+ *
+ * - A constant `speed` scales the source span: `sourceSpan / speed`.
+ * - A `speedRamp` changes the rate continuously. Speed-ramp keyframe `time`
+ *   values are **segment-relative** (`0..sourceSpan`) — the same coordinate
+ *   system `normalizeEditPlan` and the renderer use, NOT absolute
+ *   source-media timestamps. The playback duration is the integral of
+ *   `1/speed` over `[0, sourceSpan]`.
+ * - Each keyframe carries an `easing` applied to the **speed-value**
+ *   interpolation (`speed = kf1.speed + (kf2.speed - kf1.speed) * eased`),
+ *   not the time mapping. We integrate numerically with the renderer's easing
+ *   functions rather than assuming a linear curve, so an eased ramp is not
+ *   miscomputed as if it were linear.
+ * - Freeze frames are deliberately NOT added here. The renderer's
+ *   `getEffectiveDuration` does not include them either: a freeze frame holds
+ *   a source frame for its own `duration` at an output-time `startTime`,
+ *   extending the *playback* timeline via `getSourceTimeAtPlaybackTime`, not
+ *   the source-playback integral. Summing freeze durations would overstate the
+ *   segment's source-playback duration and is not how the renderer sizes it.
+ *
+ * Reconstructing the timeline with the raw source span would misplace the
+ * shot's true playback end and misjudge whether it carries an authored
+ * emphasis or a deliberate hold.
  */
 function effectiveShotDuration(segment: EditPlan["segments"][number]): number {
   const sourceDuration = Math.max(0, segment.sourceEndTime - segment.sourceStartTime);
@@ -198,39 +217,50 @@ function effectiveShotDuration(segment: EditPlan["segments"][number]): number {
   if (!ramp) {
     return sourceDuration / (segment.speed && segment.speed > 0 ? segment.speed : 1);
   }
-  // Integrate 1/speed over the source span. A ramp is linear between
-  // consecutive keyframes. Freeze frames are separate held frames whose
-  // timeline durations add directly.
-  const keyframes = ramp.keyframes.length > 0 ? ramp.keyframes : [{ time: 0, speed: 1 }];
-  let timeline = 0;
-  let prevTime = segment.sourceStartTime;
-  let prevSpeed = keyframes[0]!.speed;
-  for (const keyframe of keyframes) {
-    const t = Math.max(segment.sourceStartTime, Math.min(segment.sourceEndTime, keyframe.time));
-    timeline += rampIntervalDuration(prevTime, t, prevSpeed, keyframe.speed);
-    prevTime = t;
-    prevSpeed = keyframe.speed;
+  // Keyframe times are segment-relative (0..sourceDuration); integrate over
+  // that interval. Mirror the renderer's numerical integration (1000 steps).
+  const keyframes = [...ramp.keyframes].sort((a, b) => a.time - b.time);
+  if (keyframes.length === 0) {
+    return sourceDuration / (segment.speed && segment.speed > 0 ? segment.speed : 1);
   }
-  timeline += rampIntervalDuration(prevTime, segment.sourceEndTime, prevSpeed, prevSpeed);
-  for (const freeze of ramp.freezeFrames ?? []) {
-    timeline += Math.max(0, freeze.duration);
+  const steps = 1000;
+  const dt = sourceDuration / steps;
+  let timeline = 0;
+  for (let i = 0; i < steps; i++) {
+    const t = i * dt;
+    timeline += dt / speedAtSourceTime(keyframes, t);
   }
   return timeline;
 }
 
 /**
- * Timeline duration contributed by a source interval `[t0, t1]` when speed
- * varies linearly from `s0` to `s1` over it: `∫ dt/s`. For a linear ramp
- * `s(t)` this is `(dt/(s1-s0)) * ln(s1/s0)`; the constant-speed case reduces
- * to `dt/s`.
+ * The playback speed at a segment-relative source time, mirroring the
+ * renderer's `SpeedEngine.getSpeedAtSourceTime`: clamp to the first/last
+ * keyframe outside the range, and between keyframes interpolate the speed
+ * value using the *leading* keyframe's easing (defaulting to linear, the same
+ * default the materializer applies when persisting a ramp).
  */
-function rampIntervalDuration(t0: number, t1: number, s0: number, s1: number): number {
-  const dt = Math.max(0, t1 - t0);
-  if (dt <= 0) return 0;
-  if (Math.abs(s1 - s0) < 1e-9) {
-    return dt / (s0 > 0 ? s0 : 1);
+function speedAtSourceTime(
+  keyframes: ReadonlyArray<{ time: number; speed: number; easing?: SpeedRampEasing }>,
+  sourceTime: number,
+): number {
+  const first = keyframes[0]!;
+  const last = keyframes[keyframes.length - 1]!;
+  if (sourceTime <= first.time) return first.speed;
+  if (sourceTime >= last.time) return last.speed;
+  for (let i = 0; i < keyframes.length - 1; i++) {
+    const kf1 = keyframes[i]!;
+    const kf2 = keyframes[i + 1]!;
+    if (sourceTime >= kf1.time && sourceTime <= kf2.time) {
+      const duration = kf2.time - kf1.time;
+      const linearProgress = duration > 0 ? (sourceTime - kf1.time) / duration : 0;
+      const easingName = (kf1.easing ?? "linear") as EasingName;
+      const easingFn = EASING_FUNCTIONS[easingName];
+      const easedProgress = easingFn ? easingFn(Math.max(0, Math.min(1, linearProgress))) : linearProgress;
+      return kf1.speed + (kf2.speed - kf1.speed) * easedProgress;
+    }
   }
-  return (dt / (s1 - s0)) * Math.log(s1 / s0);
+  return first.speed;
 }
 
 export interface PlanTimeline {
@@ -245,6 +275,17 @@ export interface PlanTimeline {
  * and per-track placement. This preserves gaps the plan asked for and allows
  * overlaps across tracks, rather than assuming every shot starts immediately
  * after the previous one. Text-to-shot association uses the same coordinates.
+ *
+ * Placement vs. playback duration: each shot's `start` comes from
+ * `computePlanPlacement`, which sizes track ends from the *source span* — the
+ * same placement the materializer uses to lay clips down. Each shot's
+ * `end`/`duration` use `effectiveShotDuration`, the *playback* duration
+ * (source span scaled by speed, or the ∫1/speed integral for a ramp). For a
+ * speed-adjusted segment these two disagree: a slow ramp's playback can extend
+ * past the source-span box, and an implicitly-placed next segment starts at
+ * the source-span track end. That overlap is real renderer behaviour, so the
+ * reviewer represents it (the slow shot's playback end may sit past the next
+ * shot's start) rather than masking it by forcing a source-span duration.
  *
  * Pure: reads only the plan, returns a timeline view. The plan is not mutated.
  */

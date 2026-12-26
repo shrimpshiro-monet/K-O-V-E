@@ -342,6 +342,166 @@ describe("creative quality review", () => {
     expect(timeline.shots[0]!.duration).toBeGreaterThan(8);
   });
 
+  it("7f — speed-ramp keyframe times are segment-relative, not absolute source timestamps", () => {
+    // A segment cut from source 20–28s (source span 8s) with keyframes at
+    // relative times 0 and 8 must produce the SAME playback duration as the
+    // equivalent segment starting at source 0. Before the coordinate fix, the
+    // integration cursor started at sourceStartTime (20) and clamped the
+    // relative keyframe times (0, 8) against [20, 28], collapsing the ramp
+    // to a near-zero interval and producing a wrong duration.
+    const plan = basePlan({
+      segments: [
+        {
+          ...segment(0, 20, 28),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 12 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    // Same integral as test 7e: ∫ 1/s over the 8s relative span ≈ 11.09.
+    expect(timeline.shots[0]!.duration).toBeCloseTo(11.09, 1);
+    expect(timeline.shots[0]!.duration).toBeGreaterThan(8);
+  });
+
+  it("7g — a ramp's easing changes the playback duration (not assumed linear)", () => {
+    // The same 1x → 0.5x ramp, but with easeInQuad on the leading keyframe.
+    // easeInQuad makes the speed drop slower then faster, so the speed is
+    // higher through the middle than a linear ramp → 1/speed is lower there
+    // → the integral (playback duration) is SHORTER than the linear case.
+    // This verifies the integration honours the easing rather than collapsing
+    // every ramp to a linear curve.
+    const linear = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 12 },
+    });
+    const eased = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1, easing: "easeInQuad" },
+              { time: 8, speed: 0.5 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 12 },
+    });
+    const linearDuration = buildPlanTimeline(linear).shots[0]!.duration;
+    const easedDuration = buildPlanTimeline(eased).shots[0]!.duration;
+
+    // The eased ramp is measurably different from the linear ramp.
+    expect(easedDuration).not.toBeCloseTo(linearDuration, 2);
+    // And directionally shorter: speed is held higher through the middle.
+    expect(easedDuration).toBeLessThan(linearDuration);
+    // Still longer than the raw source span (the slow tail still stretches it).
+    expect(easedDuration).toBeGreaterThan(8);
+  });
+
+  it("7h — freeze frames do not inflate the source-playback effective duration", () => {
+    // The renderer's getEffectiveDuration integrates 1/speed over the source
+    // span and does NOT add freeze-frame durations: a freeze holds a source
+    // frame for its own duration at an output-time startTime, extending the
+    // playback timeline separately. Summing freeze durations would overstate
+    // the segment's source-playback duration, so the reviewer must not add
+    // them either.
+    const plan = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+            freezeFrames: [
+              { sourceTime: 4, startTime: 0, duration: 2 },
+            ],
+          },
+        },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 12 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    // Effective duration equals the ramp integral alone — the 2s freeze is
+    // NOT added. (If it were, this would be ~13.09.)
+    expect(timeline.shots[0]!.duration).toBeCloseTo(11.09, 1);
+    expect(timeline.shots[0]!.duration).toBeLessThan(13);
+  });
+
+  it("7i — implicit placement after a speed-adjusted segment uses source-span track ends", () => {
+    // computePlanPlacement sizes track ends from the SOURCE SPAN, so an
+    // implicitly-placed next segment starts at the previous segment's
+    // source-span end — not its playback end. A slow ramp's playback
+    // (11.09s) extends past that start, so the reviewer represents a real
+    // overlap (the slow shot's playback end sits past the next shot's start)
+    // rather than masking it. This keeps the reviewer's starts consistent
+    // with the materializer's placement while playback ends stay accurate.
+    const plan = basePlan({
+      segments: [
+        {
+          ...segment(0, 0, 8),
+          targetPosition: 0,
+          trackIndex: 0,
+          speedRamp: {
+            keyframes: [
+              { time: 0, speed: 1 },
+              { time: 8, speed: 0.5 },
+            ],
+          },
+        },
+        // Implicit placement: omit targetPosition so computePlanPlacement
+        // falls through to the source-span track end.
+        { ...segment(1, 0, 4), trackIndex: 0, targetPosition: undefined },
+      ],
+      textElements: [],
+      metadata: { ...basePlan().metadata, targetDuration: 16 },
+    });
+    const timeline = buildPlanTimeline(plan);
+    // Shots are sorted chronologically: the slow ramp is first.
+    const slow = timeline.shots[0]!;
+    const next = timeline.shots[1]!;
+    // The slow segment's playback duration is the ramp integral (~11.09),
+    // longer than its 8s source span.
+    expect(slow.duration).toBeCloseTo(11.09, 1);
+    // The next segment starts at the slow segment's SOURCE-SPAN end (8),
+    // which is what computePlanPlacement / the materializer use.
+    expect(next.start).toBe(8);
+    // The slow segment's playback end extends past the next segment's start,
+    // representing the real overlap rather than forcing a source-span end.
+    expect(slow.end).toBeGreaterThan(next.start);
+    expect(slow.end).toBeCloseTo(11.09, 1);
+  });
+
   it("explicit creative restraint is respected", () => {
     const plan = curryPlan();
     const review = reviewCreativeQuality({ plan, prompt: CURRY_PROMPT });
