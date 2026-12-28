@@ -178,7 +178,7 @@
               "speed": 1,
               "speedKeyframes": [
                 { "id": "clip-swish-3-ramp-0", "time": 0, "speed": 1, "easing": "linear" },
-                { "id": "clip-swish-3-ramp-1", "time": 2.5, "speed": 1, "easing": "linear" },
+                { "id": "clip-swish-3-ramp-1", "time": 2.0, "speed": 1, "easing": "linear" },
                 { "id": "clip-swish-3-ramp-2", "time": 5, "speed": 0.4, "easing": "ease-out" }
               ],
               "colorGrading": {

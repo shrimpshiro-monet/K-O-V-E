@@ -30,12 +30,26 @@ The existing showcase (`curry-sport-01-tiktok.mp4`) is a structurally valid 45 s
 - **Audio:** continuous source crowd bed at 0.5 (natural sound carries each swish, per the original brief's "no music" spirit).
 - **Length:** ~15.3 s — short-form native, not a stretched 45 s.
 
-## Assumptions / things to tune
+## Verified timing (measured from frame motion, not guessed)
 
-1. **Slow-mo start:** the speed ramp's second keyframe sits at source 2.5 s into clip 3. If the swish lands earlier/later, move `speedKeyframes[1].time` so the 0.4× slow-mo centers on the release.
-2. **Audio sync:** clip 3 is slowed to 0.4× but the audio bed is continuous (not speed-linked), so crowd audio won't perfectly track the slowed visual. Acceptable for a showcase; re-time audio to the ramp if this matters.
-3. **SFX:** no SFX one-shot media exists in the repo (only music beds). The density review wants ≥1 SFX hit on the biggest cut — add one if Hamza supplies a hit sound.
-4. **Transitions:** rendered via clip overlap (clip B starts `transitionDuration` before clip A ends). If the flash/whipPan looks off, they can be removed — the hard-cut version still beats Curry.
+Clip 3 (hero payoff, source 41–46 s) analysed via frame-difference motion on the source:
+
+| Event | Source time | Motion | Role in edit |
+|-------|-------------|--------|--------------|
+| Gather | 41.0–43.3 s | 4–15, building | normal speed — "feel the gather" |
+| Release | 43.33 s | 75 (peak) | start of slow-mo |
+| Swish | 44.23 s | 59.7 (peak) | held in slow-mo — "let it land" |
+| Crowd | 44.3–45.2 s | 14–50 | reaction tail |
+
+The speed ramp now starts slow-mo at clip-relative time 2.0 s (source 43.0 s), so the **release (43.33 s) and swish (44.23 s) both play in slow-mo**. Previously it started at 2.5 s (source 43.5 s), missing the release.
+
+Rendered hero section confirms: gather at normal speed (target 9.6–11.5 s), release peak stretched into slow-mo onset (target 11.53 s), swish aftermath held (target 11.6–12.3 s+), then cut.
+
+## Remaining tuning notes
+
+1. **Audio sync:** clip 3 is slowed to 0.4× but the crowd bed is continuous (not speed-linked), so crowd audio won't perfectly track the slowed visual. Acceptable for a showcase; re-time audio to the ramp if this matters.
+2. **SFX:** no SFX one-shot media exists in the repo (only music beds). The density review wants ≥1 SFX hit on the biggest cut — add one if Hamza supplies a hit sound.
+3. **Transitions:** rendered via clip overlap. If the flash/whipPan looks off, they can be removed — the hard-cut version still beats Curry.
 
 ## Render inputs & command
 

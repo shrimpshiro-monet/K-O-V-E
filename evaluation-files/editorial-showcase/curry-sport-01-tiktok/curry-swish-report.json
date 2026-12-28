@@ -1,0 +1,10 @@
+{
+  "project": "curry-swish-project.json",
+  "output": "curry-swish.mp4",
+  "exporter": "K.O.V.E. browser ExportEngine via MirrorCompositor",
+  "resolution": "1080x1920 vertical",
+  "frameRate": 30,
+  "duration": 65363,
+  "framesRendered": 459,
+  "fileSize": 22713556
+}
