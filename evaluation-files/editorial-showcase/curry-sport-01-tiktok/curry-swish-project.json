@@ -1,0 +1,353 @@
+{
+  "version": "1.2.0",
+  "project": {
+    "id": "curry-swish-tiktok",
+    "name": "Curry — THE SWISH (vertical hype edit)",
+    "createdAt": 1798070400000,
+    "modifiedAt": 1798116706719,
+    "settings": {
+      "width": 1080,
+      "height": 1920,
+      "frameRate": 30,
+      "sampleRate": 48000,
+      "channels": 2
+    },
+    "mediaLibrary": {
+      "items": [
+        {
+          "id": "curry-source",
+          "name": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+          "type": "video",
+          "analysisRole": "source",
+          "fileHandle": null,
+          "blob": null,
+          "metadata": {
+            "duration": 72.733333,
+            "width": 1280,
+            "height": 720,
+            "frameRate": 30,
+            "codec": "h264",
+            "sampleRate": 44100,
+            "channels": 2,
+            "fileSize": 19866887,
+            "audioTrackCount": 1,
+            "hasVideo": true,
+            "hasAudio": true
+          },
+          "thumbnailUrl": null,
+          "waveformData": null,
+          "sourceFile": {
+            "name": "High Quality Steph Curry Clips for Edits! (2024-25).mp4",
+            "size": 19866887,
+            "lastModified": 1729439460000,
+            "folder": "evaluation-files"
+          },
+          "isPlaceholder": true
+        }
+      ]
+    },
+    "timeline": {
+      "tracks": [
+        {
+          "id": "text-track-0",
+          "type": "text",
+          "name": "Text",
+          "clips": [],
+          "transitions": [],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "track-video-1",
+          "type": "video",
+          "name": "Video 1",
+          "clips": [
+            {
+              "id": "clip-swish-1",
+              "mediaId": "curry-source",
+              "trackId": "track-video-1",
+              "startTime": 0,
+              "duration": 5,
+              "inPoint": 6,
+              "outPoint": 11,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": { "x": 0, "y": 0 },
+                "scale": { "x": 1, "y": 1 },
+                "rotation": 0,
+                "anchor": { "x": 0.5, "y": 0.5 },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "volume": 1,
+              "keyframes": [],
+              "speed": 1,
+              "colorGrading": {
+                "temperature": 14,
+                "tint": -6,
+                "hsl": {
+                  "hue": [0, 0, 0, 0, 0, 0, 0, 0],
+                  "saturation": [18, 18, 18, 18, 18, 18, 18, 18],
+                  "luminance": [0, 0, 0, 0, 0, 0, 0, 0]
+                }
+              }
+            },
+            {
+              "id": "clip-swish-2",
+              "mediaId": "curry-source",
+              "trackId": "track-video-1",
+              "startTime": 4.6,
+              "duration": 5,
+              "inPoint": 23,
+              "outPoint": 28,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": { "x": 0, "y": 0 },
+                "scale": { "x": 1, "y": 1 },
+                "rotation": 0,
+                "anchor": { "x": 0.5, "y": 0.5 },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "volume": 1,
+              "keyframes": [],
+              "speed": 1,
+              "colorGrading": {
+                "temperature": 14,
+                "tint": -6,
+                "hsl": {
+                  "hue": [0, 0, 0, 0, 0, 0, 0, 0],
+                  "saturation": [18, 18, 18, 18, 18, 18, 18, 18],
+                  "luminance": [0, 0, 0, 0, 0, 0, 0, 0]
+                }
+              }
+            },
+            {
+              "id": "clip-swish-3",
+              "mediaId": "curry-source",
+              "trackId": "track-video-1",
+              "startTime": 9.2,
+              "duration": 6.1,
+              "inPoint": 41,
+              "outPoint": 46,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": { "x": 0, "y": 0 },
+                "scale": { "x": 1, "y": 1 },
+                "rotation": 0,
+                "anchor": { "x": 0.5, "y": 0.5 },
+                "opacity": 1,
+                "fitMode": "cover"
+              },
+              "volume": 0.9,
+              "keyframes": [
+                {
+                  "id": "clip-swish-3-kf-0",
+                  "time": 0,
+                  "property": "scale.x",
+                  "value": 1,
+                  "easing": "easeInOutSine"
+                },
+                {
+                  "id": "clip-swish-3-kf-1",
+                  "time": 6.1,
+                  "property": "scale.x",
+                  "value": 1.04,
+                  "easing": "linear"
+                },
+                {
+                  "id": "clip-swish-3-kf-2",
+                  "time": 0,
+                  "property": "scale.y",
+                  "value": 1,
+                  "easing": "easeInOutSine"
+                },
+                {
+                  "id": "clip-swish-3-kf-3",
+                  "time": 6.1,
+                  "property": "scale.y",
+                  "value": 1.04,
+                  "easing": "linear"
+                }
+              ],
+              "speed": 1,
+              "speedKeyframes": [
+                { "id": "clip-swish-3-ramp-0", "time": 0, "speed": 1, "easing": "linear" },
+                { "id": "clip-swish-3-ramp-1", "time": 2.5, "speed": 1, "easing": "linear" },
+                { "id": "clip-swish-3-ramp-2", "time": 5, "speed": 0.4, "easing": "ease-out" }
+              ],
+              "colorGrading": {
+                "temperature": 14,
+                "tint": -6,
+                "hsl": {
+                  "hue": [0, 0, 0, 0, 0, 0, 0, 0],
+                  "saturation": [18, 18, 18, 18, 18, 18, 18, 18],
+                  "luminance": [0, 0, 0, 0, 0, 0, 0, 0]
+                }
+              }
+            }
+          ],
+          "transitions": [
+            {
+              "id": "trans-flash-1-2",
+              "clipAId": "clip-swish-1",
+              "clipBId": "clip-swish-2",
+              "edge": "out",
+              "type": "flash",
+              "duration": 0.4,
+              "params": {}
+            },
+            {
+              "id": "trans-whippan-2-3",
+              "clipAId": "clip-swish-2",
+              "clipBId": "clip-swish-3",
+              "edge": "out",
+              "type": "whipPan",
+              "duration": 0.4,
+              "params": {}
+            }
+          ],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        },
+        {
+          "id": "track-audio-1",
+          "type": "audio",
+          "name": "Crowd bed",
+          "clips": [
+            {
+              "id": "audio-swish-bed",
+              "mediaId": "curry-source",
+              "trackId": "track-audio-1",
+              "startTime": 0,
+              "duration": 15.3,
+              "inPoint": 0,
+              "outPoint": 15.3,
+              "effects": [],
+              "audioEffects": [],
+              "transform": {
+                "position": { "x": 0, "y": 0 },
+                "scale": { "x": 1, "y": 1 },
+                "rotation": 0,
+                "anchor": { "x": 0.5, "y": 0.5 },
+                "opacity": 1,
+                "fitMode": "contain"
+              },
+              "volume": 0.5,
+              "keyframes": [],
+              "speed": 1
+            }
+          ],
+          "transitions": [],
+          "locked": false,
+          "hidden": false,
+          "muted": false,
+          "solo": false
+        }
+      ],
+      "subtitles": [],
+      "duration": 16,
+      "markers": []
+    },
+    "directorPlanState": {
+      "revision": 0,
+      "commit": null
+    },
+    "motionCompositions": [],
+    "motionInstances": [],
+    "generatedShaders": [],
+    "textClips": [
+      {
+        "id": "text-swish-3",
+        "trackId": "text-track-0",
+        "startTime": 0.3,
+        "duration": 1.6,
+        "text": "3",
+        "style": {
+          "fontFamily": "Oswald",
+          "fontSize": 210,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111827",
+          "strokeWidth": 6,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1,
+          "letterSpacing": 2
+        },
+        "transform": {
+          "position": { "x": 0.5, "y": 0.28 },
+          "scale": { "x": 1, "y": 1 },
+          "rotation": 0,
+          "anchor": { "x": 0.5, "y": 0.5 },
+          "opacity": 1
+        },
+        "keyframes": []
+      },
+      {
+        "id": "text-swish-2",
+        "trackId": "text-track-0",
+        "startTime": 4.9,
+        "duration": 1.6,
+        "text": "2",
+        "style": {
+          "fontFamily": "Oswald",
+          "fontSize": 210,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111827",
+          "strokeWidth": 6,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1,
+          "letterSpacing": 2
+        },
+        "transform": {
+          "position": { "x": 0.5, "y": 0.28 },
+          "scale": { "x": 1, "y": 1 },
+          "rotation": 0,
+          "anchor": { "x": 0.5, "y": 0.5 },
+          "opacity": 1
+        },
+        "keyframes": []
+      },
+      {
+        "id": "text-swish-1",
+        "trackId": "text-track-0",
+        "startTime": 9.5,
+        "duration": 2.2,
+        "text": "1",
+        "style": {
+          "fontFamily": "Oswald",
+          "fontSize": 260,
+          "fontWeight": "bold",
+          "fontStyle": "normal",
+          "color": "#FFFFFF",
+          "strokeColor": "#111827",
+          "strokeWidth": 8,
+          "textAlign": "center",
+          "verticalAlign": "middle",
+          "lineHeight": 1,
+          "letterSpacing": 3
+        },
+        "transform": {
+          "position": { "x": 0.5, "y": 0.3 },
+          "scale": { "x": 1, "y": 1 },
+          "rotation": 0,
+          "anchor": { "x": 0.5, "y": 0.5 },
+          "opacity": 1
+        },
+        "keyframes": []
+      }
+    ]
+  }
+}
