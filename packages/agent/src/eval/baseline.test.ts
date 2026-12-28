@@ -38,6 +38,7 @@ import {
   selectCombos,
   serializeCaseResult,
   summarizeBaseline,
+  TIMELINE_GAP_EPSILON_SECONDS,
   REPO_ROOT,
 } from "./baseline";
 import { loadCorpus, missingAssets } from "./corpus";
@@ -1069,7 +1070,18 @@ describe("duration fidelity (warn-level only)", () => {
       ok: true,
       toolCode: null,
       quotaExhausted: false,
-      gates: { planValidates: true, materializes: true, noClipOverlaps: true },
+      infraFailure: false,
+      gates: {
+        planValidates: true,
+        materializes: true,
+        noClipOverlaps: true,
+        noTimelineGaps: true,
+        meetsTransitionMinimum: true,
+        cameraMoveDensityOk: true,
+        noConsecutiveIdenticalAccents: true,
+        durationWithinTolerance: true,
+      },
+      gateResults: syntheticGateResults(true),
       failures: [],
       warnings,
       stats,
@@ -1080,6 +1092,7 @@ describe("duration fidelity (warn-level only)", () => {
       runsPerCombo: 1,
       status: "complete" as const,
       quotaExcluded: 0,
+      infraExcluded: 0,
       corpusFingerprint: "fp",
     };
     const warned = summarizeBaseline(
@@ -1088,7 +1101,7 @@ describe("duration fidelity (warn-level only)", () => {
     );
     const clean = summarizeBaseline([make([])], opts);
     expect(warned.gateRates).toEqual(clean.gateRates);
-    expect(warned.determinism).toEqual(clean.determinism);
+    expect(warned.spread).toEqual(clean.spread);
     expect(warned.passed).toBe(clean.passed);
 
     // The warning is appended only after pass/fail is already computed, and the
@@ -1123,7 +1136,18 @@ describe("failure sidecars", () => {
     ok: false,
     toolCode: "EDIT_PLAN_APPLY_FAILED",
     quotaExhausted: false,
-    gates: { planValidates: true, materializes: false, noClipOverlaps: true },
+    infraFailure: false,
+    gates: {
+      planValidates: true,
+      materializes: false,
+      noClipOverlaps: true,
+      noTimelineGaps: true,
+      meetsTransitionMinimum: true,
+      cameraMoveDensityOk: true,
+      noConsecutiveIdenticalAccents: true,
+      durationWithinTolerance: true,
+    },
+    gateResults: syntheticGateResults(false),
     failures: ["plan_edit failed [EDIT_PLAN_APPLY_FAILED]: Cannot convert undefined or null to object"],
     warnings: [],
     stats,

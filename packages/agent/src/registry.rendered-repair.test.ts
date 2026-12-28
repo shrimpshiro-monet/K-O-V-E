@@ -6,7 +6,7 @@ import { makeEmptyProject } from "./test-fixtures";
 import { installPixelShim, restorePixelShim, patternFrameDataUrl } from "./test-pixel-shim";
 import type { EditPlan } from "@kove-advanced/creation-schema";
 import type { Action, ActionError, ActionResult } from "@kove-advanced/core/types/actions";
-import type { EditingHost, HostFeatures, TimelineFrame, TimelineFrameRequest } from "./host";
+import type { AIInputTraceUpdate, EditingHost, HostFeatures, TimelineFrame, TimelineFrameRequest } from "./host";
 import type { LLMTurnInput, LLMResponse, LLMToolUse } from "./llm";
 
 beforeEach(() => {
@@ -121,6 +121,7 @@ interface RepairTestHarness {
   readonly project: ReturnType<typeof makeEmptyProject>;
   readonly llmCalls: LLMTurnInput[];
   readonly clipAdds: Array<{ trackId: string; mediaId: string }>;
+  readonly traceUpdates: AIInputTraceUpdate[];
 }
 
 function blackFrame(): TimelineFrame & { width: number; height: number } {
@@ -155,6 +156,7 @@ function makeHost(options: {
 
   const llmCalls: LLMTurnInput[] = [];
   const clipAdds: Array<{ trackId: string; mediaId: string }> = [];
+  const traceUpdates: AIInputTraceUpdate[] = [];
   let llmIndex = 0;
   let clipAddCount = 0;
   const injectedError: ActionError = {
@@ -166,6 +168,7 @@ function makeHost(options: {
   const baseApplyAction = baseHost.applyAction.bind(baseHost);
   const baseFeatures: HostFeatures = baseHost.features();
   host.features = () => ({ ...baseFeatures, renderTimelineFrame: true });
+  host.reportAIInputTrace = (update) => traceUpdates.push(update);
   host.renderTimelineFrame = async (request: TimelineFrameRequest): Promise<TimelineFrame> => {
     void request;
     return blackFrame();
@@ -194,7 +197,7 @@ function makeHost(options: {
     return baseApplyAction(action);
   };
 
-  return { host: host as unknown as EditingHost, project, llmCalls, clipAdds };
+  return { host: host as unknown as EditingHost, project, llmCalls, clipAdds, traceUpdates };
 }
 
 function videoTrackClips(harness: RepairTestHarness): Array<Record<string, unknown>> {
@@ -237,6 +240,17 @@ describe("plan_edit rendered-review repair cleanup", () => {
     expect((data.renderedRepairNote as string) ?? "").toContain("automated rendered repair not applied");
     expect((data.renderedRepairNote as string) ?? "").toContain("injected repair failure");
     expect(data.quality && (data.quality as { repairApplied?: boolean }).repairApplied).toBe(false);
+    const directorTrace = harness.traceUpdates.at(-1)?.director;
+    expect(directorTrace?.renderReview).toMatchObject({
+      status: "reviewed",
+      repairOutcome: "not-applied",
+    });
+    expect(directorTrace?.renderReview?.initial?.method).toBe("heuristic-pixel-proxies");
+    expect(directorTrace?.renderReview?.initial?.sampleTimes).toHaveLength(2);
+    expect(directorTrace?.renderReview?.initial?.frames).toHaveLength(2);
+    expect(directorTrace?.renderReview?.final).toBeUndefined();
+    expect(directorTrace?.renderReview?.repairNote).toContain("injected repair failure");
+    expect(directorTrace?.validation?.repairAttempted).toBe(false);
 
     // Exactly two LLM calls: plan + ONE rendered repair — never a second loop.
     expect(harness.llmCalls).toHaveLength(2);

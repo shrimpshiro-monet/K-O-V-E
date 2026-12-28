@@ -80,6 +80,44 @@ vi.mock("@kove-advanced/agent", async () => {
   };
 });
 
+it("captures brief, source identity, configured model, and build metadata for the current run", async () => {
+  h.projectState.mediaItems = [{
+    id: "curry-source",
+    name: "curry.mp4",
+    type: "video",
+    metadata: { duration: 418.2 },
+  }];
+  h.runTurn.mockImplementation(
+    impl(async ({ messages }) => ({
+      text: "Done!",
+      messages,
+      toolCalls: 0,
+      stoppedReason: "end_turn",
+      committed: true,
+    })),
+  );
+
+  await store().send("Make a Curry highlight");
+
+  expect(store().aiInputTrace?.run).toMatchObject({
+    brief: "Make a Curry highlight",
+    projectId: "project-a",
+    startingRevision: 0,
+    projectDurationSeconds: 0,
+    sourceAssets: [{
+      assetId: "curry-source",
+      name: "curry.mp4",
+      type: "video",
+      duration: 418.2,
+    }],
+    configuredProvider: "openai-compatible",
+    configuredModel: "account-tool-model",
+    routeCandidates: ["OpenAI-compatible"],
+    routeTransitions: [],
+    build: { worktree: expect.stringMatching(/^(clean|dirty|unknown)$/) },
+  });
+});
+
 vi.mock("../services/secure-storage", () => ({
   isSessionUnlocked: h.isSessionUnlocked,
   getSecret: h.getSecret,
@@ -308,13 +346,20 @@ describe("chat-store", () => {
     const trace: AIInputTraceUpdate = {
       director: {
         provider: "openai",
+        brief: "Make an edit",
+        projectId: "project-a",
+        sourceAssets: [],
         segmentMap: { videos: [] },
         requests: [{
+          stage: "planning",
+          purpose: "initial-plan",
           system: "Director prompt",
           messages: [{ role: "user", content: "Make an edit" }],
           tools: [],
           maxTokens: 4096,
+          inputFrames: [],
         }],
+        semanticSubjectCoordinates: { available: false, reason: "Not available in the frame analysis." },
       },
     };
     h.runTurn.mockImplementation(
@@ -332,7 +377,8 @@ describe("chat-store", () => {
 
     await store().send("Make an edit");
 
-    expect(store().aiInputTrace).toEqual(trace);
+    expect(store().aiInputTrace).toMatchObject(trace);
+    expect(store().aiInputTrace?.run?.brief).toBe("Make an edit");
     store().newChat();
     expect(store().aiInputTrace).toBeNull();
     expect(useChatHistoryStore.getState().conversations[0]).not.toHaveProperty("aiInputTrace");
@@ -711,6 +757,11 @@ describe("chat-store", () => {
       expect(last?.notice).toMatch(/OmniRoute unreachable \(connect ECONNREFUSED/);
       expect(last?.notice).toMatch(/continuing on Cloudflare Workers AI/);
       expect(store().error ?? null).toBeNull();
+      expect(store().aiInputTrace?.run?.routeTransitions).toEqual([{
+        from: "OmniRoute",
+        to: "Cloudflare Workers AI",
+        reason: "request-failed",
+      }]);
     });
 
     it("reports an unusable completion as a provider switch", async () => {

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Interactive Hi</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  .card {
+    background: #1e293b;
+    padding: 2rem 2.5rem;
+    border-radius: 16px;
+    text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+  }
+  h1 { font-size: 2.5rem; margin-bottom: 1rem; }
+  button {
+    padding: 0.7rem 1.4rem;
+    border: none;
+    border-radius: 10px;
+    background: #38bdf8;
+    color: #0f172a;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s;
+  }
+  button:active { transform: scale(0.95); }
+  #count { margin-top: 1rem; font-size: 1.2rem; color: #94a3b8; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="greeting">Hi! 👋</h1>
+    <button id="btn">Click me</button>
+    <div id="count">Clicked 0 times</div>
+  </div>
+<script>
+  let n = 0;
+  const greetings = ["Hi!", "Hello!", "Hey there!", "Howdy!", "Yo!"];
+  document.getElementById('btn').addEventListener('click', () => {
+    n++;
+    document.getElementById('greeting').textContent = greetings[n % greetings.length] + " 👋";
+    document.getElementById('count').textContent = `Clicked ${n} time${n === 1 ? '' : 's'}`;
+  });
+</script>
+</body>
+</html>

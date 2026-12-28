@@ -31,12 +31,17 @@ change.
 | Groq | `qwen/qwen3.8-27b` | PASS | text, vision, toolCalling |
 | NVIDIA NIM | `z-ai/glm-5.3-flash` | unavailable | — (every request hung) |
 | Cloudflare Workers AI | `@cf/meta/llama-3.2-11b-vision-instruct` | unverified | — (Meta licence not accepted) |
-| OmniRoute | `auto/coding` | PASS | text, toolCalling, structuredOutput |
+| OmniRoute | `auto/coding` | unavailable | — (alias now 410 `model_shutdown`) |
 
-OmniRoute's `/models` metadata advertises image input for `auto/coding`, but a
-real vision request was rejected by the upstream model (text-only), so vision
-is not claimed. Gateway aliases can change their upstream model; the live suite
-is the probe, not the route name.
+OmniRoute's `/models` metadata advertises image input and `tool_calling` for
+`auto/coding`, but a real vision request was rejected by the upstream model
+(text-only) and the 2026-12-09 probe found the alias resolving to a shut-down
+model. Gateway aliases can change their upstream model; the live suite is the
+probe, not the route name. On that date the rest of the catalogue was
+unreachable for gateway-config reasons, and the only responsive family
+(`cfp/*`) accepted `tool_choice: "required"` and returned `200` with zero tool
+calls — tools dropped silently. A 200 with no tool call is a provider failure,
+not an answer.
 
 Groq's Qwen rejects `tool_choice: "required"` with a 400, but the Chat
 Completions path the specialists use does not set it, and the full perception

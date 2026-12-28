@@ -1,0 +1,431 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 4,
+      "targetPosition": 0,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.4
+        }
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 4,
+          "rationale": "base stadium grade"
+        },
+        {
+          "type": "scanlines",
+          "params": {
+            "density": 0.7,
+            "intensity": 0.6,
+            "speed": 1.2
+          },
+          "intensity": 0.6,
+          "startOffset": 0,
+          "duration": 4,
+          "rationale": "hook retro energy"
+        }
+      ],
+      "rationale": "Hook: Curry in motion, anticipation build, slow push in.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 10,
+      "sourceEndTime": 11.5,
+      "targetPosition": 4,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "drift-left",
+          "intensity": 0.3
+        }
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 1.5,
+          "rationale": "base stadium grade"
+        }
+      ],
+      "rationale": "Build: dribble move, left drift keeps energy.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 20,
+      "sourceEndTime": 21.5,
+      "targetPosition": 5.5,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "drift-right",
+          "intensity": 0.3
+        }
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 1.5,
+          "rationale": "base stadium grade"
+        }
+      ],
+      "rationale": "Build: step-back creation, right drift contrast.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 30,
+      "sourceEndTime": 31.3,
+      "targetPosition": 7,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "breathe",
+          "intensity": 0.3
+        }
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 1.3,
+          "rationale": "base stadium grade"
+        }
+      ],
+      "rationale": "Build: release preparation, breathe holds tension.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 40,
+      "sourceEndTime": 41.5,
+      "targetPosition": 8.3,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "punch-in",
+          "intensity": 0.6
+        }
+      ],
+      "speedRamp": {
+        "keyframes": [
+          {
+            "time": 0,
+            "speed": 1
+          },
+          {
+            "time": 0.4,
+            "speed": 0.4,
+            "easing": "ease-in-out"
+          },
+          {
+            "time": 0.9,
+            "speed": 0.4
+          },
+          {
+            "time": 1.3,
+            "speed": 1,
+            "easing": "ease-in-out"
+          },
+          {
+            "time": 1.5,
+            "speed": 1
+          }
+        ],
+        "pitchCorrection": true
+      },
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 1.5,
+          "rationale": "base stadium grade"
+        },
+        {
+          "type": "chromatic-aberration",
+          "params": {
+            "amount": 25
+          },
+          "intensity": 0.7,
+          "startOffset": 0.7,
+          "duration": 0.4,
+          "rationale": "release peak optical hit"
+        }
+      ],
+      "rationale": "Peak: slow-mo release, punch-in on the shot.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 41.5,
+      "sourceEndTime": 43,
+      "targetPosition": 9.8,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "drift-left",
+          "intensity": 0.28
+        }
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 1.5,
+          "rationale": "base stadium grade"
+        },
+        {
+          "type": "motion-blur",
+          "params": {
+            "distance": 30,
+            "angle": 0
+          },
+          "intensity": 0.6,
+          "startOffset": 0.3,
+          "duration": 0.3,
+          "rationale": "ball-in impact accent"
+        }
+      ],
+      "rationale": "Payoff: ball swishes through net, motion blur hit.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 43,
+      "sourceEndTime": 44.7,
+      "targetPosition": 11.3,
+      "speed": 1,
+      "cameraMoves": [],
+      "hold": true,
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 1.7,
+          "rationale": "base stadium grade"
+        }
+      ],
+      "rationale": "Hold: celebration reaction, still beat to register.",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 44.7,
+      "sourceEndTime": 46.7,
+      "targetPosition": 13,
+      "speed": 1,
+      "cameraMoves": [
+        {
+          "move": "slow-push",
+          "intensity": 0.4
+        }
+      ],
+      "effectSpecs": [
+        {
+          "type": "colorGrade",
+          "params": {
+            "contrast": 1.12,
+            "saturation": 1.15,
+            "brightness": 1
+          },
+          "intensity": 1,
+          "startOffset": 0,
+          "duration": 2,
+          "rationale": "base stadium grade"
+        }
+      ],
+      "rationale": "Exit: Curry jogs back, slow push out.",
+      "effects": []
+    }
+  ],
+  "textElements": [
+    {
+      "content": "STEPH CURRY",
+      "style": "title",
+      "startTime": 0,
+      "duration": 3,
+      "position": {
+        "x": 0.5,
+        "y": 0.18
+      },
+      "fontFamily": "Arial Black",
+      "fontSize": 60,
+      "color": "#ffffff",
+      "animation": "drop",
+      "rationale": "hook name on frame zero"
+    },
+    {
+      "content": "RANGE",
+      "style": "callout",
+      "startTime": 4,
+      "duration": 2,
+      "position": {
+        "x": 0.5,
+        "y": 0.35
+      },
+      "fontFamily": "Arial Black",
+      "fontSize": 50,
+      "color": "#ffffff",
+      "animation": "fade",
+      "rationale": "setup context callout"
+    },
+    {
+      "content": "BUCKETS",
+      "style": "callout",
+      "startTime": 9.8,
+      "duration": 1.5,
+      "position": {
+        "x": 0.5,
+        "y": 0.35
+      },
+      "fontFamily": "Arial Black",
+      "fontSize": 55,
+      "color": "#ffffff",
+      "animation": "pop",
+      "rationale": "payoff punch text"
+    }
+  ],
+  "effects": [],
+  "transitions": [
+    {
+      "afterSegmentIndex": 3,
+      "type": "whipPan",
+      "duration": 0.3,
+      "rationale": "build to peak chapter shift"
+    },
+    {
+      "afterSegmentIndex": 4,
+      "type": "flash",
+      "duration": 0.2,
+      "rationale": "shot release accent"
+    }
+  ],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 15,
+      "startTime": 0,
+      "duration": 15,
+      "volume": 0.65,
+      "rationale": "anthemic bed under full edit"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 0.3,
+      "startTime": 0,
+      "duration": 0.3,
+      "volume": 0.9,
+      "rationale": "hook impact hit"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 8,
+      "sourceEndTime": 8.3,
+      "startTime": 8.3,
+      "duration": 0.3,
+      "volume": 0.9,
+      "rationale": "build to peak hit"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 40,
+      "sourceEndTime": 40.3,
+      "startTime": 9.8,
+      "duration": 0.4,
+      "volume": 0.9,
+      "rationale": "release swish hit"
+    },
+    {
+      "type": "sfx",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 43,
+      "sourceEndTime": 43.3,
+      "startTime": 11.3,
+      "duration": 0.4,
+      "volume": 0.9,
+      "rationale": "celebration hit"
+    }
+  ],
+  "captionTemplate": {
+    "fontFamily": "Arial Black",
+    "fontSize": 60,
+    "fontWeight": 900,
+    "color": "#ffffff",
+    "stroke": {
+      "color": "#10254a",
+      "width": 4,
+      "over": true
+    },
+    "position": {
+      "x": 0.5,
+      "y": 0.18
+    },
+    "align": "center",
+    "animation": "drop"
+  },
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 15,
+    "targetPlatform": "9:16",
+    "genre": "Sports Highlight Reel",
+    "pacing": "fast",
+    "rationale": "15s Curry highlight arc hook build payoff landing"
+  }
+}

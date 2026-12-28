@@ -35,8 +35,8 @@ pnpm typecheck
 pnpm test
 pnpm lint
 
-# Single test run (not watch)
-pnpm test:run
+# Watch mode
+pnpm test:watch
 
 # Single-package verification
 pnpm --filter @kove-advanced/core typecheck
@@ -94,8 +94,8 @@ Defined in `tsconfig.base.json` and mirrored in `apps/web/vite.config.ts`:
 ## Testing
 
 - **Framework**: Vitest across the monorepo. `apps/studio` also has Playwright for E2E.
-- **Run all tests**: `pnpm test:run` (uses `vitest run` in each package).
-- **Run in watch mode**: `pnpm test` (uses `vitest` without `run`).
+- **Run all tests**: `pnpm test` (runs `vitest run` in each package).
+- **Run in watch mode**: `pnpm test:watch` (runs `vitest` in each package).
 - **Golden tests**: Desktop Aurora goldens at `apps/desktop/test/goldens/`. Refresh with `UPDATE_AURORA_GOLDENS=1 vitest run test/aurora-golden.test.ts`.
 
 ## Deployment

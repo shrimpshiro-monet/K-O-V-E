@@ -1,0 +1,63 @@
+{
+  "segments": [
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 2,
+      "targetPosition": 0,
+      "speed": 1,
+      "rationale": "Curry in live play, opens the cut with immediate basketball action as the hook",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 10,
+      "sourceEndTime": 13,
+      "targetPosition": 2,
+      "speed": 1,
+      "rationale": "mid-range move, develops the sequence after the hook with a new angle of play",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 20,
+      "sourceEndTime": 23,
+      "targetPosition": 5,
+      "speed": 1,
+      "rationale": "shooting form and release, continues development with a fresh coverage angle",
+      "effects": []
+    },
+    {
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 35,
+      "sourceEndTime": 37,
+      "targetPosition": 8,
+      "speed": 1,
+      "rationale": "shot result and reaction, lands the payoff and closes the 10s arc",
+      "effects": []
+    }
+  ],
+  "textElements": [],
+  "effects": [],
+  "transitions": [],
+  "audioDecisions": [
+    {
+      "type": "music",
+      "sourceVideoId": "video-1",
+      "sourceStartTime": 0,
+      "sourceEndTime": 10,
+      "startTime": 0,
+      "duration": 10,
+      "volume": 0.7,
+      "rationale": "natural game audio bed under the simple cuts, covers the full edit"
+    }
+  ],
+  "motionMoments": [],
+  "metadata": {
+    "targetDuration": 10,
+    "targetPlatform": "social",
+    "genre": "sports",
+    "pacing": "medium",
+    "rationale": "10-second sports highlight with simple cuts only, no transitions or effects"
+  }
+}

@@ -1,11 +1,31 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { execFileSync } from "node:child_process";
 import path from "path";
 import fs from "fs";
 import { stripFfmpegPlugin } from "./vite-plugins/strip-ffmpeg";
 import { pruneFontsPlugin } from "./vite-plugins/prune-fonts";
 
 const isDesktop = process.env.KOVE_ADVANCED_DESKTOP === "1";
+
+function getBuildIdentity(): { commit: string; worktree: "clean" | "dirty" | "unknown" } {
+  try {
+    const cwd = path.resolve(__dirname, "../..");
+    const commit = execFileSync("git", ["rev-parse", "--short=12", "HEAD"], {
+      cwd,
+      encoding: "utf8",
+    }).trim();
+    const status = execFileSync("git", ["status", "--porcelain"], {
+      cwd,
+      encoding: "utf8",
+    });
+    return { commit, worktree: status.trim() ? "dirty" : "clean" };
+  } catch {
+    return { commit: "unavailable", worktree: "unknown" };
+  }
+}
+
+const buildIdentity = getBuildIdentity();
 
 /**
  * Reads .dev.vars (Cloudflare Workers local env) and injects CLOUDFLARE_*
@@ -74,6 +94,10 @@ function desktopHtmlPlugin() {
 export default defineConfig({
   base: isDesktop ? "./" : "/",
   plugins: [react(), cloudflareDevVarsPlugin(), desktopHtmlPlugin(), stripFfmpegPlugin(isDesktop), pruneFontsPlugin(isDesktop)],
+  define: {
+    "import.meta.env.VITE_KOVE_BUILD_COMMIT": JSON.stringify(buildIdentity.commit),
+    "import.meta.env.VITE_KOVE_WORKTREE": JSON.stringify(buildIdentity.worktree),
+  },
   assetsInclude: ["**/*.wasm"],
   resolve: {
     dedupe: ["react", "react-dom"],

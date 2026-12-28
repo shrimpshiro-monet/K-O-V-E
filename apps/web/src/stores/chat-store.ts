@@ -25,6 +25,7 @@ import type {
   ReferenceIntent,
   ReferenceApplication,
   AIInputTraceUpdate,
+  AIInputTraceRun,
 } from "@kove-advanced/agent";
 import type { ReferenceProfile } from "@kove-advanced/core/mirror/reference-profile";
 import { isSessionUnlocked, getSecret } from "../services/secure-storage";
@@ -1016,6 +1017,41 @@ export const useChatStore = create<ChatState>((set, get) => ({
         ...(anthropicToolsSwap ? { input: anthropicToolsSwap } : {}),
       });
     }
+    const projectForTrace = projectState.project;
+    const existingTimelineEnds = projectForTrace
+      ? [
+          ...(projectForTrace.timeline?.tracks ?? []).flatMap((track) =>
+            track.clips.map((clip) => clip.startTime + clip.duration),
+          ),
+          ...(projectForTrace.textClips ?? []).map((clip) => clip.startTime + clip.duration),
+        ]
+      : [];
+    const buildCommit = import.meta.env.VITE_KOVE_BUILD_COMMIT || "unavailable";
+    const worktreeValue = import.meta.env.VITE_KOVE_WORKTREE;
+    let runTrace: AIInputTraceRun = {
+      brief: turnText,
+      projectId: currentProjectId ?? "unavailable",
+      sourceAssets: (projectForTrace?.mediaLibrary.items ?? []).map((item) => ({
+        assetId: item.id,
+        name: item.name,
+        type: item.type,
+        ...(Number.isFinite(item.metadata?.duration) ? { duration: item.metadata.duration } : {}),
+      })),
+      startingRevision: projectForTrace?.directorPlanState?.revision ?? 0,
+      projectDurationSeconds: Math.max(0, ...existingTimelineEnds),
+      configuredProvider: provider,
+      configuredModel: model,
+      routeCandidates: legs.map((leg) => leg.name),
+      routeTransitions: [],
+      build: {
+        commit: buildCommit,
+        worktree:
+          worktreeValue === "clean" || worktreeValue === "dirty"
+            ? worktreeValue
+            : "unknown",
+      },
+    };
+    reportAIInputTrace({ run: runTrace });
     // `runTurn` rolls the whole director turn back when a model answers prose
     // without planning on an empty timeline. Treat that same completion as a
     // leg failure here so the next provider gets the turn instead of burning
@@ -1048,6 +1084,21 @@ export const useChatStore = create<ChatState>((set, get) => ({
             },
             onFallback: (error, from, to) => {
               const message = (error instanceof Error ? error.message : String(error)).slice(0, 200);
+              runTrace = {
+                ...runTrace,
+                routeTransitions: [
+                  ...runTrace.routeTransitions,
+                  {
+                    from,
+                    to,
+                    reason:
+                      error instanceof Error && error.name === "UnusableCompletionError"
+                        ? "unusable-completion"
+                        : "request-failed",
+                  },
+                ],
+              };
+              reportAIInputTrace({ run: runTrace });
               logAIDiagnostic("provider fallback", {
                 from,
                 to,
@@ -1067,7 +1118,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
     // so when OmniRoute leads, nested calls format for OpenAI even if the
     // configured BYOK endpoint is Anthropic-compatible.
     const agentProvider = provider === "anthropic-compatible" && !omniRoute ? "anthropic" : "openai";
-    host.llm = { client: llm, provider: agentProvider };
+    host.llm = { client: llm, provider: agentProvider, endpointProvider: provider, model };
     // Per-specialist routing: only models whose exact ids passed a live probe
     // are eligible, so `perception` can never be handed a text-only model and a
     // failed capability falls through to a real alternative or a clear error.

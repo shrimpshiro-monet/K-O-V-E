@@ -1,0 +1,88 @@
+{
+  "renderPath": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/creative-pilot-1/creative-pilot-1-v3/renders/sport-01-showcase.mp4",
+  "reviewPath": "/Users/hamza/Desktop/k.o.v.e/evaluation-files/experiments/creative-pilot-1/creative-pilot-1-v3/renders/sport-01-showcase.review.mp4",
+  "renderSha256": "26c2422c727ab1f69744c10ce480faa8ce89694c7e87dca193c0aa3b3ef16640",
+  "reviewSha256": "e0ffe4f4bc33cbc5edaf4f782d3c0f42d910a54f64804cee75f37447a52e012d",
+  "probe": {
+    "durationSec": 10.069333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "iso5",
+      "minor_version": "512",
+      "compatible_brands": "iso5iso6mp41",
+      "creation_time": "2026-12-15T06:16:42.000000Z",
+      "title": "sport-01",
+      "date": "2026-12-15"
+    },
+    "streamTags": [
+      {
+        "creation_time": "2026-12-15T06:16:42.000000Z",
+        "language": "und",
+        "handler_name": "MediabunnyVideoHandler"
+      },
+      {
+        "creation_time": "2026-12-15T06:16:42.000000Z",
+        "language": "und",
+        "handler_name": "MediabunnySoundHandler"
+      }
+    ]
+  },
+  "reviewProbe": {
+    "durationSec": 10.069333,
+    "width": 1920,
+    "height": 1080,
+    "frameRate": "30/1",
+    "videoCodec": "h264",
+    "audioCodec": "aac",
+    "sampleRate": "48000",
+    "channels": 2,
+    "tags": {
+      "major_brand": "isom",
+      "minor_version": "512",
+      "compatible_brands": "isomiso2avc1mp41"
+    },
+    "streamTags": [
+      {
+        "language": "und",
+        "handler_name": "VideoHandler"
+      },
+      {
+        "language": "und",
+        "handler_name": "SoundHandler"
+      }
+    ]
+  },
+  "settings": {
+    "format": "mp4",
+    "codec": "h264",
+    "width": 1920,
+    "height": 1080,
+    "frameRate": 30,
+    "bitrate": 12000,
+    "bitrateMode": "vbr",
+    "quality": 85,
+    "keyframeInterval": 2,
+    "audioSettings": {
+      "format": "aac",
+      "sampleRate": 48000,
+      "bitDepth": 16,
+      "bitrate": 192,
+      "channels": 2
+    }
+  },
+  "exportResult": {
+    "duration": 9772,
+    "framesRendered": 300,
+    "fileSize": 20525265
+  },
+  "decode": {
+    "ok": true,
+    "reasons": []
+  }
+}

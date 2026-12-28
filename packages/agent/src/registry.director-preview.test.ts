@@ -10,8 +10,8 @@ import {
 } from "./registry";
 import { createTurnContext, trustedAnalysis } from "./turn-context";
 import { makeEmptyProject } from "./test-fixtures";
-import type { EditingHost } from "./host";
-import type { DirectorFrameImage, DirectorFrameRole } from "./turn-context";
+import type { AIInputTraceUpdate, EditingHost } from "./host";
+import type { DirectorFrameImage, DirectorFrameRole, PlanEditArtifacts } from "./turn-context";
 import type { LLMTurnInput, LLMResponse, LLMToolUse } from "./llm";
 
 /**
@@ -440,6 +440,11 @@ describe("extract_segments → plan_edit director preview", () => {
     await executeTool("extract_segments", {}, host as unknown as EditingHost, context);
 
     const requests: LLMTurnInput[] = [];
+    const traceUpdates: AIInputTraceUpdate[] = [];
+    const planArtifacts: PlanEditArtifacts[] = [];
+    const editingHost = host as unknown as EditingHost;
+    editingHost.reportAIInputTrace = (update) => traceUpdates.push(update);
+    context.onPlanArtifacts = (artifacts) => planArtifacts.push(artifacts);
     // Call 1 = moment ranking; call 2 = planning; call 3 = the density-review
     // revision returning the same plan (this host renders no frames, so no
     // rendered-repair call).
@@ -503,6 +508,53 @@ describe("extract_segments → plan_edit director preview", () => {
     expect(imageBlocks.slice(0, images.length).length).toBe(images.length);
     expect(imageBlocks.length - images.length).toBe(18); // 4 ranges × ≤6 zoom frames
     expect(imageBlocks.every((block) => typeof block.base64 === "string" && block.base64.length > 0)).toBe(true);
+
+    const directorTrace = traceUpdates.at(-1)?.director;
+    expect(directorTrace?.requests.map((request) => request.stage)).toEqual(["shortlist", "planning"]);
+    const requestImageBase64 = (messages: LLMTurnInput["messages"]) =>
+      messages.flatMap((message) => {
+        if (message.role !== "user" || !Array.isArray(message.content)) return [];
+        return message.content.flatMap((block) => block.type === "image" ? [block.base64] : []);
+      });
+    const shortlistRequest = directorTrace?.requests[0];
+    expect(shortlistRequest?.result?.status).toBe("succeeded");
+    const shortlistToolCalls =
+      shortlistRequest?.result?.status === "succeeded" ? shortlistRequest.result.toolCalls : [];
+    expect(shortlistToolCalls.map((call) => call.name)).toEqual([
+      "submit_moment_shortlist",
+    ]);
+    expect(shortlistRequest?.inputFrames.map((frame) => frame.timestamp)).toEqual(
+      images.map((frame) => frame.timestamp),
+    );
+    expect(
+      requestImageBase64(shortlistRequest!.messages),
+    ).toEqual(shortlistRequest?.inputFrames.map((frame) => frame.dataUrl.split(",")[1]));
+
+    const planningRequest = directorTrace?.requests[1];
+    const planningToolCalls =
+      planningRequest?.result?.status === "succeeded" ? planningRequest.result.toolCalls : [];
+    expect(planningToolCalls.map((call) => call.name)).toEqual([
+      "submit_edit_plan",
+    ]);
+    expect(planningRequest?.inputFrames).toHaveLength(imageBlocks.length);
+    expect(
+      requestImageBase64(planningRequest!.messages),
+    ).toEqual(planningRequest?.inputFrames.map((frame) => frame.dataUrl.split(",")[1]));
+    expect(directorTrace?.shortlist?.status).toBe("accepted");
+    expect(directorTrace?.shortlist?.moments?.moments[0]?.why).toBe("builds after the hook");
+    expect(directorTrace?.planArtifacts?.firstPassPlan?.segments[0]?.sourceStartTime).toBe(0);
+    expect(directorTrace?.planArtifacts?.finalPlan?.segments[0]?.sourceEndTime).toBe(2);
+    expect(planArtifacts).toHaveLength(1);
+    expect(directorTrace?.materialization?.tracks.flatMap((track) => track.clips)).toEqual([
+      expect.objectContaining({
+        mediaId: "video-1",
+        inPoint: 0,
+        outPoint: 2,
+        startTime: 0,
+      }),
+    ]);
+    expect(directorTrace?.materialization?.durationSeconds).toBe(2);
+    expect(directorTrace?.renderReview?.status).toBe("unavailable");
   });
 
   it("an unusable ranking response falls back to the single-pass director with a provenance note", async () => {

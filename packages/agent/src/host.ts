@@ -2,6 +2,8 @@ import type { GrayImage } from "./director/mirror/ssim";
 import type { FrameRate } from "@kove-advanced/core/mirror/timebase";
 import type { Action, ActionResult } from "@kove-advanced/core/types/actions";
 import type { Project } from "@kove-advanced/core/types/project";
+import type { Clip, Track, Transition } from "@kove-advanced/core/types/timeline";
+import type { TextClip } from "@kove-advanced/core/text/types";
 import type { CapabilityManifest } from "@kove-advanced/core/capabilities/manifest";
 import type { ExportMeasureReport } from "@kove-advanced/core/qc/measure-export";
 import type {
@@ -12,7 +14,13 @@ import type {
 } from "@kove-advanced/core";
 import type { LLMClient, LlmProviderName, LoopMessage } from "./llm";
 import type { CapabilityKey } from "./providers/registry";
-import type { SegmentMap } from "@kove-advanced/creation-schema";
+import type {
+  DirectorValidationIssue,
+  RenderedFrameObservation,
+  SegmentMap,
+} from "@kove-advanced/creation-schema";
+import type { DirectorFrameImage, DirectorFrameRole, PlanEditArtifacts } from "./turn-context";
+import type { MomentShortlist } from "./director/director-prompt";
 
 /**
  * Resolved model for a specialist subagent. `requires` is what the subagent's
@@ -61,22 +69,175 @@ export interface AIInputVisionTrace {
 }
 
 export interface AIInputDirectorRequest {
+  readonly stage: "shortlist" | "planning" | "repair";
+  readonly purpose:
+    | "moment-ranking"
+    | "initial-plan"
+    | "truncation-retry"
+    | "validation-repair"
+    | "plan-review"
+    | "rendered-repair";
   readonly system: string;
   readonly messages: LoopMessage[];
   readonly tools: unknown[];
   readonly maxTokens: number;
+  readonly inputFrames: readonly AIInputDirectorFrame[];
+  readonly result?:
+    | {
+        readonly status: "succeeded";
+        readonly toolCalls: readonly { readonly name: string; readonly input: Record<string, unknown> }[];
+      }
+    | { readonly status: "failed"; readonly error: string };
+}
+
+export interface AIInputDirectorFrame {
+  readonly requestIndex: number;
+  readonly dataUrl: string;
+  readonly metadataAvailable: boolean;
+  readonly videoId?: string;
+  readonly mediaName?: string;
+  readonly timestamp?: number;
+  readonly width?: number;
+  readonly height?: number;
+  readonly role?: DirectorFrameRole;
+}
+
+export interface AIInputDirectorMaterialization {
+  readonly revision: number;
+  readonly canvas: { readonly width: number; readonly height: number };
+  readonly durationSeconds: number;
+  readonly tracks: readonly {
+    readonly id: string;
+    readonly type: Track["type"];
+    readonly role?: Track["role"];
+    readonly clips: readonly AIInputDirectorClip[];
+    readonly transitions: readonly Transition[];
+  }[];
+  readonly textClips: readonly AIInputDirectorTextClip[];
+}
+
+export type AIInputDirectorClip = Pick<
+  Clip,
+  | "id"
+  | "mediaId"
+  | "trackId"
+  | "startTime"
+  | "duration"
+  | "inPoint"
+  | "outPoint"
+  | "effects"
+  | "audioEffects"
+  | "transform"
+  | "volume"
+  | "fade"
+  | "automation"
+  | "keyframes"
+  | "speed"
+  | "reversed"
+  | "smoothSlowMo"
+  | "audioTrackIndex"
+>;
+
+export type AIInputDirectorTextClip = Pick<
+  TextClip,
+  | "id"
+  | "trackId"
+  | "startTime"
+  | "duration"
+  | "text"
+  | "style"
+  | "transform"
+  | "animation"
+  | "keyframes"
+  | "effects"
+  | "blendMode"
+  | "blendOpacity"
+  | "behindSubject"
+  | "emphasisAnimation"
+  | "text3d"
+>;
+
+export interface AIInputDirectorRenderSample {
+  readonly method: string;
+  readonly score: number;
+  readonly issues: readonly string[];
+  readonly sampleTimes: readonly number[];
+  readonly observations: readonly RenderedFrameObservation[];
+  readonly frames: readonly DirectorFrameImage[];
 }
 
 export interface AIInputDirectorTrace {
   readonly provider: LlmProviderName;
+  readonly endpointProvider?: string;
+  readonly model?: string;
+  readonly brief: string;
+  readonly projectId: string;
+  readonly sourceAssets: readonly { readonly videoId: string; readonly name: string }[];
   readonly segmentMap: SegmentMap;
   readonly requests: readonly AIInputDirectorRequest[];
+  readonly shortlist?: {
+    readonly status: "accepted" | "unusable" | "failed" | "disabled";
+    readonly toolCall?: { readonly name: string; readonly input: Record<string, unknown> };
+    readonly moments?: MomentShortlist;
+    readonly note?: string;
+  };
+  readonly planArtifacts?: PlanEditArtifacts;
+  readonly validation?: {
+    readonly initialIssues: readonly DirectorValidationIssue[];
+    readonly finalIssues: readonly DirectorValidationIssue[];
+    readonly repairAttempted: boolean;
+    readonly repairSucceeded: boolean;
+  };
+  readonly planReview?: {
+    readonly score: number;
+    readonly deviations: readonly string[];
+    readonly revisionApplied: boolean;
+  };
+  readonly materialization?: AIInputDirectorMaterialization;
+  readonly renderReview?: {
+    readonly status: "reviewed" | "unavailable";
+    readonly initial?: AIInputDirectorRenderSample;
+    readonly final?: AIInputDirectorRenderSample;
+    readonly repairOutcome: "not-attempted" | "not-needed" | "applied" | "not-applied";
+    readonly repairNote?: string;
+    readonly reason?: string;
+  };
+  readonly semanticSubjectCoordinates: {
+    readonly available: false;
+    readonly reason: string;
+  };
 }
 
 export interface AIInputTraceUpdate {
   readonly progress?: string;
+  readonly run?: AIInputTraceRun;
   readonly vision?: AIInputVisionTrace;
   readonly director?: AIInputDirectorTrace;
+}
+
+export interface AIInputTraceRun {
+  readonly brief: string;
+  readonly projectId: string;
+  readonly startingRevision: number;
+  readonly projectDurationSeconds: number;
+  readonly sourceAssets: readonly {
+    readonly assetId: string;
+    readonly name: string;
+    readonly type: string;
+    readonly duration?: number;
+  }[];
+  readonly configuredProvider: string;
+  readonly configuredModel: string;
+  readonly routeCandidates: readonly string[];
+  readonly routeTransitions: readonly {
+    readonly from: string;
+    readonly to: string;
+    readonly reason: string;
+  }[];
+  readonly build: {
+    readonly commit: string;
+    readonly worktree: "clean" | "dirty" | "unknown";
+  };
 }
 
 export type JobKind =
@@ -689,7 +850,12 @@ export interface EditingHost {
   /** Narrow multicam planning/review surface shared with local MCP clients. */
   multicam?: MulticamHostBridge;
   /** LLM client for nested director calls (e.g. plan_edit). Set by chat-store before runTurn. */
-  llm?: { client: LLMClient; provider: LlmProviderName };
+  llm?: {
+    client: LLMClient;
+    provider: LlmProviderName;
+    endpointProvider?: string;
+    model?: string;
+  };
   /**
    * Per-specialist model resolution for `delegate_tasks`. Optional: hosts
    * without a provider registry omit it and every subagent inherits `llm`.

@@ -366,7 +366,10 @@ import type { LottieAnimation } from "@kove-advanced/core/types/lottie";
 import type { MediaItem } from "@kove-advanced/core/types/project";
 import { EASING_TYPES, type EasingType } from "@kove-advanced/core/types/timeline";
 import type {
+  AIInputDirectorFrame,
+  AIInputDirectorMaterialization,
   AIInputDirectorRequest,
+  AIInputDirectorTrace,
   EditingHost,
   OverlayRef,
   TextOverlayOptions,
@@ -917,6 +920,51 @@ function dataUrlToBase64(dataUrl: string): string {
   const marker = "base64,";
   const index = dataUrl.indexOf(marker);
   return index >= 0 ? dataUrl.slice(index + marker.length) : dataUrl;
+}
+
+function directorFramesAttachedToRequest(
+  messages: readonly LoopMessage[],
+  candidates: readonly DirectorFrameImage[],
+): AIInputDirectorFrame[] {
+  const imageBlocks = messages.flatMap((message) =>
+    message.role === "user" && Array.isArray(message.content)
+      ? message.content.filter(
+          (block): block is Extract<LoopUserBlock, { type: "image" }> => block.type === "image",
+        )
+      : [],
+  );
+  const usedCandidates = new Set<number>();
+  return imageBlocks.map((block, requestIndex) => {
+    const candidateIndex = candidates.findIndex(
+      (frame, index) =>
+        !usedCandidates.has(index) && dataUrlToBase64(frame.dataUrl) === block.base64,
+    );
+    const candidate = candidates[candidateIndex];
+    if (candidateIndex >= 0) usedCandidates.add(candidateIndex);
+    return {
+      requestIndex,
+      dataUrl: `data:${block.mediaType};base64,${block.base64}`,
+      metadataAvailable: candidate !== undefined,
+      ...(candidate
+        ? {
+            videoId: candidate.videoId,
+            ...(candidate.mediaName ? { mediaName: candidate.mediaName } : {}),
+            timestamp: candidate.timestamp,
+            width: candidate.width,
+            height: candidate.height,
+            ...(candidate.role ? { role: candidate.role } : {}),
+          }
+        : {}),
+    };
+  });
+}
+
+function traceSafeDirectorMessages(messages: readonly LoopMessage[]): LoopMessage[] {
+  return messages.map((message) =>
+    message.role === "assistant"
+      ? { ...message, content: "[unstructured assistant response omitted]" }
+      : message,
+  );
 }
 
 function textOverlayOptions(clip: Record<string, unknown>): TextOverlayOptions {
@@ -34716,16 +34764,46 @@ const TOOLS: RegisteredTool[] = [
 
       let directorPrompt = buildDirectorPrompt(resolvedMap, prompt, genre, providedReferenceAnalysis);
 
+      const directorFrameImages: readonly DirectorFrameImage[] = trusted?.images ?? [];
+      const analyzedSourceNames = sourceVideoMedia.map((m) => ({ videoId: m.id, sourceFile: m.name }));
       const planTools =
         host.llm.provider === "anthropic"
           ? toAnthropicTools(["submit_edit_plan"])
           : toOpenAITools(["submit_edit_plan"]);
 
       const directorRequests: AIInputDirectorRequest[] = [];
+      let directorTrace: AIInputDirectorTrace = {
+        provider: host.llm.provider,
+        ...(host.llm.endpointProvider ? { endpointProvider: host.llm.endpointProvider } : {}),
+        ...(host.llm.model ? { model: host.llm.model } : {}),
+        brief: prompt,
+        projectId: project.id,
+        sourceAssets: analyzedSourceNames.map(({ videoId, sourceFile }) => ({
+          videoId,
+          name: sourceFile,
+        })),
+        segmentMap: resolvedMap,
+        requests: directorRequests,
+        semanticSubjectCoordinates: {
+          available: false,
+          reason: "The current frame-analysis pipeline does not produce semantic subject coordinates.",
+        },
+      };
+      const reportDirectorTrace = (): void =>
+        host.reportAIInputTrace?.({
+          director: { ...directorTrace, requests: [...directorRequests] },
+        });
       const requestPlan = async (
         system: string,
         messages: LoopMessage[],
-        options?: { tools?: unknown[]; maxTokens?: number; steer?: string },
+        options: {
+          stage: AIInputDirectorRequest["stage"];
+          purpose: AIInputDirectorRequest["purpose"];
+          inputFrames?: readonly DirectorFrameImage[];
+          tools?: unknown[];
+          maxTokens?: number;
+          steer?: string;
+        },
       ) => {
         // Workers AI intermittently 408s/fetch-drops on long generations;
         // retries with a compactness steer and shrinking token caps turn a
@@ -34741,24 +34819,44 @@ const TOOLS: RegisteredTool[] = [
             attempt === 0
               ? (options?.maxTokens ?? DIRECTOR_PLAN_MAX_TOKENS)
               : Math.min(options?.maxTokens ?? Number.POSITIVE_INFINITY, retryTokens);
-          const request: AIInputDirectorRequest = {
+          const llmRequest = {
             system,
             messages: attemptMessages,
             tools: tools as never,
             maxTokens,
           };
-          directorRequests.push(request);
-          host.reportAIInputTrace?.({
-            director: {
-              provider: host.llm!.provider,
-              segmentMap: resolvedMap,
-              requests: [...directorRequests],
-            },
-          });
+          const traceRequest: AIInputDirectorRequest = {
+            stage: options.stage,
+            purpose: options.purpose,
+            system,
+            messages: traceSafeDirectorMessages(attemptMessages),
+            tools: tools as never,
+            maxTokens,
+            inputFrames: directorFramesAttachedToRequest(
+              attemptMessages,
+              options.inputFrames ?? [],
+            ),
+          };
+          const requestIndex = directorRequests.push(traceRequest) - 1;
+          reportDirectorTrace();
           try {
-            return await host.llm!.client.complete(request);
+            const response = await host.llm!.client.complete(llmRequest);
+            directorRequests[requestIndex] = {
+              ...traceRequest,
+              result: {
+                status: "succeeded",
+                toolCalls: response.toolUses.map(({ name, input }) => ({ name, input })),
+              },
+            };
+            reportDirectorTrace();
+            return response;
           } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
+            directorRequests[requestIndex] = {
+              ...traceRequest,
+              result: { status: "failed", error: message },
+            };
+            reportDirectorTrace();
             const quota = /quota|allocation|used up|429|code.?:?4006/i.test(message);
             const transient = /408|timeout|timed out|5\d{2}|ECONNRESET|fetch failed/i.test(message);
             if (quota || !transient || attempt >= DIRECTOR_PLAN_RETRY_TOKENS.length) throw error;
@@ -34785,10 +34883,6 @@ const TOOLS: RegisteredTool[] = [
       // (wildcat's summary is built from the tool-call transcript). Each
       // frame is captioned with its media ID/name, timestamp and role, so
       // style-reference frames are never mistaken for editable footage.
-      const directorFrameImages: readonly DirectorFrameImage[] = trusted?.images ?? [];
-      // Human-friendly names for the analyzed SOURCES (cap note), resolved
-      // from the media library — the segment map itself carries no names.
-      const analyzedSourceNames = sourceVideoMedia.map((m) => ({ videoId: m.id, sourceFile: m.name }));
       const initialUserContent: string | LoopUserBlock[] =
         directorFrameImages.length > 0
           ? [
@@ -34844,6 +34938,9 @@ const TOOLS: RegisteredTool[] = [
             DIRECTOR_RANKING_SYSTEM_PROMPT,
             [{ role: "user", content: rankingUserContent }],
             {
+              stage: "shortlist",
+              purpose: "moment-ranking",
+              inputFrames: directorFrameImages,
               tools:
                 host.llm.provider === "anthropic"
                   ? toAnthropicTools(["submit_moment_shortlist"])
@@ -34856,6 +34953,15 @@ const TOOLS: RegisteredTool[] = [
           const rankingCall = rankingResponse.toolUses.find((toolUse) => toolUse.name === "submit_moment_shortlist");
           const shortlist = rankingCall ? parseMomentShortlist(rankingCall.input, resolvedMap) : null;
           if (shortlist) {
+            directorTrace = {
+              ...directorTrace,
+              shortlist: {
+                status: "accepted",
+                ...(rankingCall ? { toolCall: { name: rankingCall.name, input: rankingCall.input } } : {}),
+                moments: shortlist,
+              },
+            };
+            reportDirectorTrace();
             directorPrompt = `${directorPrompt}\n\n## Moment ranking (from a scouting pass — use it, don't obey it)\n${formatMomentShortlist(shortlist)}\nThe above ranked MOMENTS were selected for story value by a first pass over the same footage. Build the cut list from these ranges — you may refine in/out points, replace or extend them when what you SEE in the frames disagrees. The ranking serves story choice only; treatment (effects, transitions, text, sound) is still yours to author under the density contract.`;
 
             // Coarse-to-fine second stage: dense re-sampling of the accepted
@@ -34880,14 +34986,37 @@ The planning message also carries moment-zoom frames beneath the regular preview
               momentZoomFrames = [];
             }
           } else {
+            directorTrace = {
+              ...directorTrace,
+              shortlist: {
+                status: "unusable",
+                ...(rankingCall ? { toolCall: { name: rankingCall.name, input: rankingCall.input } } : {}),
+                note: "The shortlist response did not contain a usable structured shortlist.",
+              },
+            };
+            reportDirectorTrace();
             rankingFallbackNote =
               "Moment-ranking pass returned nothing usable; planning proceeded in one pass.";
           }
         } catch (error) {
+          directorTrace = {
+            ...directorTrace,
+            shortlist: {
+              status: "failed",
+              note: error instanceof Error ? error.message : String(error),
+            },
+          };
+          reportDirectorTrace();
           rankingFallbackNote = `Moment-ranking pass failed (${
             error instanceof Error ? error.message : String(error)
           }); planning proceeded in one pass.`;
         }
+      } else {
+        directorTrace = {
+          ...directorTrace,
+          shortlist: { status: "disabled" },
+        };
+        reportDirectorTrace();
       }
       if (rankingFallbackNote) {
         directorPrompt = `${directorPrompt}\n\n(${rankingFallbackNote})`;
@@ -34909,20 +35038,36 @@ The planning message also carries moment-zoom frames beneath the regular preview
               })),
             ]
           : initialUserContent;
-      let response = await requestPlan(directorPrompt, [{ role: "user", content: planningUserContent }]);
+      let response = await requestPlan(
+        directorPrompt,
+        [{ role: "user", content: planningUserContent }],
+        {
+          stage: "planning",
+          purpose: "initial-plan",
+          inputFrames: [...directorFrameImages, ...momentZoomFrames],
+        },
+      );
       let planCall = response.toolUses.find((t) => t.name === "submit_edit_plan");
       let truncatedRetries = 0;
       while (!planCall && response.stopReason === "max_tokens" && truncatedRetries < 2) {
         truncatedRetries += 1;
-        response = await requestPlan(directorPrompt, [
-          { role: "user", content: initialUserContent },
-          { role: "assistant", content: response.text, toolUses: [] },
+        response = await requestPlan(
+          directorPrompt,
+          [
+            { role: "user", content: initialUserContent },
+            { role: "assistant", content: response.text, toolUses: [] },
+            {
+              role: "user",
+              content:
+                "Your previous response was cut off before the tool call completed (output token limit). Do not preamble or explain — call submit_edit_plan immediately as your first output. Submit the COMPLETE EditPlan with rationales of 12 words or fewer.",
+            },
+          ],
           {
-            role: "user",
-            content:
-              "Your previous response was cut off before the tool call completed (output token limit). Do not preamble or explain — call submit_edit_plan immediately as your first output. Submit the COMPLETE EditPlan with rationales of 12 words or fewer.",
+            stage: "planning",
+            purpose: "truncation-retry",
+            inputFrames: directorFrameImages,
           },
-        ]);
+        );
         planCall = response.toolUses.find((t) => t.name === "submit_edit_plan");
       }
       if (!planCall) {
@@ -35198,7 +35343,9 @@ The planning message also carries moment-zoom frames beneath the regular preview
       let finalPlan = prepared.plan;
       let finalPlanIssues = prepared.issues;
       let blocking = finalPlanIssues.filter((issue) => issue.severity === "error");
+      const initialValidationIssues = prepared.issues;
       let repairAttempted = false;
+      let validationRepairSucceeded = false;
 
       // ---- Bounded repair: feed structured validation errors back once ----
       if (blocking.length > 0) {
@@ -35216,6 +35363,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
                 content: `Your EditPlan was rejected for these reasons:\n${formatIssues(blocking)}\n\n${relayNote}\n${JSON.stringify(finalPlan)}\n\nResubmit the complete EditPlan now.`,
               },
             ],
+            { stage: "repair", purpose: "validation-repair" },
           );
           const repairCall = repairResponse.toolUses.find((t) => t.name === "submit_edit_plan");
           if (repairCall) {
@@ -35225,6 +35373,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
               finalPlan = repaired.plan;
               finalPlanIssues = repaired.issues;
               blocking = [];
+              validationRepairSucceeded = true;
             } else {
               finalPlan = repaired.plan;
               finalPlanIssues = repaired.issues;
@@ -35235,6 +35384,16 @@ The planning message also carries moment-zoom frames beneath the regular preview
           // Fall through: report the original blocking issues below.
         }
         if (blocking.length > 0) {
+          directorTrace = {
+            ...directorTrace,
+            validation: {
+              initialIssues: initialValidationIssues,
+              finalIssues: finalPlanIssues,
+              repairAttempted,
+              repairSucceeded: false,
+            },
+          };
+          reportDirectorTrace();
           const invalidPayload = {
             issues: blocking,
             warnings: finalPlanIssues.filter((issue) => issue.severity === "warning"),
@@ -35279,6 +35438,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
                   JSON.stringify(finalPlan),
               },
             ],
+            { stage: "repair", purpose: "plan-review" },
           );
           const revisedCall = revisionResponse.toolUses.find((toolUse) => toolUse.name === "submit_edit_plan");
           if (revisedCall) {
@@ -35291,6 +35451,21 @@ The planning message also carries moment-zoom frames beneath the regular preview
               revisionApplied = true;
             }
           }
+          directorTrace = {
+            ...directorTrace,
+            validation: {
+              initialIssues: initialValidationIssues,
+              finalIssues: finalPlanIssues,
+              repairAttempted,
+              repairSucceeded: validationRepairSucceeded,
+            },
+            planReview: {
+              score: planReview.score,
+              deviations: planReview.deviations,
+              revisionApplied,
+            },
+          };
+          reportDirectorTrace();
         } catch {
           revisionApplied = false;
         }
@@ -35449,8 +35624,13 @@ The planning message also carries moment-zoom frames beneath the regular preview
         renderedEvidence = undefined;
         renderedReview = undefined;
       }
+      const initialRenderedEvidence = renderedEvidence;
+      const initialRenderedReview = renderedReview;
       let renderedRepairApplied = false;
+      let renderedRepairAttempted = false;
       let renderedRepairNote: string | undefined;
+      let postRepairEvidence: RenderedDraftSampling | undefined;
+      let postRepairReview: ReturnType<typeof reviewRenderedDraft> | undefined;
       let selfReview = reviewMaterializedDraft(
         finalPlan,
         resolvedMap,
@@ -35464,6 +35644,7 @@ The planning message also carries moment-zoom frames beneath the regular preview
         renderedReview.score < 0.6 &&
         selfReview.needsRevision
       ) {
+        renderedRepairAttempted = true;
         const repairIssues = renderedReview.issues.join("; ");
         let repairedOwned: ReturnType<typeof newPlanOwned> | undefined;
         try {
@@ -35497,6 +35678,11 @@ The planning message also carries moment-zoom frames beneath the regular preview
                 ],
               },
             ],
+            {
+              stage: "repair",
+              purpose: "rendered-repair",
+              inputFrames: renderedEvidence.frames,
+            },
           );
           const repairedCall = repairResponse.toolUses.find((t) => t.name === "submit_edit_plan");
           if (!repairedCall) {
@@ -35541,8 +35727,10 @@ The planning message also carries moment-zoom frames beneath the regular preview
           try {
             const finalSampling = await sampleRenderedDraft(host, finalPlan);
             if (finalSampling) {
+              postRepairEvidence = finalSampling;
+              postRepairReview = reviewRenderedDraft(finalSampling.observations);
               renderedEvidence = finalSampling;
-              renderedReview = reviewRenderedDraft(finalSampling.observations);
+              renderedReview = postRepairReview;
             }
           } catch {
             // Keep the pre-repair evidence for the report.
@@ -35605,14 +35793,148 @@ The planning message also carries moment-zoom frames beneath the regular preview
             ? ` ${renderedRepairNote}.`
             : "");
 
-      // Out-of-band evaluation hook: plans must not re-enter the outer LLM
-      // context through tool_result.data.
-      turnContext?.onPlanArtifacts?.({
+      const planArtifacts = {
         firstPassPlan,
         finalPlan,
         revisionApplied,
         revisionReasons: planReview.deviations,
-      });
+      };
+      const toRenderSample = (
+        evidence: RenderedDraftSampling | undefined,
+        review: ReturnType<typeof reviewRenderedDraft> | undefined,
+      ) =>
+        evidence && review
+          ? {
+              method: review.method,
+              score: review.score,
+              issues: review.issues,
+              sampleTimes: evidence.sampleTimes,
+              observations: evidence.observations,
+              frames: evidence.frames,
+            }
+          : undefined;
+      const initialRenderSample = toRenderSample(initialRenderedEvidence, initialRenderedReview);
+      const finalRenderSample = renderedRepairApplied
+        ? toRenderSample(postRepairEvidence, postRepairReview)
+        : renderedRepairAttempted
+          ? undefined
+          : initialRenderSample;
+      const materializedClipIds = new Set([...materialized.clipIds, ...materialized.audioClipIds]);
+      const materializedTextIds = new Set(materialized.textIds);
+      const materializedTransitionIds = new Set(owned.transitionIds);
+      const materializedTracks: AIInputDirectorMaterialization["tracks"] = project.timeline.tracks.flatMap(
+        (track) => {
+          const clips = track.clips
+            .filter((clip) => materializedClipIds.has(clip.id))
+            .map((clip) => ({
+              id: clip.id,
+              mediaId: clip.mediaId,
+              trackId: clip.trackId,
+              startTime: clip.startTime,
+              duration: clip.duration,
+              inPoint: clip.inPoint,
+              outPoint: clip.outPoint,
+              effects: clip.effects,
+              audioEffects: clip.audioEffects,
+              transform: clip.transform,
+              volume: clip.volume,
+              ...(clip.fade ? { fade: clip.fade } : {}),
+              ...(clip.automation ? { automation: clip.automation } : {}),
+              keyframes: clip.keyframes,
+              ...(clip.speed !== undefined ? { speed: clip.speed } : {}),
+              ...(clip.reversed !== undefined ? { reversed: clip.reversed } : {}),
+              ...(clip.smoothSlowMo !== undefined ? { smoothSlowMo: clip.smoothSlowMo } : {}),
+              ...(clip.audioTrackIndex !== undefined ? { audioTrackIndex: clip.audioTrackIndex } : {}),
+            }));
+          const transitions = track.transitions.filter((transition) =>
+            materializedTransitionIds.has(transition.id),
+          );
+          return clips.length > 0 || transitions.length > 0
+            ? [
+                {
+                  id: track.id,
+                  type: track.type,
+                  ...(track.role ? { role: track.role } : {}),
+                  clips,
+                  transitions,
+                },
+              ]
+            : [];
+        },
+      );
+      const materializedTextClips: AIInputDirectorMaterialization["textClips"] = (
+        project.textClips ?? []
+      )
+        .filter((clip) => materializedTextIds.has(clip.id))
+        .map((clip) => ({
+          id: clip.id,
+          trackId: clip.trackId,
+          startTime: clip.startTime,
+          duration: clip.duration,
+          text: clip.text,
+          style: clip.style,
+          transform: clip.transform,
+          ...(clip.animation ? { animation: clip.animation } : {}),
+          keyframes: clip.keyframes,
+          ...(clip.effects ? { effects: clip.effects } : {}),
+          ...(clip.blendMode ? { blendMode: clip.blendMode } : {}),
+          ...(clip.blendOpacity !== undefined ? { blendOpacity: clip.blendOpacity } : {}),
+          ...(clip.behindSubject !== undefined ? { behindSubject: clip.behindSubject } : {}),
+          ...(clip.emphasisAnimation ? { emphasisAnimation: clip.emphasisAnimation } : {}),
+          ...(clip.text3d ? { text3d: clip.text3d } : {}),
+        }));
+      const durationSeconds = Math.max(
+        0,
+        ...materializedTracks.flatMap((track) =>
+          track.clips.map((clip) => clip.startTime + clip.duration),
+        ),
+        ...materializedTextClips.map((clip) => clip.startTime + clip.duration),
+      );
+      const materializationTrace: AIInputDirectorMaterialization = {
+        revision: nextRevision,
+        canvas: { width: project.settings.width, height: project.settings.height },
+        durationSeconds,
+        tracks: materializedTracks,
+        textClips: materializedTextClips,
+      };
+      directorTrace = {
+        ...directorTrace,
+        planArtifacts,
+        validation: {
+          initialIssues: initialValidationIssues,
+          finalIssues: finalPlanIssues,
+          repairAttempted,
+          repairSucceeded: validationRepairSucceeded,
+        },
+        planReview: {
+          score: planReview.score,
+          deviations: planReview.deviations,
+          revisionApplied,
+        },
+        materialization: materializationTrace,
+        renderReview: initialRenderSample
+          ? {
+              status: "reviewed",
+              initial: initialRenderSample,
+              ...(finalRenderSample ? { final: finalRenderSample } : {}),
+              repairOutcome: !renderedRepairAttempted
+                ? "not-needed"
+                : renderedRepairApplied
+                  ? "applied"
+                  : "not-applied",
+              ...(renderedRepairNote ? { repairNote: renderedRepairNote } : {}),
+            }
+          : {
+              status: "unavailable",
+              repairOutcome: "not-attempted",
+              reason: "This host did not produce rendered timeline samples for review.",
+            },
+      };
+      reportDirectorTrace();
+
+      // Out-of-band evaluation hook: plans must not re-enter the outer LLM
+      // context through tool_result.data.
+      turnContext?.onPlanArtifacts?.(planArtifacts);
 
       const data = {
         editPlan: finalPlan,

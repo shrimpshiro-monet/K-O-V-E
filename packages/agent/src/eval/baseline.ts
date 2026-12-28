@@ -842,7 +842,6 @@ export interface BaselineCaseResult {
   /** Sidecar filename for this row's failure payload, relative to the report file. */
   readonly failureArtifact?: string;
 }
-}
 
 export interface GateRate {
   /** Mean pass rate across runs (0..1), excluding quota and infra results. */
@@ -923,7 +922,8 @@ export function isInfraFailureMessage(text: string): boolean {
   if (isQuotaMessage(text)) return false;
   return /fetch failed|ECONNRESET|ETIMEDOUT|ENOTFOUND|EAI_AGAIN|EPIPE|socket hang up|stream idle|aborted|AbortError|omniroute 50[234]|cloudflare-ai 5\d\d|HTTP 408|\b408\b/i.test(
     text,
-);
+  );
+}
 
 // ---------------------------------------------------------------------------
 // Duration fidelity — WARN level only. Never feeds planValidates/materializes/
@@ -982,7 +982,6 @@ export function durationFidelityWarning(
   return (
     `[duration_fidelity] timeline ${formatSeconds(timelineDuration)} vs ~${formatSeconds(target)} brief ` +
     `(mentions found: ${mentions.map(mention => `"${mention}"`).join(", ")})`
-  );
   );
 }
 
@@ -1693,6 +1692,13 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
   // Sidecars are written before summarizing, so report rows carry only the
   // artifact filename — the plan itself never lands in the report body.
   const rows = settled.map(result => serializeCaseResult(result, reportPath));
+  const abortReason = settled.length === expected && quotaExcluded === 0 && infraExcluded === 0
+    ? undefined
+    : quotaHit
+      ? `Workers AI quota exhausted after ${settled.length}/${expected} case-runs (${quotaExcluded} quota errors)`
+      : infraExcluded > 0
+        ? `stopped after ${settled.length}/${expected} case-runs (${infraExcluded} infra failures)`
+        : `stopped after ${settled.length}/${expected} case-runs`;
   const summary = summarizeBaseline(rows, {
     model: llmConfig?.config.model ?? "injected-client",
     cases: combos.length,
@@ -1700,19 +1706,9 @@ export async function runBaseline(opts: RunBaselineOptions = {}): Promise<Baseli
     combinationIds: combos.map(combo => `${combo.entry.id}/${combo.prompt.id}`),
     corpusFingerprint,
     status: settled.length === expected && quotaExcluded === 0 && infraExcluded === 0 ? "complete" : "aborted",
-    ...(settled.length === expected && quotaExcluded === 0 && infraExcluded === 0
-      ? {}
-      : {
-          abortReason: quotaHit
-            ? `Workers AI quota exhausted after ${settled.length}/${expected} case-runs ` +
-                `(${quotaExcluded} quota errors)`
-            : infraExcluded > 0
-              ? `stopped after ${settled.length}/${expected} case-runs (${infraExcluded} infra failures)`
-              : `stopped after ${settled.length}/${expected} case-runs`,
-        }),
+    ...(abortReason !== undefined ? { abortReason } : {}),
     quotaExcluded,
     infraExcluded,
-    corpusFingerprint,
   });
 
   writeFileSync(reportPath, `${JSON.stringify(summary, null, 2)}\n`, "utf8");

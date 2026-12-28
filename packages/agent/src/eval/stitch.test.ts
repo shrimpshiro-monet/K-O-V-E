@@ -6,8 +6,26 @@ import type { BaselineCaseResult, BaselineSummary } from "./baseline";
 import { fingerprintCorpusFile } from "./baseline";
 import { formatStitchMarkdown, readReport, renderCli, stitchReports, StitchError } from "./stitch";
 
-const PASS_GATES = { planValidates: true, materializes: true, noClipOverlaps: true };
-const FAIL_GATES = { planValidates: false, materializes: true, noClipOverlaps: true };
+const PASS_GATES = {
+  planValidates: true,
+  materializes: true,
+  noClipOverlaps: true,
+  noTimelineGaps: true,
+  meetsTransitionMinimum: true,
+  cameraMoveDensityOk: true,
+  noConsecutiveIdenticalAccents: true,
+  durationWithinTolerance: true,
+};
+const FAIL_GATES = {
+  planValidates: false,
+  materializes: true,
+  noClipOverlaps: true,
+  noTimelineGaps: true,
+  meetsTransitionMinimum: true,
+  cameraMoveDensityOk: true,
+  noConsecutiveIdenticalAccents: true,
+  durationWithinTolerance: true,
+};
 
 function row(
   id: string,
@@ -25,6 +43,14 @@ function row(
     toolCode: ok ? null : "INVALID_EDIT_PLAN",
     quotaExhausted: false,
     gates: ok ? PASS_GATES : FAIL_GATES,
+    infraFailure: false,
+    gateResults: {
+      noTimelineGaps: { passed: ok, reason: "synthetic" },
+      meetsTransitionMinimum: { passed: ok, reason: "synthetic" },
+      cameraMoveDensityOk: { passed: ok, reason: "synthetic" },
+      noConsecutiveIdenticalAccents: { passed: ok, reason: "synthetic" },
+      durationWithinTolerance: { passed: ok, reason: "synthetic" },
+    },
     failures: ok ? [] : ["plan_edit failed [INVALID_EDIT_PLAN]: boom"],
     warnings: [],
     stats: {
@@ -65,6 +91,7 @@ function summary(
   return {
     generatedAt: "2026-10-09T00:00:00.000Z",
     model: "@cf/test",
+    gateSemanticsVersion: 1,
     sampling: { temperature: 0, seed: 1234 },
     runsPerCombo: 3,
     ...(fingerprint ? { corpusFingerprint: fingerprint } : {}),
@@ -73,13 +100,19 @@ function summary(
     passed: results.filter(result => result.ok && !result.quotaExhausted).length,
     status: "complete",
     quotaExcluded: results.filter(result => result.quotaExhausted).length,
+    infraExcluded: 0,
     gateRates: {
       planValidates: rate(1),
       materializes: rate(1),
       noClipOverlaps: rate(1),
+      noTimelineGaps: rate(1),
+      meetsTransitionMinimum: rate(1),
+      cameraMoveDensityOk: rate(1),
+      noConsecutiveIdenticalAccents: rate(1),
+      durationWithinTolerance: rate(1),
       allGates: rate(1),
     },
-    determinism: { allPass: 0, allFail: 0, mixed: 0, mixedIds: [], incomplete: 0, incompleteIds: [] },
+    spread: { all_pass: 0, all_fail: 0, mixed: 0, incomplete: 0, byCombination: [] },
     results,
   } as BaselineSummary;
 }

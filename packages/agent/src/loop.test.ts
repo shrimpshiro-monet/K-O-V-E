@@ -5,6 +5,7 @@ import { executeTool } from "./executor";
 import { MockLLMClient } from "./llm";
 import type { LLMClient, LLMResponse, LoopMessage, LoopToolResultBlock } from "./llm";
 import { setPlanEditRankingEnabled, toAnthropicTools } from "./registry";
+import type { PlanEditArtifacts } from "./turn-context";
 
 beforeEach(() => {
   setPlanEditRankingEnabled(false);
@@ -555,12 +556,14 @@ describe("runTurn", () => {
     };
 
     const events: AgentEvent[] = [];
+    const planArtifacts: PlanEditArtifacts[] = [];
     const result = await runTurn({
       host,
       llm,
       tools,
       messages: userMsg("match the reference energy"),
       onEvent: (event) => events.push(event),
+      onPlanArtifacts: (artifacts) => planArtifacts.push(artifacts),
     });
 
     // First plan_edit should have failed validation
@@ -578,6 +581,9 @@ describe("runTurn", () => {
 
     // Timeline should have clips from the valid plan
     expect(host.getProject().timeline.tracks[0].clips).toHaveLength(1);
+    expect(planArtifacts).toHaveLength(1);
+    expect(planArtifacts[0]?.firstPassPlan?.segments[0]?.rationale).toBe("fixed");
+    expect(planArtifacts[0]?.finalPlan?.segments[0]?.rationale).toBe("fixed");
 
     expect(result.committed).toBe(true);
   });

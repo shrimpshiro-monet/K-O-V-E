@@ -3,6 +3,7 @@ import { useState } from "react";
 import { ToolcraftIconButton as IconButton } from "@kove-advanced/ui";
 import { X } from "@/icons/lucide-compat";
 import type { AIInputTraceUpdate } from "@kove-advanced/agent";
+import { createDirectorTraceZip } from "@/services/agent/director-trace-bundle";
 
 type InspectorTab = "frames" | "planner" | "analysis";
 
@@ -37,8 +38,30 @@ export function AIInputInspector({
   onClose: () => void;
 }): JSX.Element {
   const [tab, setTab] = useState<InspectorTab>("frames");
+  const [exportError, setExportError] = useState<string | null>(null);
   const vision = trace?.vision;
   const director = trace?.director;
+  const canExport = Boolean(trace?.run && director?.requests.length);
+
+  const downloadTrace = (): void => {
+    if (!trace || !canExport) return;
+    setExportError(null);
+    let objectUrl: string | undefined;
+    try {
+      const blob = createDirectorTraceZip(trace);
+      objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = "curry-director-trace.zip";
+      link.click();
+      window.setTimeout(() => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+      }, 0);
+    } catch (error) {
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
+      setExportError(error instanceof Error ? error.message : String(error));
+    }
+  };
 
   return (
     <section
@@ -54,6 +77,14 @@ export function AIInputInspector({
             Current turn only · kept locally in memory
           </div>
         </div>
+        <button
+          type="button"
+          disabled={!canExport}
+          onClick={downloadTrace}
+          className="rounded border border-border px-2 py-1 text-[10px] text-fg hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          Download trace bundle
+        </button>
         <IconButton
           label="Close AI input inspector"
           icon={<X size={14} aria-hidden />}
@@ -83,9 +114,14 @@ export function AIInputInspector({
           </div>
         )}
         <div className="rounded border border-accent/30 bg-accent-soft/40 p-2 text-[10px]">
-          The vision analyzer receives the sampled frame images. The director planner itself receives
-          the text segment map and prompt below — it does not receive video pixels.
+          Actual sampled images may be attached to moment-shortlist and planning requests. The trace
+          export includes only the images attached to each request, plus separately sampled render-review frames.
         </div>
+        {exportError && (
+          <div className="rounded border border-danger/40 bg-danger/10 p-2" role="alert">
+            Could not create the trace bundle: {exportError}
+          </div>
+        )}
 
         {tab === "frames" && (
           <>
@@ -155,7 +191,7 @@ export function AIInputInspector({
                 {director.requests.map((item, index) => (
                   <details key={index} open={index === director.requests.length - 1}>
                     <summary className="cursor-pointer font-medium text-fg">
-                      Request {index + 1} · max output {item.maxTokens} tokens
+                      Request {index + 1} · {item.stage} · {item.purpose} · max output {item.maxTokens} tokens
                     </summary>
                     <div className="mt-2 space-y-2">
                       <details open>

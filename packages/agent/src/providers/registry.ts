@@ -231,10 +231,10 @@ export const PROVIDER_REGISTRY: Readonly<Record<ProviderId, ProviderDefinition>>
         id: "auto/coding",
         label: "OmniRoute auto/coding",
         capabilities: caps({ toolCalling: true, structuredOutput: true }),
-        verified: ["text", "toolCalling", "structuredOutput"],
-        verifiedOn: "2026-12-08",
+        verified: [],
+        available: false,
         notes:
-          "Gateway alias; the upstream model can change. /models advertises image input but a real vision request was rejected (upstream text-only), so vision is not claimed. Re-probe before relying on it.",
+          "Failed the 2026-12-09 probe: the alias now resolves to nvidia/moonshotai/kimi-k3, which returns 410 model_shutdown. Every other pinned family failed for gateway-config reasons (missing Playwright Chromium, auggie/zcode binaries, codex transport, OpenCode key, DEVIN_AGENTIC_HOME). The only answering family (cfp/*) returned 200 with zero tool_calls even under tool_choice:'required', i.e. tools were dropped silently. /models still advertises image input and tool_calling for this alias; catalogue claims are not evidence. Re-probe before re-enabling.",
       },
     ],
   },

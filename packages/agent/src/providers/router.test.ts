@@ -138,8 +138,16 @@ describe("capability routing", () => {
     expect(decision.route?.modelId).toBe("my-custom-model");
   });
 
-  it("routes text specialists to OmniRoute but never vision", () => {
-    const decorated = env([config("omniroute", ["auto/coding"])]);
+  it("drops an OmniRoute alias that failed its probe, whatever /models claims", () => {
+    const decision = routeAgent("scout", env([config("omniroute", ["auto/coding"])]));
+    expect(decision.route).toBeUndefined();
+    expect(decision.error).toContain("auto/coding");
+  });
+
+  it("routes text specialists to OmniRoute once a session probe re-verifies it, but never vision", () => {
+    const decorated = env([config("omniroute", ["auto/coding"])], {
+      verified: { "omniroute/auto/coding": ["text", "toolCalling"] },
+    });
     expect(routeAgent("scout", decorated).route?.providerId).toBe("omniroute");
     const vision = routeAgent("perception", decorated);
     expect(vision.route).toBeUndefined();

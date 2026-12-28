@@ -10,7 +10,7 @@ import type {
 } from "./llm";
 import { executeTool, isDestructive, isExpensive, resolveCallTarget } from "./executor";
 import { getTool, hasExistingDirectorPlan } from "./registry";
-import { createTurnContext, type TurnToolContext } from "./turn-context";
+import { createTurnContext, type PlanEditArtifacts, type TurnToolContext } from "./turn-context";
 
 export interface RunTurnInput {
   readonly host: EditingHost;
@@ -39,6 +39,8 @@ export interface RunTurnInput {
    * just applied.
    */
   readonly directorPlanApplied?: boolean;
+  /** Out-of-band structured plan output for evaluation and inspector tracing. */
+  readonly onPlanArtifacts?: (artifacts: PlanEditArtifacts) => void;
 }
 
 export type StopReason =
@@ -287,6 +289,7 @@ export async function runTurn(input: RunTurnInput): Promise<RunTurnResult> {
       !startedWithClips &&
       (hasSourceFootage || DIRECTOR_REQUEST.test(latestUserPrompt(messages))) &&
       !hasExistingPlan,
+    input.onPlanArtifacts,
   );
   let directorPlanCompleted = !requiresDirectorPlan;
   let planEditApplied = false;
