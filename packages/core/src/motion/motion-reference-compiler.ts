@@ -238,7 +238,6 @@ export function compileLayeredEditDNAToMotion(
   const compositions: MotionComposition[] = [];
   const unfilled: { slotId: string; role: string; sceneId: string; layerId: string }[] = [];
   const instances: MotionCompositionInstance[] = [];
-  const assetsAdded = new Set<string>();
 
   for (const scene of layered.scenes) {
     let composition = motionEngine.createComposition({
@@ -250,6 +249,9 @@ export function compileLayeredEditDNAToMotion(
     });
 
     const sceneAssets: MotionAsset[] = [];
+    // Dedup is per-composition: every composition must carry the assets its
+    // own layers reference, even if another composition references the same media.
+    const assetsAdded = new Set<string>();
     for (const layer of scene.layers) {
       const slot = scene.slots.find((candidate) => candidate.layerId === layer.id);
       const assignment = slot ? assignmentsBySlot.get(slot.id) : undefined;
@@ -278,7 +280,10 @@ export function compileLayeredEditDNAToMotion(
         composition = motionEngine.addLayer(composition, motionLayer);
       }
 
-      if (slot && (!assignment || !mediaItem)) {
+      // A slot is unfilled whenever its layer could not be created: no
+      // assignment, a missing media id, or an asset whose type the layer
+      // kind rejects (e.g. a video assigned to a still/image slot).
+      if (slot && !motionLayer) {
         unfilled.push({
           slotId: slot.id,
           role: slot.role,

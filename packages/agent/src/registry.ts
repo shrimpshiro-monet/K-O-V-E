@@ -64,7 +64,11 @@ import {
   type ShapeStyle,
 } from "@kove-advanced/core/graphics/types";
 import { motionEngine } from "@kove-advanced/core/motion/motion-engine";
-import { compileLayeredEditDNAToMotion } from "@kove-advanced/core/motion/motion-reference-compiler";
+import {
+  compileLayeredEditDNAToMotion,
+  buildReferenceSlotAssignmentPrompt,
+  type MediaBrief,
+} from "@kove-advanced/core/motion/motion-reference-compiler";
 import { validateLayeredEditDNA, type LayeredEditDNA } from "@kove-advanced/core/mirror/layered-editdna";
 import {
   detectMotionBeatMarkersFromPeaks,
@@ -36190,6 +36194,112 @@ const MIRROR_TOOLS: RegisteredTool[] = [{
         })),
         unfilled: result.unfilled,
         timelineDuration: host.getProject().timeline.duration,
+      },
+    );
+  },
+}, {
+  // Internal structured-output target for assign_reference_slots — never called
+  // directly by the Director; the LLM is expected to invoke it instead of
+  // returning plain text.
+  name: "submit_reference_slot_assignments",
+  domain: "internal",
+  internal: true,
+  title: "Submit reference slot assignments",
+  description: "Internal-only: the Director/LLM returns slot assignments produced from build_reference_slot_assignment_prompt.",
+  inputSchema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["assignments", "notes"],
+    properties: {
+      assignments: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["slotId", "mediaId", "rationale"],
+          properties: {
+            slotId: { type: "string" },
+            mediaId: { type: "string" },
+            rationale: { type: "string" },
+          },
+        },
+      },
+      notes: { type: "string" },
+    },
+  },
+  strict: true, readOnly: true, destructive: false, expensive: false,
+  handler: async () => fail("submit_reference_slot_assignments is structured-output-only, never execute it directly", "NOT_EXECUTABLE"),
+}, {
+  name: "assign_reference_slots",
+  domain: "ai",
+  title: "Assign reference slots",
+  description:
+    "Ask the Director/LLM to decide which user asset fills each semantic slot of a reference LayeredEditDNA. Builds a planning prompt from buildReferenceSlotAssignmentPrompt (scene rhythm, slot roles, constraints, user media inventory) and returns the LLM's slot->mediaId assignments. The assignments can then be passed to compile_reference_edit to build editable motion compositions and timeline instances. Slots the LLM cannot fill are left out and reported as unfilled by compile_reference_edit.",
+  inputSchema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["layeredEditDNA", "media", "prompt"],
+    properties: {
+      layeredEditDNA: { type: "object" },
+      media: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["mediaId", "name", "type", "durationSec"],
+          properties: {
+            mediaId: { type: "string" },
+            name: { type: "string" },
+            type: { type: "string", enum: ["video", "audio", "image"] },
+            durationSec: { type: "number" },
+            width: { type: "number" },
+            height: { type: "number" },
+          },
+        },
+      },
+      prompt: { type: "string" },
+    },
+  },
+  strict: true, readOnly: false, destructive: false, expensive: true,
+  handler: async (args, host) => {
+    host.requireOpenProject();
+    if (!host.llm) {
+      return fail("No LLM on host — assign_reference_slots needs host.llm set", "NOT_CONFIGURED");
+    }
+    const layered = args.layeredEditDNA as unknown as LayeredEditDNA;
+    const media = Array.isArray(args.media) ? (args.media as MediaBrief[]) : [];
+    const prompt = typeof args.prompt === "string" ? args.prompt.trim() : "";
+    if (!prompt) return fail("prompt is required", "INVALID_PARAMS");
+    try {
+      validateLayeredEditDNA(layered);
+    } catch (error) {
+      return fail("INVALID_REFERENCE", error instanceof Error ? error.message : "Invalid reference structure");
+    }
+
+    const brief = buildReferenceSlotAssignmentPrompt({ layered, media, prompt });
+
+    const planTools = toOpenAITools(["submit_reference_slot_assignments"]);
+    const response = await host.llm.client.complete({
+      system: "You are the assistant editor for Kove Advanced. Fill each reference slot with a user asset and respond ONLY via submit_reference_slot_assignments.",
+      messages: [{ role: "user", content: brief }],
+      tools: planTools as never,
+      maxTokens: 8192,
+    });
+
+    const toolCall = response.toolUses.find((t) => t.name === "submit_reference_slot_assignments");
+    if (!toolCall) {
+      return fail("The Director did not return slot assignments", "NO_ASSIGNMENTS");
+    }
+
+    const assignments = Array.isArray(toolCall.input.assignments)
+      ? (toolCall.input.assignments as Array<{ readonly slotId: string; readonly mediaId: string; readonly rationale?: string }>)
+      : [];
+
+    return ok(
+      `Assigned ${assignments.length} slot(s) to user assets.${toolCall.input.notes ? ` Notes: ${toolCall.input.notes}` : ""}`,
+      {
+        assignments: assignments.map((a) => ({ slotId: a.slotId, mediaId: a.mediaId })),
+        notes: typeof toolCall.input.notes === "string" ? toolCall.input.notes : undefined,
       },
     );
   },

@@ -33,6 +33,27 @@ const videoItem = (id: string, name: string): MediaItem => ({
   waveformData: null,
 });
 
+const imageItem = (id: string, name: string): MediaItem => ({
+  id,
+  name,
+  type: "image",
+  analysisRole: undefined,
+  fileHandle: null,
+  blob: null,
+  metadata: {
+    duration: 0,
+    width: 1200,
+    height: 800,
+    frameRate: 0,
+    codec: "png",
+    sampleRate: 0,
+    channels: 0,
+    fileSize: 1000,
+  },
+  thumbnailUrl: null,
+  waveformData: null,
+});
+
 const baseProject = (media: MediaItem[]): Project => ({
   id: "proj",
   name: "Test",
@@ -207,6 +228,48 @@ describe("compileLayeredEditDNAToMotion", () => {
     expect(second.project.motionCompositions).toHaveLength(1);
     expect(second.project.motionInstances).toHaveLength(1);
     expect(first.project.timeline.tracks.flatMap((t) => t.clips)).toHaveLength(1);
+  });
+
+  it("reports a slot as unfilled when the assigned asset has the wrong type", () => {
+    const media = [videoItem("vid-1", "Clip A")];
+    const project = baseProject(media);
+    const dna = layered([
+      scene({
+        id: "scene-1",
+        layers: [layer({ id: "layer-1", kind: "still", startFrame: 0, endFrame: 90 })],
+        slots: [slot({ id: "slot-1", layerId: "layer-1", role: "hero" })],
+      }),
+    ]);
+    // still slot requires an image but a video is assigned -> buildMotionLayer rejects it
+    const assignments: SlotAssignment[] = [{ slotId: "slot-1", mediaId: "vid-1" }];
+
+    const result = compileLayeredEditDNAToMotion(project, { layered: dna, assignments });
+
+    expect(result.unfilled).toHaveLength(1);
+    expect(result.unfilled[0]!.slotId).toBe("slot-1");
+    expect(result.compositions[0]!.layers).toHaveLength(0);
+    // no asset should be tracked since no layer was created
+    expect(result.compositions[0]!.assets).toHaveLength(0);
+  });
+
+  it("carries each referenced asset in its own composition (per-scene dedup)", () => {
+    const media = [videoItem("vid-1", "Clip A")];
+    const project = baseProject(media);
+    const dna = layered([
+      scene({ id: "scene-1", slots: [slot({ id: "slot-1", layerId: "layer-1" })] }),
+      scene({ id: "scene-2", startFrame: 90, endFrame: 180, layers: [layer({ id: "layer-2", startFrame: 90, endFrame: 180 })], slots: [slot({ id: "slot-2", layerId: "layer-2" })] }),
+    ]);
+    const assignments: SlotAssignment[] = [
+      { slotId: "slot-1", mediaId: "vid-1" },
+      { slotId: "slot-2", mediaId: "vid-1" },
+    ];
+
+    const result = compileLayeredEditDNAToMotion(project, { layered: dna, assignments });
+
+    expect(result.unfilled).toEqual([]);
+    // both compositions reference the same asset; each must carry it
+    expect(result.compositions[0]!.assets.map((a) => a.id)).toContain("motion-asset-vid-1");
+    expect(result.compositions[1]!.assets.map((a) => a.id)).toContain("motion-asset-vid-1");
   });
 });
 
