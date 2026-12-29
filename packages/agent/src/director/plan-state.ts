@@ -65,15 +65,20 @@ export function replayIsIntact(project: Project, state: DirectorPlanState): bool
   const presentMotionInstances = new Set(
     (project.motionInstances ?? []).map((instance) => instance.id),
   );
+  const presentMotionCompositions = new Set(
+    (project.motionCompositions ?? []).map((composition) => composition.id),
+  );
   const ownedClips = state.commit.ownedClipIds;
   const ownedMotionInstances = state.commit.ownedMotionInstanceIds ?? [];
+  const ownedMotionCompositions = state.commit.ownedMotionCompositionIds ?? [];
 
   // Plans may own clips, motion instances, or both. Empty ownership is valid,
   // but every recorded artifact must still exist before a replay is considered
   // intact (otherwise a deleted motion edit would be falsely reported as live).
   return (
     ownedClips.every((clipId) => presentClips.has(clipId)) &&
-    ownedMotionInstances.every((instanceId) => presentMotionInstances.has(instanceId))
+    ownedMotionInstances.every((instanceId) => presentMotionInstances.has(instanceId)) &&
+    ownedMotionCompositions.every((compositionId) => presentMotionCompositions.has(compositionId))
   );
 }
 
