@@ -49,6 +49,7 @@ export * from "./motion-shape-style";
 export * from "./motion-paint-style";
 export * from "./motion-text-wrap";
 export * from "./motion-ui-builder";
+export * from "./motion-reference-compiler";
 export * from "./motion-snapping";
 export * from "./motion-text-animators";
 export * from "./motion-variables";

@@ -64,6 +64,8 @@ import {
   type ShapeStyle,
 } from "@kove-advanced/core/graphics/types";
 import { motionEngine } from "@kove-advanced/core/motion/motion-engine";
+import { compileLayeredEditDNAToMotion } from "@kove-advanced/core/motion/motion-reference-compiler";
+import { validateLayeredEditDNA, type LayeredEditDNA } from "@kove-advanced/core/mirror/layered-editdna";
 import {
   detectMotionBeatMarkersFromPeaks,
   generateMotionBeatMarkersAtBpm,
@@ -36101,6 +36103,95 @@ const MIRROR_TOOLS: RegisteredTool[] = [{
     } catch (error) {
       return { ok: false, summary: error instanceof Error ? error.message : "Refinement failed", error: { code: "MIRROR_REFINE_FAILED", message: error instanceof Error ? error.message : "Refinement failed" } };
     }
+  },
+}, {
+  name: "compile_reference_edit",
+  domain: "ai",
+  title: "Compile reference edit",
+  description:
+    "Build editable motion compositions and timeline instances from a reference LayeredEditDNA by filling each semantic slot with a user asset. The director/LLM decides which asset fills which slot (scene intent); this tool deterministically compiles those decisions into motion compositions (one per scene, layers at the reference's transforms) and places them sequentially on the timeline. Returns the created compositions, timeline instances, and any unfilled slots (assets you must request from the user).",
+  inputSchema: {
+    type: "object",
+    additionalProperties: false,
+    required: ["layeredEditDNA", "assignments"],
+    properties: {
+      layeredEditDNA: { type: "object" },
+      assignments: {
+        type: "array",
+        items: {
+          type: "object",
+          additionalProperties: false,
+          required: ["slotId", "mediaId"],
+          properties: {
+            slotId: { type: "string" },
+            mediaId: { type: "string" },
+          },
+        },
+      },
+    },
+  },
+  strict: true, readOnly: false, destructive: false, expensive: false,
+  handler: async (args, host) => {
+    host.requireOpenProject();
+    const layered = args.layeredEditDNA as unknown as LayeredEditDNA;
+    const assignments = Array.isArray(args.assignments)
+      ? (args.assignments as Array<{ readonly slotId: string; readonly mediaId: string }>)
+      : [];
+    try {
+      validateLayeredEditDNA(layered);
+    } catch (error) {
+      return fail("INVALID_REFERENCE", error instanceof Error ? error.message : "Invalid reference structure");
+    }
+    let result: ReturnType<typeof compileLayeredEditDNAToMotion>;
+    try {
+      result = compileLayeredEditDNAToMotion(host.getProject(), { layered, assignments });
+    } catch (error) {
+      return fail("COMPILE_FAILED", error instanceof Error ? error.message : "Could not compile the reference edit");
+    }
+    const tx = host.beginTransaction("Compile reference edit");
+    try {
+      for (const composition of result.compositions) {
+        await host.applyAction({
+          type: "motion/upsertComposition",
+          id: genId(),
+          timestamp: Date.now(),
+          params: { composition },
+        });
+      }
+      for (const instance of result.instances) {
+        await host.applyAction({
+          type: "motion/insertInstance",
+          id: genId(),
+          timestamp: Date.now(),
+          params: { instance },
+        });
+      }
+      host.commitTransaction(tx, "Compile reference edit");
+    } catch (error) {
+      await host.rollbackTransaction(tx);
+      throw error;
+    }
+    return ok(
+      `Compiled ${result.compositions.length} scene(s) into editable motion compositions and ${result.instances.length} timeline instance(s).${result.unfilled.length > 0 ? ` ${result.unfilled.length} slot(s) unfilled — request the missing asset(s): ${result.unfilled.map((u) => u.slotId).join(", ")}` : ""}`,
+      {
+        compositions: result.compositions.map((c) => ({
+          id: c.id,
+          name: c.name,
+          width: c.width,
+          height: c.height,
+          duration: c.duration,
+          layerCount: c.layers.length,
+        })),
+        instances: result.instances.map((i) => ({
+          id: i.id,
+          compositionId: i.compositionId,
+          startTime: i.startTime,
+          duration: i.duration,
+        })),
+        unfilled: result.unfilled,
+        timelineDuration: host.getProject().timeline.duration,
+      },
+    );
   },
 }];
 
