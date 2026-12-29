@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import type { Project } from "../types/project";
 import type { MediaItem } from "../types/project";
 import type { FrameRate } from "../mirror/timebase";
-import type { LayeredEditDNA } from "../mirror/layered-editdna";
+import type { LayeredEditDNA, SlotRole } from "../mirror/layered-editdna";
 import {
   compileLayeredEditDNAToMotion,
   buildReferenceSlotAssignmentPrompt,
@@ -292,5 +292,51 @@ describe("buildReferenceSlotAssignmentPrompt", () => {
     });
     expect(prompt).toContain("omit it");
     expect(prompt).toContain("ask you for the missing asset");
+  });
+
+  it("instructs LLM to leave text/shape design layers unassigned", () => {
+    const designDna = layered([
+      scene({
+        id: "scene-1",
+        startFrame: 0,
+        endFrame: 90,
+        layers: [
+          layer({ id: "bg-1", kind: "footage", startFrame: 0, endFrame: 90 }),
+          layer({
+            id: "headline-1",
+            kind: "text",
+            startFrame: 0,
+            endFrame: 90,
+            textContent: "HEADLINE",
+            textStyle: { fontSizeRatio: 0.08, fontWeight: 800 },
+          }),
+          layer({
+            id: "accent-1",
+            kind: "shape",
+            startFrame: 0,
+            endFrame: 90,
+            shapeStyle: { shapeType: "rectangle", widthRatio: 0.15, heightRatio: 0.03, fillColor: "#14b8a6" },
+          }),
+        ],
+        slots: [
+          slot({ id: "slot-bg", layerId: "bg-1", role: "hero" }),
+          slot({ id: "slot-headline", layerId: "headline-1", role: "headline" as SlotRole }),
+          slot({ id: "slot-accent", layerId: "accent-1", role: "accent" as SlotRole }),
+        ],
+      }),
+    ]);
+    const prompt = buildReferenceSlotAssignmentPrompt({
+      layered: designDna,
+      media: [{ mediaId: "vid-1", name: "Clip", type: "video" as const, durationSec: 60 }],
+      prompt: "magazine style",
+    });
+    // Text/shape design layers should NOT get media assignments
+    expect(prompt).toContain("headline");
+    expect(prompt).toContain("accent");
+    expect(prompt).toContain("leave unassigned");
+    expect(prompt).toContain("design");
+    // Hero slot still expects media
+    expect(prompt).toContain("slot-bg");
+    expect(prompt).toContain("vid-1");
   });
 });

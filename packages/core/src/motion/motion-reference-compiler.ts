@@ -321,6 +321,7 @@ export interface SlotAssignmentBrief {
   readonly durationSec: number;
   readonly layerId: string;
   readonly layerKind: LayerKind;
+  readonly contentRole?: string;
   readonly constraints?: SlotConstraints;
 }
 
@@ -365,6 +366,7 @@ export function buildReferenceSlotAssignmentPrompt(
         durationSec: frameToSeconds(slot.endFrame - slot.startFrame, fps),
         layerId: slot.layerId,
         layerKind: layer?.kind ?? "unknown",
+        contentRole: layer?.contentRole,
         constraints: slot.constraints,
       });
     }
@@ -399,7 +401,8 @@ export function buildReferenceSlotAssignmentPrompt(
     "- hero: main subject — prefer video, then image. Asset duration must cover the slot duration.",
     "- background: backing image or video.",
     "- cutout / logo: image.",
-    "- text: leave unassigned — text layers are authored separately.",
+    "- headline / subhead / caption / body: text layers — leave unassigned, text content and typography come from the reference design.",
+    "- accent: shape/graphic layers — leave unassigned, geometry and styling come from the reference design.",
     "",
     "Rules:",
     "- Never invent a mediaId that is not in USER MEDIA.",
