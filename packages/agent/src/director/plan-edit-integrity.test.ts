@@ -33,6 +33,22 @@ function planResponse(input: Record<string, unknown>): LLMResponse {
   };
 }
 
+function assignmentResponse(
+  assignments: Array<{ readonly slotId: string; readonly mediaId: string; readonly rationale?: string }>,
+): LLMResponse {
+  return {
+    text: "",
+    stopReason: "tool_use",
+    toolUses: [
+      {
+        id: "assign-1",
+        name: "submit_reference_slot_assignments",
+        input: { assignments, notes: "Assigned user footage to reference slots" },
+      },
+    ],
+  };
+}
+
 /** Counts complete() calls so tests can assert bounded LLM usage. */
 class CountingLLM implements LLMClient {
   calls = 0;
@@ -221,21 +237,35 @@ describe("plan_edit integrity", () => {
       analysisRole: "reference",
       metadata: { duration: 3 },
     } as Project["mediaLibrary"]["items"][number]);
-    const h = harness([planResponse(validPlan())], project);
+    const h = harness(
+      [assignmentResponse([{ slotId: "shot-0-hero", mediaId: "video-1", rationale: "hero footage" }]), END],
+      project,
+    );
 
     const result = await executeTool("plan_edit", { prompt: "match the reference pacing" }, h.host);
 
     expect(result.ok).toBe(true);
     expect(h.llm.systems.length).toBeGreaterThan(0);
     for (const system of h.llm.systems) {
-      expect(system).toContain("Style profile target from reference footage");
-      expect(system).toContain('"type": "hard-cut"');
-      expect(system).toContain('"bounds"');
+      expect(system).toContain("Fill each reference slot with a user asset");
       expect(system).not.toContain("PRIVATE_REFERENCE_WORDING");
       expect(system).not.toContain("reference-only.mp4");
-      expect(system).toContain("footage.mp4");
     }
-    expect(timelineClips(project).every((clip) => clip.mediaId === "video-1")).toBe(true);
+    // The reference structure (scenes/slots) rides on the user message, not
+    // the system prompt; OCR text and reference media names are stripped.
+    for (const user of h.llm.users) {
+      if (typeof user === "string") {
+        expect(user).toContain("shot-0-hero");
+        expect(user).toContain("shot-1-hero");
+        expect(user).toContain("footage.mp4");
+        expect(user).not.toContain("PRIVATE_REFERENCE_WORDING");
+        expect(user).not.toContain("reference-only.mp4");
+      }
+    }
+    // Reference pipeline creates motion compositions, not timeline clips
+    expect(project.motionCompositions).toHaveLength(2);
+    expect(project.motionInstances).toHaveLength(2);
+    expect(h.llm.calls).toBe(1);
   });
 
   it("accepts a valid plan as revision 1 and reports quality as unavailable, never a synthetic score", async () => {
@@ -1302,22 +1332,6 @@ describe("failure editPlan is programmatic-only", () => {
   // Reference pipeline: plan_edit routes to slot assignment + compile when a
   // reference structure exists on the project.
   // ---------------------------------------------------------------------------
-
-  function assignmentResponse(
-    assignments: Array<{ readonly slotId: string; readonly mediaId: string; readonly rationale?: string }>,
-  ): LLMResponse {
-    return {
-      text: "",
-      stopReason: "tool_use",
-      toolUses: [
-        {
-          id: "assign-1",
-          name: "submit_reference_slot_assignments",
-          input: { assignments, notes: "Assigned user footage to reference slots" },
-        },
-      ],
-    };
-  }
 
   function referenceProject(): Project {
     return {
