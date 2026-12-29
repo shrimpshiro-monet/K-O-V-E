@@ -59,13 +59,22 @@ export function derivePlanIdempotencyKey(parts: unknown): string {
  */
 export function replayIsIntact(project: Project, state: DirectorPlanState): boolean {
   if (!state.lastReplay || !state.commit) return false;
-  const present = new Set(
+  const presentClips = new Set(
     project.timeline.tracks.flatMap((track) => track.clips.map((clip) => clip.id)),
   );
-  const owned = state.commit.ownedClipIds;
-  // Text-only or empty plans: nothing clip-shaped to verify — accept the replay.
-  if (owned.length === 0) return true;
-  return owned.every((clipId) => present.has(clipId));
+  const presentMotionInstances = new Set(
+    (project.motionInstances ?? []).map((instance) => instance.id),
+  );
+  const ownedClips = state.commit.ownedClipIds;
+  const ownedMotionInstances = state.commit.ownedMotionInstanceIds ?? [];
+
+  // Plans may own clips, motion instances, or both. Empty ownership is valid,
+  // but every recorded artifact must still exist before a replay is considered
+  // intact (otherwise a deleted motion edit would be falsely reported as live).
+  return (
+    ownedClips.every((clipId) => presentClips.has(clipId)) &&
+    ownedMotionInstances.every((instanceId) => presentMotionInstances.has(instanceId))
+  );
 }
 
 export interface RemoveOwnedResult {
