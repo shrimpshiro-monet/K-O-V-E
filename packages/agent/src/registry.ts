@@ -34639,7 +34639,76 @@ const TOOLS: RegisteredTool[] = [
       // cutting source footage sequentially through the EditPlan path.
       const mirrorProfile = project.mirrorProfile;
       if (mirrorProfile && mirrorProfile.shots.length > 0 && sourceVideoMedia.length > 0) {
-        return await runReferenceCompositionPipeline(host, mirrorProfile, sourceVideoMedia, prompt);
+        // Reference edits obey the same persisted revision and replay contract as
+        // ordinary Director plans. Resolve the exact same analysis inputs before
+        // spending an LLM call so stale/retried requests are rejected cheaply.
+        const referenceState = getDirectorPlanState(project);
+        const referenceTrusted = trustedAnalysis(turnContext);
+        const referenceMap = referenceTrusted?.segmentMap ?? args.segmentMap;
+        const referenceAnalysis =
+          referenceTrusted?.referenceAnalysis ??
+          args.referenceAnalysis ??
+          {
+            version: mirrorProfile.version,
+            shots: [],
+            shotCount: mirrorProfile.shots.length,
+            rhythmCurve: mirrorProfile.rhythmCurve.map((frames) =>
+              frameToSeconds(frames, mirrorProfile.fps),
+            ),
+            styleEvidence: mirrorProfile.styleEvidence,
+            aspectRatio: mirrorProfile.aspectRatio,
+            dominantMoves: mirrorProfile.shots.map(
+              (shot) => shot.cameraMotion?.dominantMove ?? "unknown",
+            ),
+          };
+        const referenceIdempotencyKey =
+          explicitKey ??
+          derivePlanIdempotencyKey({
+            mode,
+            prompt,
+            genreId: genreId ?? null,
+            segmentMap: referenceMap ?? null,
+            referenceAnalysis: referenceAnalysis ?? null,
+          });
+
+        if (
+          referenceState.lastReplay?.key === referenceIdempotencyKey &&
+          replayIsIntact(project, referenceState)
+        ) {
+          const cached = referenceState.lastReplay;
+          const cachedData =
+            typeof cached.data === "object" && cached.data !== null
+              ? {
+                  ...(cached.data as Record<string, unknown>),
+                  idempotentReplay: true,
+                  applied: false,
+                }
+              : cached.data;
+          return ok(
+            `${cached.summary} [idempotent replay: this planning turn was already accepted at revision ${cached.revision}; timeline unchanged]`,
+            cachedData,
+          );
+        }
+
+        if (explicitBase !== undefined && explicitBase !== referenceState.revision) {
+          return fail(
+            `Stale baseRevision ${explicitBase}: the project is at revision ${referenceState.revision}. Re-read the current revision and resubmit.`,
+            "STALE_REVISION",
+            {
+              currentRevision: referenceState.revision,
+              requestedBaseRevision: explicitBase,
+            },
+          );
+        }
+
+        return await runReferenceCompositionPipeline(
+          host,
+          mirrorProfile,
+          sourceVideoMedia,
+          prompt,
+          referenceIdempotencyKey,
+          referenceState,
+        );
       }
 
       // ---- Frame-evidence gate (turn-scoped) ----
@@ -36096,6 +36165,8 @@ async function runReferenceCompositionPipeline(
   mirrorProfile: ReferenceProfile,
   sourceVideoMedia: readonly MediaItem[],
   prompt: string,
+  idempotencyKey: string,
+  previousState: ReturnType<typeof getDirectorPlanState>,
 ): Promise<ToolResult> {
   // 1. Build LayeredEditDNA from the reference profile (one hero slot per shot).
   let layered: LayeredEditDNA;
@@ -36115,52 +36186,93 @@ async function runReferenceCompositionPipeline(
     height: item.metadata.height,
   }));
 
-  // 3. LLM assigns user assets to reference slots via structured output.
+  // 3. Ask the configured provider to assign user assets to semantic slots.
   const brief = buildReferenceSlotAssignmentPrompt({ layered, media: mediaBriefs, prompt });
-  const planTools = toOpenAITools(["submit_reference_slot_assignments"]);
-  const response = await host.llm!.client.complete({
-    system: "You are the assistant editor for Kove Advanced. Fill each reference slot with a user asset and respond ONLY via submit_reference_slot_assignments.",
-    messages: [{ role: "user", content: brief }],
-    tools: planTools as never,
-    maxTokens: 8192,
-  });
+  const assignmentTools =
+    host.llm?.provider === "anthropic"
+      ? toAnthropicTools(["submit_reference_slot_assignments"])
+      : toOpenAITools(["submit_reference_slot_assignments"]);
 
-  const toolCall = response.toolUses.find((t) => t.name === "submit_reference_slot_assignments");
+  let response: Awaited<ReturnType<NonNullable<EditingHost["llm"]>["client"]["complete"]>>;
+  try {
+    if (!host.llm) return fail("No LLM on host — reference planning needs host.llm set", "NOT_CONFIGURED");
+    response = await host.llm.client.complete({
+      system: "You are the assistant editor for Kove Advanced. Fill each reference slot with a user asset and respond ONLY via submit_reference_slot_assignments.",
+      messages: [{ role: "user", content: brief }],
+      tools: assignmentTools,
+      maxTokens: 8192,
+    });
+  } catch (error) {
+    return fail(
+      `Reference slot assignment failed: ${error instanceof Error ? error.message : String(error)}`,
+      "ASSIGNMENT_FAILED",
+    );
+  }
+
+  const toolCall = response.toolUses.find((tool) => tool.name === "submit_reference_slot_assignments");
   if (!toolCall) {
     return fail("The Director did not return slot assignments", "NO_ASSIGNMENTS");
   }
 
   const assignments = Array.isArray(toolCall.input.assignments)
-    ? (toolCall.input.assignments as Array<{ readonly slotId: string; readonly mediaId: string; readonly rationale?: string }>)
+    ? (toolCall.input.assignments as Array<{
+        readonly slotId: string;
+        readonly mediaId: string;
+        readonly rationale?: string;
+      }>)
     : [];
 
-  // 4. Validate assignments against real slot IDs and media IDs before
-  // compilation — never trust the model to return only valid references.
+  // 4. Validate every model decision. Duplicate slot assignments are ambiguous:
+  // reject ALL candidates for that slot rather than silently letting the last win.
   const validSlotIds = new Set<string>();
   for (const scene of layered.scenes) {
-    for (const slot of scene.slots) {
-      validSlotIds.add(slot.id);
-    }
+    for (const slot of scene.slots) validSlotIds.add(slot.id);
   }
   const validMediaIds = new Set<string>(
     host.getProject().mediaLibrary.items.map((item) => item.id),
   );
-  const validAssignments: { readonly slotId: string; readonly mediaId: string }[] = [];
+  const assignmentCounts = new Map<string, number>();
   for (const assignment of assignments) {
-    if (validSlotIds.has(assignment.slotId) && validMediaIds.has(assignment.mediaId)) {
-      validAssignments.push(assignment);
+    assignmentCounts.set(
+      assignment.slotId,
+      (assignmentCounts.get(assignment.slotId) ?? 0) + 1,
+    );
+  }
+
+  const validAssignments: { readonly slotId: string; readonly mediaId: string }[] = [];
+  const rejectedAssignments: Array<{
+    readonly slotId: string;
+    readonly mediaId: string;
+    readonly reason: "unknown_slot" | "unknown_media" | "duplicate_slot";
+  }> = [];
+  for (const assignment of assignments) {
+    if (!validSlotIds.has(assignment.slotId)) {
+      rejectedAssignments.push({ ...assignment, reason: "unknown_slot" });
+    } else if ((assignmentCounts.get(assignment.slotId) ?? 0) > 1) {
+      rejectedAssignments.push({ ...assignment, reason: "duplicate_slot" });
+    } else if (!validMediaIds.has(assignment.mediaId)) {
+      rejectedAssignments.push({ ...assignment, reason: "unknown_media" });
+    } else {
+      validAssignments.push({
+        slotId: assignment.slotId,
+        mediaId: assignment.mediaId,
+      });
     }
   }
 
-  // 5. Compile assignments into motion compositions + timeline instances.
+  // 5. Compile the validated decisions into editable motion compositions.
   let result: ReturnType<typeof compileLayeredEditDNAToMotion>;
   try {
-    result = compileLayeredEditDNAToMotion(host.getProject(), { layered, assignments: validAssignments });
+    result = compileLayeredEditDNAToMotion(host.getProject(), {
+      layered,
+      assignments: validAssignments,
+    });
   } catch (error) {
     return fail("COMPILE_FAILED", error instanceof Error ? error.message : "Could not compile the reference edit");
   }
 
-  // 6. Apply compositions and instances in one undoable transaction.
+  // 6. Apply the new edit before cleaning up the previous commit. If any write
+  // fails, rollback leaves the previous revision intact.
   const tx = host.beginTransaction("Compile reference edit");
   try {
     for (const composition of result.compositions) {
@@ -36182,31 +36294,70 @@ async function runReferenceCompositionPipeline(
     host.commitTransaction(tx, "Compile reference edit");
   } catch (error) {
     await host.rollbackTransaction(tx);
-    throw error;
+    return fail(
+      `Could not apply the reference edit: ${error instanceof Error ? error.message : String(error)}`,
+      "REFERENCE_APPLY_FAILED",
+    );
   }
 
-  return ok(
-    `Compiled ${result.compositions.length} scene(s) into editable motion compositions and ${result.instances.length} timeline instance(s).${result.unfilled.length > 0 ? ` ${result.unfilled.length} slot(s) unfilled — request the missing asset(s): ${result.unfilled.map((u) => u.slotId).join(", ")}` : ""}`,
-    {
-      compositions: result.compositions.map((c) => ({
-        id: c.id,
-        name: c.name,
-        width: c.width,
-        height: c.height,
-        duration: c.duration,
-        layerCount: c.layers.length,
-      })),
-      instances: result.instances.map((i) => ({
-        id: i.id,
-        compositionId: i.compositionId,
-        startTime: i.startTime,
-        duration: i.duration,
-      })),
-      unfilled: result.unfilled,
-      timelineDuration: host.getProject().timeline.duration,
-      mode: "reference",
-    },
-  );
+  // The new edit is safely applied. Now remove entities owned by the previous
+  // Director revision and persist this edit as the next revision.
+  const cleanup = previousState.commit
+    ? await removeOwnedEntities(host, previousState.commit)
+    : { removed: 0, warnings: [] as string[] };
+  const revision = previousState.revision + 1;
+  const summary =
+    `Compiled ${result.compositions.length} scene(s) into editable motion compositions and ${result.instances.length} timeline instance(s).` +
+    (result.unfilled.length > 0
+      ? ` ${result.unfilled.length} slot(s) unfilled — request the missing asset(s): ${result.unfilled.map((item) => item.slotId).join(", ")}.`
+      : "") +
+    (rejectedAssignments.length > 0
+      ? ` Rejected ${rejectedAssignments.length} invalid or ambiguous assignment(s).`
+      : "") +
+    (cleanup.warnings.length > 0
+      ? ` Previous-plan cleanup had ${cleanup.warnings.length} warning(s).`
+      : "");
+  const data = {
+    compositions: result.compositions.map((composition) => ({
+      id: composition.id,
+      name: composition.name,
+      width: composition.width,
+      height: composition.height,
+      duration: composition.duration,
+      layerCount: composition.layers.length,
+    })),
+    instances: result.instances.map((instance) => ({
+      id: instance.id,
+      compositionId: instance.compositionId,
+      startTime: instance.startTime,
+      duration: instance.duration,
+    })),
+    unfilled: result.unfilled,
+    rejectedAssignments,
+    cleanupWarnings: cleanup.warnings,
+    timelineDuration: host.getProject().timeline.duration,
+    mode: "reference",
+    revision,
+    idempotentReplay: false,
+    applied: true,
+    ...(previousState.commit
+      ? { replacedPrevious: { revision: previousState.commit.revision } }
+      : {}),
+  };
+  const commit: DirectorPlanCommit = {
+    revision,
+    ownedClipIds: [],
+    ownedTextClipIds: [],
+    ownedMotionInstanceIds: result.instances.map((instance) => instance.id),
+    ownedMotionCompositionIds: result.compositions.map((composition) => composition.id),
+  };
+  setDirectorPlanState(host.getProject(), {
+    revision,
+    commit,
+    lastReplay: { key: idempotencyKey, summary, data, revision },
+  });
+
+  return ok(summary, data);
 }
 
 const MIRROR_TOOLS: RegisteredTool[] = [{
