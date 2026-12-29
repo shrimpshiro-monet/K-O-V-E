@@ -34643,7 +34643,7 @@ const TOOLS: RegisteredTool[] = [
         // ordinary Director plans. Resolve the exact same analysis inputs before
         // spending an LLM call so stale/retried requests are rejected cheaply.
         const referenceState = getDirectorPlanState(project);
-        const referenceTrusted = trustedAnalysis(turnContext);
+        const referenceTrusted = turnContext?.footagePlanGate ? trustedAnalysis(turnContext) : undefined;
         const referenceMap = referenceTrusted?.segmentMap ?? args.segmentMap;
         const referenceAnalysis =
           referenceTrusted?.referenceAnalysis ??
