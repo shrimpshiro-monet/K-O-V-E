@@ -1,6 +1,6 @@
 import { mirrorReference1to1 } from "./director/mirror/mirror-reference-tool";
 import { mirrorRefine } from "./director/mirror/mirror-refine-tool";
-import { parseReferenceProfile } from "@kove-advanced/core/mirror/reference-profile";
+import { parseReferenceProfile, type ReferenceProfile } from "@kove-advanced/core/mirror/reference-profile";
 import { frameToSeconds } from "@kove-advanced/core/mirror/timebase";
 import type { LabStats } from "@kove-advanced/core/color/reinhard-transfer";
 import type { Action } from "@kove-advanced/core/types/actions";
@@ -69,7 +69,11 @@ import {
   buildReferenceSlotAssignmentPrompt,
   type MediaBrief,
 } from "@kove-advanced/core/motion/motion-reference-compiler";
-import { validateLayeredEditDNA, type LayeredEditDNA } from "@kove-advanced/core/mirror/layered-editdna";
+import {
+  validateLayeredEditDNA,
+  migrateReferenceProfileToLayered,
+  type LayeredEditDNA,
+} from "@kove-advanced/core/mirror/layered-editdna";
 import {
   detectMotionBeatMarkersFromPeaks,
   generateMotionBeatMarkersAtBpm,
@@ -34624,8 +34628,18 @@ const TOOLS: RegisteredTool[] = [
       const project = host.getProject();
       const allMedia = project.mediaLibrary?.items ?? [];
       const videoMedia = allMedia.filter((m) => m.type === "video");
+      const sourceVideoMedia = videoMedia.filter((m) => m.analysisRole !== "reference");
       if (videoMedia.length === 0) {
         return fail("No video media in the project. Import at least one video first.", "NO_VIDEO_MEDIA");
+      }
+
+      // ---- Reference pipeline: when a reference structure exists on the project ----
+      // KOVE automatically assigns the user's assets to the reference's semantic
+      // slots and compiles them into editable motion compositions, instead of
+      // cutting source footage sequentially through the EditPlan path.
+      const mirrorProfile = project.mirrorProfile;
+      if (mirrorProfile && mirrorProfile.shots.length > 0 && sourceVideoMedia.length > 0) {
+        return await runReferenceCompositionPipeline(host, mirrorProfile, sourceVideoMedia, prompt);
       }
 
       // ---- Frame-evidence gate (turn-scoped) ----
@@ -34634,7 +34648,6 @@ const TOOLS: RegisteredTool[] = [
       // without a pre-applied reference/mirror plan or an existing committed
       // director plan. Those turns, plus context-less callers (tests, eval
       // harnesses), keep the legacy paths below untouched.
-      const sourceVideoMedia = videoMedia.filter((m) => m.analysisRole !== "reference");
       let trusted: TrustedFootageAnalysis | undefined;
       if (turnContext?.footagePlanGate && sourceVideoMedia.length > 0) {
         trusted = trustedAnalysis(turnContext);
@@ -36069,6 +36082,133 @@ The planning message also carries moment-zoom frames beneath the regular preview
 ];
 
 // ---- Registry --------------------------------------------------------------
+
+/**
+ * Reference pipeline: when a LayeredEditDNA exists on the project (from a
+ * user-uploaded reference video), the Director/LLM assigns each semantic slot
+ * to a user asset, then this helper compiles those decisions into editable
+ * motion compositions and timeline instances.
+ *
+ * Returns a ToolResult with compositions, instances, and unfilled slots.
+ */
+async function runReferenceCompositionPipeline(
+  host: EditingHost,
+  mirrorProfile: ReferenceProfile,
+  sourceVideoMedia: readonly MediaItem[],
+  prompt: string,
+): Promise<ToolResult> {
+  // 1. Build LayeredEditDNA from the reference profile (one hero slot per shot).
+  let layered: LayeredEditDNA;
+  try {
+    layered = migrateReferenceProfileToLayered(mirrorProfile);
+  } catch (error) {
+    return fail("INVALID_REFERENCE", error instanceof Error ? error.message : "Invalid reference structure");
+  }
+
+  // 2. Build media briefs from the user's source videos.
+  const mediaBriefs: MediaBrief[] = sourceVideoMedia.map((item) => ({
+    mediaId: item.id,
+    name: item.name ?? item.id,
+    type: item.type,
+    durationSec: item.metadata.duration,
+    width: item.metadata.width,
+    height: item.metadata.height,
+  }));
+
+  // 3. LLM assigns user assets to reference slots via structured output.
+  const brief = buildReferenceSlotAssignmentPrompt({ layered, media: mediaBriefs, prompt });
+  const planTools = toOpenAITools(["submit_reference_slot_assignments"]);
+  const response = await host.llm!.client.complete({
+    system: "You are the assistant editor for Kove Advanced. Fill each reference slot with a user asset and respond ONLY via submit_reference_slot_assignments.",
+    messages: [{ role: "user", content: brief }],
+    tools: planTools as never,
+    maxTokens: 8192,
+  });
+
+  const toolCall = response.toolUses.find((t) => t.name === "submit_reference_slot_assignments");
+  if (!toolCall) {
+    return fail("The Director did not return slot assignments", "NO_ASSIGNMENTS");
+  }
+
+  const assignments = Array.isArray(toolCall.input.assignments)
+    ? (toolCall.input.assignments as Array<{ readonly slotId: string; readonly mediaId: string; readonly rationale?: string }>)
+    : [];
+
+  // 4. Validate assignments against real slot IDs and media IDs before
+  // compilation — never trust the model to return only valid references.
+  const validSlotIds = new Set<string>();
+  for (const scene of layered.scenes) {
+    for (const slot of scene.slots) {
+      validSlotIds.add(slot.id);
+    }
+  }
+  const validMediaIds = new Set<string>(
+    host.getProject().mediaLibrary.items.map((item) => item.id),
+  );
+  const validAssignments: { readonly slotId: string; readonly mediaId: string }[] = [];
+  for (const assignment of assignments) {
+    if (validSlotIds.has(assignment.slotId) && validMediaIds.has(assignment.mediaId)) {
+      validAssignments.push(assignment);
+    }
+  }
+
+  // 5. Compile assignments into motion compositions + timeline instances.
+  let result: ReturnType<typeof compileLayeredEditDNAToMotion>;
+  try {
+    result = compileLayeredEditDNAToMotion(host.getProject(), { layered, assignments: validAssignments });
+  } catch (error) {
+    return fail("COMPILE_FAILED", error instanceof Error ? error.message : "Could not compile the reference edit");
+  }
+
+  // 6. Apply compositions and instances in one undoable transaction.
+  const tx = host.beginTransaction("Compile reference edit");
+  try {
+    for (const composition of result.compositions) {
+      await host.applyAction({
+        type: "motion/upsertComposition",
+        id: genId(),
+        timestamp: Date.now(),
+        params: { composition },
+      });
+    }
+    for (const instance of result.instances) {
+      await host.applyAction({
+        type: "motion/insertInstance",
+        id: genId(),
+        timestamp: Date.now(),
+        params: { instance },
+      });
+    }
+    host.commitTransaction(tx, "Compile reference edit");
+  } catch (error) {
+    await host.rollbackTransaction(tx);
+    throw error;
+  }
+
+  return ok(
+    `Compiled ${result.compositions.length} scene(s) into editable motion compositions and ${result.instances.length} timeline instance(s).${result.unfilled.length > 0 ? ` ${result.unfilled.length} slot(s) unfilled — request the missing asset(s): ${result.unfilled.map((u) => u.slotId).join(", ")}` : ""}`,
+    {
+      compositions: result.compositions.map((c) => ({
+        id: c.id,
+        name: c.name,
+        width: c.width,
+        height: c.height,
+        duration: c.duration,
+        layerCount: c.layers.length,
+      })),
+      instances: result.instances.map((i) => ({
+        id: i.id,
+        compositionId: i.compositionId,
+        startTime: i.startTime,
+        duration: i.duration,
+      })),
+      unfilled: result.unfilled,
+      timelineDuration: host.getProject().timeline.duration,
+      mode: "reference",
+    },
+  );
+}
+
 const MIRROR_TOOLS: RegisteredTool[] = [{
   name: "mirror_reference_1to1", domain: "ai", title: "Mirror reference 1:1",
   description: "Compile locally extracted reference DNA into editable timeline clips, camera keyframes and optional per-shot grade LUTs. Source videos must already be imported; no unsupported render parity is claimed.",

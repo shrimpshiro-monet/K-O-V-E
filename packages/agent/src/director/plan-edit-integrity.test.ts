@@ -1295,4 +1295,99 @@ describe("failure editPlan is programmatic-only", () => {
     expect(modelView(result)).not.toContain('"editPlan"');
     expect(modelView(result)).toContain('"compensation"');
   });
+
+  // ---------------------------------------------------------------------------
+  // Reference pipeline: plan_edit routes to slot assignment + compile when a
+  // reference structure exists on the project.
+  // ---------------------------------------------------------------------------
+
+  function assignmentResponse(
+    assignments: Array<{ readonly slotId: string; readonly mediaId: string; readonly rationale?: string }>,
+  ): LLMResponse {
+    return {
+      text: "",
+      stopReason: "tool_use",
+      toolUses: [
+        {
+          id: "assign-1",
+          name: "submit_reference_slot_assignments",
+          input: { assignments, notes: "Assigned user footage to reference slots" },
+        },
+      ],
+    };
+  }
+
+  function referenceProject(): Project {
+    return {
+      ...makeProject(),
+      mirrorProfile: { ...referenceFixture },
+      mediaLibrary: {
+        items: [
+          ...makeProject().mediaLibrary.items,
+          { id: "video-2", name: "b-roll.mp4", type: "video", metadata: { duration: 10 } },
+        ],
+      },
+    } as unknown as Project;
+  }
+
+  it("reference pipeline: assigns user assets to reference slots and compiles editable motion compositions", async () => {
+    const project = referenceProject();
+    const h = harness([], project);
+    h.setLlm(
+      assignmentResponse([
+        { slotId: "shot-0-hero", mediaId: "video-1", rationale: "hero footage" },
+        { slotId: "shot-1-hero", mediaId: "video-2", rationale: "b-roll footage" },
+      ]),
+      END,
+    );
+
+    const result = await executeTool("plan_edit", { prompt: "match the reference" }, h.host);
+
+    expect(result.ok).toBe(true);
+    const data = result.data as Record<string, unknown>;
+    expect(data.mode).toBe("reference");
+    // Two scenes → two motion compositions
+    expect(project.motionCompositions).toHaveLength(2);
+    expect(project.motionCompositions![0]!.width).toBe(1080);
+    expect(project.motionCompositions![0]!.height).toBe(1920);
+    expect(project.motionCompositions![0]!.duration).toBe(1); // 30 frames / 30 fps
+    expect(project.motionCompositions![1]!.duration).toBe(2); // 60 frames / 30 fps
+    // Each composition has one footage layer filled from the assigned asset
+    expect((project.motionCompositions![0]!.layers[0] as { type: string; assetId?: string }).type).toBe("video");
+    expect((project.motionCompositions![0]!.layers[0] as { assetId?: string }).assetId).toBe("motion-asset-video-1");
+    expect((project.motionCompositions![1]!.layers[0] as { assetId?: string }).assetId).toBe("motion-asset-video-2");
+    // Two instances placed sequentially on the timeline
+    expect(project.motionInstances).toHaveLength(2);
+    expect(project.motionInstances![0]!.startTime).toBe(0);
+    expect(project.motionInstances![0]!.duration).toBe(1);
+    expect(project.motionInstances![1]!.startTime).toBe(1);
+    expect(project.motionInstances![1]!.duration).toBe(2);
+    expect(h.project.timeline.duration).toBe(3);
+    expect(data.unfilled).toEqual([]);
+    // LLM was invoked for slot assignment (not submit_edit_plan)
+    expect(h.llm.calls).toBe(1);
+  });
+
+  it("reference pipeline: reports unfilled slots when the LLM leaves a slot unassigned", async () => {
+    const project = referenceProject();
+    const h = harness([], project);
+    h.setLlm(
+      assignmentResponse([{ slotId: "shot-0-hero", mediaId: "video-1", rationale: "hero footage" }]),
+      END,
+    );
+
+    const result = await executeTool("plan_edit", { prompt: "match the reference" }, h.host);
+
+    expect(result.ok).toBe(true);
+    const data = result.data as Record<string, unknown>;
+    // Only shot-0 got a layer; shot-1 is unfilled (empty composition)
+    expect(project.motionCompositions![0]!.layers).toHaveLength(1);
+    expect(project.motionCompositions![1]!.layers).toHaveLength(0);
+    expect(data.unfilled).toHaveLength(1);
+    expect((data.unfilled as unknown[])[0]).toMatchObject({ slotId: "shot-1-hero" });
+    // Both scenes still get instances; the unfilled one has no layers
+    expect(project.motionInstances).toHaveLength(2);
+    expect(project.motionInstances![1]!.startTime).toBe(1);
+    expect(project.motionInstances![1]!.duration).toBe(2);
+  });
 });
