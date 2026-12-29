@@ -36276,20 +36276,26 @@ async function runReferenceCompositionPipeline(
   const tx = host.beginTransaction("Compile reference edit");
   try {
     for (const composition of result.compositions) {
-      await host.applyAction({
+      const applied = await host.applyAction({
         type: "motion/upsertComposition",
         id: genId(),
         timestamp: Date.now(),
         params: { composition },
       });
+      if (!applied.success) {
+        throw new Error(applied.error?.message ?? `Could not save motion composition ${composition.id}`);
+      }
     }
     for (const instance of result.instances) {
-      await host.applyAction({
+      const applied = await host.applyAction({
         type: "motion/insertInstance",
         id: genId(),
         timestamp: Date.now(),
         params: { instance },
       });
+      if (!applied.success) {
+        throw new Error(applied.error?.message ?? `Could not insert motion instance ${instance.id}`);
+      }
     }
     host.commitTransaction(tx, "Compile reference edit");
   } catch (error) {
