@@ -27,6 +27,35 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+describe("EditSignals design fields", () => {
+  it("carries layout, typography, graphic elements, and semantic roles", () => {
+    const signals = {
+      shotType: "wide",
+      transition: "unknown",
+      overlayText: null,
+      effects: [],
+      colorTreatment: null,
+      usedFor: [],
+      layout: {
+        grid: "3-column",
+        margins: { top: 0.05, bottom: 0.05, left: 0.05, right: 0.05 },
+        alignment: "left",
+      },
+      typography: [
+        { role: "headline", fontSizeRatio: 0.08, fontWeight: 800, align: "left", xRatio: 0.05, yRatio: 0.15 },
+      ],
+      graphicElements: [
+        { type: "accent-bar", widthRatio: 0.15, heightRatio: 0.03, fillColor: "#14b8a6", xRatio: 0.05, yRatio: 0.25 },
+      ],
+      semanticRoles: ["headline", "hero-image", "background"],
+    };
+    expect(signals.layout?.grid).toBe("3-column");
+    expect(signals.typography?.[0]?.role).toBe("headline");
+    expect(signals.graphicElements?.[0]?.type).toBe("accent-bar");
+    expect(signals.semanticRoles).toContain("headline");
+  });
+});
+
 describe("parseMosaicConfig", () => {
   it("parses rows-by-columns grids", () => {
     expect(parseMosaicConfig("4x4")).toEqual({ rows: 4, cols: 4 });

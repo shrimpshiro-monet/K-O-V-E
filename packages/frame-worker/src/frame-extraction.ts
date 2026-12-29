@@ -302,6 +302,33 @@ export interface VisionDescription {
     readonly effects: readonly string[];
     readonly colorTreatment: string | null;
     readonly usedFor: readonly string[];
+    /** Layout structure: grid/columns, margins, alignment. */
+    readonly layout?: {
+      readonly grid?: string;
+      readonly columns?: number;
+      readonly margins?: { readonly top: number; readonly bottom: number; readonly left: number; readonly right: number };
+      readonly alignment?: string;
+    };
+    /** Typography entries found in the frame, one per text element. */
+    readonly typography?: readonly {
+      readonly role: string;
+      readonly fontSizeRatio?: number;
+      readonly fontWeight?: number;
+      readonly align?: string;
+      readonly xRatio?: number;
+      readonly yRatio?: number;
+    }[];
+    /** Graphic elements found in the frame: shapes, bars, lines, textures. */
+    readonly graphicElements?: readonly {
+      readonly type: string;
+      readonly widthRatio?: number;
+      readonly heightRatio?: number;
+      readonly fillColor?: string;
+      readonly xRatio?: number;
+      readonly yRatio?: number;
+    }[];
+    /** Semantic roles assigned to elements in this frame. */
+    readonly semanticRoles?: readonly string[];
   };
 }
 

@@ -59,6 +59,33 @@ export interface EditSignals {
   readonly effects: readonly string[];
   readonly colorTreatment: string | null;
   readonly usedFor: readonly string[];
+  /** Layout structure: grid/columns, margins, alignment. */
+  readonly layout?: {
+    readonly grid?: string;
+    readonly columns?: number;
+    readonly margins?: { readonly top: number; readonly bottom: number; readonly left: number; readonly right: number };
+    readonly alignment?: "left" | "center" | "right";
+  };
+  /** Typography entries found in the frame, one per text element. */
+  readonly typography?: readonly {
+    readonly role: string;
+    readonly fontSizeRatio?: number;
+    readonly fontWeight?: number;
+    readonly align?: "left" | "center" | "right";
+    readonly xRatio?: number;
+    readonly yRatio?: number;
+  }[];
+  /** Graphic elements found in the frame: shapes, bars, lines, textures. */
+  readonly graphicElements?: readonly {
+    readonly type: string;
+    readonly widthRatio?: number;
+    readonly heightRatio?: number;
+    readonly fillColor?: string;
+    readonly xRatio?: number;
+    readonly yRatio?: number;
+  }[];
+  /** Semantic roles assigned to elements in this frame. */
+  readonly semanticRoles?: readonly string[];
 }
 
 const CORS_HEADERS = {
@@ -73,9 +100,20 @@ const FRAME_PROMPT = `Analyze this single video frame as part of a reference vid
 - "motionLevel": One of "static", "low", "medium", "high"
 - "hasDialogue": true if someone appears to be speaking, false otherwise
 - "confidence": A number 0-1 indicating how confident you are in this analysis
-- "editSignals": {"shotType":"wide|medium|close-up|unknown","transition":"unknown","overlayText":string|null,"effects":string[],"colorTreatment":string|null,"usedFor":string[]}
+- "editSignals": {
+    "shotType":"wide|medium|close-up|unknown",
+    "transition":"unknown",
+    "overlayText":string|null,
+    "effects":string[],
+    "colorTreatment":string|null,
+    "usedFor":string[],
+    "layout":{"grid":"3-column|2-column|1-column|unknown","columns":number,"margins":{"top":0..1,"bottom":0..1,"left":0..1,"right":0..1},"alignment":"left|center|right"},
+    "typography":[{"role":"headline|subhead|caption|body|label","fontSizeRatio":0..1,"fontWeight":100..900,"align":"left|center|right","xRatio":0..1,"yRatio":0..1}],
+    "graphicElements":[{"type":"accent-bar|shape|border|line|texture","widthRatio":0..1,"heightRatio":0..1,"fillColor":string|null,"xRatio":0..1,"yRatio":0..1}],
+    "semanticRoles":["headline","subhead","caption","hero-image","background","logo","accent"]
+  }
 
-For usedFor, name the editorial purpose visible at this timestamp, such as dialogue, b-roll coverage, hook, reaction, pacing beat, or transition. Do not infer temporal transitions from one frame; use "unknown". Do not infer an effect unless there is visible evidence.
+For usedFor, name the editorial purpose visible at this timestamp, such as dialogue, b-roll coverage, hook, reaction, pacing beat, or transition. Do not infer temporal transitions from one frame; use "unknown". Do not infer an effect unless there is visible evidence. For typography and graphicElements, only include elements that are clearly visible; estimate normalized positions (0..1) relative to the frame.
 
 Return ONLY the JSON object, no other text.`;
 
@@ -97,9 +135,20 @@ Return ONLY a JSON object {"descriptions":[...]} with exactly ${count} item(s) i
 - "motionLevel": One of "static", "low", "medium", "high"
 - "hasDialogue": true if someone appears to be speaking, false otherwise
 - "confidence": A number 0-1 indicating how confident you are in this analysis
-- "editSignals": {"shotType":"wide|medium|close-up|unknown","transition":"unknown","overlayText":string|null,"effects":string[],"colorTreatment":string|null,"usedFor":string[]}
+- "editSignals": {
+    "shotType":"wide|medium|close-up|unknown",
+    "transition":"unknown",
+    "overlayText":string|null,
+    "effects":string[],
+    "colorTreatment":string|null,
+    "usedFor":string[],
+    "layout":{"grid":"3-column|2-column|1-column|unknown","columns":number,"margins":{"top":0..1,"bottom":0..1,"left":0..1,"right":0..1},"alignment":"left|center|right"},
+    "typography":[{"role":"headline|subhead|caption|body|label","fontSizeRatio":0..1,"fontWeight":100..900,"align":"left|center|right","xRatio":0..1,"yRatio":0..1}],
+    "graphicElements":[{"type":"accent-bar|shape|border|line|texture","widthRatio":0..1,"heightRatio":0..1,"fillColor":string|null,"xRatio":0..1,"yRatio":0..1}],
+    "semanticRoles":["headline","subhead","caption","hero-image","background","logo","accent"]
+  }
 
-Do not infer transitions between cells; use "unknown". Do not infer an effect unless there is visible evidence. Return ONLY the JSON object, no other text.`;
+Do not infer transitions between cells; use "unknown". Do not infer an effect unless there is visible evidence. For typography and graphicElements, only include elements that are clearly visible; estimate normalized positions (0..1) relative to the frame. Return ONLY the JSON object, no other text.`;
 }
 
 async function requestVision(
