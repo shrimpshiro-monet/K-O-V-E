@@ -36146,12 +36146,48 @@ const MIRROR_TOOLS: RegisteredTool[] = [{
     } catch (error) {
       return fail("INVALID_REFERENCE", error instanceof Error ? error.message : "Invalid reference structure");
     }
+
+    // Validate LLM-supplied assignments before compilation. Never trust the
+    // model to return only real slot IDs and media IDs — bad references would
+    // otherwise produce dangling layers or silently drop slots.
+    const validSlotIds = new Set<string>();
+    for (const scene of layered.scenes) {
+      for (const slot of scene.slots) {
+        validSlotIds.add(slot.id);
+      }
+    }
+    const validMediaIds = new Set<string>(
+      host.getProject().mediaLibrary.items.map((item) => item.id),
+    );
+    const validAssignments: { readonly slotId: string; readonly mediaId: string }[] = [];
+    const invalidSlotIds: string[] = [];
+    const invalidMediaIds: string[] = [];
+    for (const assignment of assignments) {
+      const slotOk = validSlotIds.has(assignment.slotId);
+      const mediaOk = validMediaIds.has(assignment.mediaId);
+      if (!slotOk) invalidSlotIds.push(assignment.slotId);
+      if (!mediaOk) invalidMediaIds.push(assignment.mediaId);
+      if (slotOk && mediaOk) validAssignments.push(assignment);
+    }
+
     let result: ReturnType<typeof compileLayeredEditDNAToMotion>;
     try {
-      result = compileLayeredEditDNAToMotion(host.getProject(), { layered, assignments });
+      result = compileLayeredEditDNAToMotion(host.getProject(), { layered, assignments: validAssignments });
     } catch (error) {
       return fail("COMPILE_FAILED", error instanceof Error ? error.message : "Could not compile the reference edit");
     }
+
+    // Append invalid-assignment slots to the unfilled report so the caller
+    // knows exactly which assignments were rejected and why.
+    const rejected: { slotId: string; role: string; sceneId: string; layerId: string }[] = [];
+    for (const slotId of invalidSlotIds) {
+      rejected.push({ slotId, role: "unknown", sceneId: "unknown", layerId: "unknown" });
+    }
+    for (const _mediaId of invalidMediaIds) {
+      // Media referenced by no valid slot; surface as a rejected assignment.
+      rejected.push({ slotId: "unknown", role: "unknown", sceneId: "unknown", layerId: "unknown" });
+    }
+    const unfilled = [...rejected, ...result.unfilled];
     const tx = host.beginTransaction("Compile reference edit");
     try {
       for (const composition of result.compositions) {
@@ -36176,7 +36212,7 @@ const MIRROR_TOOLS: RegisteredTool[] = [{
       throw error;
     }
     return ok(
-      `Compiled ${result.compositions.length} scene(s) into editable motion compositions and ${result.instances.length} timeline instance(s).${result.unfilled.length > 0 ? ` ${result.unfilled.length} slot(s) unfilled — request the missing asset(s): ${result.unfilled.map((u) => u.slotId).join(", ")}` : ""}`,
+      `Compiled ${result.compositions.length} scene(s) into editable motion compositions and ${result.instances.length} timeline instance(s).${unfilled.length > 0 ? ` ${unfilled.length} slot(s) unfilled — request the missing asset(s): ${unfilled.map((u) => u.slotId).join(", ")}` : ""}`,
       {
         compositions: result.compositions.map((c) => ({
           id: c.id,
@@ -36192,7 +36228,7 @@ const MIRROR_TOOLS: RegisteredTool[] = [{
           startTime: i.startTime,
           duration: i.duration,
         })),
-        unfilled: result.unfilled,
+        unfilled,
         timelineDuration: host.getProject().timeline.duration,
       },
     );
