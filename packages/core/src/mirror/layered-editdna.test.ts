@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { migrateReferenceProfileToLayered, rebaseScene, validateLayeredEditDNA, type LayeredEditDNA } from "./layered-editdna";
+import {
+  migrateReferenceProfileToLayered,
+  rebaseScene,
+  validateLayeredEditDNA,
+  type LayeredEditDNA,
+  type StyleShapeStyle,
+  type StyleTextStyle,
+} from "./layered-editdna";
 import { createReferenceProfile, type ReferenceProfile } from "./reference-profile";
 import { overlappingCollageFixture, singleLayerMigrationFixture, textOverFootageFixture } from "./layered-editdna.fixtures";
 
@@ -129,6 +136,90 @@ describe("layered EditDNA", () => {
   it("requires a source for measured coverage", () => {
     const invalid: LayeredEditDNA = { ...textOverFootageFixture, coverage: { ...textOverFootageFixture.coverage, text: { status: "measured" } } };
     expect(() => validateLayeredEditDNA(invalid)).toThrow(/must name an evidence source/);
+  });
+
+  it("accepts a text layer with content payload", () => {
+    const [footage, title] = textOverFootageFixture.scenes[0]!.layers;
+    const dna = {
+      ...textOverFootageFixture,
+      scenes: [{
+        ...textOverFootageFixture.scenes[0]!,
+        layers: [
+          footage,
+          {
+            ...title,
+            textContent: "HEADLINE",
+            textStyle: {
+              fontFamily: "Inter",
+              fontSizeRatio: 0.08,
+              fontWeight: 800,
+              color: "#ffffff",
+              align: "center",
+            } satisfies StyleTextStyle,
+          },
+        ],
+      }],
+    };
+    expect(() => validateLayeredEditDNA(dna)).not.toThrow();
+  });
+
+  it("accepts a shape layer with geometry payload", () => {
+    const [bg, shape] = overlappingCollageFixture.scenes[1]!.layers;
+    const dna = {
+      ...overlappingCollageFixture,
+      scenes: [{
+        ...overlappingCollageFixture.scenes[1]!,
+        layers: [
+          bg,
+          {
+            ...shape,
+            shapeStyle: {
+              shapeType: "rectangle",
+              widthRatio: 0.4,
+              heightRatio: 0.1,
+              fillColor: "#14b8a6",
+            } satisfies StyleShapeStyle,
+          },
+        ],
+      }],
+    };
+    expect(() => validateLayeredEditDNA(dna)).not.toThrow();
+  });
+
+  it("rejects a text layer with invalid fontSizeRatio", () => {
+    const [footage, title] = textOverFootageFixture.scenes[0]!.layers;
+    const dna = {
+      ...textOverFootageFixture,
+      scenes: [{
+        ...textOverFootageFixture.scenes[0]!,
+        layers: [footage, { ...title, textContent: "X", textStyle: { fontSizeRatio: -0.5 } satisfies StyleTextStyle }],
+      }],
+    };
+    expect(() => validateLayeredEditDNA(dna)).toThrow(/fontSizeRatio/);
+  });
+
+  it("rejects a text layer with fontWeight out of range", () => {
+    const [footage, title] = textOverFootageFixture.scenes[0]!.layers;
+    const dna = {
+      ...textOverFootageFixture,
+      scenes: [{
+        ...textOverFootageFixture.scenes[0]!,
+        layers: [footage, { ...title, textContent: "X", textStyle: { fontWeight: 1000 } satisfies StyleTextStyle }],
+      }],
+    };
+    expect(() => validateLayeredEditDNA(dna)).toThrow(/fontWeight/);
+  });
+
+  it("rejects a shape layer with widthRatio over 1", () => {
+    const [bg, shape] = overlappingCollageFixture.scenes[1]!.layers;
+    const dna = {
+      ...overlappingCollageFixture,
+      scenes: [{
+        ...overlappingCollageFixture.scenes[1]!,
+        layers: [bg, { ...shape, shapeStyle: { widthRatio: 1.5 } satisfies StyleShapeStyle }],
+      }],
+    };
+    expect(() => validateLayeredEditDNA(dna)).toThrow(/widthRatio/);
   });
 });
 

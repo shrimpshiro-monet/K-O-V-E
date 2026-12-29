@@ -96,9 +96,34 @@ export interface StyleLayer {
    */
   readonly evidenceRef?: string;
   readonly provenance?: StyleProvenance;
+  /** Content payloads (v4.1): text content, typography, shape geometry — the
+   * creative information the compiler turns into editable MotionLayers. */
+  readonly textContent?: string;
+  readonly textStyle?: StyleTextStyle;
+  readonly shapeStyle?: StyleShapeStyle;
+  readonly contentRole?: string;
 }
 
 export type SlotRole = "hero" | "b-roll" | "cutout" | "background" | "logo" | "text" | "unknown";
+
+export interface StyleTextStyle {
+  readonly fontFamily?: string;
+  readonly fontSizeRatio?: number;    // 0..1 of frame height
+  readonly fontWeight?: number;       // 100..900
+  readonly color?: string;            // CSS color
+  readonly align?: "left" | "center" | "right";
+  readonly lineHeight?: number;
+}
+
+export interface StyleShapeStyle {
+  readonly shapeType?: "rectangle" | "circle" | "ellipse" | "rounded-rectangle";
+  readonly widthRatio?: number;       // 0..1 of frame width
+  readonly heightRatio?: number;      // 0..1 of frame height
+  readonly cornerRadius?: number;
+  readonly fillColor?: string;        // CSS color
+  readonly strokeColor?: string;      // CSS color
+  readonly strokeWidth?: number;
+}
 
 export interface SlotConstraints {
   readonly minDurationFrames?: number;
@@ -221,6 +246,33 @@ function validateMask(mask: LayerMask | undefined, layer: StyleLayer, scene: Lay
   validateProvenance(mask.provenance, `${label}.provenance`);
 }
 
+function validateTextStyle(style: StyleTextStyle, label: string): void {
+  if (style.fontSizeRatio !== undefined) {
+    check(Number.isFinite(style.fontSizeRatio) && style.fontSizeRatio > 0 && style.fontSizeRatio <= 1, `${label} textStyle.fontSizeRatio must be 0..1`);
+  }
+  if (style.fontWeight !== undefined) {
+    check(Number.isSafeInteger(style.fontWeight) && style.fontWeight >= 100 && style.fontWeight <= 900, `${label} textStyle.fontWeight must be 100..900`);
+  }
+  if (style.lineHeight !== undefined) {
+    check(Number.isFinite(style.lineHeight) && style.lineHeight > 0, `${label} textStyle.lineHeight must be positive`);
+  }
+}
+
+function validateShapeStyle(style: StyleShapeStyle, label: string): void {
+  if (style.widthRatio !== undefined) {
+    check(Number.isFinite(style.widthRatio) && style.widthRatio > 0 && style.widthRatio <= 1, `${label} shapeStyle.widthRatio must be 0..1`);
+  }
+  if (style.heightRatio !== undefined) {
+    check(Number.isFinite(style.heightRatio) && style.heightRatio > 0 && style.heightRatio <= 1, `${label} shapeStyle.heightRatio must be 0..1`);
+  }
+  if (style.cornerRadius !== undefined) {
+    check(Number.isFinite(style.cornerRadius) && style.cornerRadius >= 0, `${label} shapeStyle.cornerRadius must be non-negative`);
+  }
+  if (style.strokeWidth !== undefined) {
+    check(Number.isFinite(style.strokeWidth) && style.strokeWidth >= 0, `${label} shapeStyle.strokeWidth must be non-negative`);
+  }
+}
+
 function validateScene(
   scene: LayeredScene,
   durationFrames: number,
@@ -256,6 +308,14 @@ function validateScene(
     validateMask(layer.mask, layer, scene, `Layer ${layer.id}`);
     validateEvidenceRef(layer, evidence);
     validateProvenance(layer.provenance, `Layer ${layer.id}.provenance`);
+    if (layer.textContent !== undefined) {
+      check(typeof layer.textContent === "string" && layer.textContent.length > 0, `Layer ${layer.id} textContent must be a non-empty string`);
+    }
+    if (layer.textStyle !== undefined) validateTextStyle(layer.textStyle, `Layer ${layer.id}`);
+    if (layer.shapeStyle !== undefined) validateShapeStyle(layer.shapeStyle, `Layer ${layer.id}`);
+    if (layer.contentRole !== undefined) {
+      check(typeof layer.contentRole === "string" && layer.contentRole.length > 0, `Layer ${layer.id} contentRole must be a non-empty string`);
+    }
   }
   for (const layer of scene.layers) {
     let current: StyleLayer | undefined = layer;

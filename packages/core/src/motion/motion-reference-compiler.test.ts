@@ -33,27 +33,6 @@ const videoItem = (id: string, name: string): MediaItem => ({
   waveformData: null,
 });
 
-const imageItem = (id: string, name: string): MediaItem => ({
-  id,
-  name,
-  type: "image",
-  analysisRole: undefined,
-  fileHandle: null,
-  blob: null,
-  metadata: {
-    duration: 0,
-    width: 1200,
-    height: 800,
-    frameRate: 0,
-    codec: "png",
-    sampleRate: 0,
-    channels: 0,
-    fileSize: 1000,
-  },
-  thumbnailUrl: null,
-  waveformData: null,
-});
-
 const baseProject = (media: MediaItem[]): Project => ({
   id: "proj",
   name: "Test",
