@@ -1492,4 +1492,42 @@ describe("failure editPlan is programmatic-only", () => {
     expect(firstTool).toHaveProperty("input_schema");
     expect(firstTool).not.toHaveProperty("function");
   });
+
+  it("reference pipeline: replaces the previous motion edit instead of stacking instances", async () => {
+    const project = referenceProject();
+    const h = harness([], project);
+    h.setLlm(
+      assignmentResponse([
+        { slotId: "shot-0-hero", mediaId: "video-1" },
+        { slotId: "shot-1-hero", mediaId: "video-2" },
+      ]),
+      END,
+    );
+    const first = await executeTool("plan_edit", { prompt: "first reference cut" }, h.host);
+    expect(first.ok).toBe(true);
+    const oldInstanceIds = new Set(project.motionInstances!.map((instance) => instance.id));
+    const oldCompositionIds = new Set(project.motionCompositions!.map((composition) => composition.id));
+
+    h.setLlm(
+      assignmentResponse([
+        { slotId: "shot-0-hero", mediaId: "video-2" },
+        { slotId: "shot-1-hero", mediaId: "video-1" },
+      ]),
+      END,
+    );
+    const second = await executeTool(
+      "plan_edit",
+      { prompt: "second reference cut", baseRevision: 1 },
+      h.host,
+    );
+
+    expect(second.ok).toBe(true);
+    expect((second.data as Record<string, unknown>).revision).toBe(2);
+    expect((second.data as Record<string, unknown>).replacedPrevious).toEqual({ revision: 1 });
+    expect(project.motionInstances).toHaveLength(2);
+    expect(project.motionCompositions).toHaveLength(2);
+    expect(project.motionInstances!.every((instance) => !oldInstanceIds.has(instance.id))).toBe(true);
+    expect(project.motionCompositions!.every((composition) => !oldCompositionIds.has(composition.id))).toBe(true);
+    expect(getDirectorPlanState(project).revision).toBe(2);
+  });
 });
