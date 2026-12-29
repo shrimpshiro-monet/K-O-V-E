@@ -40,12 +40,14 @@ class CountingLLM implements LLMClient {
   readonly systems: string[] = [];
   /** User messages of every call, in order — the repair payload is asserted here. */
   readonly users: string[] = [];
+  readonly toolSets: unknown[][] = [];
   private readonly inner: MockLLMClient;
   constructor(script: LLMResponse[]) {
     this.inner = new MockLLMClient([...script, END]);
   }
   async complete(input: LLMTurnInput): Promise<LLMResponse> {
     this.calls += 1;
+    if (input.tools) this.toolSets.push(input.tools);
     if (input.system) this.systems.push(input.system);
     for (const message of input.messages ?? []) {
       if ("content" in message && typeof message.content === "string") {
@@ -1389,5 +1391,105 @@ describe("failure editPlan is programmatic-only", () => {
     expect(project.motionInstances).toHaveLength(2);
     expect(project.motionInstances![1]!.startTime).toBe(1);
     expect(project.motionInstances![1]!.duration).toBe(2);
+  });
+
+  it("reference pipeline: replays an identical request without another LLM call or duplicate instances", async () => {
+    const project = referenceProject();
+    const h = harness([], project);
+    h.setLlm(
+      assignmentResponse([
+        { slotId: "shot-0-hero", mediaId: "video-1" },
+        { slotId: "shot-1-hero", mediaId: "video-2" },
+      ]),
+      END,
+    );
+
+    const first = await executeTool("plan_edit", { prompt: "match the reference" }, h.host);
+    expect(first.ok).toBe(true);
+    expect(getDirectorPlanState(project).revision).toBe(1);
+    expect(project.motionInstances).toHaveLength(2);
+    expect(h.llm.calls).toBe(1);
+
+    const replay = await executeTool("plan_edit", { prompt: "match the reference" }, h.host);
+    expect(replay.ok).toBe(true);
+    expect((replay.data as Record<string, unknown>).idempotentReplay).toBe(true);
+    expect(project.motionInstances).toHaveLength(2);
+    expect(getDirectorPlanState(project).revision).toBe(1);
+    expect(h.llm.calls).toBe(1);
+  });
+
+  it("reference pipeline: rejects stale baseRevision before calling the LLM", async () => {
+    const project = referenceProject();
+    const h = harness([], project);
+    h.setLlm(
+      assignmentResponse([
+        { slotId: "shot-0-hero", mediaId: "video-1" },
+        { slotId: "shot-1-hero", mediaId: "video-2" },
+      ]),
+      END,
+    );
+    expect((await executeTool("plan_edit", { prompt: "first reference pass" }, h.host)).ok).toBe(true);
+
+    h.setLlm(assignmentResponse([{ slotId: "shot-0-hero", mediaId: "video-1" }]), END);
+    const stale = await executeTool(
+      "plan_edit",
+      { prompt: "second reference pass", baseRevision: 0 },
+      h.host,
+    );
+    expect(stale.ok).toBe(false);
+    expect(stale.error?.code).toBe("STALE_REVISION");
+    expect((stale.data as { currentRevision: number }).currentRevision).toBe(1);
+    expect(h.llm.calls).toBe(0);
+    expect(project.motionInstances).toHaveLength(2);
+  });
+
+  it("reference pipeline: reports unknown and duplicate assignments and leaves conflicted slots unfilled", async () => {
+    const project = referenceProject();
+    const h = harness([], project);
+    h.setLlm(
+      assignmentResponse([
+        { slotId: "shot-0-hero", mediaId: "video-1" },
+        { slotId: "shot-0-hero", mediaId: "video-2" },
+        { slotId: "shot-1-hero", mediaId: "missing-media" },
+        { slotId: "not-a-real-slot", mediaId: "video-1" },
+      ]),
+      END,
+    );
+
+    const result = await executeTool("plan_edit", { prompt: "match the reference" }, h.host);
+    expect(result.ok).toBe(true);
+    const data = result.data as {
+      unfilled: Array<{ slotId: string }>;
+      rejectedAssignments: Array<{ reason: string }>;
+    };
+    expect(data.unfilled.map((item) => item.slotId).sort()).toEqual([
+      "shot-0-hero",
+      "shot-1-hero",
+    ]);
+    expect(data.rejectedAssignments.map((item) => item.reason).sort()).toEqual([
+      "duplicate_slot",
+      "duplicate_slot",
+      "unknown_media",
+      "unknown_slot",
+    ]);
+  });
+
+  it("reference pipeline: uses Anthropic tool schema when the configured provider is Anthropic", async () => {
+    const project = referenceProject();
+    const h = harness([], project);
+    h.setLlm(
+      assignmentResponse([
+        { slotId: "shot-0-hero", mediaId: "video-1" },
+        { slotId: "shot-1-hero", mediaId: "video-2" },
+      ]),
+      END,
+    );
+    h.host.llm = { client: h.llm, provider: "anthropic" };
+
+    const result = await executeTool("plan_edit", { prompt: "match the reference" }, h.host);
+    expect(result.ok).toBe(true);
+    const firstTool = (h.llm.toolSets[0] as Array<Record<string, unknown>>)[0]!;
+    expect(firstTool).toHaveProperty("input_schema");
+    expect(firstTool).not.toHaveProperty("function");
   });
 });
