@@ -325,6 +325,163 @@ describe("compileLayeredEditDNAToMotion", () => {
     expect((shapeLayer as any).height).toBe(Math.round(0.03 * 1080)); // 32px
     expect((shapeLayer as any).style.fill.color).toBe("#14b8a6");
   });
+
+  it("magazine slice: reference DNA with design compiles to editable compositions", () => {
+    // Magazine reference: two scenes, each with footage hero + headline text + accent shape
+    const media = [videoItem("vid-1", "Clip A"), videoItem("vid-2", "Clip B")];
+    const project = baseProject(media);
+    const dna = layered([
+      scene({
+        id: "scene-1",
+        startFrame: 0,
+        endFrame: 90,
+        layers: [
+          layer({ id: "bg-1", kind: "footage", startFrame: 0, endFrame: 90 }),
+          layer({
+            id: "headline-1",
+            kind: "text",
+            startFrame: 0,
+            endFrame: 90,
+            textContent: "FEATURE STORY",
+            textStyle: { fontFamily: "Inter", fontSizeRatio: 0.08, fontWeight: 800, color: "#ffffff", align: "center" },
+          }),
+          layer({
+            id: "accent-1",
+            kind: "shape",
+            startFrame: 0,
+            endFrame: 90,
+            shapeStyle: { shapeType: "rectangle", widthRatio: 0.15, heightRatio: 0.03, fillColor: "#14b8a6" },
+          }),
+        ],
+        slots: [
+          slot({ id: "slot-bg-1", layerId: "bg-1", role: "hero" }),
+          slot({ id: "slot-text-1", layerId: "headline-1", role: "text" as SlotRole }),
+          slot({ id: "slot-accent-1", layerId: "accent-1", role: "unknown" }),
+        ],
+      }),
+      scene({
+        id: "scene-2",
+        startFrame: 90,
+        endFrame: 180,
+        layers: [
+          layer({ id: "bg-2", kind: "footage", startFrame: 90, endFrame: 180 }),
+          layer({
+            id: "headline-2",
+            kind: "text",
+            startFrame: 90,
+            endFrame: 180,
+            textContent: "DEVELOPMENT",
+            textStyle: { fontFamily: "Inter", fontSizeRatio: 0.06, fontWeight: 600, color: "#e2e8f0", align: "left" },
+          }),
+          layer({
+            id: "accent-2",
+            kind: "shape",
+            startFrame: 90,
+            endFrame: 180,
+            shapeStyle: { shapeType: "rectangle", widthRatio: 0.1, heightRatio: 0.04, fillColor: "#f59e0b" },
+          }),
+        ],
+        slots: [
+          slot({ id: "slot-bg-2", layerId: "bg-2", role: "hero" }),
+          slot({ id: "slot-text-2", layerId: "headline-2", role: "text" as SlotRole }),
+          slot({ id: "slot-accent-2", layerId: "accent-2", role: "unknown" }),
+        ],
+      }),
+    ]);
+    const assignments: SlotAssignment[] = [
+      { slotId: "slot-bg-1", mediaId: "vid-1" },
+      { slotId: "slot-bg-2", mediaId: "vid-2" },
+    ];
+
+    const result = compileLayeredEditDNAToMotion(project, { layered: dna, assignments });
+
+    expect(result.unfilled).toEqual([]);
+    expect(result.compositions).toHaveLength(2);
+    expect(result.instances).toHaveLength(2);
+
+    // Scene 1: footage + headline text + accent shape
+    const c1 = result.compositions[0]!;
+    expect(c1.width).toBe(1920);
+    expect(c1.height).toBe(1080);
+    expect(c1.duration).toBe(3);
+    expect(c1.layers).toHaveLength(3);
+    const c1Text = c1.layers.find((l) => l.type === "text");
+    expect((c1Text as any).text).toBe("FEATURE STORY");
+    const c1Shape = c1.layers.find((l) => l.type === "shape");
+    expect((c1Shape as any).style.fill.color).toBe("#14b8a6");
+
+    // Scene 2: footage + different headline text + different accent shape
+    const c2 = result.compositions[1]!;
+    expect(c2.duration).toBe(3);
+    expect(c2.layers).toHaveLength(3);
+    const c2Text = c2.layers.find((l) => l.type === "text");
+    expect((c2Text as any).text).toBe("DEVELOPMENT");
+    expect((c2Text as any).style.fontSize).toBe(Math.round(0.06 * 1080)); // 64px
+    const c2Shape = c2.layers.find((l) => l.type === "shape");
+    expect((c2Shape as any).style.fill.color).toBe("#f59e0b");
+
+    // Sequential timeline instances
+    expect(result.instances[0]!.startTime).toBe(0);
+    expect(result.instances[0]!.duration).toBe(3);
+    expect(result.instances[1]!.startTime).toBe(3);
+    expect(result.instances[1]!.duration).toBe(3);
+    expect(result.project.timeline.duration).toBe(6);
+  });
+
+  it("generalizes: Captain Price reference compiles to different design", () => {
+    // Different reference: different font, color, layout, accent color
+    const media = [videoItem("vid-1", "Clip A")];
+    const project = baseProject(media);
+    const dna = layered([
+      scene({
+        id: "scene-1",
+        startFrame: 0,
+        endFrame: 90,
+        layers: [
+          layer({ id: "bg-1", kind: "footage", startFrame: 0, endFrame: 90 }),
+          layer({
+            id: "headline-1",
+            kind: "text",
+            startFrame: 0,
+            endFrame: 90,
+            textContent: "CAPTAIN PRICE",
+            textStyle: { fontFamily: "Impact", fontSizeRatio: 0.1, fontWeight: 900, color: "#ff0000", align: "left" },
+          }),
+          layer({
+            id: "accent-1",
+            kind: "shape",
+            startFrame: 0,
+            endFrame: 90,
+            shapeStyle: { shapeType: "rectangle", widthRatio: 0.1, heightRatio: 0.04, fillColor: "#ff0000" },
+          }),
+        ],
+        slots: [
+          slot({ id: "slot-bg", layerId: "bg-1", role: "hero" }),
+          slot({ id: "slot-text", layerId: "headline-1", role: "text" as SlotRole }),
+          slot({ id: "slot-accent", layerId: "accent-1", role: "unknown" }),
+        ],
+      }),
+    ]);
+    const assignments: SlotAssignment[] = [{ slotId: "slot-bg", mediaId: "vid-1" }];
+
+    const result = compileLayeredEditDNAToMotion(project, { layered: dna, assignments });
+
+    expect(result.unfilled).toEqual([]);
+    expect(result.compositions).toHaveLength(1);
+    const c1 = result.compositions[0]!;
+    expect(c1.layers).toHaveLength(3);
+    const textLayer = c1.layers.find((l) => l.type === "text");
+    expect((textLayer as any).text).toBe("CAPTAIN PRICE");
+    expect((textLayer as any).style.fontFamily).toBe("Impact");
+    expect((textLayer as any).style.fontWeight).toBe(900);
+    expect((textLayer as any).style.color).toBe("#ff0000");
+    expect((textLayer as any).style.fontSize).toBe(Math.round(0.1 * 1080)); // 108px
+    const shapeLayer = c1.layers.find((l) => l.type === "shape");
+    expect((shapeLayer as any).style.fill.color).toBe("#ff0000");
+    expect(result.instances).toHaveLength(1);
+    expect(result.instances[0]!.startTime).toBe(0);
+    expect(result.instances[0]!.duration).toBe(3);
+  });
 });
 
 describe("buildReferenceSlotAssignmentPrompt", () => {
