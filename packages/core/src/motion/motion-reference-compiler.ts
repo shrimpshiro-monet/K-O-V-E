@@ -178,24 +178,48 @@ function buildMotionLayer(
       } satisfies MotionImageLayer;
     }
     case "text": {
+      const fontSize = layer.textStyle?.fontSizeRatio
+        ? Math.max(1, Math.round(layer.textStyle.fontSizeRatio * compositionHeight))
+        : 48;
       return {
         ...base,
         type: "text",
-        text: "Text",
-        style: textStyleFor(),
+        text: layer.textContent ?? "Text",
+        style: {
+          ...textStyleFor(),
+          ...(layer.textStyle?.fontFamily ? { fontFamily: layer.textStyle.fontFamily } : {}),
+          ...(fontSize ? { fontSize } : {}),
+          ...(layer.textStyle?.fontWeight !== undefined ? { fontWeight: layer.textStyle.fontWeight } : {}),
+          ...(layer.textStyle?.color ? { color: layer.textStyle.color } : {}),
+          ...(layer.textStyle?.align ? { align: layer.textStyle.align } : {}),
+          ...(layer.textStyle?.lineHeight !== undefined ? { lineHeight: layer.textStyle.lineHeight } : {}),
+        },
       } satisfies MotionTextLayer;
     }
     case "shape": {
-      const size = Math.min(compositionWidth, compositionHeight);
+      const width = layer.shapeStyle?.widthRatio
+        ? Math.max(1, Math.round(layer.shapeStyle.widthRatio * compositionWidth))
+        : Math.min(compositionWidth, compositionHeight) * 0.4;
+      const height = layer.shapeStyle?.heightRatio
+        ? Math.max(1, Math.round(layer.shapeStyle.heightRatio * compositionHeight))
+        : Math.min(compositionWidth, compositionHeight) * 0.1;
       return {
         ...base,
         type: "shape",
-        shapeType: "rectangle",
-        width: size * 0.4,
-        height: size * 0.1,
+        shapeType: layer.shapeStyle?.shapeType ?? "rectangle",
+        width,
+        height,
         style: {
-          fill: { type: "solid", color: "#14b8a6", opacity: 1 },
-          stroke: { color: "#14b8a6", width: 0, opacity: 0 },
+          fill: {
+            type: "solid",
+            color: layer.shapeStyle?.fillColor ?? "#14b8a6",
+            opacity: 1,
+          },
+          stroke: {
+            color: layer.shapeStyle?.strokeColor ?? "#14b8a6",
+            width: layer.shapeStyle?.strokeWidth ?? 0,
+            opacity: 0,
+          },
         },
       } satisfies MotionShapeLayer;
     }

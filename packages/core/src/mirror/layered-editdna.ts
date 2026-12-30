@@ -116,7 +116,7 @@ export interface StyleTextStyle {
 }
 
 export interface StyleShapeStyle {
-  readonly shapeType?: "rectangle" | "circle" | "ellipse" | "rounded-rectangle";
+  readonly shapeType?: "rectangle" | "circle" | "ellipse";
   readonly widthRatio?: number;       // 0..1 of frame width
   readonly heightRatio?: number;      // 0..1 of frame height
   readonly cornerRadius?: number;

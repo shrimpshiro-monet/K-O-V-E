@@ -250,6 +250,81 @@ describe("compileLayeredEditDNAToMotion", () => {
     expect(result.compositions[0]!.assets.map((a) => a.id)).toContain("motion-asset-vid-1");
     expect(result.compositions[1]!.assets.map((a) => a.id)).toContain("motion-asset-vid-1");
   });
+
+  it("renders a text layer with content from DNA", () => {
+    const media = [videoItem("vid-1", "Clip A")];
+    const project = baseProject(media);
+    const dna = layered([
+      scene({
+        id: "scene-1",
+        startFrame: 0,
+        endFrame: 90,
+        layers: [
+          layer({ id: "bg-1", kind: "footage", startFrame: 0, endFrame: 90 }),
+          layer({
+            id: "headline-1",
+            kind: "text",
+            startFrame: 0,
+            endFrame: 90,
+            textContent: "HEADLINE",
+            textStyle: { fontFamily: "Inter", fontSizeRatio: 0.08, fontWeight: 800, color: "#ffffff", align: "center" },
+          }),
+        ],
+        slots: [
+          slot({ id: "slot-bg", layerId: "bg-1", role: "hero" }),
+          slot({ id: "slot-text", layerId: "headline-1", role: "text" as SlotRole }),
+        ],
+      }),
+    ]);
+    const assignments: SlotAssignment[] = [{ slotId: "slot-bg", mediaId: "vid-1" }];
+
+    const result = compileLayeredEditDNAToMotion(project, { layered: dna, assignments });
+
+    expect(result.unfilled).toEqual([]);
+    const textLayer = result.compositions[0]!.layers.find((l) => l.type === "text");
+    expect(textLayer).toBeDefined();
+    expect((textLayer as any).text).toBe("HEADLINE");
+    expect((textLayer as any).style.fontSize).toBe(Math.round(0.08 * 1080)); // 86px
+    expect((textLayer as any).style.fontWeight).toBe(800);
+    expect((textLayer as any).style.color).toBe("#ffffff");
+  });
+
+  it("renders a shape layer with geometry from DNA", () => {
+    const media = [videoItem("vid-1", "Clip A")];
+    const project = baseProject(media);
+    const dna = layered([
+      scene({
+        id: "scene-1",
+        startFrame: 0,
+        endFrame: 90,
+        layers: [
+          layer({ id: "bg-1", kind: "footage", startFrame: 0, endFrame: 90 }),
+          layer({
+            id: "accent-1",
+            kind: "shape",
+            startFrame: 0,
+            endFrame: 90,
+            shapeStyle: { shapeType: "rectangle", widthRatio: 0.15, heightRatio: 0.03, fillColor: "#14b8a6" },
+          }),
+        ],
+        slots: [
+          slot({ id: "slot-bg", layerId: "bg-1", role: "hero" }),
+          slot({ id: "slot-accent", layerId: "accent-1", role: "unknown" }),
+        ],
+      }),
+    ]);
+    const assignments: SlotAssignment[] = [{ slotId: "slot-bg", mediaId: "vid-1" }];
+
+    const result = compileLayeredEditDNAToMotion(project, { layered: dna, assignments });
+
+    expect(result.unfilled).toEqual([]);
+    const shapeLayer = result.compositions[0]!.layers.find((l) => l.type === "shape");
+    expect(shapeLayer).toBeDefined();
+    expect((shapeLayer as any).shapeType).toBe("rectangle");
+    expect((shapeLayer as any).width).toBe(0.15 * 1920); // 288px
+    expect((shapeLayer as any).height).toBe(Math.round(0.03 * 1080)); // 32px
+    expect((shapeLayer as any).style.fill.color).toBe("#14b8a6");
+  });
 });
 
 describe("buildReferenceSlotAssignmentPrompt", () => {

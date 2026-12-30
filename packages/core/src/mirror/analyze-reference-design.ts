@@ -249,11 +249,7 @@ function buildScene(scene: SceneGroup, index: number): LayeredScene {
         keyframes: [],
       },
       shapeStyle: {
-        shapeType: (geo.type ?? "rectangle") as
-          | "rectangle"
-          | "circle"
-          | "ellipse"
-          | "rounded-rectangle",
+        shapeType: (geo.type ?? "rectangle") as "rectangle" | "circle" | "ellipse",
         widthRatio: geo.widthRatio,
         heightRatio: geo.heightRatio,
         fillColor: geo.fillColor,
