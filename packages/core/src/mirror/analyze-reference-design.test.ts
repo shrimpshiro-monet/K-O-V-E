@@ -112,3 +112,13 @@ describe("analyzeReferenceDesign", () => {
     expect(() => validateLayeredEditDNA(dna)).not.toThrow();
   });
 });
+
+describe("scene timing", () => {
+  it("tiles the whole duration with no gaps", () => {
+    const dna = analyzeReferenceDesign({
+      descriptions: [0, 1, 2, 3].map((t) => ({ timestamp: t, sceneType: t < 2 ? "a" : "b" })),
+      duration: 6, fps: { num: 30, den: 1 }, aspectRatio: { width: 1080, height: 1920 },
+    });
+    expect(dna.scenes.map((s) => [s.startFrame, s.endFrame])).toEqual([[0, 60], [60, 180]]);
+  });
+});

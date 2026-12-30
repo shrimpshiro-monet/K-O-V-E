@@ -1501,16 +1501,8 @@ export class MotionRenderer {
 
     if (!appliedEffect) return;
 
+    // ctx already carries the layer transform; applying it again offsets the effect.
     ctx.save();
-    const projection = getMotionCanvas3DProjection(transform);
-    const projected = projectMotion3DPosition(transform.position, transform.perspective, {
-      x: composition.width / 2,
-      y: composition.height / 2,
-    });
-    ctx.translate(projected.x, projected.y);
-    ctx.rotate((transform.rotation * Math.PI) / 180);
-    ctx.scale(projection.scaleX, projection.scaleY);
-    ctx.translate(-transform.anchor.x, -transform.anchor.y);
     ctx.beginPath();
     ctx.rect(-layer.width / 2, -layer.height / 2, layer.width, layer.height);
     ctx.clip();
@@ -2552,7 +2544,8 @@ export class MotionRenderer {
     }
     const radii = layer.cornerRadii;
     const radius = layer.cornerRadius ?? 0;
-    if (radii || radius > 0) {
+    // "cover" overflows the box by design, so it has to be clipped.
+    if (radii || radius > 0 || layer.fit === "cover") {
       ctx.save();
       ctx.beginPath();
       if (radii) {
@@ -2722,7 +2715,12 @@ export class MotionRenderer {
       );
       return;
     }
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(-boundsWidth / 2, -boundsHeight / 2, boundsWidth, boundsHeight);
+    ctx.clip();
     ctx.drawImage(frame, x, y, width, height);
+    ctx.restore();
   }
 
   private renderText(

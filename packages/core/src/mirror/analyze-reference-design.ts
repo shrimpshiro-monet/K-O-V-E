@@ -151,10 +151,11 @@ function groupDescriptionsIntoScenes(
 
   if (current) scenes.push(current);
 
-  // Ensure the last scene covers to the end of the duration
-  if (scenes.length > 0) {
-    scenes[scenes.length - 1]!.endFrame = durationFrames;
-  }
+  // Scenes must tile the timeline: a gap here shifts every later scene earlier.
+  scenes.forEach((scene, i) => {
+    if (i === 0) scene.startFrame = 0;
+    scene.endFrame = scenes[i + 1]?.startFrame ?? durationFrames;
+  });
 
   return scenes;
 }

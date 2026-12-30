@@ -8,6 +8,8 @@ import {
   buildReferenceSlotAssignmentPrompt,
   type SlotAssignment,
 } from "./motion-reference-compiler";
+import { magazineScene } from "./magazine-scene.fixture";
+import { validateLayeredEditDNA } from "../mirror/layered-editdna";
 const FPS: FrameRate = { num: 30, den: 1 };
 
 const videoItem = (id: string, name: string): MediaItem => ({
@@ -570,5 +572,19 @@ describe("buildReferenceSlotAssignmentPrompt", () => {
     // Hero slot still expects media
     expect(prompt).toContain("slot-bg");
     expect(prompt).toContain("vid-1");
+  });
+});
+
+describe("magazine scene fixture", () => {
+  it("is valid, paints in zIndex order, scales keyframes and hides matte sources", () => {
+    const dna = magazineScene();
+    validateLayeredEditDNA(dna);
+    const [composition] = compileLayeredEditDNAToMotion(baseProject([]), { layered: dna, assignments: [] }).compositions;
+    const ids = composition!.layers.map((l) => l.id);
+    expect(ids.indexOf("headline")).toBeGreaterThan(ids.indexOf("red-block"));
+    const block = composition!.layers.find((l) => l.id === "red-block")!;
+    expect(block.keyframes.find((k) => k.property === "transform.position.x")!.value).toBeCloseTo(1.4 * 1080);
+    expect(composition!.layers.find((l) => l.id === "strip-wipe")!.visible).toBe(false);
+    expect(composition!.layers.find((l) => l.id === "strip")!.trackMatte?.sourceLayerId).toBe("strip-wipe");
   });
 });

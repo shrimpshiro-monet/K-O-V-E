@@ -80,6 +80,8 @@ function keyframesFromTrack(
   fps: FrameRate,
   idPrefix: string,
   frameOffset: number,
+  width: number,
+  height: number,
 ): Keyframe[] {
   const result: Keyframe[] = [];
   let index = 0;
@@ -92,7 +94,8 @@ function keyframesFromTrack(
         id: `${idPrefix}-kf-${index++}`,
         time,
         property,
-        value,
+        // Positions are frame ratios in the DNA, pixels in motion layers.
+        value: key === "x" ? value * width : key === "y" ? value * height : value,
         easing: keyframe.easing as EasingType,
       });
     }
@@ -111,6 +114,47 @@ function textStyleFor(): MotionTextLayer["style"] {
   };
 }
 
+function maskFields(
+  layer: StyleLayer,
+  boxWidth: number,
+  boxHeight: number,
+  width: number,
+  height: number,
+): Pick<MotionLayer, "masks" | "trackMatte"> {
+  const mask = layer.mask;
+  if (!mask) return {};
+  if ((mask.kind === "alpha-matte" || mask.kind === "luma-matte") && mask.sourceLayerId) {
+    const type = mask.kind === "alpha-matte" ? "alpha" : "luma";
+    return {
+      trackMatte: {
+        enabled: true,
+        sourceLayerId: mask.sourceLayerId,
+        type: mask.inverted ? `${type}-inverted` : type,
+      },
+    };
+  }
+  if (!mask.bounds || (mask.kind !== "rectangle" && mask.kind !== "ellipse")) return {};
+  // DNA bounds are frame-relative; motion masks are relative to the layer box.
+  const left = layer.transform.base.x * width - boxWidth / 2;
+  const top = layer.transform.base.y * height - boxHeight / 2;
+  return {
+    masks: [{
+      id: `${layer.id}-mask`,
+      name: "Reference mask",
+      enabled: true,
+      shape: mask.kind,
+      mode: "add",
+      inverted: mask.inverted ?? false,
+      x: (mask.bounds.x * width - left) / boxWidth,
+      y: (mask.bounds.y * height - top) / boxHeight,
+      width: (mask.bounds.width * width) / boxWidth,
+      height: (mask.bounds.height * height) / boxHeight,
+      rotation: 0,
+      feather: mask.feather ?? 0,
+    }],
+  };
+}
+
 function buildMotionLayer(
   layer: StyleLayer,
   compositionWidth: number,
@@ -122,7 +166,9 @@ function buildMotionLayer(
   const startTime = frameToSeconds(layer.startFrame - sceneStartFrame, fps);
   const duration = frameToSeconds(layer.endFrame - layer.startFrame, fps);
   const transform = baseToMotionTransform(layer.transform.base, compositionWidth, compositionHeight);
-  const keyframes = keyframesFromTrack(layer.transform.keyframes, fps, layer.id, layer.startFrame);
+  const keyframes = keyframesFromTrack(layer.transform.keyframes, fps, layer.id, layer.startFrame, compositionWidth, compositionHeight);
+  const boxWidth = Math.round((layer.box?.widthRatio ?? 1) * compositionWidth);
+  const boxHeight = Math.round((layer.box?.heightRatio ?? 1) * compositionHeight);
 
   const base = {
     id: layer.id,
@@ -133,6 +179,8 @@ function buildMotionLayer(
     locked: false,
     transform,
     keyframes,
+    ...layer.motion,
+    ...maskFields(layer, boxWidth, boxHeight, compositionWidth, compositionHeight),
   };
 
   switch (layer.kind) {
@@ -144,12 +192,12 @@ function buildMotionLayer(
           ...base,
           type: "video",
           assetId: asset.id,
-          width: mediaItem.metadata.width,
-          height: mediaItem.metadata.height,
+          width: boxWidth,
+          height: boxHeight,
           fit: "cover",
           playbackRate: 1,
           timeOffset: 0,
-          trimStart: 0,
+          trimStart: layer.sourceStartSeconds ?? 0,
         } satisfies MotionVideoLayer;
       }
       if (mediaItem.type === "image") {
@@ -158,9 +206,9 @@ function buildMotionLayer(
           ...base,
           type: "image",
           assetId: asset.id,
-          width: mediaItem.metadata.width,
-          height: mediaItem.metadata.height,
-          fit: "contain",
+          width: boxWidth,
+          height: boxHeight,
+          fit: "cover",
         } satisfies MotionImageLayer;
       }
       return null;
@@ -172,9 +220,9 @@ function buildMotionLayer(
         ...base,
         type: "image",
         assetId: asset.id,
-        width: mediaItem.metadata.width,
-        height: mediaItem.metadata.height,
-        fit: "contain",
+        width: layer.box ? boxWidth : mediaItem.metadata.width,
+        height: layer.box ? boxHeight : mediaItem.metadata.height,
+        fit: layer.box ? "cover" : "contain",
       } satisfies MotionImageLayer;
     }
     case "text": {
@@ -193,6 +241,7 @@ function buildMotionLayer(
           ...(layer.textStyle?.color ? { color: layer.textStyle.color } : {}),
           ...(layer.textStyle?.align ? { align: layer.textStyle.align } : {}),
           ...(layer.textStyle?.lineHeight !== undefined ? { lineHeight: layer.textStyle.lineHeight } : {}),
+          ...(layer.textStyle?.letterSpacing !== undefined ? { letterSpacing: layer.textStyle.letterSpacing } : {}),
         },
       } satisfies MotionTextLayer;
     }
@@ -220,6 +269,7 @@ function buildMotionLayer(
             width: layer.shapeStyle?.strokeWidth ?? 0,
             opacity: 0,
           },
+          cornerRadius: layer.shapeStyle?.cornerRadius,
         },
       } satisfies MotionShapeLayer;
     }
@@ -276,7 +326,11 @@ export function compileLayeredEditDNAToMotion(
     // Dedup is per-composition: every composition must carry the assets its
     // own layers reference, even if another composition references the same media.
     const assetsAdded = new Set<string>();
-    for (const layer of scene.layers) {
+    const matteSources = new Set(
+      scene.layers.flatMap((l) => (l.mask?.sourceLayerId ? [l.mask.sourceLayerId] : [])),
+    );
+    // Array order is paint order.
+    for (const layer of [...scene.layers].sort((a, b) => a.zIndex - b.zIndex)) {
       const slot = scene.slots.find((candidate) => candidate.layerId === layer.id);
       const assignment = slot ? assignmentsBySlot.get(slot.id) : undefined;
       const mediaItem = assignment ? mediaById.get(assignment.mediaId) : undefined;
@@ -301,7 +355,10 @@ export function compileLayeredEditDNAToMotion(
             assetsAdded.add(assetId);
           }
         }
-        composition = motionEngine.addLayer(composition, motionLayer);
+        composition = motionEngine.addLayer(
+          composition,
+          matteSources.has(layer.id) ? { ...motionLayer, visible: false } : motionLayer,
+        );
       }
 
       // A slot is unfilled whenever its layer could not be created: no

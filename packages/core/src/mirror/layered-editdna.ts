@@ -1,3 +1,4 @@
+import type { MotionTextLayer } from "../motion/types";
 import { validateReferenceProfile, type NormalizedFrameRect, type ReferenceEvidenceSource, type ReferenceProfile } from "./reference-profile";
 
 export const LAYERED_EDIT_DNA_VERSION = "kove.mirror.v4" as const;
@@ -102,6 +103,12 @@ export interface StyleLayer {
   readonly textStyle?: StyleTextStyle;
   readonly shapeStyle?: StyleShapeStyle;
   readonly contentRole?: string;
+  /** Layer bounds as a fraction of the frame; full frame when omitted. */
+  readonly box?: { readonly widthRatio: number; readonly heightRatio: number };
+  /** Where in the source footage this layer starts. */
+  readonly sourceStartSeconds?: number;
+  /** Renderer features passed through to the motion layer unchanged. */
+  readonly motion?: Pick<MotionTextLayer, "effects" | "blendMode" | "motionBlur" | "textAnimators">;
 }
 
 export type SlotRole = "hero" | "b-roll" | "cutout" | "background" | "logo" | "text" | "unknown";
@@ -113,6 +120,7 @@ export interface StyleTextStyle {
   readonly color?: string;            // CSS color
   readonly align?: "left" | "center" | "right";
   readonly lineHeight?: number;
+  readonly letterSpacing?: number;
 }
 
 export interface StyleShapeStyle {
